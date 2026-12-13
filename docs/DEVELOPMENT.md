@@ -1,8 +1,8 @@
-# V0.8 开发、隔离运行与恢复
+# V0.9 开发、隔离运行与恢复
 
-修订 r8 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r9 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0045.md) · [受控范围](changes/CHG-0032.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0046.md) · [受控范围](changes/CHG-0033.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v08 .
+docker build -t cad-design-workbench:v09 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮还验证已保存的设计任务在新容器内续填，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v08
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v09
 ```
 
 ## 5　回归与离线交接
@@ -150,6 +150,8 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 .\.venv\Scripts\python.exe -m scripts.check_brief .runtime/qa/brief-v07.zip
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/allowance-v08.zip --rebuild
 .\.venv\Scripts\python.exe -m scripts.check_allowances .runtime/qa/allowance-v08.zip
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/task-v09.zip --rebuild
+.\.venv\Scripts\python.exe -m scripts.check_task .runtime/qa/task-v09.zip
 ```
 
 浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。
@@ -158,7 +160,7 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - [再编辑复核](../scripts/reopen_sample.py)只接受本地可信来源的 8 mm 单件演练包，实际加载 .sc 并创建独立分支，另造两条旧切深反例。输出路径必须为新文件，以免覆盖证据。不能用不明外来文件替代原件。
 - [四种视口检查](../scripts/check_viewport.py)需要本机 7310 正在运行。执行 `.\.venv\Scripts\python.exe -m scripts.check_viewport --output .runtime/views.json`，输出用新路径。此命令仅打开支架并读取量测，模拟无 WebGL 和 WebGL 上下文丢失，未测试实际无显卡机器或生产大装配帧率。
 
-浏览器回归中 support-v02.zip、boundary-v03.zip、route-v04.zip、axial-v05.zip、stop-v06.zip、brief-v07.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+浏览器回归中 support-v02.zip、boundary-v03.zip、route-v04.zip、axial-v05.zip、stop-v06.zip、brief-v07.zip、allowance-v08.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
 
 ### Ø32 轴向校核接口
 
@@ -260,7 +262,25 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
 
+### V0.9　先存委托，再决定是否采用
+
+同一工位下的任务索引见 [server/tasks.py](../server/tasks.py)，服务端的比较和事务入口见 [server/support.py](../server/support.py)。以 `/api/projects/support` 为前缀。
+
+| 动作 | 输入与返回 | 工程状态 |
+|---|---|---|
+| GET /tasks | 返回 revision 和每个任务最新快照，含 ref、conditions、changes、inputs、missing、best、calculation、active、lastUsed、delta、carry | 只读，按最新版保存时间倒序 |
+| POST /brief，action 为 check | 原有委托或结构化条件。接手时另传 task，须为完整的 id、version、base、title、stamp。返回 result、proof，有任务时带 synced | 重算，不能把其他任务的 proof 用于本任务 |
+| POST /tasks | client、epoch、operation、base、title、conditions、proof，可选 changes，续存带原 task。返回新快照、proof、replayed | 只追加任务，工程头不动。相同请求重放，重复操作号改内容、旧页或同名新建会冲突 |
+| POST /brief，action 为 prepare | 明确选择合格项，确认预案，传最近保存的 task 和匹配的 proof | 关联任务内容有修改须先续存。未关联任务的旧试算流程仍可用 |
+| POST /commit | 原有候选提交接口 | 复核任务最新版与工位基版，一次提交路线、端面链、止挡和委托。恢复后按实际修订计算采用状态 |
+
+[启动建表](../server/schema.sql)新增 cad_brief_tasks，按 project、task、generation 追加 JSON 快照。project 与 operation 唯一，project 与 base 引用既有工程修订。保存与提交共用工位头锁，复核任务版次。旧编号的精确重放返回当时保存结果，界面遇到其他页面的提交应重读最新版。任务不保存候选文件。当前项目没有用户隔离、自动合并、任务归档或分页。列表用于小规模演练。
+
+交接格式 `cad-design/0.9-support` 每个时点记录 task 或 null。采用时 brief 中的关联和清单必须一致。复核工具兼容 0.2 至 0.8。附加的 [check_task](../scripts/check_task.py) 只复算这项已知输入的可信演练，使用 Python 标准库。它核验任务摘要、条件和选择，再由三项极限重算候选。用 `--output` 写全新 CSV。参见[实测](evidence/EV-0046.md)。
+
 ## 6　回退与数据恢复边界
+
+V0.9 用当前服务恢复既有工程修订，保留任务表。不得用旧程序改写带任务的工程。回看 1665fe4 时使用原版隔离副本和相同时间点的数据。工程交接包未保存其他待办，迁移仍需保全整个项目数据库和对应版本的对象。不要删表或覆盖原工作区。
 
 V0.8 沿用同一数据库结构。请先用本版撤销或恢复历史，勿让旧程序改写含 project 环或 amendment 的工程。回到 d7d8d31 时使用隔离的旧版数据副本。
 

@@ -1,0 +1,4 @@
+candidate,offset_mm,gap_mm,stroke_mm,path_mm,eligible_85,eligible_if_84_7
+nominal,9.0,-0.35,2.0,82.0,False,False
+short,10.4,1.05,2.0,84.8,True,False
+margin,10.9,1.55,2.0,85.8,False,False

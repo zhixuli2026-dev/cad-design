@@ -7,6 +7,7 @@ import type { Axial, Input } from './AxialPanel'
 import type { StopReport } from './StopPanel'
 import { AllowanceEditor, Effects, origin, changesFor } from './AllowanceEditor'
 import type { Amendment, Changes, CompareView, Edits, Impact } from './AllowanceEditor'
+import type { TaskRef, Saved } from './DesignTasks'
 import './brief.css'
 
 export const briefExample = '别改两只座和检测头，Ø32 端面定位，净空至少 1 mm，尽量少走，先给我比较'
@@ -45,6 +46,7 @@ type Metrics = {
 }
 type Row = Metrics & { route: Route; chain: Axial | null; stop: StopReport | null }
 export type Decision = {
+  task?: TaskRef
   impact?: Impact
   choice: Name
   best: Name
@@ -52,6 +54,8 @@ export type Decision = {
   rows: (Metrics & { travel: number; route: { offset: number; lift: number } })[]
 }
 export type BriefTrial = {
+  task?: TaskRef
+  synced?: boolean
   base: number
   proof: string
   result: {
@@ -93,6 +97,7 @@ const label = (row: { id: Name }, cond: Conditions) =>
     : names[row.id]
 export function useBrief() {
   const [trial, setTrial] = useState<BriefTrial>()
+  const [task, setTask] = useState<TaskRef>()
   const [draft, setDraft] = useState(draftFor())
   const [dirty, setDirty] = useState(false)
   const [selected, select] = useState<Name>('nominal')
@@ -107,6 +112,7 @@ export function useBrief() {
   const report = trial?.result
   const current = report?.rows.find((r) => r.id === selected)
   function reset() {
+    setTask(undefined)
     setTrial(undefined)
     setCompare(undefined)
     setDirty(false)
@@ -122,11 +128,22 @@ export function useBrief() {
     setAck(false)
   }
   function receive(t: BriefTrial) {
+    setTask(t.task)
     setTrial(t)
-    setDraft((d) => ({
-      ...draftFor(t.result.context.requirements),
-      edits: t.result.context.amendment ? d.edits : {},
-    }))
+    const edits: Edits = {}
+    for (const item of t.result.context.amendment?.changes.links ?? []) {
+      edits[item.key] =
+        'withdraw' in item
+          ? { withdraw: true, low: '', high: '', owner: '', reference: '' }
+          : {
+              withdraw: false,
+              low: String(item.low),
+              high: String(item.high),
+              owner: item.owner,
+              reference: item.reference,
+            }
+    }
+    setDraft({ ...draftFor(t.result.context.requirements), edits })
     setDirty(false)
     setAck(false)
     const first = t.result.rows.find((r) => r.id === t.result.best) ?? t.result.rows[0]
@@ -166,6 +183,12 @@ export function useBrief() {
       : undefined
   return {
     trial,
+    task,
+    stored: (data: Saved) => {
+      setTask(data.ref)
+      setAck(false)
+      setTrial((t) => (t ? { ...t, proof: data.proof, task: data.ref, synced: true } : undefined))
+    },
     dirty,
     report,
     current,
@@ -247,7 +270,9 @@ export function BriefPanel({
         <p>
           保护检测头 B、两只座及安装位置。
           {pending
-            ? '试改未保存，沿用未改项。'
+            ? study.trial?.synced
+              ? '分项已存入任务，尚未采用。'
+              : '试改未保存，沿用未改项。'
             : known
               ? '沿用当前端面偏差。'
               : draft.sample
@@ -262,6 +287,11 @@ export function BriefPanel({
               {label({ id: prior.best }, prior.context.requirements)}。净空目标{' '}
               {prior.context.requirements.clearance} mm。
             </p>
+            {prior.task && (
+              <p className="adopted-task">
+                任务 · {prior.task.title} · 第 {prior.task.version} 版
+              </p>
+            )}
             {prior.rows.map((r) => (
               <div key={r.id}>
                 <span>{label(r, prior.context.requirements)}</span>

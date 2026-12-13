@@ -26,6 +26,7 @@ from .projects import PROJECTS, Conflict, Projects
 from .storage import ObjectUnavailable, Settings
 from .support import PROJECT as SUPPORT
 from .support import Supports
+from .tasks import TaskRef
 
 Project = Literal["bracket", "pair"]
 Instance = Literal["single", "left", "right"]
@@ -72,9 +73,21 @@ class BriefStudy(Edit):
     instruction: str | None = Field(default=None, max_length=180)
     conditions: Conditions | None = None
     changes: Changes | None = None
+    task: TaskRef | None = None
     proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
     choice: Literal["nominal", "short", "margin", "previous", "repair"] | None = None
     concept_only: bool = Field(default=False, strict=True)
+
+
+class TaskSave(Edit):
+    action: Literal["keep"] = "keep"
+    operation: UUID
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    title: str = Field(min_length=1, max_length=48)
+    task: TaskRef | None = None
+    conditions: Conditions
+    changes: Changes | None = None
+    proof: str = Field(pattern="^[a-f0-9]{64}$")
 
 
 class StopInputs(BaseModel):
@@ -155,7 +168,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.8.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.9.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -228,6 +241,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.get("/api/projects/support/tasks")
+    def task_list():
+        return supports.task_list()
+
+    @app.post("/api/projects/support/tasks")
+    def keep_task(req: TaskSave):
+        return supports.keep_task(req)
 
     @app.post("/api/projects/support/brief")
     def compare_brief(req: BriefStudy):

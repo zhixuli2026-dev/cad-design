@@ -696,3 +696,153 @@ def test_allowance_journey(workbench):
     restored = current()
     for k in ("brief", "stop", "route", "axial", "rows", "boundary"):
         assert restored[k] == old[k]
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_task_journey(workbench):
+    page, base, shots, btn, snap, checkrev = workbench
+    url = base + "/?support=1&brief=1"
+    endpoint = base + "/api/projects/support"
+    browser = page.context.browser
+    creator = browser.new_page(viewport={"width": 1440, "height": 900})
+    writer = creator
+    errors = []
+    creator.on("pageerror", lambda e: errors.append(str(e)))
+
+    def click(name):
+        writer.get_by_role("button", name=name, exact=True).click()
+
+    def fill(label, value):
+        writer.get_by_label(label, exact=True).fill(value)
+
+    def enter(key, low, high, reference):
+        click("录入" + key)
+        fill(key + "下偏差", low)
+        fill(key + "上偏差", high)
+        fill(key + "版本或会议编号", reference)
+
+    def card(name):
+        return writer.locator(".task-item").filter(has_text=name)
+
+    def resume(name):
+        click("设计任务")
+        card(name).get_by_role("button", name="接手试算").click()
+        expect(writer.locator(".task-save")).to_contain_text("已保存任务", timeout=30000)
+
+    creator.goto(base + "/?support=1")
+    creator.locator("#deviation").fill("0.032")
+    click("手动设计")
+    creator.locator("#angle").select_option("120")
+    creator.locator("#height").fill("41.53")
+    click("试改 Ø32")
+    click("采用修改")
+    expect(creator.locator(".seats code")).to_have_text("V02", timeout=30000)
+    creator.goto(url)
+    click("先核对检测头 B")
+    creator.get_by_label("仅接收边界，保持装卸受阻").check()
+    click("采用检测头 B")
+    expect(creator.locator(".seats code")).to_have_text("V03", timeout=30000)
+    beginning = creator.request.get(endpoint).json()
+    for title, maximum in (("主线取轴", "85"), ("短程备选", "84.7")):
+        fill("目标净空", "1")
+        fill("单程上限", maximum)
+        fill("锁定退销", "2")
+        creator.locator(".allowances summary").click()
+        enter("实际让位", "-0.95", "0.15", "CTRL-B")
+        click("比较方案")
+        fill("任务名称", title)
+        click("保存为任务")
+        expect(creator.locator(".task-save")).to_contain_text("已保存任务", timeout=30000)
+        click("关闭任务")
+    assert not errors
+    creator.close()
+    writer = page
+    page.goto(url)
+    checkrev(3)
+    click("设计任务")
+    expect(card("主线取轴")).to_contain_text("待补 2 项")
+    expect(card("短程备选")).to_contain_text("待补 2 项")
+    card("主线取轴").locator("summary").click()
+    expect(card("主线取轴")).to_contain_text("控制组 · CTRL-B")
+    snap("tasks-resume")
+    card("主线取轴").get_by_role("button", name="接手试算").click()
+    expect(page.locator(".change-impact")).to_contain_text(
+        "待补 量测组的折边、机械组的端面定位", timeout=30000
+    )
+    expect(page.get_by_label("锁定退销", exact=True)).to_have_value("2")
+    expect(page.get_by_label("单程上限", exact=True)).to_have_value("85")
+    expect(btn("采用联合预案")).to_be_disabled()
+    snap("tasks-partial")
+    # The other browser loads the same version before this page saves its next one.
+    other = browser.new_page()
+    writer = other
+    other.on("pageerror", lambda e: errors.append(str(e)))
+    other.goto(url + "&cpu")
+    resume("主线取轴")
+    fill("单程上限", "84.9")
+    click("比较方案")
+    expect(other.get_by_role("button", name="保存任务新版")).to_be_enabled(timeout=30000)
+    writer = page
+    page.locator(".allowances summary").click()
+    enter("折边", "-0.2", "0.1", "H01-B")
+    enter("端面定位", "-0.1", "0.2", "MT-02")
+    click("比较方案")
+    expect(page.locator(".ax-marker")).to_contain_text("ΔY 1.05 mm", timeout=30000)
+    expect(btn("采用联合预案")).to_be_disabled()
+    click("保存任务新版")
+    expect(page.locator(".task-save")).to_contain_text("任务第 2 版", timeout=30000)
+    assert page.request.get(endpoint).json() == beginning
+    snap("tasks-ready")
+    other.get_by_role("button", name="保存任务新版").click()
+    expect(other.get_by_role("alert")).to_contain_text("任务或工位已经更新", timeout=30000)
+    other.screenshot(path=str(shots / "tasks-conflict.png"), full_page=True)
+    other.close()
+    assert not errors
+    page.get_by_label("一次采用路径、端面链和止挡预案").check()
+    click("采用联合预案")
+    checkrev(4)
+    page.reload()
+    checkrev(4)
+    expect(page.locator(".adopted-task")).to_contain_text("主线取轴 · 第 2 版")
+    click("设计任务")
+    expect(card("主线取轴")).to_contain_text("当前已采用")
+    expect(card("短程备选")).to_contain_text("基版已变")
+    expect(card("短程备选")).to_contain_text("仅带目标和锁定")
+    snap("tasks-adopted")
+    with page.expect_download(timeout=40000) as download:
+        page.get_by_role("link", name="交接包").click()
+    out = shots / "task-v09.zip"
+    download.value.save_as(out)
+    assert verify(out)[-1][3] == 41.53
+    card("短程备选").get_by_role("button", name="按当前版另试").click()
+    expect(page.locator(".brief-results")).to_contain_text("所试组合均不满足", timeout=30000)
+    expect(btn("采用联合预案")).to_be_disabled()
+    click("取消联合试算")
+    click("撤销上次采用")
+    click("确认恢复")
+    checkrev(5)
+    click("设计任务")
+    expect(card("主线取轴")).to_contain_text("曾采用 · V04")
+    expect(card("主线取轴")).to_contain_text("相关参数相同")
+    assert page.request.get(endpoint).json()["brief"] is None
+    click("手动设计")
+    page.locator("#height").fill("41.52")
+    click("试改 Ø32")
+    click("采用修改")
+    checkrev(6)
+    page.goto(url + "&cpu")
+    checkrev(6)
+    click("设计任务")
+    expect(card("主线取轴")).to_contain_text("41.53 mm → 120°，41.52 mm")
+    snap("tasks-changed")
+    page.set_viewport_size({"width": 390, "height": 844})
+    snap("tasks-narrow")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    card("主线取轴").get_by_role("button", name="按当前版另试").click()
+    expect(page.locator(".ax-marker")).to_contain_text("ΔY 1.05 mm", timeout=30000)
+    expect(page.locator(".seat-tree")).to_contain_text("41.52 mm")
+    assert page.request.get(endpoint).json()["revision"] == 6
+    assert len(page.request.get(endpoint + "/tasks").json()["tasks"]) == 2

@@ -15,6 +15,8 @@ import {
   Sparkles,
   Undo2,
 } from 'lucide-react'
+import { DesignTasks } from './DesignTasks'
+import type { TaskRef, Saved } from './DesignTasks'
 import { BriefPanel, briefExample, useBrief } from './BriefPanel'
 import type { BriefTrial, Review, Decision } from './BriefPanel'
 import { request, version, faceNames } from './model'
@@ -243,7 +245,7 @@ export function Support({ brand }: { brand: ReactNode }) {
   useEffect(() => {
     if (tab !== 'brief' && briefEditing) bundle.reset()
   }, [tab, briefEditing])
-  async function compareBrief(value: Review | string) {
+  async function compareBrief(value: Review | string, task: TaskRef | undefined = bundle.task) {
     if (!state || busy || proposal) return
     if (typeof value === 'string' && Object.keys(bundle.draft.edits).length) {
       setError('正在试改偏差，请先比较方案或取消试改，再发送新委托')
@@ -261,6 +263,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         epoch: id,
         client,
         action: 'check',
+        task,
         ...(typeof value === 'string' ? { instruction: value } : { conditions, changes }),
       })
       if (id !== epoch.current) return
@@ -274,8 +277,48 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (id === epoch.current) setBusy('')
     }
   }
+  const pendingSave = useRef<{ key: string; operation: string; epoch: number } | undefined>(undefined)
+  async function keepTask(title: string) {
+    const trial = bundle.trial
+    if (!state || !trial || busy || trial.synced) return
+    const key = JSON.stringify([title, trial.proof, trial.base])
+    if (pendingSave.current?.key !== key)
+      pendingSave.current = { key, operation: crypto.randomUUID(), epoch: ++epoch.current }
+    const { operation, epoch: token } = pendingSave.current
+    setBusy('save')
+    setError('')
+    try {
+      const result = await request<Saved>('support/tasks', {
+        title,
+        client,
+        operation,
+        epoch: token,
+        base: trial.base,
+        task: trial.task,
+        proof: trial.proof,
+        conditions: trial.result.context.requirements,
+        changes: trial.result.context.amendment?.changes,
+      })
+      bundle.stored(result)
+      pendingSave.current = undefined
+      setNotice('任务已保存，采用版未改')
+    } catch (e) {
+      setError(textError(e))
+    } finally {
+      setBusy('')
+    }
+  }
   async function saveBrief() {
-    if (!state || busy || !joint?.ok || !bundle.trial || !bundle.ack || bundle.compare) return
+    if (
+      !state ||
+      busy ||
+      !joint?.ok ||
+      !bundle.trial ||
+      !bundle.ack ||
+      bundle.compare ||
+      bundle.trial.synced === false
+    )
+      return
     const meta = { client, base: state.revision, epoch: ++epoch.current }
     setBusy('save')
     try {
@@ -283,6 +326,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         ...meta,
         action: 'prepare',
         proof: bundle.trial.proof,
+        task: bundle.trial.task,
         choice: joint.id,
         conditions: bundle.trial.result.context.requirements,
         changes: bundle.trial.result.context.amendment?.changes,
@@ -902,7 +946,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
           if (briefEditing && !busy) {
             bundle.reset()
-            setNotice('已取消联合试算，工位未变')
+            setNotice(bundle.trial?.synced ? '已保留任务，工位未变' : '已取消联合试算，工位未变')
           } else if (stopEditing && !busy) {
             stop.reset()
             setNotice('已取消止挡试算，工位未变')
@@ -1377,17 +1421,30 @@ export function Support({ brand }: { brand: ReactNode }) {
               </section>
             )}
             {tab === 'brief' ? (
-              <BriefPanel
-                study={bundle}
-                available={state.boundary.pin.revision === 'B'}
-                prior={state.brief}
-                busy={!!busy}
-                adopted={stopReady ? state.axial?.inputs : undefined}
-                sample={state.axialExamples.end}
-                same={!!joint?.stop && joint.stop.basis === state.stop?.basis}
-                openHead={() => compareHead('B', true)}
-                submit={compareBrief}
-              />
+              <>
+                <DesignTasks
+                  key={state.revision + '-' + String(briefEditing)}
+                  base={state.revision}
+                  task={bundle.task}
+                  trial={bundle.trial}
+                  editing={briefEditing}
+                  available={state.boundary.pin.revision === 'B'}
+                  busy={!!busy}
+                  start={compareBrief}
+                  save={keepTask}
+                />
+                <BriefPanel
+                  study={bundle}
+                  available={state.boundary.pin.revision === 'B'}
+                  prior={state.brief}
+                  busy={!!busy}
+                  adopted={stopReady ? state.axial?.inputs : undefined}
+                  sample={state.axialExamples.end}
+                  same={!!joint?.stop && joint.stop.basis === state.stop?.basis}
+                  openHead={() => compareHead('B', true)}
+                  submit={compareBrief}
+                />
+              </>
             ) : tab === 'stop' ? (
               <StopPanel
                 key={state.revision + '-' + stop.generation}
@@ -1796,7 +1853,7 @@ export function Support({ brand }: { brand: ReactNode }) {
           {briefEditing && tab === 'brief' && (
             <div className="joint-accept">
               {bundle.compare && <p className="review-note">查看原动作中，切回所选方案后可采用。</p>}
-              {joint?.ok && !bundle.compare && (
+              {joint?.ok && bundle.trial?.synced !== false && !bundle.compare && (
                 <label className="brief-check">
                   <input
                     type="checkbox"
@@ -1814,10 +1871,10 @@ export function Support({ brand }: { brand: ReactNode }) {
                   onClick={() => {
                     bundle.reset()
                     setError('')
-                    setNotice('已取消联合试算，工位未变')
+                    setNotice(bundle.trial?.synced ? '已保留任务，工位未变' : '已取消联合试算，工位未变')
                   }}
                 >
-                  取消联合试算
+                  {bundle.trial?.synced ? '关闭任务' : '取消联合试算'}
                 </button>
                 <button
                   className="primary"
@@ -1825,6 +1882,7 @@ export function Support({ brand }: { brand: ReactNode }) {
                     !!busy ||
                     !!bundle.compare ||
                     !joint?.ok ||
+                    bundle.trial?.synced === false ||
                     !bundle.ack ||
                     joint.stop?.basis === state.stop?.basis
                   }

@@ -7,7 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
-from . import axial, brief, stop
+from . import axial, brief, stop, tasks
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -191,18 +191,43 @@ class Supports(Projects):
             **self._load_revision(PROJECT, manifest),
         )
 
+    def task_list(self):
+        self.ensure()
+        with self.connect() as db:
+            head = db.execute(
+                "SELECT head FROM cad_projects WHERE id=%s FOR SHARE", (PROJECT,)
+            ).fetchone()["head"]
+            return tasks.list_tasks(db, PROJECT, head, self._revision(db, PROJECT, head))
+
+    @staticmethod
+    def _candidate(db, project, base, client, epoch, candidate):
+        row = Projects._candidate(db, project, base, client, epoch, candidate)
+        task = row["manifest"].get("brief", {}).get("task")
+        tasks.require_latest(db, project, base, task)
+        return row
+
+    def keep_task(self, req):
+        with self.connect() as db:
+            replay = tasks.replay(db, PROJECT, req)
+        if replay:
+            return {**replay, "proof": tasks.bind(replay["calculation"], replay["ref"])}
+        return self.compare_brief(req)
+
     def compare_brief(self, req):
-        if (req.instruction is None) == (req.conditions is None):
+        ref = req.task.model_dump(mode="json") if req.task else None
+        instruction = getattr(req, "instruction", None)
+        if (instruction is None) == (req.conditions is None):
             raise ValueError("请提交一条完整委托或一组已核对条件")
-        if req.instruction is not None and req.action != "check":
+        if instruction is not None and req.action != "check":
             raise ValueError("自然语言只允许试算，采用前请核对条件")
         cond = (
-            brief.interpret(req.instruction)
-            if req.instruction is not None
+            brief.interpret(instruction)
+            if instruction is not None
             else brief.validate(req.conditions.model_dump())
         )
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
+            tasks.require_latest(db, PROJECT, req.base, ref)
             current = self._revision(db, PROJECT, req.base)
         state = self._load_revision(PROJECT, current)
         items = {
@@ -221,16 +246,28 @@ class Supports(Projects):
         )
         changes = req.changes.model_dump() if req.changes else None
         report = brief.compare(scope, items, brief.context(state, req.base, cond, changes))
-        proof = digest(encoded(brief.summary(report)))
+        summary = brief.summary(report)
+        proof = tasks.proof(summary, ref)
         if req.action == "check":
             with self.connect() as db:
                 self._head(db, PROJECT, req.base)
-            return {"proof": proof, "base": req.base, "result": report}
+                tasks.require_latest(db, PROJECT, req.base, ref)
+            return {
+                "proof": proof,
+                "base": req.base,
+                "result": report,
+                **({"task": ref, "synced": tasks.matches(summary, ref)} if ref else {}),
+            }
         if req.proof != proof:
             raise Conflict("联合方案或采用版已变化，请在当前工位重新比较")
+        if req.action == "keep":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+                saved = tasks.append(db, PROJECT, req, summary, ref)
+            return {**saved, "proof": tasks.bind(saved["calculation"], saved["ref"])}
         if not req.concept_only:
             raise ValueError("请确认当前选择只作为联合预案")
-        record = brief.decision(report, req.choice)
+        record = brief.decision(report, req.choice, ref)
         row = next(r for r in report["rows"] if r["id"] == req.choice)
         path = recipe(row["route"])
         chain = axial.stored(row["chain"])
@@ -247,7 +284,9 @@ class Supports(Projects):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
             self._claim(db, PROJECT, req.client, req.epoch)
-        label = f"Ø32 联合预案 · 让位 {path['offset']:g} · 退销 {row['stroke']:g} mm"
+        label = (
+            ref["title"] + " · " if ref else ""
+        ) + f"Ø32 联合预案 · 让位 {path['offset']:g} · 退销 {row['stroke']:g} mm"
         candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
         return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 

@@ -121,7 +121,7 @@ def test_command_accept_replay_and_restore(web, isolated_settings):
 
 
 def test_selected_face_matches_revision_and_scope(web):
-    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.8.0"}
+    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.9.0"}
     path = PATH + "bracket"
     state = web.get(path).json()
     model = state["instances"]["single"]

@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v08")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v09")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -465,3 +465,120 @@ def test_linux_cold_reopen(tmp_path):
             check(api.get(path).raise_for_status().json(), 6)
             restored = api.get(path + "/files/3/single/design.sc").raise_for_status().content
             assert original == restored
+            tasks_url = seat_path + "/tasks"
+            initial = {
+                "base": 9,
+                "client": editor,
+                "epoch": 10,
+                "conditions": {"clearance": 1, "maximum": 85, "stroke": 2, "preference": "short"},
+                "changes": patch,
+            }
+            pending = (
+                api.post(brief_url, json={**initial, "action": "check"}).raise_for_status().json()
+            )
+            to_keep = {
+                **initial,
+                "title": "主线取轴",
+                "operation": str(uuid4()),
+                "proof": pending["proof"],
+            }
+            first = api.post(tasks_url, json=to_keep).raise_for_status().json()
+            assert len(first["missing"]) == 2
+            assert api.get(seat_path).raise_for_status().json() == restored_seat
+
+        # Another session opens an incomplete task and supplies the remaining terms.
+        with service(settings, image) as api:
+            assert api.post(tasks_url, json=to_keep).raise_for_status().json()["replayed"]
+            data = api.get(tasks_url).raise_for_status().json()
+            assert data["revision"] == 9 and len(data["tasks"]) == 1
+            task = data["tasks"][0]
+            assert task["ref"] == first["ref"] and task["changes"] == patch
+            fresh = {
+                "base": 9,
+                "client": str(uuid4()),
+                "epoch": 1,
+                "conditions": task["conditions"],
+                "changes": task["changes"],
+                "task": task["ref"],
+            }
+            reread = (
+                api.post(brief_url, json={**fresh, "action": "check"}).raise_for_status().json()
+            )
+            assert reread["synced"] and reread["result"]["best"] is None
+            fresh["changes"]["links"].extend(
+                [
+                    {
+                        "key": "edge",
+                        "gain": 1,
+                        "low": -0.2,
+                        "high": 0.1,
+                        "owner": "量测组",
+                        "reference": "H01-B",
+                    },
+                    {
+                        "key": "locate",
+                        "gain": -1,
+                        "low": -0.1,
+                        "high": 0.2,
+                        "owner": "机械组",
+                        "reference": "MT-02",
+                    },
+                ]
+            )
+            trial = api.post(brief_url, json={**fresh, "action": "check"}).raise_for_status().json()
+            assert not trial["synced"] and trial["result"]["best"] == "short"
+            keep = {
+                **fresh,
+                "operation": str(uuid4()),
+                "title": "主线取轴",
+                "proof": trial["proof"],
+            }
+            saved = api.post(tasks_url, json=keep).raise_for_status().json()
+            assert not saved["missing"] and saved["ref"]["version"] == 2
+            assert api.post(brief_url, json={**fresh, "action": "check"}).status_code == 409
+            prepare = {
+                **fresh,
+                "task": saved["ref"],
+                "proof": saved["proof"],
+                "action": "prepare",
+                "concept_only": True,
+                "choice": "short",
+            }
+            candidate = api.post(brief_url, json=prepare).raise_for_status().json()
+            adopted = {
+                "base": 9,
+                "client": fresh["client"],
+                "epoch": 1,
+                "operation": str(uuid4()),
+                "candidate": candidate["candidate"],
+            }
+            assert (
+                api.post(seat_path + "/commit", json=adopted).raise_for_status().json()["revision"]
+                == 10
+            )
+        with service(settings, image) as api:
+            assert (
+                api.post(seat_path + "/commit", json=adopted).raise_for_status().json()["replayed"]
+            )
+            current = api.get(seat_path).raise_for_status().json()
+            assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
+            assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
+            assert (
+                verify(BytesIO(api.get(seat_path + "/handoff/10").raise_for_status().content))[-1][
+                    3
+                ]
+                == 41.52
+            )
+            undo = {
+                "client": fresh["client"],
+                "epoch": 2,
+                "operation": str(uuid4()),
+                "base": 10,
+                "restore": 9,
+            }
+            assert (
+                api.post(seat_path + "/commit", json=undo).raise_for_status().json()["revision"]
+                == 11
+            )
+            card = api.get(tasks_url).raise_for_status().json()["tasks"][0]
+            assert not card["active"] and card["lastUsed"] == 10 and not card["delta"]

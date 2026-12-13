@@ -17,6 +17,7 @@ from server.seat_check import ORIGIN, measure_seat
 from server.section import BASE, analyze
 from server.support import confirmed
 from server.support_delivery import (
+    ALLOWANCE_FORMAT,
     AXIAL_FORMAT,
     BOUNDARY_FORMAT,
     BRIEF_FORMAT,
@@ -52,6 +53,7 @@ FORMATS = (
     AXIAL_FORMAT,
     STOP_FORMAT,
     BRIEF_FORMAT,
+    ALLOWANCE_FORMAT,
     FORMAT,
 )
 
@@ -72,6 +74,8 @@ def verify(source, rebuild=False):
         if version >= 3:
             for stage in stages:
                 pin = meta["versions"][stage]["boundary"]
+                if version >= 9 and meta["versions"][stage]["task"] is not None:
+                    require(meta["versions"][stage]["brief"] is not None)
                 expected.add(f"{stage}/boundary.json")
                 if version >= 7 and meta["versions"][stage]["brief"] is not None:
                     require(meta["versions"][stage]["stop"] is not None)
@@ -167,6 +171,10 @@ def verify(source, rebuild=False):
                             if version >= 7 and v["brief"] is not None:
                                 record = json.loads(data[f"{stage}/brief.json"])
                                 require(v["brief"] == record["digest"])
+                                if version < 9:
+                                    require("task" not in record)
+                                else:
+                                    require(v["task"] == record.get("task"))
                                 if version < 8:
                                     require("amendment" not in record["context"])
                                 scope = (
@@ -219,6 +227,10 @@ def main():
                 print(
                     f"联合预案 · {len(record['rows'])} 项已复算 · 计算首选 {record['best']} · 实际选择 {record['choice']}"
                 )
+                if task := record.get("task"):
+                    print(
+                        f"设计任务 · {task['title']} · 第 {task['version']} 版 · 工位基版 V{task['base']:02d}"
+                    )
                 original = record.get("impact", {}).get("original")
                 if original:
                     print(
