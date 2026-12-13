@@ -1148,3 +1148,170 @@ def test_incoming_journey(workbench):
     expect(link).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     snap("incoming-entry")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_review_journey(workbench):
+    page, base, shots, btn, snap, _ = workbench
+    files = Path(__file__).resolve().parents[1] / "docs/evidence/data/v011"
+    root = base + "/api/projects/support"
+    history = root + "/incoming/reviews"
+    url = base + "/?support=1&incoming=1"
+    page.goto(url)
+    picker = page.get_by_label("外来 STEP")
+    summary = page.locator(".incoming-summary")
+    saved = page.locator(".review-saved")
+    diff = page.locator(".review-delta")
+    first = page.locator(".review-entry").filter(has_text="初始位姿")
+    initial = page.request.get(root).json()
+
+    def cards():
+        return page.request.get(history).json()["items"]
+
+    def upload(name):
+        picker.set_input_files(
+            {
+                "name": "head.step",
+                "buffer": (files / name).read_bytes(),
+                "mimeType": "application/octet-stream",
+            }
+        )
+
+    def check():
+        btn("检查装卸").click()
+        expect(summary).to_be_visible()
+
+    upload("bridge.step")
+    btn("套用 H01 位姿").click()
+    check()
+    btn("保存评估").click()
+    expect(btn("确认保存")).to_be_disabled()
+    btn("返回检查结果").click()
+    assert not cards()
+    btn("保存评估").click()
+    page.get_by_label("评估名称").fill("初始位姿")
+    page.get_by_label("原件来源").fill("量测组")
+    page.get_by_label("原件版次").fill("H01-A")
+    snap("review-form")
+    btn("确认保存").click()
+    expect(saved).to_contain_text("初始位姿")
+    assert len(cards()) == 1 and page.request.get(root).json() == initial
+    page.reload()
+    btn("评估记录").click()
+    first.click()
+    expect(saved).to_contain_text("已按 V01 复算核对")
+    expect(summary).to_contain_text("取轴干涉")
+    with page.expect_download() as original:
+        page.get_by_role("link", name="下载原件").click()
+    assert original.value.path().read_bytes() == (files / "bridge.step").read_bytes()
+    btn("在现版复查").click()
+    expect(page.get_by_label("平移X")).to_have_value("25")
+    page.get_by_label("平移X").fill("27")
+    check()
+    expect(diff).to_contain_text("摘要相同")
+    expect(diff).to_contain_text("X 25 → 27 mm")
+    expect(diff).to_contain_text("干涉 8 mm³ → 分离 1.5 mm")
+    snap("review-move")
+    btn("另存评估").click()
+    page.get_by_label("评估名称").fill("右移 2 mm")
+    btn("确认保存").click()
+    expect(saved).to_contain_text("右移 2 mm")
+    with page.expect_download() as record:
+        btn("导出复核记录").click()
+    dest = shots / "review-export.json"
+    record.value.save_as(dest)
+    receipt = json.loads(dest.read_bytes())
+    assert (
+        receipt["format"] == "cad-design/review-1"
+        and receipt["review"]["parent"] == receipt["start"]["ref"]
+    )
+    assert "mesh" not in receipt and "bucket" not in receipt and receipt["placement"]["x"] == 27
+    btn("在现版复查").click()
+    expect(btn("换文件")).to_be_visible()
+    upload("sleeve.step")
+    expect(page.get_by_label("平移X")).to_have_value("0")
+    btn("沿用记录位姿").click()
+    expect(page.get_by_label("平移X")).to_have_value("27")
+    check()
+    expect(diff).to_contain_text("摘要改变")
+    expect(diff).to_contain_text("输入不变")
+    btn("另存评估").click()
+    expect(page.get_by_label("原件版次")).to_have_value("")
+    expect(page.get_by_label("原件来源")).to_have_value("")
+    page.get_by_label("原件来源").fill("量测组")
+    page.get_by_label("评估名称").fill("同位换件")
+    page.get_by_label("原件版次").fill("H01-B")
+    btn("确认保存").click()
+    expect(saved).to_contain_text("同位换件")
+    snap("review-change")
+    assert len(cards()) == 3 and page.request.get(root).json() == initial
+    headers = {"X-Cad-Intent": "local-workbench"}
+    args = {"client": str(uuid4()), "epoch": 1, "base": 1}
+    result = page.request.post(
+        root + "/study",
+        headers=headers,
+        data={
+            **args,
+            "dev": 0.032,
+            "locked": False,
+            "action": "manual",
+            "manual": {"diameter": 32, "angle": 120, "height": 41.53},
+        },
+    ).json()
+    current = page.request.post(
+        root + "/commit",
+        headers=headers,
+        data={**args, "candidate": result["candidate"], "operation": str(uuid4())},
+    )
+    assert current.json()["revision"] == 2
+    now = page.request.get(root).json()
+    page.goto(url + "&cpu")
+    btn("评估记录").click()
+    expect(first).to_contain_text("历史 V01")
+    expect(first).to_contain_text("取轴干涉")
+    snap("review-list")
+    first.click()
+    expect(saved).to_contain_text("历史评估 · 按 V01 复现，工位已到 V02")
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    snap("review-stale")
+    btn("在现版复查").click()
+    expect(page.locator(".review-from")).to_contain_text("当前 V02")
+    check()
+    expect(diff).to_contain_text("V01 → V02")
+    expect(diff).to_contain_text("座体原件改变")
+    expect(diff).to_contain_text("23.994791")
+    expect(diff).to_contain_text("输入不变")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("review-narrow")
+    btn("另存评估").click()
+    page.get_by_label("评估名称").fill("新座复核")
+    btn("确认保存").click()
+    expect(saved).to_contain_text("已按 V02 复算核对")
+    page.reload()
+    btn("评估记录").click()
+    page.locator(".review-entry").filter(has_text="新座复核").click()
+    expect(diff).to_contain_text("V01 → V02")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.locator(".review-nav").scroll_into_view_if_needed()
+    snap("review-rebase")
+    delayed = []
+
+    def hold(route):
+        delayed.append((route, route.fetch(timeout=40000)))
+
+    page.route("**/incoming/reviews/" + cards()[-1]["ref"]["id"], hold, times=1)
+    btn("打开起点").click()
+    for _ in range(100):
+        if delayed:
+            break
+        page.wait_for_timeout(100)
+    route, reply = delayed[0]
+    assert reply.ok
+    btn("取消读取").click()
+    route.fulfill(response=reply)
+    page.wait_for_timeout(200)
+    expect(saved).to_contain_text("新座复核")
+    assert len(cards()) == 4 and page.request.get(root).json() == now

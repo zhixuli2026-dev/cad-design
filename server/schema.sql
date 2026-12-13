@@ -56,3 +56,18 @@ CREATE TABLE IF NOT EXISTS cad_brief_tasks (
     UNIQUE (project,operation),
     FOREIGN KEY (project,base) REFERENCES cad_revisions(project,revision)
 );
+-- Immutable, explicitly saved STEP trials. No engineering head or candidate is created.
+CREATE TABLE IF NOT EXISTS cad_incoming_reviews (
+    project text NOT NULL,
+    id uuid NOT NULL,
+    base integer NOT NULL,
+    parent uuid,
+    request_hash text NOT NULL,
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project,id),
+    FOREIGN KEY (project,base) REFERENCES cad_revisions(project,revision),
+    FOREIGN KEY (project,parent) REFERENCES cad_incoming_reviews(project,id)
+);
+CREATE INDEX IF NOT EXISTS cad_incoming_by_date ON cad_incoming_reviews(project,created_at DESC,id DESC);

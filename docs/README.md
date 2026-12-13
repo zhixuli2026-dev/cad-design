@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-13 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.12 接手外来件评估](REVIEWS.md) · [CHG-0036 保存与另存](changes/CHG-0036.md) · [EV-0049 实测](evidence/EV-0049.md) · [四份记录](evidence/data/v012/review-history.json) · [变因复算](evidence/data/v012/changes.csv)
 
 [V0.11 试放外来 STEP](INCOMING.md) · [CHG-0035 变更](changes/CHG-0035.md) · [EV-0048 实测](evidence/EV-0048.md) · [原件](evidence/data/v011/bridge.step) · [五组位姿复算](evidence/data/v011/checks.csv)
 

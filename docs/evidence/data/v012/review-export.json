@@ -1,0 +1,236 @@
+{
+  "format": "cad-design/review-1",
+  "review": {
+    "ref": {
+      "id": "18e25e29-efdd-46db-8df6-44fc2a463f32",
+      "seal": "fb232a575780330c4b62edcf63cd162a36e25e40f64eaff55f65fca59e0c2a78"
+    },
+    "title": "右移 2 mm",
+    "verdict": "公称分离",
+    "source": "量测组",
+    "issue": "H01-A",
+    "parent": {
+      "id": "bcd8d0fa-b1bf-4dbe-9d45-efe456cfc374",
+      "seal": "2aa29ca49253bb3d42e06e8ef201ce234d4722f293a20ee4d9eec29448a1fe00"
+    },
+    "placement": {
+      "base": 1,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 27,
+      "y": 0,
+      "z": 60
+    },
+    "created": "2026-12-13T16:36:19.792998+00:00",
+    "proof": "33af67fa2e97f2aab1959ab0ff7bbc45dd19af4ad42f54cdf6a3de80a3f023dc"
+  },
+  "start": {
+    "ref": {
+      "id": "bcd8d0fa-b1bf-4dbe-9d45-efe456cfc374",
+      "seal": "2aa29ca49253bb3d42e06e8ef201ce234d4722f293a20ee4d9eec29448a1fe00"
+    },
+    "title": "初始位姿",
+    "verdict": "取轴干涉",
+    "source": "量测组",
+    "issue": "H01-A",
+    "parent": null,
+    "placement": {
+      "base": 1,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 25,
+      "y": 0,
+      "z": 60
+    },
+    "created": "2026-12-13T16:36:11.033065+00:00",
+    "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f"
+  },
+  "basis": "3683739278c03ad31a340797e700cb01b282f59154f9cd17c191e8c4ae189397",
+  "base": 1,
+  "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+  "bytes": 33280,
+  "unit": "mm",
+  "solids": 1,
+  "faces": 12,
+  "size": [
+    12,
+    15.5,
+    32
+  ],
+  "volume": 4428.380551,
+  "localBounds": [
+    -6,
+    -6,
+    0,
+    6,
+    9.5,
+    32
+  ],
+  "bounds": [
+    17.5,
+    -6,
+    60,
+    33,
+    6,
+    92
+  ],
+  "matrix": [
+    0,
+    -1,
+    0,
+    27,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    60
+  ],
+  "station": {
+    "adopted": false,
+    "diameter": 32,
+    "original": "A",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        64
+      ]
+    ],
+    "shaftZ": 60.002393420183296,
+    "stop": null,
+    "target": null
+  },
+  "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+  "installed": {
+    "seat": {
+      "gap": 10.517432,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    "base": {
+      "gap": 30,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    "shaft": {
+      "point": [
+        0,
+        0
+      ],
+      "gap": 5,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    }
+  },
+  "samples": [
+    {
+      "point": [
+        0,
+        0
+      ],
+      "gap": 5,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        1
+      ],
+      "gap": 5,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        16
+      ],
+      "gap": 2.847188,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        32
+      ],
+      "gap": 2.848966,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        48
+      ],
+      "gap": 10.402208,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        64
+      ],
+      "gap": 22.277319,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    }
+  ],
+  "segments": [
+    {
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        64
+      ],
+      "gap": 1.5,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false,
+      "witness": {
+        "point": [
+          0,
+          24.997607
+        ],
+        "gap": 1.5,
+        "volume": 0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "meets": true
+    }
+  ],
+  "axisChain": "unverified",
+  "placement": {
+    "x": 27,
+    "y": 0,
+    "z": 60,
+    "rx": 0,
+    "ry": 0,
+    "rz": 90
+  }
+}

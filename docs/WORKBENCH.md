@@ -1,12 +1,14 @@
-# CAD Design V0.11 本地工作台使用手册
+# CAD Design V0.12 本地工作台使用手册
 
-修订 r11 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r12 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0035.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0036.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 打开工程
 
-在换型支承座顶部点「STEP 评估」进入新标签页。[跟做外来件试放](INCOMING.md)。选择 [bridge.step](evidence/data/v011/bridge.step)，套用 H01 位姿并点「检查装卸」。用初始 Ø32 工位复核六点分离、途中干涉，点行回到相应三维位置。试查只在本页有效，可下载复核记录。仅使用获准送到工作台服务的可信文件。
+在换型支承座顶部点「STEP 评估」进入新标签页。[跟做外来件试放](INCOMING.md)。选择 [bridge.step](evidence/data/v011/bridge.step)，套用 H01 位姿并点「检查装卸」。用初始 Ø32 工位复核六点分离、途中干涉，点行回到相应三维位置。未保存的试查只在本页有效，可下载复核记录。仅使用获准送到工作台服务的可信文件。
+
+点「保存评估」填写名称、来源和版次，确认获准留存再保存。重开后点「评估记录」，选择一条查看当时的工位、位姿和结果。点「在现版复查」取回原件和位姿。改动后重新检查，点「另存评估」。[按移动、换件、换座跟做](REVIEWS.md)。保存不会采用新件。
 
 [任务追问与纠正](DIALOGUE.md)。接手任务后，模型下方显示「本地追问」。输入「还差谁的条件」，按提示分项给出偏差、责任方和版本。改上限后可问「为什么不能用」。能构造行程反例时，点开查看新间隙。返回所选方案再继续。点「撤回这次试改」可退回最近一次对话试改前的条件。没保存的对话试改会随页面关闭而丢失。
 

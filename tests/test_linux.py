@@ -73,7 +73,7 @@ def service(settings, image):
             docker("stop", "-t", "5", cid)
 
 
-def try_placement(api, revision, x=25):
+def try_placement(api, revision, x=25, meta=None):
     raw = (Path(__file__).resolve().parents[1] / "docs/evidence/data/v011/bridge.step").read_bytes()
     placement = {
         "base": revision,
@@ -86,11 +86,12 @@ def try_placement(api, revision, x=25):
         "rz": 90,
     }
     return api.post(
-        "/api/projects/support/incoming",
+        "/api/projects/support/incoming" + ("/reviews" if meta else ""),
         content=raw,
         headers={
             "Content-Type": "application/octet-stream",
             "X-Cad-Placement": json.dumps(placement),
+            **({"X-Cad-Review": json.dumps(meta)} if meta else {}),
         },
     )
 
@@ -100,7 +101,7 @@ def try_placement(api, revision, x=25):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v011")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v012")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -141,7 +142,19 @@ def test_linux_cold_reopen(tmp_path):
             seat_path = "/api/projects/support"
             initial = api.get(seat_path).raise_for_status().json()
             assert initial["revision"] == 1 and initial["rows"]["20"]["ok"]
-            placed = try_placement(api, 1).raise_for_status().json()
+            archive = seat_path + "/incoming/reviews"
+            quick = try_placement(api, 1).raise_for_status()
+            placed = quick.json()
+            assert not api.get(archive).raise_for_status().json()["items"]
+            meta_first = {
+                "operation": str(uuid4()),
+                "title": "初始位姿",
+                "source": "量测组",
+                "issue": "H01-A",
+                "proof": quick.headers["X-Cad-Report"],
+            }
+            old_trial = try_placement(api, 1, meta=meta_first).raise_for_status().json()["item"]
+            assert old_trial["verdict"] == "取轴干涉"
             assert len(placed["samples"]) == 6 and all(
                 row["status"] == "separate" for row in placed["samples"]
             )
@@ -607,7 +620,24 @@ def test_linux_cold_reopen(tmp_path):
             )
             current = api.get(seat_path).raise_for_status().json()
             assert try_placement(api, 1).status_code == 409
-            ext = try_placement(api, 10, x=27).raise_for_status().json()
+            assert api.get(archive).raise_for_status().json()["items"] == [old_trial]
+            archived = api.get(archive + "/" + old_trial["ref"]["id"]).raise_for_status().json()
+            assert archived["head"] == 10 and archived["state"]["revision"] == 1
+            assert archived["state"]["stop"] is None and archived["report"] == placed
+            assert try_placement(api, 1, meta=meta_first).raise_for_status().json()["replayed"]
+            checked_ext = try_placement(api, 10, x=27).raise_for_status()
+            ext = checked_ext.json()
+            meta_retry = {
+                **meta_first,
+                "operation": str(uuid4()),
+                "title": "新路线",
+                "parent": old_trial["ref"],
+                "proof": checked_ext.headers["X-Cad-Report"],
+            }
+            updated = (
+                try_placement(api, 10, x=27, meta=meta_retry).raise_for_status().json()["item"]
+            )
+            assert updated["parent"] == old_trial["ref"]
             assert ext["axisChain"] == "unverified"
             assert ext["station"]["adopted"] and ext["station"]["target"] == 1
             assert ext["station"]["points"] == current["route"]["detour"]["points"]
@@ -636,3 +666,11 @@ def test_linux_cold_reopen(tmp_path):
             )
             card = api.get(tasks_url).raise_for_status().json()["tasks"][0]
             assert not card["active"] and card["lastUsed"] == 10 and not card["delta"]
+        with service(settings, image) as api:
+            reopened = api.get(archive + "/" + updated["ref"]["id"]).raise_for_status().json()
+            assert reopened["head"] == 11 and reopened["state"]["revision"] == 10
+            assert reopened["report"] == ext and reopened["state"]["stop"] == current["stop"]
+            assert reopened["comparison"]["item"] == old_trial
+            assert len(reopened["comparison"]["report"]["segments"]) == 1
+            assert len(reopened["report"]["segments"]) == 4
+            assert api.get(seat_path).json()["revision"] == 11

@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -182,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.11.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.12.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -256,8 +257,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     def supports_state():
         return supports.current()
 
-    @app.post("/api/projects/support/incoming")
-    async def inspect_incoming(request: Request):
+    async def incoming_body(request: Request):
         # No filename or local path crosses the API. Bound the body before native parsing.
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "请选择一份 STEP 原件")
@@ -280,7 +280,45 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             buf.extend(chunk)
         if len(buf) != int(length):
             raise HTTPException(422, "STEP 未传输完整")
-        return await run_in_threadpool(supports.inspect_incoming, placement, bytes(buf))
+        return placement, bytes(buf)
+
+    @app.post("/api/projects/support/incoming")
+    async def inspect_incoming(request: Request, response: Response):
+        placement, raw = await incoming_body(request)
+        result = await run_in_threadpool(supports.inspect_incoming, placement, raw)
+        response.headers["X-Cad-Report"] = reviews.proof(result)
+        return result
+
+    @app.get("/api/projects/support/incoming/reviews")
+    def list_reviews(before: UUID | None = None):
+        return reviews.catalog(supports, before)
+
+    @app.post("/api/projects/support/incoming/reviews")
+    async def save_review(request: Request):
+        data = request.headers.get("x-cad-review", "")
+        if not data or len(data) > 2048:
+            raise HTTPException(422, "需提供评估的名称、来源、版次及检查依据")
+        try:
+            meta = reviews.Save.model_validate_json(data)
+        except ValueError as exc:
+            raise HTTPException(
+                422, "请核对名称、来源、版次与评估依据，不要输入路径或密钥"
+            ) from exc
+        placement, raw = await incoming_body(request)
+        return await run_in_threadpool(reviews.save, supports, placement, raw, meta)
+
+    @app.get("/api/projects/support/incoming/reviews/{identity}")
+    def open_review(identity: UUID):
+        return reviews.reopen(supports, identity)
+
+    @app.get("/api/projects/support/incoming/reviews/{identity}/part.step")
+    def review_file(identity: UUID):
+        raw = reviews.download(supports, identity)
+        return Response(
+            raw,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": f'attachment; filename="review-{identity}.step"'},
+        )
 
     @app.get("/api/projects/support/tasks")
     def task_list():

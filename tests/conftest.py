@@ -13,7 +13,12 @@ from server.api import create_app
 
 @pytest.fixture(scope="module", autouse=True)
 def native_dependency(request):
-    if request.module.__name__.split(".")[-1] in {"test_service", "test_engine", "test_incoming"}:
+    if request.module.__name__.split(".")[-1] in {
+        "test_service",
+        "test_engine",
+        "test_incoming",
+        "test_reviews",
+    }:
         find_cli()
 
 

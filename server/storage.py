@@ -94,6 +94,29 @@ class ObjectStore:
             raise ObjectUnavailable("存储或文件类型与清单不符")
         entry = manifest["files"][name]
         key = f"cad-v01/{project}/{manifest['id']}/{name}"
+        return self._pinned(key, entry)
+
+    def save_review(self, project, identity, raw):
+        self.check_versioning()
+        key = f"cad-incoming/v1/{project}/{identity}/part.step"
+        reply = self.client.put_object(Bucket=self.bucket, Key=key, Body=raw)
+        version = reply.get("VersionId")
+        if not version or version == "null":
+            raise ObjectUnavailable("评估原件未取得有效的对象版本")
+        entry = {"version": version, "sha256": digest(raw), "size": len(raw), "bucket": self.bucket}
+        self._pinned(key, entry)
+        return entry
+
+    def read_review(self, project, identity, entry, limit):
+        if (
+            entry["bucket"] != self.bucket
+            or entry["version"] in ("", "null", None)
+            or not 0 < entry["size"] <= limit
+        ):
+            raise ObjectUnavailable("评估原件存储与记录不符")
+        return self._pinned(f"cad-incoming/v1/{project}/{identity}/part.step", entry)
+
+    def _pinned(self, key, entry):
         try:
             response = self.client.get_object(
                 Bucket=self.bucket,

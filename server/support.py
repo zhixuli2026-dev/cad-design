@@ -468,8 +468,13 @@ class Supports(Projects):
         return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 
     def inspect_incoming(self, placement, raw):
+        report, _ = self.incoming_at(placement, raw, historical=False)
+        return report
+
+    def incoming_at(self, placement, raw, *, historical):
         with self.connect() as db:
-            self._head(db, PROJECT, placement.base)
+            if not historical:
+                self._head(db, PROJECT, placement.base)
             manifest = self._revision(db, PROJECT, placement.base)
         state = self._load_revision(PROJECT, manifest)
         active = state["route"]
@@ -484,9 +489,15 @@ class Supports(Projects):
         }
         seat = self.store.get(PROJECT, manifest["parts"]["32"], "design.step")
         report = incoming.inspect_part(placement, raw, seat, station)
-        with self.connect() as db:
-            self._head(db, PROJECT, placement.base)
-        return report
+        if not historical:
+            with self.connect() as db:
+                self._head(db, PROJECT, placement.base)
+        return report, {
+            "revision": placement.base,
+            "boundary": state["boundary"],
+            "instances": {"32": state["instances"]["32"]},
+            "stop": state["stop"],
+        }
 
     def compare_boundary(self, req):
         with self.connect() as db:

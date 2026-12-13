@@ -1,8 +1,8 @@
-# V0.11 开发、隔离运行与恢复
+# V0.12 开发、隔离运行与恢复
 
-修订 r11 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r12 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0048.md) · [受控范围](changes/CHG-0035.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0049.md) · [受控范围](changes/CHG-0036.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -51,7 +51,7 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 3. [重建器](../server/engine.py)只打开应用自身生成并核对的原件。每次用独立临时目录和新的 CLI 进程读取父版、修改驱动、另存原件，再重新读取并导出 STEP 与特征历史。CAD 子进程不传数据库、模型或对象存储凭据。
 4. [独立量测](../server/inspection.py)从 STEP 重新读取实体和面。要求单实体有效、外包尺寸及安装面保持、厚度符合目标、孔位孔径及贯通符合、体积符合解析参考值。另查原件含实际驱动和贯穿切除。任一检查失败即不交付候选。显示网格不参与以上判定。
 5. [版本化对象](../server/storage.py)先入专属桶。清单逐项保留对象版本号、字节数及 SHA-256，读回后才可写候选。版本缺失或摘要错误会阻止读取或采用。禁止以同名最新对象代替旧版。
-6. [工程服务](../server/projects.py)用 [PostgreSQL 表](../server/schema.sql)保存唯一现行修订、编辑代次、候选和操作回执。重计算与 S3 读写均置于提交锁之外。采用时锁定工程行，重查基线、代次、候选与清单，在一个事务内追加修订、更新现行指针和保存回执。同操作同载荷只推进一次。不同载荷复用编号会冲突。
+6. [工程服务](../server/projects.py)用 [PostgreSQL 表](../server/schema.sql)保存唯一现行修订、编辑代次、候选和操作回执。工程采用流程中，重计算与 S3 读写置于提交锁之外。独立评估的锁范围见下文。采用时锁定工程行，重查基线、代次、候选与清单，在一个事务内追加修订、更新现行指针和保存回执。同操作同载荷只推进一次。不同载荷复用编号会冲突。
 7. 取消和手改会提高当前编辑器的代次。前端丢弃迟到响应，服务端拒绝过期采用。已写入但作废的候选对象暂时保留。过期限制不能代替垃圾回收。此版没有自动回收器、租户授权、灾难恢复或生产级审计。
 
 ### 本地 HTTP 接口
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v011 .
+docker build -t cad-design-workbench:v012 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮还核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮增加跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v011
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v012
 ```
 
 ## 5　回归与离线交接
@@ -264,6 +264,30 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
 
+### V0.12　保留外来 STEP 的独立评估
+
+[试用入口](REVIEWS.md) · [HTTP 层](../server/api.py) · [评估服务](../server/reviews.py) · [对象读取](../server/storage.py) · [回归](../tests/test_reviews.py)
+
+当前只开放 support 项目。项目、桶、对象键和工位模型由服务选择。客户端不能提供存储地址。评估与历史工程共用当前工作台信任范围。单用户开发环境中，能连到服务的人可以读取本项目评估及原件。请求意图头不提供身份认证，未加外部访问控制前不得公开服务。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| POST `/api/projects/support/incoming` | 保留原试查正文及响应格式，增加响应头 X-Cad-Report。该值为除 mesh 外全部报告按服务端排序紧凑 JSON 的 SHA-256，含原件、工位、位姿、来源座体与结果。 |
+| POST `/api/projects/support/incoming/reviews` | 明确保存。重复发送与试查相同的原件和 X-Cad-Placement，另以 X-Cad-Review 传元数据。服务端重算并比对报告摘要，成功返回 item、replayed。 |
+| GET `/api/projects/support/incoming/reviews` | 每次最多 30 条，按保存时间和标识降序。next 非空时用 before 指定游标。head 提示当前工位，每条列出记录时的结论。打开前不读取原件，不能据此判断现版。 |
+| GET `/api/projects/support/incoming/reviews/{id}` | 校验记录、原件版本和旧座体，按旧工位复算并核对精确摘要。返回 item、旧版三维所需 state、report、当前 head、直接起点的 comparison。起点对照读当时存下的测量值，独立打开起点才重新计算。 |
+| GET `/api/projects/support/incoming/reviews/{id}/part.step` | 下载原始字节，按记录号命名。仅取指定 VersionId，核对版本、字节数和摘要。 |
+
+X-Cad-Review 限 2048 字符，使用 ASCII JSON，中文转为 JSON Unicode 转义。operation 为此次保存 UUID，proof 使用 X-Cad-Report 原值，title、source、issue 分别是名称、来源和版次，限 48、64、32 字符。parent 可省略或为直接起点的 ref，含 id 与 seal。参考[浏览器请求](../web/src/ReviewPanel.tsx)和[测试发送器](../tests/test_reviews.py)。服务拒绝空白、路径分隔符及无关字段，不负责验证部门签章。任意文本输入都不应包含凭据。
+
+1. 快查不增加持久业务记录。保存先用请求摘要判断重试，再核对直接起点引用和原件，执行与快查相同的限量工作进程。工位前后都要匹配。新旧评估间没有自动更新关系。
+2. 保存使用单进程串行入口。原生运算在工位锁外完成。最后一个数据库事务锁定项目行，再查基版和请求编号，向 `cad-incoming/v1/support/{id}/part.step` 写原件并回读指定版本，在 [cad_incoming_reviews](../server/schema.sql) 追加一行。S3 读写在此短事务内，慢存储可能让同时提交的操作触发锁超时。这个开发方案未验证多实例吞吐。
+3. (project, id) 唯一，id 即 operation。base、parent 有同项目外键。snapshot 为服务端序列化的原始字节，包含请求、对象版本信息和无网格结果。seal 是这段字节的 SHA-256，不含数据库保存时间。保留字节可避免 JSON 数字转换影响精确校验。相同请求重放需要原件可读，已移动的工位不会使历史保存回执失效。复用编号改变输入或引用返回 409。新编号代表另一份独立记录。
+4. 输入问题 422，版本、指纹或关联冲突 409，原件缺失或无法校验 503。保留 V0.11 的限量与意图头约束。读取可以取消，换页或关闭时可能仍有计算收尾。确认保存后的写入不可通过关闭页面撤销。若回执丢失，优先用同一编号和相同正文重放，表单已丢失则先查列表。
+5. 新工位复查会取回原件并校验，读取当前工位状态。输入位姿可继续编辑。换文件后坐标重置，共用旧位姿须显式操作。记录输出 `cad-design/review-1` 在无网格结果之外附 review、当前 placement、可选 start 元数据。快查导出仍为 `cad-design/incoming-1`。两者都不包含桶名、原件或工程提交凭据。导出的 JSON 经浏览器数值转换，不应直接对其字节求服务端报告摘要。
+
+运行 `python -m scripts.check_reviews` 复算[四份独立记录](evidence/data/v012/review-history.json)和[浏览器下载](evidence/data/v012/review-export.json)。原件取自 V0.11 留样。可传任意存放同名两份 JSON 的目录，另加 `--output` 写入全新 CSV。测试通过 CAD_SCREENSHOTS 生成实际输出，不能把运行中的项目资料作为公开留样。
+
 ### V0.11　受信单件 STEP 只读评估
 
 在已保存工位打开 [STEP 评估](INCOMING.md)。使用回环地址或 HTTPS，浏览器用 Web Crypto 计算原件摘要。未启用受信客户端身份、跨项目隔离或公网文件处理。仅在已授权单用户环境使用。
@@ -314,6 +338,8 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 交接格式 `cad-design/0.9-support` 每个时点记录 task 或 null。采用时 brief 中的关联和清单必须一致。复核工具兼容 0.2 至 0.8。附加的 [check_task](../scripts/check_task.py) 只复算这项已知输入的可信演练，使用 Python 标准库。它核验任务摘要、条件和选择，再由三项极限重算候选。用 `--output` 写全新 CSV。参见[实测](evidence/EV-0046.md)。
 
 ## 6　回退与数据恢复边界
+
+V0.12 增加 cad_incoming_reviews 及时间索引，服务启动时按需创建。恢复时应一起保留该表、所有被引用的历史工位与座体、评估原件的指定对象版本。S3 与 PG 没有跨服务原子事务，写对象成功但提交异常时可能留下孤立版本。本版不自动删除或收集这些对象。核查备份、关联与未决写入后再按项目制度处理。程序回退用 e4da818 配套前后端，旧版不能访问新记录。勿删除表、桶或历史文件。
 
 V0.11 没有新表、桶或持久记录。退出试查页即可放弃临时复核，下载件由工程师按项目要求保管。服务回退使用 90532ae 的配套前后端，保留工程目录和对象版本。
 

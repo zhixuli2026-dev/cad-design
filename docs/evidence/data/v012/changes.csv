@@ -1,0 +1,5 @@
+step,parent,base,source_file,x_mm,new_file,new_pose,new_base,shaft_z_mm,min_sample_gap_mm,sweep,gap_mm,overlap_mm3,witness_z_mm,static_overlap_mm3
+initial,,1,bridge.step,25,False,False,False,60.002393,1.006366,interference,0.0,8.0,23.997607,7.833236
+move,initial,1,bridge.step,27,False,True,False,60.002393,2.847188,separate,1.5,0.0,24.997607,0.0
+replace,move,1,sleeve.step,27,True,False,False,60.002393,5.0,separate,5.0,0.0,0,0.0
+rebase,initial,2,bridge.step,25,False,False,True,60.005209,1.005208,interference,0.0,8.0,23.994791,7.833236
