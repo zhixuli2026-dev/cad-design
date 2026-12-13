@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.23 独立设计练习](PRACTICE.md) · [CHG-0047 验收](changes/CHG-0047.md) · [ADR-0019 来源与重开](decisions/ADR-0019.md) · [EV-0060 工位实测](evidence/EV-0060.md) · [装入冲突](evidence/data/v023/practice-conflict.png) · [手调包](evidence/data/v023/practice-web.zip) · [290 行复算](evidence/data/v023/choices.csv)
+
 [V0.22 基座连接](JOINT.md) · [CHG-0046 验收范围](changes/CHG-0046.md) · [EV-0059 实测](evidence/EV-0059.md) · [工具受阻](evidence/data/v022/joint-block.png) · [安装件、基座与紧固件](evidence/data/v022/joint-web.zip) · [348 行复算](evidence/data/v022/feed.csv)
 
 [V0.21 安装尺寸链与改型](CHAIN.md) · [CHG-0045 验收范围](changes/CHG-0045.md) · [EV-0058 实测](evidence/EV-0058.md) · [原件极限](evidence/data/v021/chain-fail.png) · [两件式交接](evidence/data/v021/chain-v021.zip) · [112 行复算](evidence/data/v021/corners.csv)
@@ -58,6 +60,7 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 合成练习来源与同源重开 | [ADR-0019](decisions/ADR-0019.md) · [CHG-0047](changes/CHG-0047.md) · [EV-0060](evidence/EV-0060.md) |
 | 安装件草案归属与历史包复核 | [ADR-0018](decisions/ADR-0018.md) · [CHG-0044](changes/CHG-0044.md) · [EV-0057](evidence/EV-0057.md) |
 | 新增约束和技术取舍 | [平台评审稿](../reports/CAD-Design-Platform-v0.25.pdf) · [CHG-0024](changes/CHG-0024.md) · [ADR-0017](decisions/ADR-0017.md) |
 | 工作台接管、工具权限和工程发布 | [SPEC-0020](specs/SPEC-0020.md) · [CON-0012](contracts/CON-0012.md) · [TEST-0021](validation/TEST-0021.md) |

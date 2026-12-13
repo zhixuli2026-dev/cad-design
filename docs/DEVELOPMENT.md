@@ -1,8 +1,8 @@
-# V0.22 开发、隔离运行与恢复
+# V0.23 开发、隔离运行与恢复
 
-修订 r22 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r23 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0059.md) · [受控范围](changes/CHG-0046.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0060.md) · [受控范围](changes/CHG-0047.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,12 +97,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v022 .
+docker build -t cad-design-workbench:v023 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置、沿总装 X 改型、带肩连接和三类原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置、沿总装 X 改型、带肩连接和三类原包跨版本重开。另用 M12 练习在换容器前后按相同回执复核 21 mm 孔距，检查独立任务不随项目版本漂移。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v022
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v023
 ```
 
 ## 5　回归与离线交接
@@ -265,6 +265,47 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.23　隔离的功能委托练习
+
+[操作](PRACTICE.md) · [数据边界](decisions/ADR-0019.md) · [核查服务](../server/practice.py) · [交互](../web/src/Practice.tsx) · [场景](../web/src/PracticeView.tsx) · [本机重开](../web/src/practiceData.ts) · [记录](evidence/EV-0060.md)
+
+启动程序照常连接开发环境的隔离 PostgreSQL 和 S3 兼容服务。练习路由不接收连接对象，不向项目、评估、任务和桶读写练习材料。前端在单独标签页按需载入。直接访问 `/?practice=1` 不发工作区 API 请求。可加 `&cpu`。没有给现有项目添加新字段。
+
+#### 请求与状态
+
+1. `GET /api/practice` 返回 source、原案、测点、原尺寸链、委托示例、原案网格及三档改孔、一个短工具的预览网格。它们仅用于交互。只读锚点为[原件目录](../server/lessons/)，来源包括 [V0.2 座体](evidence/data/v02/support-v02.zip)、[检测头](evidence/data/v011/bridge.step)、[邻件 H](evidence/data/v015/tab.step)、[旧核查](evidence/data/v022/joint-cases.json)的 blocked 条目和[孔距 22 的两件实体](evidence/data/v022/joint-v022.zip)。程序没有调用用户工程取得样本。
+2. `POST /api/practice/plan` 要求 source 和 instruction，拒绝额外输入。服务仅识别有限完整短语，返回 mode、rows、suggested 与 preview。候选摘要绑定来源、授权、各行依据和推荐。只读允许回看原件，suggested 为空。换工具委托限原孔距，减料委托允许 19 至 22 四档。原工具仍可复核失败。两类 POST 均要求 `X-Cad-Intent: local-workbench`。
+3. `POST /api/practice/check` 携原委托、来源、候选摘要、严格整数 pitch 和 driver、布尔 confirmed。重开时另带 expected。服务按自身数据重算选项、复查原尺寸链、生成未改孔的安装件与基座并用隔离进程读回公称和三个极限，再生成带孔两件及 F2，重新核查。原生生成按现有相同输入缓存，回执和两次实体复查每次重做。练习请求限同一进程一项，共用既有 STEP 复核通道。无排队或进度估算。等待中可返回，后台子进程仍受独立超时约束。计算占用、错来源、旧摘要和重开结果不一致返回 409，验证失败或委托越界返回 422，缺工作台声明返回 403。
+4. 响应包含 choice、实际尺寸链及连接 proof、state、failed、unproven、pending、receipt 和网格。只有 pass 含 archive 和 sha256，前者是 ZIP 的 Base64。格式 `cad-design/practice-M12-1`。选原案时下载入口隐藏。改动委托或方案立即丢弃旧结果。页面的下载动作仅写可选本地索引 `cad-design.practice.m12.v1` 和浏览器下载，文件不会回传。服务端不接受 ZIP、原生模型、命令或新路径。不能把练习 API 当作通用文件导入。
+5. 重开要求原包不大于 2 MiB，本机 Web Crypto 和本地存储可用。对整包 SHA-256 作同源匹配后，只提交对应的规范委托、候选参数、来源和原回执。必须重新确认重建。外来包摘要未匹配时不向服务发请求。无论本地记录内容如何，服务都不依据记录接收自定义计算或写工程。详见 [ADR-0019](decisions/ADR-0019.md)。
+
+```python
+# api 为指向本机工作台的 httpx.Client，预设上述工作台声明及 90 秒测试超时。
+lesson = api.get("/api/practice").raise_for_status().json()
+ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
+plan = api.post("/api/practice/plan", json=ask).raise_for_status().json()
+assert plan["suggested"]["pitch"] == 21
+# 仅在工程师已确认该项演练的前提下
+args = {**ask, "preview": plan["preview"], "pitch": 21, "driver": 13, "confirmed": True}
+answer = api.post("/api/practice/check", json=args).raise_for_status().json()
+assert answer["state"] == "pass" and answer["saved"] == 560.05
+```
+
+#### 复验与素材维护
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_practice
+.\.venv\Scripts\python.exe -m pytest tests/test_practice.py tests/test_practice_evidence.py -q
+$env:CAD_BROWSER_TEST='1'
+.\.venv\Scripts\python.exe -m pytest tests/test_support_browser.py::test_practice_journey -q
+# 以下测量使用已启动的 7310，在 .runtime 下指定一个新文件
+.\.venv\Scripts\python.exe -m scripts.profile_practice --output .runtime/practice-local.json
+```
+
+[离线复核](../scripts/check_practice.py)仅用标准库且只读固定的两包。套件会在临时环境中实际重建并用已固定摘要的原生件改型。浏览器测试包含一个在真实计算通过后才释放的迟到响应。计时脚本在新浏览器上下文各走一次默认委托和 CPU 路径，读开发工作台和练习，未保存工程。输出包含合成任务回执、浏览器与渲染器信息。
+
+[素材生成](../scripts/make_practice.py)只用于维护样本的干净副本，日常开发无需运行。它会写入 server/lessons，并用上一版原包的实际核查结果验证历史几何。需要重新制样时在隔离副本配置 SolidCraft，运行 `python -m scripts.make_practice` 后逐一审查原件、姿态、测点、网格和新摘要。更改原件、网格算法、运动、授权或核查公式须评估版本影响，保留原样及其历史结论，更新服务、离线脚本、新证据和引用。禁止静默接受摘要不一致的文件。
 
 ### V0.22　安装件与基座连接
 

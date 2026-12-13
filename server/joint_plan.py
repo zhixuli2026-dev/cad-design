@@ -56,7 +56,9 @@ def permission(instruction):
     return chain_plan.mm(hit[1], 36, 16)
 
 
-def solve(b, x):
+def solve(b, x, *, driver=16):
+    if driver not in (13, 16):
+        raise ValueError("仅支持本例的两种工具包络")
     for key in [b.hardware, b.process, b.access, b.authority]:
         if not key or len(key) > 64:
             raise ValueError("请补全紧固件、孔加工、下方通道与设计许可的依据")
@@ -115,13 +117,13 @@ def solve(b, x):
         need = {"head": D("0.10"), "band": 0, "ring": D("0.50")}.get(key, 1)
         if value < need:
             blocked.append(key)
-    # 13 under head + 1 lead-in + 2 head + 16 driver. Support the tool clear of the floor.
+    # 13 under head + 1 lead-in + 2 head + driver. Support the tool clear of the floor.
     misses = []
     if residual < D("0.02"):
         misses.append("fit")
     if upper > float(turn):
         misses.append("turn")
-    if depth < D("32.50"):
+    if depth < D("16.50") + driver:
         misses.append("depth")
     outside = D(str(plan["inputs"]["outside"])) - D(str(plan["inputs"]["reserve"]))
     if axis + e + radial + D("2.20") > outside:
@@ -139,10 +141,12 @@ def solve(b, x):
         "fit": float(residual),
         "offset": float(fit),
         "play": upper,
-        "room": float(depth - 32),
+        "room": float(depth - 16 - driver),
         "blocked": blocked,
         "misses": misses,
     }
+    if driver != 16:
+        output["driver"] = driver
     return {
         **output,
         "digest": digest(encoded({"basis": b.model_dump(mode="json"), "result": output})),

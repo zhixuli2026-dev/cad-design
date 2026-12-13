@@ -130,7 +130,8 @@ def evaluate_joint(job):
         path = channel("carrier", cover, origin, ray["direction"], at, length)
         rays.append({"code": ray["code"], "origin": origin, "end": at, **path})
     bolt = f2()
-    driver = cyl(0, 0, -18, 2.5, 16)
+    length = joint.get("driver", 16)
+    driver = cyl(0, 0, -2 - length, 2.5, length)
     floor = box([20, -18, 19 - depth], [44, 18, 20 - depth])
     placements = []
     for index, y in enumerate(places):
@@ -139,11 +140,11 @@ def evaluate_joint(job):
             require(relation(placed, target)["status"] == "contact", "紧固件公称接合不成立")
         head_area = patch(placed, base, 3, 20)
         near(head_area, pi * (2.2**2 - 1.4**2))
-        # The driver travels from -12 to +18. Head and driver union stays within Z -12..20.
+        # From 4 - length through the seated head at Z 20, including the full feed.
         # The shoulder and ideal thread pass through the bore, checked by radial bounds.
-        occupied = cyl(c, y, -12, 2.5 + e + joint["radial"], 32)
+        occupied = cyl(c, y, 4 - length, 2.5 + e + joint["radial"], 16 + length)
         wall = relation(occupied, floor, exact=True)
-        near(wall["exactGap"], max(0, depth - 32))
+        near(wall["exactGap"], max(0, depth - 16 - length))
         for name, s in {**fixed, "head": head}.items():
             if name == "base":
                 continue

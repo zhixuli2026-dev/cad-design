@@ -13,6 +13,7 @@
 reports/SolidCraft-v0.62.0-report.html -text -diff
 # STEP release digests cover the exact file bytes.
 server/heads/*.step -text
+server/lessons/*.step -text whitespace=cr-at-eol
 docs/evidence/data/v011/*.step -text
 docs/evidence/data/v013/*.step -text
 docs/evidence/data/v015/*.step -text

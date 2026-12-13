@@ -1170,6 +1170,16 @@ def test_review_journey(workbench):
     def cards():
         return page.request.get(history).json()["items"]
 
+    def confirm_save():
+        # The POST itself re-reads STEP. Bound that request independently from
+        # the normal five-second assertion for rendering the saved review.
+        with page.expect_response(
+            lambda r: r.url == history and r.request.method == "POST", timeout=45000
+        ) as response:
+            btn("确认保存").click()
+        assert response.value.ok
+        assert response.value.finished() is None
+
     def upload(name):
         picker.set_input_files(
             {
@@ -1195,7 +1205,7 @@ def test_review_journey(workbench):
     page.get_by_label("原件来源").fill("量测组")
     page.get_by_label("原件版次").fill("H01-A")
     snap("review-form")
-    btn("确认保存").click()
+    confirm_save()
     expect(saved).to_contain_text("初始位姿")
     assert len(cards()) == 1 and page.request.get(root).json() == initial
     page.reload()
@@ -1216,7 +1226,7 @@ def test_review_journey(workbench):
     snap("review-move")
     btn("另存评估").click()
     page.get_by_label("评估名称").fill("右移 2 mm")
-    btn("确认保存").click()
+    confirm_save()
     expect(saved).to_contain_text("右移 2 mm")
     with page.expect_download() as record:
         btn("导出复核记录").click()
@@ -1243,7 +1253,7 @@ def test_review_journey(workbench):
     page.get_by_label("原件来源").fill("量测组")
     page.get_by_label("评估名称").fill("同位换件")
     page.get_by_label("原件版次").fill("H01-B")
-    btn("确认保存").click()
+    confirm_save()
     expect(saved).to_contain_text("同位换件")
     snap("review-change")
     assert len(cards()) == 3 and page.request.get(root).json() == initial
@@ -1288,7 +1298,7 @@ def test_review_journey(workbench):
     snap("review-narrow")
     btn("另存评估").click()
     page.get_by_label("评估名称").fill("新座复核")
-    btn("确认保存").click()
+    confirm_save()
     expect(saved).to_contain_text("已按 V02 复算核对")
     page.reload()
     btn("评估记录").click()
@@ -2750,3 +2760,163 @@ def test_joint_journey(workbench, saved_pair):
     snap("joint-edited")
     expect(btn("导出连接包")).to_be_enabled()
     assert [page.request.get(k).json() for k in keys] == initial
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_practice_journey(workbench, monkeypatch):
+    from threading import Event
+
+    from server import practice
+
+    ready, release = Event(), Event()
+    check = practice.check
+
+    def hold(req):
+        result = check(req)
+        if req.pitch == 21:
+            assert result["state"] == "pass"
+            ready.set()
+            assert release.wait(35)
+        return result
+
+    monkeypatch.setattr(practice, "check", hold)
+    page, base, shots, _, _, _ = workbench
+    errors = []
+
+    def projects():
+        return [
+            page.request.get(base + "/api/projects/" + name).json()
+            for name in ("bracket", "support", "support/tasks", "support/incoming/reviews")
+        ]
+
+    def click(name):
+        child.get_by_role("button", name=name, exact=True).click(timeout=60000)
+
+    def shot(name):
+        child.wait_for_timeout(350)
+        child.screenshot(path=shots / ("practice-" + name + ".png"), full_page=True)
+
+    def elapsed(ts):
+        return round(time.monotonic() - ts, 3)
+
+    start = time.monotonic()
+    page.goto(base)
+    field = page.get_by_label("设计指令", exact=True)
+    field.wait_for()
+    metrics = {"dashboard": elapsed(start)}
+    before = projects()
+    assert before[2]["tasks"] == [] and before[3]["items"] == []
+    page.screenshot(path=shots / "practice-home.png")
+    field.fill("保留这句尚未提交的指令")
+    start = time.monotonic()
+    with page.context.expect_page() as popup:
+        page.get_by_role("link", name="设计练习").click()
+    child = popup.value
+    child.set_default_timeout(65000)
+    child.on("pageerror", lambda e: errors.append(str(e)))
+    child.set_viewport_size({"width": 1440, "height": 900})
+    child.locator(".pr-dock canvas").wait_for()
+    expect(child.locator(".pr-key")).to_contain_text("WebGL")
+    metrics["open"] = elapsed(start)
+    shot("start")
+    start = time.monotonic()
+    click("分析委托")
+    expect(child.locator(".pr-cause")).to_contain_text("差 2 mm")
+    child.get_by_label("当前位置侵入 2 mm", exact=True).wait_for()
+    metrics["analysis"] = elapsed(start)
+    child.get_by_label("基座透视轮廓").wait_for()
+    shot("conflict")
+    click("到位")
+    expect(child.locator(".pr-feed")).to_contain_text("净距 12 mm")
+    expect(child.locator(".pr-limit")).to_contain_text("不能放行")
+    click("起点")
+    click("改型预览")
+    expect(child.locator(".pr-feed")).to_contain_text("净距 1 mm")
+    shot("preview")
+    click("孔组")
+    shot("pitch")
+    click("P02")
+    shot("ray")
+    click("装入过程")
+    click("孔距 20 mm")
+    start = time.monotonic()
+    click("确认重建并核查 · 孔距 20，工具 13 mm")
+    btn = child.get_by_role("button", name="下载原生件和 STEP")
+    btn.wait_for()
+    metrics["rebuild"] = elapsed(start)
+    click("原案")
+    expect(btn).to_have_count(0)
+    click("实算模型")
+    child.get_by_text("查看实体与测量证据").click()
+    shot("result")
+    start = time.monotonic()
+    pack = shots / "practice-web.zip"
+    with child.expect_download() as download:
+        btn.click()
+    download.value.save_as(pack)
+    metrics["download"] = elapsed(start)
+    click("孔距 19 mm")
+    expect(btn).to_have_count(0)
+    expect(child.get_by_text("上界超过", exact=False)).to_be_visible()
+    click("恢复建议")
+    click("确认重建并核查 · 孔距 21，工具 13 mm")
+    assert ready.wait(80)
+    try:
+        click("停止等待")
+    finally:
+        release.set()
+    expect(child.get_by_role("status")).to_contain_text("停止等待")
+    expect(btn).to_have_count(0)
+    click("改委托")
+    child.get_by_label("设计委托", exact=True).fill("只换短工具，净深改为36")
+    click("分析委托")
+    expect(child.get_by_role("alert")).to_contain_text("无法确认授权")
+    click("只检查")
+    click("分析委托")
+    expect(child.get_by_text("本次只查原案", exact=False)).to_be_visible()
+    expect(child.locator(".pr-panel .primary")).to_have_count(0)
+    expect(btn).to_have_count(0)
+    child.evaluate("history.replaceState(null,'','/?practice=1&cpu&entry=1')")
+    child.reload()
+    child.set_viewport_size({"width": 1280, "height": 768})
+    expect(child.locator(".pr-key")).to_contain_text("CPU")
+    sent = []
+    child.on(
+        "request",
+        lambda r: sent.append((r.url, r.post_data_buffer or b"")) if r.method == "POST" else None,
+    )
+    form = child.get_by_label("选择原练习包")
+    form.set_input_files(
+        {"name": "bad.zip", "mimeType": "application/zip", "buffer": pack.read_bytes() + b"!"}
+    )
+    expect(child.get_by_role("alert")).to_contain_text("找不到这份原包")
+    assert not sent
+    start = time.monotonic()
+    form.set_input_files(pack)
+    confirm = "确认复算原包 · 孔距 20，工具 13 mm"
+    child.get_by_role("button", name=confirm).wait_for()
+    metrics["match"] = elapsed(start)
+    expect(btn).to_have_count(0)
+    start = time.monotonic()
+    click(confirm)
+    btn.wait_for()
+    metrics["replay"] = elapsed(start)
+    expect(child.locator(".pr-proof")).to_contain_text("原包复算一致")
+    assert [a.removeprefix(base) for a, b in sent] == ["/api/practice/plan", "/api/practice/check"]
+    assert all(len(b) < 1024 for a, b in sent)
+    shot("reopen")
+    click("总装")
+    shot("whole")
+    child.set_viewport_size({"width": 390, "height": 844})
+    assert child.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    shot("narrow")
+    with child.expect_event("close"):
+        click("返回工程")
+    expect(field).to_have_value("保留这句尚未提交的指令")
+    assert projects() == before
+    assert not errors
+    (shots / "practice-times.json").write_text(
+        json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+    )

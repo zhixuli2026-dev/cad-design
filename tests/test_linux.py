@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.22.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.23.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v022")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v023")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -972,6 +972,22 @@ def test_linux_cold_reopen(tmp_path):
             assert [r["code"] for r in joined["proof"]["rays"]] == ["P01", "P02"]
             joint_export = {"request": drill, "receipt": joined["receipt"]}
             bundle = api.post(joint + "/export", json=joint_export).raise_for_status().content
+            # Practice has its own immutable inputs, unrelated to this V10 project.
+            lesson = api.get("/api/practice").raise_for_status().json()
+            ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
+            plan = api.post("/api/practice/plan", json=ask).raise_for_status().json()
+            assert plan["suggested"]["pitch"] == 21
+            trial = {
+                **ask,
+                "preview": plan["preview"],
+                "confirmed": True,
+                "pitch": 21,
+                "driver": 13,
+            }
+            assert api.post("/api/practice/check", json={**trial, "depth": 36}).status_code == 422
+            exercise = api.post("/api/practice/check", json=trial).raise_for_status().json()
+            assert exercise["state"] == "pass" and exercise["archive"]
+            assert exercise["saved"] == 560.05 and exercise["layout"]["room"] == 1
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1033,6 +1049,13 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(chain + "/reopen", content=bundle).status_code == 409
             history = api.post(joint + "/reopen", content=bundle).raise_for_status().json()
             assert history == {**joined, "head": 11}
+            replay = (
+                api.post("/api/practice/check", json={**trial, "expected": exercise["receipt"]})
+                .raise_for_status()
+                .json()
+            )
+            assert replay["state"] == "pass" and replay["proof"] == exercise["proof"]
+            assert replay["chain"] == exercise["chain"] and replay["receipt"] == exercise["receipt"]
             assert api.post(chain + "/reopen", content=packed).status_code == 409
             assert api.get(seat_path).json()["revision"] == 11
             assert api.post(solve_url, json=combined).status_code == 409
