@@ -1,0 +1,11 @@
+﻿query_id,scope,q,http_status,result_count,credits_field,elapsed_seconds
+Q01,scholar,Knowledge based engineering design automation MOKA methodology knowledge capture engineering design reuse CAD,200,10,3,1.12
+Q02,document,机械产品 系统化设计方法 功能分解 原理解 方案评价 结构设计 Pahl Beitz,200,10,3,0.73
+Q03,webpage,mechanical design engineering design process VDI 2221 VDI 2206 system architecture verification validation requirements VDI,200,10,3,1.41
+Q04,scholar,fixture design sheet metal N-2-1 locating principle deformable workpiece fixture layout optimization rigid 3-2-1,200,10,3,1.36
+Q05,document,fixture design sheet metal N-2-1 locating principle deformable workpiece fixture layout optimization rigid 3-2-1,200,10,3,0.99
+Q06,webpage,fixture design sheet metal N-2-1 locating principle deformable workpiece fixture layout optimization rigid 3-2-1,200,10,3,1.17
+Q07,scholar,NIST Core Product Model Open Assembly Model design rationale form function behavior product engineering knowledge representation,200,10,3,1.19
+Q08,scholar,engineering change propagation product architecture design structure matrix predicting change in mechanical design Clarkson Simons Eckert,200,10,3,1.12
+Q09,scholar,机械产品设计 知识图谱 知识重用 设计意图 功能 结构 设计知识建模 机械工程学报,200,10,3,0.91
+Q10,document,Ashby mechanical design material selection function constraints objectives free variables screening ranking shape process,200,10,3,1.06

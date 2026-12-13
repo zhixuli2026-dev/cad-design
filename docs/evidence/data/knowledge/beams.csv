@@ -1,0 +1,5 @@
+﻿case,E_N_per_mm2,density_g_per_cm3,length_mm,width_mm,height_mm,tip_force_N,limit_mm,inertia_mm4,tip_displacement_mm,mass_g,within_deflection_limit
+A6,70000,2.70,120,20,6,10,0.100,360.000000,0.228571,38.88,no
+B6,210000,7.80,120,20,6,10,0.100,360.000000,0.076190,112.32,yes
+A8,70000,2.70,120,20,8,10,0.100,853.333333,0.096429,51.84,yes
+B8,210000,7.80,120,20,8,10,0.100,853.333333,0.032143,149.76,yes

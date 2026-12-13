@@ -1,0 +1,6 @@
+﻿case,h_mm,support_error_bound_mm,budget_mm,matrix_rank,abs_det_normalized,max_abs_target_z_mm,within_single_budget
+H0E10,0,0.010,0.030,5,0.000,NA,NA
+H10E10,10,0.010,0.030,6,0.064,0.060,no
+H20E10,20,0.010,0.030,6,0.128,0.030,yes
+H50E10,50,0.010,0.030,6,0.320,0.012,yes
+H50E30,50,0.030,0.030,6,0.320,0.036,no
