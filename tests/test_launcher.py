@@ -39,3 +39,44 @@ def test_open_existing_server_without_starting_another(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["dev.py", "--open"])
     dev.main()
     launch.assert_called_once_with("http://127.0.0.1:7310/")
+
+
+def test_pg_port_waits_for_a_single_local_mapping(monkeypatch):
+    read = Mock(side_effect=["null", "[]", '[{"HostIp":"127.0.0.1","HostPort":"52391"}]'])
+    monkeypatch.setattr(dev, "docker", read)
+    pause = Mock()
+    monkeypatch.setattr(dev.time, "sleep", pause)
+    assert dev.database_port("private") == 52391
+    assert pause.call_count == 2
+    assert all(call.args[:2] == ("inspect", "private") for call in read.call_args_list)
+
+
+def test_missing_port_stops(monkeypatch):
+    read = Mock(return_value="null")
+    monkeypatch.setattr(dev, "docker", read)
+    monkeypatch.setattr(dev.time, "sleep", Mock())
+    with pytest.raises(RuntimeError, match="not been published"):
+        dev.database_port("private")
+    assert read.call_count == 12
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "invalid",
+        "{}",
+        "[null]",
+        '[{"HostIp":"0.0.0.0","HostPort":"54000"}]',
+        '[{"HostIp":"127.0.0.1","HostPort":"54000"},{"HostIp":"127.0.0.1","HostPort":"54001"}]',
+        '[{"HostIp":"127.0.0.1","HostPort":"65536"}]',
+        '[{"HostIp":"127.0.0.1","HostPort":"0"}]',
+        '[{"HostIp":"127.0.0.1","HostPort":"80a"}]',
+        '[{"HostIp":"127.0.0.1","HostPort":5432}]',
+    ],
+)
+def test_refuse_unsafe_port_without_retry(monkeypatch, reply):
+    read = Mock(return_value=reply)
+    monkeypatch.setattr(dev, "docker", read)
+    with pytest.raises(RuntimeError):
+        dev.database_port("private")
+    read.assert_called_once()

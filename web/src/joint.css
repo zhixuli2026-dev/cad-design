@@ -1,0 +1,42 @@
+.joint .joint-feed label {
+  display: block;
+  margin: 12px 0 0;
+  color: #294260;
+}
+.joint .joint-feed input {
+  width: 100%;
+  display: block;
+  height: 26px;
+  accent-color: #1859b0;
+  cursor: ew-resize;
+}
+.joint .joint-feed b {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.joint .ch-metrics b,
+.joint .ch-size b {
+  font-variant-numeric: tabular-nums;
+}
+.joint .ch-editor details {
+  margin-top: 12px;
+}
+.joint .cr-fields input::placeholder {
+  color: #536983;
+}
+.joint .ch-analysis p,
+.joint .ch-proof p {
+  overflow-wrap: anywhere;
+}
+.joint .cr-mark button {
+  min-height: 32px;
+}
+@media (max-width: 740px) {
+  .joint .cr-mark button {
+    min-height: 39px;
+  }
+}
+.joint .view-tools,
+.joint .incoming-view {
+  z-index: 2;
+}

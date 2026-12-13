@@ -1,8 +1,8 @@
-# CAD Design V0.21 本地工作台使用手册
+# CAD Design V0.22 本地工作台使用手册
 
-修订 r21 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r22 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0045.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0046.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 打开工程
 
@@ -21,6 +21,8 @@
 若准备在工位直接调节，另点「核查现场直移」，确认轴件落座及在场件，填工序依据和过程净空。区分终态、起步、途中和到位。点「查看行程点」复核限制对象，点「回到终态」恢复公称位置。改动目标后要重算。未核查直移或准备拆下重装时，不能据终态结果推断装入路径可行。[跟做 40 mm 受阻与 6 mm 补查](TRAVEL.md)。
 
 若移位后仍须检测，点「核查测量功能」，填局部发出点和方向、落座目标、有效带、量程及依据。点「查看测量线」核对方框、圆点和遮挡红叉。只有同时满足已声明的机械和测量条件才能另存。未核查时不推断测量功能保留。[跟做原位、移位和补查](SIGHT.md)。
+
+已有尺寸链通过的改型时，点「设计基座连接」。先看原件上装备选的工具空间，再核对从下方开孔和加宽的许可。拖动进给滑杆，分别看工具起点、通孔与轴肩、两孔中心距和总装。原项目可重开连接包继续改孔距。[连接练习](JOINT.md)。
 
 已有公称合格的安装件时点「安装尺寸链」。先说明哪些硬点不能动，录入共同安装、底脚、板厚和基座长度偏差及依据。查看内伸允许范围，授权后重建建议或手动方案。用三维极限位置核对间距、贴合和测量，再导出两件可编辑模型。[跟做尺寸链和许可内改型](CHAIN.md)。
 

@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import adjust, carrier, chain, chain_plan, reviews
+from . import adjust, carrier, chain, chain_plan, joint, joint_plan, reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -183,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.21.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.22.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -300,6 +300,31 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/projects/support/incoming/adjust/save")
     def save_adjustment(req: adjust.Keep):
         return adjust.keep(supports, req)
+
+    @app.post("/api/projects/support/incoming/joint/preview")
+    def preview_joint(form: joint_plan.Preview):
+        return joint_plan.solve(form.basis, form.x)
+
+    @app.post("/api/projects/support/incoming/joint")
+    def study_joint(form: joint_plan.Verify):
+        return joint.study(supports, form)
+
+    @app.post("/api/projects/support/incoming/joint/export")
+    def export_joint(form: joint_plan.Export):
+        return Response(
+            joint.package(supports, form),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="mount-joint.zip"'},
+        )
+
+    @app.post("/api/projects/support/incoming/joint/reopen")
+    async def reopen_joint(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > carrier.LIMIT:
+                raise HTTPException(413, "连接包超过 2 MiB")
+            data.extend(chunk)
+        return await run_in_threadpool(joint.reopen, supports, bytes(data))
 
     @app.post("/api/projects/support/incoming/chain/preview")
     def preview_chain(form: chain_plan.Preview):

@@ -119,6 +119,15 @@ def inspect_part(
                 raise ValueError(data["error"])
             if data["basis"] != digest(encoded(job)):
                 raise ValueError("试查依据已改变，不能使用此结果")
+            if chain is not None and "joint" in chain[0]:
+                step = root / "F2.step"
+                if (
+                    step.is_symlink()
+                    or not step.is_file()
+                    or not 0 < step.stat().st_size <= MAX_BYTES
+                ):
+                    raise ValueError("紧固件占位模型不可用")
+                data["fastener"] = step.read_bytes()
             return data
     except subprocess.TimeoutExpired as exc:
         raise ValueError("外来件复核超时。请简化几何后重试") from exc

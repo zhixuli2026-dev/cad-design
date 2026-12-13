@@ -2627,3 +2627,126 @@ def test_chain_journey(workbench, saved_pair):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     snap("chain-cpu")
     assert [page.request.get(k).json() for k in keys] == initial
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_joint_journey(workbench, saved_pair):
+    import httpx
+    from test_carrier import ROOT
+    from test_chain import CHAIN
+    from test_joint import prepare
+
+    page, base, shots, btn, snap, _ = workbench
+    parent = shots / "source-chain.zip"
+    with httpx.Client(
+        base_url=base, headers={"X-Cad-Intent": "local-workbench"}, timeout=120, trust_env=False
+    ) as client:
+        old = prepare(client, saved_pair)
+        parent.write_bytes(client.post(CHAIN + "/export", json=old).raise_for_status().content)
+    keys = [base + ROOT, base + ROOT + "/incoming/reviews", base + ROOT + "/tasks"]
+    initial = [page.request.get(k).json() for k in keys]
+
+    def enter(suffix=""):
+        page.goto(base + "/?support=1&incoming=1" + suffix)
+        btn("评估记录").click()
+        page.locator(".review-list button").filter(has_text="B 双测点 M12").click()
+        btn("设计安装件").click(timeout=90000)
+        btn("安装尺寸链").click(timeout=90000)
+
+    enter()
+    page.locator('.chain input[type="file"]').set_input_files(parent)
+    btn("设计基座连接").click(timeout=90000)
+    expect(btn("分析连接")).to_be_disabled()
+
+    def fill(key, text):
+        page.get_by_label(key, exact=True).fill(text)
+
+    for k, v in [
+        ("孔加工依据", "孔组 P6"),
+        ("通道依据", "装配 A6"),
+        ("紧固件依据", "配套 F2"),
+        ("连接许可依据", "设计纪要 S2"),
+    ]:
+        fill(k, v)
+    btn("分析连接").click()
+    plan = page.locator(".joint .ch-analysis")
+    proof = page.locator(".joint .ch-proof")
+    expect(plan).to_contain_text("还差 2.2 mm")
+    expect(btn("重建并核查连接")).to_have_count(0)
+    expect(btn("导出连接包")).to_be_disabled()
+    snap("joint-top")
+    btn("修改连接条件").click()
+    btn("下装委托示例").click()
+    expect(btn("分析连接")).to_be_disabled()
+    fill("连接许可依据", "设计纪要 S2")
+    fill("基座下净深", "30")
+    snap("joint-input")
+
+    def run():
+        btn("分析连接").click()
+        expect(btn("重建并核查连接")).to_be_disabled()
+        page.locator(".cr-check input").check()
+        btn("重建并核查连接").click()
+
+    run()
+    expect(proof).to_contain_text("连接条件不满足", timeout=90000)
+    expect(proof).to_contain_text("当前位置侵入 2 mm")
+    expect(page.get_by_label("工具到下方边界")).to_be_visible()
+    expect(btn("导出连接包")).to_be_disabled()
+    snap("joint-block")
+    page.get_by_role("slider").press("End")
+    expect(proof).to_contain_text("当前位置净距 12 mm")
+    expect(btn("导出连接包")).to_be_disabled()
+    btn("修改连接条件").click()
+    fill("基座下净深", "36")
+    run()
+    expect(proof).to_contain_text("连接几何通过", timeout=90000)
+    expect(plan).to_contain_text("0.045")
+    expect(plan).to_contain_text("1.32825°")
+    expect(proof).to_contain_text("当前位置净距 4 mm")
+    snap("joint-feed")
+    btn("孔组与轴肩").click()
+    expect(page.get_by_label("连接孔轴")).to_be_visible()
+    expect(proof).to_contain_text("头下贴合 9.04779")
+    snap("joint-fastener")
+    btn("基座孔位").click()
+    expect(page.get_by_label("基座两孔中心距")).to_be_visible()
+    expect(proof).to_contain_text("右侧最小净料 1.17")
+    snap("joint-bores")
+    btn("总装位置").click()
+    expect(proof).to_contain_text("85.6 mm²")
+    snap("joint-whole")
+    with page.expect_download(timeout=90000) as event:
+        btn("导出连接包").click()
+    archive = shots / "joint-web.zip"
+    event.value.save_as(archive)
+    btn("修改连接条件").click()
+    fill("孔距", "20")
+    expect(proof).to_have_count(0)
+    expect(btn("导出连接包")).to_be_disabled()
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter("&cpu")
+    btn("查看已有连接包").click()
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    page.locator('.joint input[type="file"]').set_input_files(archive)
+    expect(proof).to_contain_text("连接几何通过", timeout=90000)
+    expect(page.locator(".ch-intro")).to_contain_text("连接包已按原工位复算")
+    expect(page.get_by_label("工具到下方边界")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("joint-cpu")
+    btn("修改连接条件").click()
+    expect(page.get_by_label("孔距", exact=True)).to_have_value("22")
+    fill("孔距", "20")
+    fill("孔组 X", "33.8")
+    expect(btn("导出连接包")).to_be_disabled()
+    run()
+    expect(proof).to_contain_text("连接几何通过", timeout=90000)
+    expect(plan).to_contain_text("1.46108°")
+    btn("基座孔位").click()
+    expect(proof).to_contain_text("孔组 X 33.8")
+    expect(page.locator(".incoming-view")).to_contain_text("基座孔距 20")
+    snap("joint-edited")
+    expect(btn("导出连接包")).to_be_enabled()
+    assert [page.request.get(k).json() for k in keys] == initial

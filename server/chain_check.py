@@ -32,9 +32,11 @@ def checked(op):
     return op.Shape()
 
 
-def section(lo, f, hi, w):
+def section(lo, f, hi, w, half=8):
     return checked(
-        BRepAlgoAPI_Fuse(box([f, -8, 30], [hi, 8, 76]), box([lo, -8, 30], [f, 8, 30 + w]))
+        BRepAlgoAPI_Fuse(
+            box([f, -half, 30], [hi, half, 76]), box([lo, -half, 30], [f, half, 30 + w])
+        )
     )
 
 

@@ -7,7 +7,6 @@ import { include, marker, type Contact, fixedColor } from './Neighbor'
 import { sightPoints, type Shot, type Sight } from './Sight'
 import type { Item } from './ReviewPanel'
 import type { State, Report } from './Incoming'
-import { Chain } from './Chain'
 import './carrier.css'
 
 const service = '/api/projects/support/incoming/carrier'
@@ -86,7 +85,19 @@ export function Carrier({
   neighbor?: MeshData
   back: () => void
 }) {
-  const [chain, openChain] = useState(false)
+  const [chain, openChain] = useState<typeof import('./Chain')>()
+  async function loadChain() {
+    if (busy) return
+    setBusy('加载尺寸链')
+    setError('')
+    try {
+      openChain(await import('./Chain'))
+    } catch {
+      setError('未能加载尺寸链，请检查工作台连接后重试。')
+    } finally {
+      setBusy('')
+    }
+  }
   const trace = item.adjustment!
   const group = trace.inspection
   const sites = group?.coverage.layouts ?? [
@@ -220,7 +231,7 @@ export function Carrier({
   const viewBounds = report.bounds.map((v, i) => (i % 3 === 0 ? v + shift[0] : v))
   if (chain)
     return (
-      <Chain
+      <chain.Chain
         brand={brand}
         item={item}
         report={report}
@@ -230,7 +241,7 @@ export function Carrier({
         primary={trial}
         station={station}
         neighbor={neighbor}
-        back={() => openChain(false)}
+        back={() => openChain(undefined)}
       />
     )
   return (
@@ -355,7 +366,7 @@ export function Carrier({
               <br />
               基座顶面 Z 30 · 接合区 Y ±8 · 面接合假设
             </p>
-            <button disabled={!!busy} className="incoming-text" onClick={() => openChain(true)}>
+            <button disabled={!!busy} className="incoming-text" onClick={loadChain}>
               安装尺寸链
             </button>
             {stale && <p role="alert">当前工位已改变，仅能复算历史包。</p>}

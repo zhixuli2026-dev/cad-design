@@ -9,6 +9,7 @@ import type { Report, State } from './Incoming'
 import type { Trial } from './Carrier'
 import { limitProbe, margins } from './limitProbe'
 import './chain.css'
+import { Joint } from './Joint'
 
 const service = '/api/projects/support/incoming/chain'
 const locked = '检测头和邻件不动，只改底脚'
@@ -90,7 +91,7 @@ type View = {
   seat: Contact
   rays: (Shot & { code: string })[]
 }
-type Result = {
+export type ChainResult = {
   request: { choice: Choice; preview: string; basis: Basis; confirmed: true }
   plan: Plan
   receipt: string
@@ -219,7 +220,8 @@ export function Chain({
   const [editing, edit] = useState(true)
   const [confirmed, confirm] = useState(false)
   const [plan, setPlan] = useState<Plan>()
-  const [result, show] = useState<Result>()
+  const [result, show] = useState<ChainResult>()
+  const [joint, setJoint] = useState(false)
   const [index, setIndex] = useState(0)
   const [code, setCode] = useState('')
   const [busy, working] = useState('')
@@ -229,6 +231,14 @@ export function Chain({
   const [selection, setSelection] = useState<Selection>({ slot: 'single', face: 'part' })
   const file = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLElement>(null)
+  if (joint)
+    return (
+      <Joint
+        {...{ brand, item, state, report, neighbor, head, x, station }}
+        chain={result?.state === 'pass' ? result : undefined}
+        back={() => setJoint(false)}
+      />
+    )
   const trace = item.adjustment!
   const stale = Math.max(head, result?.head ?? 0) !== item.placement.base
   function reset() {
@@ -302,7 +312,7 @@ export function Chain({
         setPlan(await res.json())
         edit(false)
       } else {
-        const data: Result = await res.json()
+        const data: ChainResult = await res.json()
         const { parent: saved, manual: m, ...fields } = data.request.basis
         if (
           saved.request.review.id !== item.ref.id ||
@@ -487,6 +497,9 @@ export function Chain({
               {parent ? ' · ' + parent.request.baseSource : ''}
             </p>
             {!parent && <p>可在这里重开同一工位的尺寸链包。首次分析请返回安装件，先完成公称核查。</p>}
+            <button className="incoming-text" disabled={!!busy} onClick={() => setJoint(true)}>
+              {result?.state === 'pass' ? '设计基座连接' : '查看已有连接包'}
+            </button>
             {stale && <p className="incoming-alert">工位已变化，仅复核历史包。</p>}
             {busy && <p role="status">{busy}…</p>}
             {error && <p role="alert">{error}</p>}

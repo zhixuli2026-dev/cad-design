@@ -26,7 +26,7 @@ def conditions(original, offset, inputs):
         raise ValueError("已存评估的安装偏差与本次共同偏移不一致，须按原 +X 对称区间核对")
 
 
-def calculate(support, req, *, historical=False):
+def calculate(support, req, *, historical=False, with_context=False):
     if not req.confirmed:
         raise ValueError("请先核对依据、尺寸链方向和改型权限")
     b = req.basis
@@ -104,6 +104,8 @@ def calculate(support, req, *, historical=False):
         ],
     }
     report["receipt"] = digest(encoded(report))
+    if with_context:
+        return report, head, (pose, raw, seat, state, files, spec)
     return report, head, result["meshes"], (native, step, base, base_step)
 
 

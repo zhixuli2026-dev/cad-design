@@ -33,6 +33,8 @@ def native_dependency(request):
         "test_carrier_model",
         "test_chain",
         "test_chain_geometry",
+        "test_joint",
+        "test_joint_model",
     }:
         find_cli()
 

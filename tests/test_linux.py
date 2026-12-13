@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.21.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.22.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v021")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v022")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -952,6 +952,26 @@ def test_linux_cold_reopen(tmp_path):
             assert proof["certificates"]["carrier-neighbor"]["lower"] == 1.1
             delivery = {"request": design, "receipt": check_chain["receipt"]}
             chain_zip = api.post(chain + "/export", json=delivery).raise_for_status().content
+            from test_joint import basis as joint_basis
+
+            joint = seat_path + "/incoming/joint"
+            definition = joint_basis(delivery)
+            outline = (
+                api.post(joint + "/preview", json={"basis": definition, "x": 26.75})
+                .raise_for_status()
+                .json()
+            )
+            assert outline["top"]["deficit"] == 3.45 and not outline["blocked"]
+            drill = {"basis": definition, "preview": outline["digest"], "confirmed": True}
+            joined = api.post(joint, json=drill).raise_for_status().json()
+            assert joined["state"] == "pass", (joined["failed"], joined["unproven"])
+            assert joined["layout"]["axis"] == 34 and joined["proof"]["protected"] == 85.6
+            checks = joined["proof"]["certificates"]
+            for feature in ("carrier", "driver0", "driver1"):
+                assert all(checks[f"{feature}-leg-{n}"]["safe"] for n in range(4))
+            assert [r["code"] for r in joined["proof"]["rays"]] == ["P01", "P02"]
+            joint_export = {"request": drill, "receipt": joined["receipt"]}
+            bundle = api.post(joint + "/export", json=joint_export).raise_for_status().content
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1007,6 +1027,12 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(chain + "/export", json=delivery).status_code == 409
             reread = api.post(chain + "/reopen", content=chain_zip).raise_for_status().json()
             assert reread == {**check_chain, "head": 11}
+            assert api.post(joint, json=drill).status_code == 409
+            assert api.post(joint + "/export", json=joint_export).status_code == 409
+            assert api.post(joint + "/reopen", content=chain_zip).status_code == 409
+            assert api.post(chain + "/reopen", content=bundle).status_code == 409
+            history = api.post(joint + "/reopen", content=bundle).raise_for_status().json()
+            assert history == {**joined, "head": 11}
             assert api.post(chain + "/reopen", content=packed).status_code == 409
             assert api.get(seat_path).json()["revision"] == 11
             assert api.post(solve_url, json=combined).status_code == 409

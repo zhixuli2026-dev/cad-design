@@ -1,8 +1,8 @@
-# V0.21 开发、隔离运行与恢复
+# V0.22 开发、隔离运行与恢复
 
-修订 r21 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r22 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0058.md) · [受控范围](changes/CHG-0045.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0059.md) · [受控范围](changes/CHG-0046.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -41,6 +41,8 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 | `.data/objects` | 专属 MinIO 存储和对象历史 | 只能由本工作区的一个 MinIO 写入进程使用。不得替换为原业务目录 |
 | Docker 卷 `cad-design-<工作区随机标识>` | PostgreSQL 16 数据和修订记录 | 启动器校验卷归属。专属库中用非超级用户访问 |
 | `.data/launcher.lock` 和服务标记 | 本机独占启动、同一会话的停止请求 | 崩溃时由操作系统释放独占锁。切勿同时开两个程序指向同一存储 |
+
+从容器标识读取 5432/tcp 的结构化绑定列表。仅在结果为 null 或空列表时等待，最多查询 12 次，每两次间隔 0.25 秒。仅接收唯一的 127.0.0.1 绑定和 1 至 65535 的十进制端口。非法配置、多个绑定和异常输出立即中止。见[启动器测试](../tests/test_launcher.py)。
 
 首次启动创建全新卷和私有存储。后续启动只匹配该工作区标识。启动器若被中断，会核对存活的本工作区容器名称、标记、卷、镜像和回环端口，核验通过后可重新连接。停机时只关闭本进程新建的容器。重新连接到先前保留的容器时，停止网页服务后该 PostgreSQL 容器可能继续运行。不要批量清理 Docker 容器、卷或 MinIO 目录。
 
@@ -95,12 +97,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v021 .
+docker build -t cad-design-workbench:v022 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置、沿总装 X 改型和两类原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置、沿总装 X 改型、带肩连接和三类原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v021
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v022
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +265,61 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.22　安装件与基座连接
+
+[练习](JOINT.md) · [委托与尺寸](../server/joint_plan.py) · [接口服务](../server/joint.py) · [原生模型](../server/joint_model.py) · [几何复核](../server/joint_check.py) · [工作台](../web/src/Joint.tsx) · [证据](evidence/EV-0059.md)
+
+#### 来源与处理次序
+
+沿用项目内登记 [ADR-0018](decisions/ADR-0018.md)。四个同源 POST 使用前缀 `/api/projects/support/incoming/joint` 及 `X-Cad-Intent: local-workbench`。输入从实际核查通过的尺寸链响应继承。示例中的 stack 指 V0.21 工作流核查返回的 JSON 对象。
+
+```python
+basis = {
+    "parent": {"request": stack["request"], "receipt": stack["receipt"]},
+    "instruction": "允许下装，两件可开孔，安装件可加宽至 28 mm",
+    "pitch": "22",
+    "axis": None,
+    "radial": "0.02",
+    "turn": "1.5",
+    "depth": "36",
+    "hardware": "配套 F2",
+    "process": "孔组 P6",
+    "access": "装配 A6",
+    "authority": "设计纪要 S2",
+}
+preview = {"basis": basis, "x": stack["source"]["pose"]["x"]}
+```
+
+1. `/preview` 仅计算尺寸。核对母件参数和上次预览摘要。返回 digest、上装空间缺口 top、下装孔组 pitch / axis、总宽 span、边界 range、净料 web、径向余隙 fit、角度上界 play、进给起点有向净距 room、禁止重建项 blocked 及预判不满足或待核项 misses。此时无几何和导出资格。给出的位姿与回执尚未访问项目核实。
+2. 根路径使用 `{"basis": basis, "preview": plan["digest"], "confirmed": True}`，plan 为预览响应。正式重读原始工位、来件、邻件、测量职责和原生件，复核尺寸链、原回执、实际位姿与权限。由同一次计算把可信输入传给新增的几何核查。blocked 非空或未确认时拒绝。misses 允许做几何反例。返回 source、layout、proof、meshes、state、failed、unproven、pending、receipt。只有 state 为 pass 方可进入交接。修改条件后去掉试算与导出资格。
+3. `/export` 取本次 request 与 receipt，正式复算，临登记前在事务中核对工位，返回格式 cad-design/mount-joint-1 的原始 ZIP。原始评估仍由同一外键标识。服务只接收结构化约束，执行服务端生成的 SolidCraft 命令。每个进程最多缓存 16 个按完整命令字节索引的原生结果，工位证据与核查回执每次重算。
+4. `/reopen` 上传最多 2 MiB 原包二进制。依据整包 SHA-256 查项目登记，再核对包类型、回执及原评估，重建后比较完整记录。不会执行上传的命令。新包不能被旧入口接受，反向亦然。版次改变后可按历史复核，同版原评估可从原包恢复输入、再确认和改型。来源不符、篡改或过期新试算返回 409。缺依据、权限不足及未通过时导出返回 422，超长包返回 413。
+
+#### 受控规格 F2-1
+
+数字为十进制字符串，最多两位小数，单位 mm，转角按度。四项非空依据各不超过 64 个字符。允许孔距 18 至 26，轴线 X 可空或 30 至 39，单件孔位径向误差 0 至 0.20，转角上限 0.01 至 5，底部可用净深 10 至 90。仅支持直立紧固件、总装 Z 方向的平行孔和 Y 对称的两处接口。底面 Z 20，顶面 Z 30。底部阻挡边界按给定净深处的水平面局部截取。预设区间用于限制练习，工程师需按实际来源赋值。
+
+「只查上装」保留全部改动锁。下装时须明确两件可开孔且给出安装件总宽上限 16 至 36。只接受 [permission](../server/joint_plan.py) 中完整命中的表达。对未授权对象不推断，无企业签审。加宽整段安装件，沿 Y 对称，保留原始 16 宽度范围的完整支承面。检测头 Ø5 接口仍保持原位。新增的孔不能侵入该范围。
+
+- 带肩紧固件的头 Ø4.4，高 2，轴肩 Ø2.40 ±0.01，长 9.75，末端等效 Ø2，长 3.25。基座通孔 Ø2.80 ±0.02，安装件盲孔按 Ø2 深 4 表示。公称旋入 3，头部在基座下方承压。外部工装定位。理想圆柱体仅供占位，实际牙型、倒角、驱动接口、拧紧和材料均未验证。
+- 最小单边余隙 = 0.185 − E − 2q，E 是原安装偏移，q 是每个零件的孔位径向误差。最低预留 0.02。最大单边间隙 0.215。孔中心距为 P。两处轴肩与孔同时相容时，名义孔距向量转过 θ 后与原向量的差为 2P sin(θ/2)。每端可用间隙及两孔位误差最多 0.215 + 2q，故转角上界取 2 asin((0.215 + 2q)/P)。该上界超过目标时列为 review，不可仅凭上界断言实物必定超差。校核安装时沿用原姿态，不推断转到极限后的测量性能。
+- 令 L = f − t，B = 36 + p。f 为检测头贴面，t 为底脚内伸，p 为基座加长。H、J、K 分别为内伸、板厚和基座长度误差。孔中心 X 下界为 max(L + H + 2 + q, 31 + 1.41 + q)，上界为 min(B − K − 2.41 − q, B − K − 2.30 − E − q, f + w − J − 2 − q)。安装件与其孔共同偏移，E 在本件内的距离相消。自动选内缘和基座右边缘的公称中点，按 0.1 四舍五入，再夹到 0.01 网格范围内。最终逐项确认。若上下限无交集则不能放行。
+- 总宽为不小于 P + 2(2 + q) 的最小偶数。装配件盲孔到边和孔底、基座孔到右端及支承座至少 1，头部到基座右缘至少 0.10，头下有效径向环宽至少 0.50，保留上游外侧界限。原装配与测量要求不随连接条件调整。上装比较仅为原截面公称必要条件，尚未授权的扩孔或换型不执行。
+- 直线行程 14，紧固件原点为头下承压面中心。起点原点 Z 6，终态 Z 20。工具为头后方 Ø5 长 16 的回转包络。基座以下的各处进给按 Z −12 至 20、半径 2.5 + E + q 检查保守包络。起点距声明的下方边界须至少 0.5。两个位置同时显示，不能推断现场必须用两台工具。孔内靠解析径向余隙和轴向尺寸核实，未模拟螺旋传动。
+
+#### 重建与交接
+
+安装件局部坐标到总装的映射为 (f + w − x, −span / 2 − y, 30 + z)，基座为 (−36 + x, −24 + y, 20 + z)。由同一总装孔组反算两件各自的草图圆心。修改孔距时应用重新生成局部孔。原生件仍可分别编辑 wall、toe 或 length，手工改变其中一件不会更新另一件的孔组和上游回执。重新设计须重新确认与核查。
+
+独立进程读回两件公称 STEP，核对单实体、孔数、孔向、范围、体积、贴合及原支承带。校验生成的 F2 STEP 与两处公称接触。以包络重新核查加宽安装件、进给通道、在场件及取轴扫掠。复核每个测点的最长中心线。原连接件包和尺寸链包格式不变，不新增数据库表。回退到 d65fcda 时前后端同时退回，保留项目登记、对象版本、原始评估和原包。新包仅在支持的版本中打开。
+
+```powershell
+python -m scripts.check_joint
+python -m pytest -q tests/test_joint.py tests/test_joint_plan.py tests/test_joint_model.py tests/test_joint_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_joint_journey
+```
 
 ### V0.21　安装件 X 尺寸链与改型
 

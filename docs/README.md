@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.22 基座连接](JOINT.md) · [CHG-0046 验收范围](changes/CHG-0046.md) · [EV-0059 实测](evidence/EV-0059.md) · [工具受阻](evidence/data/v022/joint-block.png) · [安装件、基座与紧固件](evidence/data/v022/joint-web.zip) · [348 行复算](evidence/data/v022/feed.csv)
+
 [V0.21 安装尺寸链与改型](CHAIN.md) · [CHG-0045 验收范围](changes/CHG-0045.md) · [EV-0058 实测](evidence/EV-0058.md) · [原件极限](evidence/data/v021/chain-fail.png) · [两件式交接](evidence/data/v021/chain-v021.zip) · [112 行复算](evidence/data/v021/corners.csv)
 
 [V0.20 检测头安装件](CARRIER.md) · [CHG-0044 验收范围](changes/CHG-0044.md) · [EV-0057 实测](evidence/EV-0057.md) · [三维核查](evidence/data/v020/carrier-ray.png) · [原生件和 STEP](evidence/data/v020/carrier-v020.zip) · [独立复算](evidence/data/v020/carrier.csv)

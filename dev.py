@@ -51,6 +51,38 @@ def docker(*args, extra=None):
     return proc.stdout.decode().strip()
 
 
+def database_port(cid):
+    """Wait only for an absent binding, never accept extra or non-loopback addresses."""
+    for attempt in range(12):
+        raw = docker(
+            "inspect", cid, "--format", '{{json (index .NetworkSettings.Ports "5432/tcp")}}'
+        )
+        try:
+            endpoints = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("Invalid private database port metadata") from exc
+        if endpoints is None or endpoints == []:
+            if attempt < 11:
+                time.sleep(0.25)
+            continue
+        if not isinstance(endpoints, list) or len(endpoints) != 1:
+            raise RuntimeError("Private database must use one loopback endpoint")
+        pair = endpoints[0]
+        if not isinstance(pair, dict) or pair.get("HostIp") != "127.0.0.1":
+            raise RuntimeError("Private database binding is not loopback")
+        value = pair.get("HostPort")
+        if (
+            not isinstance(value, str)
+            or not value.isascii()
+            or not value.isdecimal()
+            or len(value) > 5
+            or not 1 <= int(value) <= 65535
+        ):
+            raise RuntimeError("Invalid private database port number")
+        return int(value)
+    raise RuntimeError("Private database port has not been published")
+
+
 def unused_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -150,10 +182,7 @@ def isolated(base: Path, *, temporary: bool):
             "postgres:16-alpine",
             extra={"POSTGRES_PASSWORD": profile["db"]},
         )
-        endpoint = docker("port", cid, "5432/tcp")
-        if endpoint.count(":") != 1 or not endpoint.startswith("127.0.0.1:"):
-            raise RuntimeError("Private database must use one loopback endpoint")
-        port = int(endpoint.split(":")[-1])
+        port = database_port(cid)
         s3port = unused_port()
         env = {
             k: v
