@@ -64,6 +64,15 @@ class Study(Edit):
     manual: SeatChange | None = None
 
 
+class BoundaryStudy(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    action: Literal["check", "prepare"]
+    revision: Literal["A", "B"]
+    sha256: str = Field(pattern="^[a-f0-9]{64}$")
+    proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+    accept_blocked: bool = Field(default=False, strict=True)
+
+
 class Commit(Edit):
     operation: UUID
     base: int = Field(gt=0, lt=2**31, strict=True)
@@ -82,7 +91,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.3.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -155,6 +164,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.post("/api/projects/support/boundary")
+    def compare_boundary(req: BoundaryStudy):
+        return supports.compare_boundary(req)
 
     @app.post("/api/projects/support/study")
     def support_study(req: Study):

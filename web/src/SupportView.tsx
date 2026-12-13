@@ -4,6 +4,7 @@ import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide
 import { CADScene } from './scene'
 import type { ContextBody, Pose } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
+import type { Boundary, Region } from './BoundaryPanel'
 import { Compass, Tool } from './Viewport'
 
 type Envelope = [XYZ, XYZ]
@@ -20,15 +21,17 @@ export type Insert = {
     study: {
       shaftLength: number
       shaftZ: number
-      envelopes: { base: Envelope; head: Envelope; obstacle: Envelope }
-      samples: { lift: number; seat: Relation; head: Relation; obstacle: Relation }[]
-      changeover: { dy: number; dz: number; base: Relation; head: Relation }[]
+      envelopes: { base: Envelope; obstacle: Envelope }
+      samples: { lift: number; seat: Relation; obstacle: Relation }[]
+      changeover: { dy: number; dz: number; base: Relation }[]
     }
   }
 }
 
 export function SupportView({
   part,
+  boundary,
+  delta,
   selection,
   onSelect,
   onCpu,
@@ -39,6 +42,8 @@ export function SupportView({
   children,
 }: {
   part: Insert
+  boundary: Boundary
+  delta?: Region | null
   selection: Selection
   onSelect: (s: Selection) => void
   onCpu: (cpu: boolean) => void
@@ -72,15 +77,16 @@ export function SupportView({
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
+    const collision = boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
-      const { base, head, obstacle: neighbor } = study.envelopes
+      const { base, obstacle: neighbor } = study.envelopes
       add(base, 0x91a3b8)
-      add(head, 0xd59a54)
       const row = study.samples[sample ?? 0]
       const z = study.shaftZ + row.lift
       const r = diameter / 2,
         l = study.shaftLength / 2
-      const blocked = sample !== null && obstacle && row.obstacle.status === 'interference'
+      const blocked =
+        collision || (sample !== null && obstacle && row.obstacle.status === 'interference')
       context.push({
         low: [-r, -l, z - r],
         high: [r, l, z + r],
@@ -89,13 +95,16 @@ export function SupportView({
       })
       if (sample !== null && obstacle) add(neighbor, blocked ? 0xb93820 : 0xe5a96c, true)
     }
+    if (delta)
+      context.push({ low: delta.low, high: delta.high, color: 0, outline: true, regionOnly: true })
     scene.current?.loadSupport(
       part.mesh,
       part.translation,
       context,
-      sample !== null ? 'travel' : installed ? 'installed' : 'part'
+      sample !== null ? 'travel' : installed ? 'installed' : 'part',
+      sample !== null || installed ? { mesh: boundary.mesh, blocked: collision } : undefined
     )
-  }, [part, installed, sample, obstacle])
+  }, [part, boundary, installed, sample, obstacle, delta])
   useLayoutEffect(() => scene.current?.setSelection(selection), [selection])
   useLayoutEffect(() => {
     if (scene.current) scene.current.panMode = pan
@@ -132,14 +141,28 @@ export function SupportView({
           <Plus />
         </Tool>
         <i />
-        <button className="seat-visibility" disabled={sample !== null} onClick={onToggle}>
-          {sample !== null ? <Box size={16} /> : installed ? <EyeOff size={16} /> : <Eye size={16} />}
-          {sample !== null ? '装卸检查' : installed ? '单看支承座' : '显示工位'}
-        </button>
+        {sample !== null ? (
+          <button
+            className="seat-visibility"
+            onClick={() => {
+              scene.current?.aim('iso')
+              scene.current?.rotate(-104, -3)
+            }}
+            title="从折边一侧查看"
+          >
+            <Box size={16} />
+            看背侧
+          </button>
+        ) : (
+          <button className="seat-visibility" onClick={onToggle}>
+            {installed ? <EyeOff size={16} /> : <Eye size={16} />}
+            {installed ? '单看支承座' : '显示工位'}
+          </button>
+        )}
       </div>
       {pose && <Compass pose={pose} aim={(v) => scene.current?.aim(v)} />}
-      {sample !== null && obstacle && pose?.neighbor && (
-        <svg className="seat-obstruction" aria-label="模拟邻件的总装投影轮廓">
+      {sample !== null && (obstacle || delta) && pose?.neighbor && (
+        <svg className="seat-obstruction" aria-label={delta ? '折边变化区域' : '模拟邻件的总装投影轮廓'}>
           {pose.neighbor.map(([x, y], i) =>
             [1, 2, 4]
               .filter((bit) => !(i & bit))

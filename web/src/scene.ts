@@ -50,7 +50,14 @@ export const views: Record<View, [number, number]> = {
   side: [90, 0],
   mount: [0, -89.999],
 }
-export type ContextBody = { low: XYZ; high: XYZ; color: number; shaft?: boolean; outline?: boolean }
+export type ContextBody = {
+  low: XYZ
+  high: XYZ
+  color: number
+  shaft?: boolean
+  outline?: boolean
+  regionOnly?: boolean
+}
 type HitMesh = Mesh<BufferGeometry, MeshStandardMaterial>
 const rad = Math.PI / 180
 const grey = 0xb8c7da
@@ -280,7 +287,7 @@ export class CADScene {
     this.scene.updateMatrixWorld(true)
     this.style()
   }
-  private addPart(data: MeshData, offset: Vector3, slot: Slot, foot?: number) {
+  private addPart(data: MeshData, offset: Vector3, slot: Slot, foot?: number, headColor?: number) {
     for (const face of data.faces) {
       const g = new BufferGeometry()
       g.setAttribute('position', new Float32BufferAttribute(face.positions, 3))
@@ -298,7 +305,7 @@ export class CADScene {
       if (foot !== undefined) studio(mat, foot, face.role === 'hole1' || face.role === 'hole2')
       const mesh = new Mesh(g, mat)
       mesh.position.copy(offset)
-      mesh.userData = { slot, face: face.role, index: face.id }
+      mesh.userData = { slot, face: headColor ? 'head' : face.role, index: face.id, headColor }
       this.scene.add(mesh)
       this.meshes.push(mesh)
     }
@@ -315,7 +322,8 @@ export class CADScene {
     mesh: MeshData,
     translation: XYZ,
     bodies: ContextBody[],
-    range: 'part' | 'installed' | 'travel'
+    range: 'part' | 'installed' | 'travel',
+    head?: { mesh: MeshData; blocked: boolean }
   ) {
     this.clear()
     this.support = true
@@ -325,10 +333,11 @@ export class CADScene {
     this.fixture = undefined
     this.parts = {}
     this.dual = false
-    const z = { part: 43, installed: 49, travel: 80 }[range]
-    this.extent = { part: 80, installed: 114, travel: 163 }[range]
+    const z = { part: 43, installed: 57, travel: 80 }[range]
+    this.extent = { part: 80, installed: 128, travel: 163 }[range]
     const center = new Vector3(0, 0, -z)
     this.addPart(mesh, new Vector3(...translation).add(center), 'single')
+    if (head) this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
     for (const body of bodies) {
       if (body.outline) {
         const { low, high } = body
@@ -338,6 +347,7 @@ export class CADScene {
           )
         )
       }
+      if (body.regionOnly) continue
       const p = new Vector3(...body.low),
         q = new Vector3(...body.high)
       const size = q.clone().sub(p)
@@ -402,9 +412,11 @@ export class CADScene {
           ? hover
           : this.dual && !active
             ? 0xd0d7de
-            : face === 'slope'
-              ? 0x91b4de
-              : grey
+            : mesh.userData.headColor
+              ? mesh.userData.headColor
+              : face === 'slope'
+                ? 0x91b4de
+                : grey
       mesh.material.color.copy(new Color(shade))
       mesh.material.emissive.setHex(selected ? 0x0b2143 : 0)
       if (selected) {

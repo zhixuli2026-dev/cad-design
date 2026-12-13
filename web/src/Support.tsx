@@ -19,6 +19,8 @@ import { request, version, faceNames } from './model'
 import type { Selection } from './model'
 import type { Diameter, Angle } from './section'
 import { angles, diameters, checkSection } from './section'
+import { BoundaryPanel, headName } from './BoundaryPanel'
+import type { Boundary, Comparison, Release } from './BoundaryPanel'
 import { SupportView } from './SupportView'
 import type { Insert } from './SupportView'
 import './support.css'
@@ -45,8 +47,18 @@ type Analysis = {
   choices: Record<number, Rows>
   affected: string[]
 }
-type Assembly = { instances: Record<Diameter, Insert>; dev: number; locked: boolean; rows: Rows }
-type Current = Assembly & { revision: number; history: { revision: number; label: string }[] }
+type Assembly = {
+  boundary: Boundary
+  instances: Record<Diameter, Insert>
+  dev: number
+  locked: boolean
+  rows: Rows
+}
+type Current = Assembly & {
+  catalog: Release[]
+  revision: number
+  history: { revision: number; label: string }[]
+}
 type Preview = Assembly & {
   action: 'preview'
   base: number
@@ -125,7 +137,12 @@ export function Support({ brand }: { brand: ReactNode }) {
   const [height, setHeight] = useState('40.47')
   const [command, setCommand] = useState('')
   const [installed, setInstalled] = useState(false)
-  const [tab, setTab] = useState<'study' | 'edit' | 'path'>('study')
+  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head'>(
+    new URLSearchParams(location.search).has('head') ? 'head' : 'study'
+  )
+  const [comparison, setComparison] = useState<Comparison>()
+  const [prior, setPrior] = useState(false)
+  const [acceptedRisk, setAcceptedRisk] = useState(false)
   const [sample, setSample] = useState(0)
   const [obstacle, setObstacle] = useState(false)
   const [cpu, setCpu] = useState(false)
@@ -156,6 +173,7 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (epoch.current !== id) return
       crossCheck(next.rows, next.dev, next.instances)
       setState(next)
+      clearComparison()
       setProposal(undefined)
       setAnalysis(undefined)
       setOriginal(false)
@@ -175,6 +193,9 @@ export function Support({ brand }: { brand: ReactNode }) {
     void load()
   }, [])
   const saving = busy === 'load' || busy === 'save'
+  useEffect(() => {
+    if (tab !== 'head' && comparison) clearComparison()
+  }, [tab, comparison])
   function invalidate(message = '') {
     if (saving) return
     const id = ++epoch.current
@@ -183,6 +204,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         if (epoch.current === id) setError('停止请求未能确认，请重新读取已采用版。')
       })
     setBusy('')
+    clearComparison()
     setProposal(undefined)
     setAnalysis(undefined)
     setError('')
@@ -196,6 +218,96 @@ export function Support({ brand }: { brand: ReactNode }) {
     setLocked(state.locked)
     resetDraft(state.rows[diameter])
     setSelection(none)
+  }
+  function clearComparison() {
+    setComparison(undefined)
+    setPrior(false)
+    setAcceptedRisk(false)
+  }
+  function headTab() {
+    if (proposal || busy) return
+    setTab('head')
+    setNotice('')
+    setRestore(false)
+    inspector.current?.scrollTo(0, 0)
+  }
+  async function compareHead(rev: string) {
+    if (!state || busy || proposal) return
+    const target = state.catalog.find((entry) => entry.revision === rev)
+    if (!target) return
+    headTab()
+    clearComparison()
+    setCommand('')
+    setBusy('study')
+    setError('')
+    const id = ++epoch.current
+    try {
+      const result = await request<Comparison>('support/boundary', {
+        client,
+        epoch: id,
+        base: state.revision,
+        action: 'check',
+        revision: rev,
+        sha256: target.sha256,
+      })
+      if (id !== epoch.current) return
+      if (
+        result.before !== state.boundary.basis ||
+        result.base !== state.revision ||
+        result.boundary.pin.revision !== rev
+      )
+        throw Error('工位依据已变，请重新读取。')
+      setComparison(result)
+      const problem = diameters.find((k) => result.boundary.configs[k].blocked) ?? diameter
+      choose(problem)
+      const focus = result.boundary.configs[problem].shaft.findIndex((r) => r.status !== 'separate')
+      setSample(focus < 0 ? 3 : focus)
+      setNotice('')
+    } catch (e) {
+      if (id === epoch.current) setError(textError(e))
+    } finally {
+      if (id === epoch.current) setBusy('')
+    }
+  }
+  function send() {
+    const match = /^(?:先查|只查|检查)检测头([AB])版?(?:的)?影响$/i.exec(
+      command.replace(/[，。\s]/g, '')
+    )
+    if (match) {
+      void compareHead(match[1].toUpperCase())
+    } else {
+      clearComparison()
+      void study({ instruction: command.trim() })
+    }
+  }
+  async function adopt() {
+    if (!state || !comparison || busy || prior || (comparison.boundary.blocked && !acceptedRisk)) return
+    const pin = comparison.boundary.pin
+    if (pin.revision === 'BOX') return
+    setBusy('save')
+    setNotice('')
+    setError('')
+    const meta = { base: state.revision, client, epoch: ++epoch.current }
+    try {
+      const response = await request<{ candidate: string }>('support/boundary', {
+        ...meta,
+        action: 'prepare',
+        revision: pin.revision,
+        sha256: pin.sha256,
+        proof: comparison.proof,
+        accept_blocked: acceptedRisk,
+      })
+      await request('support/commit', {
+        ...meta,
+        candidate: response.candidate,
+        operation: crypto.randomUUID(),
+      })
+      await load('已接收检测头 ' + pin.revision + '，支承座未变')
+    } catch (e) {
+      clearComparison()
+      setBusy('')
+      setError(textError(e) + ' 请重新读取已采用版。')
+    }
   }
   async function study(payload: object) {
     if (!state || busy) return
@@ -281,12 +393,25 @@ export function Support({ brand }: { brand: ReactNode }) {
   const part = current.instances[diameter]
   const { study: path } = part.report
   const pathRow = path.samples[sample]
+  const comparing = tab === 'head' ? comparison : undefined
+  const shownHead = comparing && !prior ? comparing.boundary : current.boundary
+  const headRows = shownHead.configs[diameter]
+  const headRow = headRows.shaft[sample]
+  const risk = diameters.filter((d) => current.boundary.configs[d].blocked)
   const visible = analysis && !proposal ? analysis.current : current.rows
   const active = visible[diameter]
   const grid = checkSection(diameter, active.angle, analysis?.dev ?? current.dev, active.height)
   const edited = Number(dev) !== state.dev || locked !== state.locked
-  const hint = proposal ? '待采用' : analysis ? '只查结果' : edited ? '条件待复核' : '已保存'
-  const tabNames = { study: '轴高复核', edit: '手动设计', path: '装卸检查' }
+  const hint = comparing
+    ? '比较中'
+    : proposal
+      ? '待采用'
+      : analysis
+        ? '只查结果'
+        : edited
+          ? '条件待复核'
+          : '已保存'
+  const tabNames = { study: '轴高复核', edit: '手动设计', path: '装卸检查', head: '边界件' }
   const diff =
     analysis?.proposal && diameters.filter((d) => sum(analysis.proposal![d]) !== sum(state.rows[d]))
   const pending = !!proposal || busy === 'study'
@@ -300,7 +425,10 @@ export function Support({ brand }: { brand: ReactNode }) {
       className="shell seats"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
-          if (pending) cancel()
+          if (comparison && !saving) {
+            clearComparison()
+            setNotice('已取消边界比较')
+          } else if (pending) cancel()
           setRestore(false)
         }
       }}
@@ -319,7 +447,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         <b>换型支承座</b>
         <code>{version(state.revision)}</code>
         <span className="seat-state">
-          {!proposal && !analysis && !edited && <CheckCheck size={16} />}
+          {!proposal && !analysis && !edited && !comparing && <CheckCheck size={16} />}
           {hint}
         </span>
         <div className="header-actions">
@@ -327,7 +455,7 @@ export function Support({ brand }: { brand: ReactNode }) {
             className="icon-btn"
             title="撤销上次采用"
             aria-label="撤销上次采用"
-            disabled={state.revision <= 1 || !!busy || pending}
+            disabled={state.revision <= 1 || !!busy || pending || !!comparing}
             onClick={() => setRestore(!restore)}
           >
             <Undo2 size={18} />
@@ -401,6 +529,9 @@ export function Support({ brand }: { brand: ReactNode }) {
           </section>
           <section>
             <h3>工位边界</h3>
+            <button className="head-link" disabled={pending || saving} onClick={headTab}>
+              {headName(state.boundary)} · 查看修订
+            </button>
             <button
               onClick={() => {
                 setInstalled(true)
@@ -409,7 +540,7 @@ export function Support({ brand }: { brand: ReactNode }) {
             >
               显示工件与检测头
             </button>
-            <p>基座、检测头和工件长度均为合成包络。</p>
+            <p>基座、检测头和工件长度均为合成输入。</p>
             <details>
               <summary>设计依据与分工</summary>
               <p>
@@ -423,14 +554,21 @@ export function Support({ brand }: { brand: ReactNode }) {
         </nav>
         <SupportView
           part={part}
+          boundary={shownHead}
+          delta={comparing?.delta?.added ?? comparing?.delta?.removed}
           selection={selection}
           onSelect={setSelection}
           onCpu={setCpu}
           installed={installed}
           onToggle={() => setInstalled(!installed)}
-          sample={tab === 'path' ? sample : null}
-          obstacle={obstacle}
+          sample={tab === 'path' || tab === 'head' ? sample : null}
+          obstacle={tab === 'path' && obstacle}
         >
+          {tab === 'head' && (
+            <div className="head-view">
+              {comparing && !prior ? '未采用' : '当前'} · {headName(shownHead)} · +{pathRow.lift} mm
+            </div>
+          )}
           <div className="prompt-area">
             {error ? (
               <p className="seat-error" role="alert">
@@ -455,9 +593,14 @@ export function Support({ brand }: { brand: ReactNode }) {
                   value={command}
                   maxLength={160}
                   disabled={saving}
-                  placeholder={example}
+                  placeholder={
+                    tab === 'head'
+                      ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
+                      : example
+                  }
                   onChange={(e) => {
                     if (pending) invalidate()
+                    if (comparison) clearComparison()
                     setCommand(e.target.value)
                   }}
                   onKeyDown={(e) => {
@@ -467,14 +610,14 @@ export function Support({ brand }: { brand: ReactNode }) {
                       e.keyCode !== 229 &&
                       command.trim()
                     )
-                      void study({ instruction: command.trim() })
+                      send()
                   }}
                 />
                 <button
                   className="send"
                   aria-label="发送委托"
                   disabled={!!busy || !command.trim()}
-                  onClick={() => study({ instruction: command.trim() })}
+                  onClick={send}
                 >
                   <ArrowUp size={18} />
                 </button>
@@ -488,10 +631,27 @@ export function Support({ brand }: { brand: ReactNode }) {
                     {proposal ? '取消候选' : '停止试算'}
                   </button>
                 ) : (
-                  <button onClick={() => setCommand(analysis ? '按建议试改' : example)}>填入示例</button>
+                  <button
+                    onClick={() =>
+                      setCommand(
+                        tab === 'head'
+                          ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
+                          : analysis
+                            ? '按建议试改'
+                            : example
+                      )
+                    }
+                  >
+                    填入示例
+                  </button>
                 )}
                 <span className="scope-text">
-                  Ø{diameter} · {selection.face === 'part' ? '支承座' : faceNames[selection.face]}
+                  {selection.face === 'head'
+                    ? headName(shownHead) + ' · 受保护'
+                    : 'Ø' +
+                      diameter +
+                      ' · ' +
+                      (selection.face === 'part' ? '支承座' : faceNames[selection.face])}
                 </span>
               </div>
             </div>
@@ -499,11 +659,16 @@ export function Support({ brand }: { brand: ReactNode }) {
         </SupportView>
         <div className="seat-panel">
           <div className="seat-tabs">
-            {(['study', 'edit', 'path'] as const).map((t) => (
+            {(['study', 'edit', 'path', 'head'] as const).map((t) => (
               <button
                 key={t}
                 aria-pressed={tab === t}
+                disabled={saving || (t === 'head' && pending) || (tab === 'head' && !!busy)}
                 onClick={() => {
+                  if (t !== 'head' && comparison) {
+                    clearComparison()
+                    setNotice('已退出边界比较')
+                  }
                   setTab(t)
                   inspector.current?.scrollTo(0, 0)
                 }}
@@ -512,6 +677,12 @@ export function Support({ brand }: { brand: ReactNode }) {
               </button>
             ))}
           </div>
+          {risk.length > 0 && (
+            <div className="head-warning">
+              <CircleAlert size={15} />
+              {current === state ? '采用版' : '候选'} · {risk.map((d) => 'Ø' + d).join('、')} 装卸受阻
+            </div>
+          )}
           <div className="seat-inspector" ref={inspector}>
             {proposal && (
               <section className="seat-review">
@@ -540,7 +711,25 @@ export function Support({ brand }: { brand: ReactNode }) {
                 </div>
               </section>
             )}
-            {tab === 'study' ? (
+            {tab === 'head' ? (
+              <BoundaryPanel
+                current={state.boundary}
+                comparison={comparing}
+                catalog={state.catalog}
+                prior={prior}
+                showPrior={(v) => {
+                  setPrior(v)
+                  setSelection(none)
+                }}
+                d={diameter}
+                select={choose}
+                sample={sample}
+                setSample={setSample}
+                selectHead={() => setSelection({ slot: 'single', face: 'head' })}
+                compare={compareHead}
+                disabled={!!busy || !!proposal}
+              />
+            ) : tab === 'study' ? (
               <>
                 <section>
                   <h3>
@@ -787,8 +976,14 @@ export function Support({ brand }: { brand: ReactNode }) {
                     {pathRow.seat.status === 'contact'
                       ? '与轴接触'
                       : '间隙 ' + pathRow.seat.gap.toFixed(6) + ' mm'}
-                    。检测头间隙 {mm(pathRow.head.gap)} mm。
+                    。{headName(shownHead)} 间隙 {mm(headRow.gap)} mm。
                   </p>
+                  {headRow.status !== 'separate' && (
+                    <p className="out">
+                      检测头与轴件
+                      {headRow.volume ? '干涉，交叠 ' + headRow.volume.toFixed(3) + ' mm³' : '接触'}。
+                    </p>
+                  )}
                   {pathRow.seat.gap > 0 && pathRow.seat.boxOverlap && <p>包围盒重叠，实体分离。</p>}
                   {obstacle && (
                     <p className={pathRow.obstacle.volume ? 'out' : ''}>
@@ -815,12 +1010,12 @@ export function Support({ brand }: { brand: ReactNode }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {path.changeover.map((r) => (
+                      {path.changeover.map((r, i) => (
                         <tr key={r.dy + '-' + r.dz}>
                           <td>{r.dy}</td>
                           <td>{r.dz}</td>
                           <td>{mm(r.base.gap)}</td>
-                          <td>{mm(r.head.gap)}</td>
+                          <td>{mm(headRows.seat[i].gap)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -840,6 +1035,39 @@ export function Support({ brand }: { brand: ReactNode }) {
               </details>
             </section>
           </div>
+          {comparing && (
+            <div className="seat-accept head-apply">
+              {comparing.boundary.blocked && (
+                <label className="head-consent">
+                  <input
+                    type="checkbox"
+                    checked={acceptedRisk}
+                    disabled={saving}
+                    onChange={(e) => setAcceptedRisk(e.target.checked)}
+                  />
+                  仅接收边界，保持装卸受阻
+                </label>
+              )}
+              <button
+                className="secondary"
+                disabled={saving}
+                onClick={() => {
+                  clearComparison()
+                  setSelection(none)
+                  setNotice('已取消，工位未变')
+                }}
+              >
+                取消比较
+              </button>
+              <button
+                className="primary"
+                disabled={saving || prior || (comparing.boundary.blocked && !acceptedRisk)}
+                onClick={adopt}
+              >
+                采用检测头 {comparing.boundary.pin.revision}
+              </button>
+            </div>
+          )}
           {proposal && (
             <div className="seat-accept">
               <button className="secondary" onClick={cancel} disabled={saving}>

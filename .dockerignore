@@ -27,3 +27,5 @@ third_party/**
 third_party/solidcraft/**
 !third_party/solidcraft/LICENSE-MIT
 !.runtime/linux-bin/solidcraft-cli
+!server/heads/
+!server/heads/*.step

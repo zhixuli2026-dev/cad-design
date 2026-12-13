@@ -7,6 +7,8 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
+from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
+from .engine import digest, encoded
 from .projects import Conflict, Projects
 from .seat import build_seat
 from .seat_check import ORIGIN
@@ -64,7 +66,13 @@ class Supports(Projects):
                 if db.execute("SELECT head FROM cad_projects WHERE id=%s", (PROJECT,)).fetchone():
                     return
             parts = {k: self.store.save(PROJECT, build_seat(int(k), **s)) for k, s in BASE.items()}
-            manifest = {"parts": parts, "dev": 0.030, "locked": False, "spec": BASE}
+            manifest = {
+                "parts": parts,
+                "dev": 0.030,
+                "locked": False,
+                "spec": BASE,
+                "boundary": release("A"),
+            }
             self._load_revision(PROJECT, manifest)
             with self.connect() as db:
                 if db.execute(
@@ -98,7 +106,26 @@ class Supports(Projects):
             ):
                 raise Conflict("实测面与本次修订要求不一致，请复核")
             instances[k] = {**part, "translation": ORIGIN}
+        pin = manifest.get("boundary", LEGACY)
+        items = {
+            k: {
+                "id": p["id"],
+                "step": self.store.get(project, manifest["parts"][k], "design.step"),
+                "shaftZ": p["report"]["study"]["shaftZ"],
+            }
+            for k, p in instances.items()
+        }
+        boundary = assess(pin, read_release(pin), items)
+        # The original component report is immutable. Expose only the live head
+        # study in the assembly response, never the historic V0.2 box clearances.
+        for k, part in instances.items():
+            study = part["report"]["study"]
+            study["envelopes"].pop("head", None)
+            for entry in (*study["samples"], *study["changeover"]):
+                entry.pop("head", None)
+            part["report"]["checks"].pop("head", None)
         return {
+            "boundary": boundary,
             "instances": instances,
             "dev": manifest["dev"],
             "locked": manifest["locked"],
@@ -117,7 +144,60 @@ class Supports(Projects):
              WHERE project=%s AND revision<=%s ORDER BY revision DESC""",
                 (PROJECT, rev),
             ).fetchall()
-        return dict(revision=rev, history=history, **self._load_revision(PROJECT, manifest))
+        return dict(
+            revision=rev,
+            history=history,
+            catalog=[release(r) for r in HASHES],
+            **self._load_revision(PROJECT, manifest),
+        )
+
+    def compare_boundary(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        target = release(req.revision)
+        if req.sha256 != target["sha256"]:
+            raise Conflict("指定的检测头与登记原件不同，请刷新发布记录")
+        if current.get("boundary") == target:
+            raise ValueError("该检测头已经采用")
+        previous = self._load_revision(PROJECT, current)["boundary"]
+        revised = {**current, "boundary": target}
+        result = self._load_revision(PROJECT, revised)["boundary"]
+        old = previous["pin"]
+        delta = difference(
+            old["revision"], target["revision"], read_release(old), read_release(target)
+        )
+        proof = digest(encoded([req.base, evidence(previous), evidence(result), delta]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {
+                "base": req.base,
+                "proof": proof,
+                "before": previous["basis"],
+                "delta": delta,
+                "boundary": result,
+            }
+        if req.proof != proof:
+            raise Conflict("检测头或支承座依据已改变，请重新检查")
+        if result["blocked"] and not req.accept_blocked:
+            raise ValueError("存在干涉或接触，需明确保留为受阻边界，不能放行装卸")
+        revised["headReview"] = {
+            "from": old,
+            "delta": delta,
+            "base": req.base,
+            "proof": proof,
+            "checked": result["basis"],
+            "blocked": result["blocked"],
+        }
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        label = f"检测头 {req.revision} · " + (
+            "装卸受阻" if result["blocked"] else "离散位姿已复核"
+        )
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 
     def evaluate(self, req):
         dev, locked = req.dev, req.locked
@@ -164,7 +244,7 @@ class Supports(Projects):
         parts = manifest["parts"].copy()
         for k in changed:
             parts[k] = self.store.save(PROJECT, build_seat(int(k), **target[k]))
-        revised = {"parts": parts, "dev": dev, "locked": locked, "spec": target}
+        revised = {**manifest, "parts": parts, "dev": dev, "locked": locked, "spec": target}
         loaded = self._load_revision(PROJECT, revised)
         scope = "、".join(f"Ø{k} {target[k]['angle']}°" for k in changed) or "仅更新条件"
         label = f"{scope} · ±{dev:.3f} mm" + (" · 锁定共角" if locked else "")
@@ -188,6 +268,7 @@ class Supports(Projects):
                 "baseline": self._revision(db, PROJECT, 1),
                 "current": self._revision(db, PROJECT, revision),
             }
-        for version in versions.values():
-            self._load_revision(PROJECT, version)
-        return package(self.store, revision, versions)
+        heads = {
+            stage: self._load_revision(PROJECT, v)["boundary"] for stage, v in versions.items()
+        }
+        return package(self.store, revision, versions, heads)

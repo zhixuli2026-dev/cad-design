@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v02")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v03")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -145,6 +145,43 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=change).raise_for_status().json()["revision"]
                 == 2
             )
+            b = next(pin for pin in initial["catalog"] if pin["revision"] == "B")
+            boundary = {
+                "base": 2,
+                "revision": "B",
+                "sha256": b["sha256"],
+                "client": editor,
+                "epoch": 3,
+            }
+            result = (
+                api.post(seat_path + "/boundary", json={**boundary, "action": "check"})
+                .raise_for_status()
+                .json()
+            )
+            assert result["delta"]["added"]["volume"] == 384
+            approved = (
+                api.post(
+                    seat_path + "/boundary",
+                    json={
+                        **boundary,
+                        "action": "prepare",
+                        "proof": result["proof"],
+                        "accept_blocked": True,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            op = {
+                "client": editor,
+                "base": 2,
+                "epoch": 3,
+                "candidate": approved["candidate"],
+                "operation": str(uuid4()),
+            }
+            assert (
+                api.post(seat_path + "/commit", json=op).raise_for_status().json()["revision"] == 3
+            )
             accept = propose(api, base, 1, 8)
             assert (
                 api.post(path + "/commit", json=accept).raise_for_status().json()["revision"] == 2
@@ -154,7 +191,9 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(path + "/commit", json=accept).raise_for_status().json()["replayed"]
             accepted = api.get(seat_path).raise_for_status().json()
             assert (
-                accepted["revision"] == 2
+                accepted["revision"] == 3
+                and accepted["boundary"] == result["boundary"]
+                and accepted["boundary"]["blocked"]
                 and accepted["instances"]["20"]["id"] == initial["instances"]["20"]["id"]
             )
             r = accepted["instances"]["32"]["report"]
@@ -166,7 +205,8 @@ def test_linux_cold_reopen(tmp_path):
             assert (
                 api.post(seat_path + "/commit", json=change).raise_for_status().json()["replayed"]
             )
-            bundle = api.get(seat_path + "/handoff/2").raise_for_status().content
+            assert api.post(seat_path + "/commit", json=op).raise_for_status().json()["replayed"]
+            bundle = api.get(seat_path + "/handoff/3").raise_for_status().content
             assert verify(BytesIO(bundle))[-1][3] == 41.52
             current = api.get(path).raise_for_status().json()
             assert current["revision"] == 2

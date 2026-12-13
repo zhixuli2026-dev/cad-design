@@ -1,0 +1,121 @@
+.head-entry,
+.head-summary,
+.head-summary button,
+.head-warning,
+.head-consent {
+  display: flex;
+  align-items: center;
+}
+.head-entry {
+  justify-content: space-between;
+  min-height: 63px;
+  gap: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.head-entry small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.head-entry .secondary {
+  padding-inline: 9px;
+}
+.head-file {
+  color: var(--blue);
+  min-height: 26px;
+}
+.head-file:hover {
+  text-decoration: underline;
+}
+.head-summary {
+  gap: 6px;
+  margin-top: 12px;
+}
+.head-summary button {
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 5px;
+}
+.head-summary button[aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--tint);
+}
+.head-hash {
+  overflow-wrap: anywhere;
+  font:
+    12px/1.55 Consolas,
+    monospace;
+}
+.head-warning {
+  color: #9d3110;
+  gap: 6px;
+  min-height: 36px;
+  background: #fff2e9;
+  padding: 6px 14px;
+  border-bottom: 1px solid #f4d2ba;
+  font-weight: 550;
+}
+.head-consent {
+  gap: 7px;
+  line-height: 1.5;
+  flex-basis: 100%;
+  cursor: pointer;
+}
+.head-consent input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.seat-accept.head-apply {
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 12px 16px;
+}
+.seat-tree .head-link {
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.seat-tabs {
+  padding: 0 4px;
+}
+.seat-tabs button {
+  font-size: 13px;
+}
+.seat-panel .seat-samples button.out[aria-pressed='true'] {
+  background: #ffe5d8;
+  color: #8c2f13;
+}
+.head-view {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  background: #fff;
+  border: 1px solid #dde4ef;
+  border-radius: 6px;
+  padding: 7px 10px;
+  max-width: 42%;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+@media (max-width: 1250px) {
+  .head-view {
+    top: 68px;
+    left: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .head-view {
+    top: 54px;
+  }
+  .seat-panel .seat-tabs button {
+    font-size: 12px;
+  }
+}

@@ -1,8 +1,8 @@
-# V0.2 开发、隔离运行与恢复
+# V0.3 开发、隔离运行与恢复
 
-修订 r2 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r3 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0039.md) · [受控范围](changes/CHG-0026.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0040.md) · [受控范围](changes/CHG-0027.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -70,6 +70,10 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 
 [换型支承座](../server/support.py)采用同一套基线比较、试算代次和提交去重。GET `/support` 首次创建两件单独的定义，后续读当前已采用版。POST `/support/study` 需要 client、epoch、base、dev 与 locked，再选 instruction 或 action。check 只读。preview 计算合格组合。manual 需要 manual.diameter、angle、height，仅重建所选配置。安装位置与合成工位由服务端管理。读写流程及请求范围见[操作说明](SUPPORT.md)。
 
+GET `/support` 的 catalog 是发布目录，boundary 是当前工位对已采用边界的几何检查。新建用 A，原清单没有 boundary 则仍指向 BOX。两份 STEP 位于 [server/heads](../server/heads)，随代码按摘要冻结。部署时保留旧版原件。缺文件、字节、坐标或单位不符即停止加载，不尝试替换。
+
+POST `/support/boundary` 接收 client、epoch、base、revision（A 或 B）、sha256 与 action。`check` 在计算前后核对基线，返回 before、delta、boundary 和 proof，不存候选。`prepare` 须传回 proof，有接触或干涉时还须 `accept_blocked=true`。服务端复算后保存候选，需另行提交。取消或换代后旧候选不可提交。proof 绑定基线、前后几何检查与差集，只用于识别过期结果。操作见[边界件](BOUNDARY.md)，反例见[接口与服务测试](../tests/test_boundary.py)。
+
 POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{revision}` 沿用上述代次、提交及下载语义。复用原表，支承的双配置、工艺和定义存在清单内，支架专用的 thicknesses 留空。原有存储前缀维持不变。不要通过替换对象最新版本来采用模型。
 
 主要响应状态为 409 基线或对象冲突、422 超出能力或校核不通过、503 依赖存储待恢复。遇到 409 先核对当前采用版。遇到响应丢失要以同一操作编号重试。切勿把模型输出直接拼成脚本、路径、SQL 或可授权的正式修订。
@@ -87,12 +91,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v02 .
+docker build -t cad-design-workbench:v03 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用与跨容器重开。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、跨容器重开及 Windows 端重算 Linux 工程包。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -112,7 +116,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v02
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v03
 ```
 
 ## 5　回归与离线交接
@@ -130,6 +134,7 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 .\.venv\Scripts\python.exe -m scripts.verify_handoff .runtime/qa/bracket-v02-handoff.zip --expect 8
 .\.venv\Scripts\python.exe -m scripts.reopen_sample --trusted-package .runtime/qa/bracket-v02-handoff.zip --output .runtime/recheck.csv
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/support-v02.zip --rebuild
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/boundary-v03.zip --rebuild
 ```
 
 浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。
@@ -138,7 +143,11 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - [再编辑复核](../scripts/reopen_sample.py)只接受本地可信来源的 8 mm 单件演练包，实际加载 .sc 并创建独立分支，另造两条旧切深反例。输出路径必须为新文件，以免覆盖证据。不能用不明外来文件替代原件。
 - [四种视口检查](../scripts/check_viewport.py)需要本机 7310 正在运行。执行 `.\.venv\Scripts\python.exe -m scripts.check_viewport --output .runtime/views.json`，输出用新路径。此命令仅打开支架并读取量测，模拟无 WebGL 和 WebGL 上下文丢失，未测试实际无显卡机器或生产大装配帧率。
 
+浏览器回归中 support-v02.zip 是保留原文件名的换座检查点，按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 测试。作独立核对时可直接改用 [V0.3 留样](evidence/data/v03/boundary-v03.zip)。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+
 ## 6　回退与数据恢复边界
+
+V0.3 沿用原表，新增修订清单字段。V0.2 不识别这些字段，不要让旧服务打开已经采用 STEP 的工位。业务撤销使用本版的历史恢复。版本降级须在隔离的旧数据副本进行。
 
 本轮没有升级旧工程或改变已有业务服务。停止当前开发服务即可退出试验。回看旧研究基线请另取干净副本，保留所有开工前的未提交文件。不要直接重置工作区。前端构建目录需与后端实现匹配。
 

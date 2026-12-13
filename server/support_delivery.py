@@ -3,12 +3,14 @@
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from .boundary import evidence, read_release
 from .engine import VERSION, digest, encoded
 from .seat import seat_script
 from .seat_check import ORIGIN
 from .section import BASE, analyze
 
-FORMAT = "cad-design/0.2-support"
+LEGACY_FORMAT = "cad-design/0.2-support"
+FORMAT = "cad-design/0.3-support"
 FILES = ("design.sc", "design.step", "report.json", "profile.json")
 GUIDE = """## 设计依据与交接范围
 
@@ -25,7 +27,10 @@ GUIDE = """## 设计依据与交接范围
 两个 Ø6.6 通孔在总装 X=±23、Y=0，仅作为紧固通道。紧固件与精定位键尚未设计，不能用间隙孔保证复装精度。
 轴向止挡、抗转、夹紧、装卸抓手、识别错装的件号及互锁待确认。机械组负责换型，量测组负责检测头与判废，控制组负责互锁。
 
-轴长 72 mm、底座和检测头的方盒为合成边界。详见 report.json 的 study.envelopes。
+轴长 72 mm、底座和检测头均为合成边界。检测头以同阶段 boundary.json 内采用版为准。
+report.json 记录制件时针对旧方盒的部件试验，里面的头部间隙不能作为总装结论。
+H01 的局部 (x,y,z) 放到总装 (25−y,x,60+z)，单位 mm。BOX 是早期工作区沿用的总装方盒。
+装卸受阻时只记录上游边界，不能按该路径作业。即使离散位姿分离，连续运动仍待核。
 沿 +Z 取出轴件，反向装入。obstacle 是单独的干涉反例，默认工位不含它。
 轴件和紧固件移开后，座升高 4 mm 再沿 −Y 抽出。只测离散位姿。连续运动、真实接口、工艺能力与检测节拍待检。
 几何更改、边界或偏差变更均使旧结果失效。未满足项不能按合格件发布。
@@ -38,7 +43,7 @@ manifest.json 保留驱动和摘要。更改夹角与交线高后，由本项目
 """
 
 
-def package(store, revision, versions):
+def package(store, revision, versions, heads):
     data = {}
     meta = {
         "format": FORMAT,
@@ -54,12 +59,29 @@ def package(store, revision, versions):
         "| 状态 | 工艺偏差 | 共角锁定 | 轴件 | 内夹角 | 交线高 | 轴高极值 mm |",
         "|---|---|---|---|---|---|---|",
     ]
+    status = []
     for stage, version in versions.items():
+        boundary = evidence(heads[stage])
+        pin = boundary["pin"]
+        raw = read_release(pin)
+        if raw:
+            data[f"{stage}/head.step"] = raw
+        data[f"{stage}/boundary.json"] = encoded(boundary)
+        status.append(
+            f"{stage} 检测头 {pin['revision']} · "
+            + (
+                "装卸受阻，禁止按原路径放行"
+                if boundary["blocked"]
+                else "已查位姿分离，连续路径待检"
+            )
+        )
         spec = version["spec"]
         dev = version["dev"]
         locked = version["locked"]
         study = analyze(spec, dev, locked)
         meta["versions"][stage] = {
+            "boundary": pin,
+            "lastHeadAdoption": version.get("headReview"),
             "spec": spec,
             "dev": dev,
             "locked": locked,
@@ -75,6 +97,7 @@ def package(store, revision, versions):
             note.append(
                 f"| {stage} | ±{dev:.3f} | {'是' if locked else '否'} | Ø{k} | {r['angle']}° | {r['height']:.2f} | {r['zMin']:.6f} 至 {r['zMax']:.6f} |"
             )
+    note.extend(["", *status])
     data["README.md"] = ("\n".join(note) + "\n\n" + GUIDE).encode()
     meta["sha256"] = {k: digest(v) for k, v in data.items()}
     data["manifest.json"] = encoded(meta)
