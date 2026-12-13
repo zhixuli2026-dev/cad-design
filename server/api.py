@@ -64,6 +64,29 @@ class Study(Edit):
     manual: SeatChange | None = None
 
 
+class AxialTerm(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    key: Literal["edge", "locate", "travel", "length"]
+    gain: float
+    low: float
+    high: float
+    source: Literal["sample", "manual"]
+
+
+class AxialInputs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    datum: Literal["center", "end"]
+    direction: str = Field(max_length=3)
+    links: list[AxialTerm] = Field(max_length=4)
+
+
+class AxialStudy(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    action: Literal["check", "prepare"]
+    inputs: AxialInputs
+    proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+
+
 class RouteStudy(Edit):
     base: int = Field(gt=0, lt=2**31, strict=True)
     action: Literal["check", "prepare"]
@@ -100,7 +123,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.4.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.5.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -173,6 +196,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.post("/api/projects/support/axial")
+    def check_axial(req: AxialStudy):
+        return supports.check_axial(req)
 
     @app.post("/api/projects/support/route")
     def compare_route(req: RouteStudy):

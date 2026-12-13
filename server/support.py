@@ -7,6 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
+from . import axial
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -60,7 +61,14 @@ def confirmed(spec, dev, locked):
     return rows
 
 
+def retire_axial(manifest):
+    if previous := manifest.pop("axial", None):
+        manifest["priorAxial"] = previous["inputs"]
+    return manifest
+
+
 def retire_route(manifest):
+    retire_axial(manifest)
     if old := manifest.pop("route", None):
         manifest["priorRoute"] = old
     return manifest
@@ -138,6 +146,8 @@ class Supports(Projects):
                 entry.pop("head", None)
             part["report"]["checks"].pop("head", None)
         return {
+            "axial": axial.recover(manifest.get("axial"), active),
+            "priorAxial": manifest.get("priorAxial"),
             "route": active,
             "routeReview": review,
             "routeRetired": bool(former),
@@ -164,8 +174,37 @@ class Supports(Projects):
             revision=rev,
             history=history,
             catalog=[release(r) for r in HASHES],
+            axialExamples={k: axial.example(k) for k in ("center", "end")},
             **self._load_revision(PROJECT, manifest),
         )
+
+    def check_axial(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        route = self._load_revision(PROJECT, current)["route"]
+        result = axial.evaluate(route, req.inputs.model_dump())
+        proof = digest(encoded([req.base, result]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"base": req.base, "proof": proof, "result": result}
+        if proof != req.proof:
+            raise Conflict("尺寸链依据或工位已变，请重新只查")
+        if not result["ok"]:
+            raise ValueError("轴向输入不完整或最小间隙不足，不能采用")
+        save = axial.stored(result)
+        if current.get("axial") == save:
+            raise ValueError("已采用相同的尺寸链")
+        revised = {**current, "axial": save}
+        revised.pop("priorAxial", None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        datum = "中心" if req.inputs.datum == "center" else "+Y 端面"
+        label = f"Ø32 轴向尺寸链 · {datum}定位 · 最小 {result['minimum']:g} mm"
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 
     def compare_route(self, req):
         with self.connect() as db:
@@ -204,7 +243,7 @@ class Supports(Projects):
         choice = recipe(result)
         if current.get("route") == choice:
             raise ValueError("当前工位已采用这条路径")
-        revised = {**current, "route": choice}
+        revised = retire_axial({**current, "route": choice})
         revised.pop("priorRoute", None)
         with self.connect() as db:
             self._head(db, PROJECT, req.base)

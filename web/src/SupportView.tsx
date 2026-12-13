@@ -4,6 +4,8 @@ import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide
 import { CADScene } from './scene'
 import type { ContextBody, Pose } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
+import { adjustFold } from './AxialPanel'
+import type { AxialPose } from './AxialPanel'
 import type { Motion } from './RoutePanel'
 import type { Boundary, Region } from './BoundaryPanel'
 import { Compass, Tool } from './Viewport'
@@ -41,6 +43,7 @@ export function SupportView({
   sample,
   obstacle,
   motion,
+  axial,
   children,
 }: {
   part: Insert
@@ -54,6 +57,7 @@ export function SupportView({
   sample: number | null
   obstacle: boolean
   motion?: Motion
+  axial?: AxialPose
   children: ReactNode
 }) {
   const trajectory = motion?.points
@@ -81,21 +85,23 @@ export function SupportView({
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
-    const collision = trajectory
-      ? false
-      : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
+    const collision = axial
+      ? axial.gap <= 0
+      : trajectory
+        ? false
+        : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
       add(base, 0x91a3b8)
       const row = study.samples[sample ?? 0]
-      const z = study.shaftZ + (trajectory ? 0 : row.lift)
+      const z = axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,
         l = study.shaftLength / 2
       const blocked =
         collision || (sample !== null && obstacle && row.obstacle.status === 'interference')
       context.push({
-        low: [-r, -l, z - r],
-        high: [r, l, z + r],
+        low: [-r, axial ? axial.endY - axial.length : -l, z - r],
+        high: [r, axial ? axial.endY : l, z + r],
         shaft: true,
         color: blocked ? 0xeb7451 : 0x6694c9,
       })
@@ -108,13 +114,20 @@ export function SupportView({
       part.translation,
       context,
       sample !== null ? 'travel' : installed ? 'installed' : 'part',
-      sample !== null || installed ? { mesh: boundary.mesh, blocked: collision } : undefined,
-      trajectory &&
-        [...trajectory, trajectory[0]].map(
-          ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
-        )
+      sample !== null || installed
+        ? { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
+        : undefined,
+      axial
+        ? [
+            [14, axial.endY, 92],
+            [14, axial.foldY, 92],
+          ]
+        : trajectory &&
+            [...trajectory, trajectory[0]].map(
+              ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
+            )
     )
-  }, [part, boundary, installed, sample, obstacle, delta, trajectory])
+  }, [part, boundary, installed, sample, obstacle, delta, trajectory, axial])
   useLayoutEffect(() => {
     if (motion) scene.current?.moveShaft(motion.position[0], motion.position[1], motion.blocked)
   }, [motion, part, boundary, installed, sample, obstacle, delta])
@@ -186,6 +199,9 @@ export function SupportView({
           )}
         </svg>
       )}
+      {axial && pose?.trajectory?.length === 2 && (
+        <AxialDimension a={pose.trajectory[0]} b={pose.trajectory[1]} value={axial.gap} />
+      )}
       {motion && pose?.trajectory && (
         <svg className="route-trace" aria-label="取轴端面中心轨迹">
           {[
@@ -222,5 +238,30 @@ export function SupportView({
       )}
       {children}
     </div>
+  )
+}
+function AxialDimension({ a, b, value }: { a: [number, number]; b: [number, number]; value: number }) {
+  const x = (a[0] + b[0]) / 2,
+    y = Math.max(124, Math.min(a[1], b[1]) - 75)
+  return (
+    <svg className="ax-marker" aria-label="轴端到折边的轴向间隙">
+      {([a, b] as const).map(([u, v], i) => (
+        <g key={i}>
+          <line
+            x1={u}
+            y1={v}
+            x2={x + (i ? 34 : -34)}
+            y2={y}
+            stroke={i ? '#9a5a0e' : '#155ac9'}
+            strokeWidth={1.5}
+          />
+          <circle cx={u} cy={v} r={3.5} fill={i ? '#b4690e' : '#155ac9'} stroke="white" />
+        </g>
+      ))}
+      <rect x={x - 69} y={y - 15} width={138} height={30} rx={6} fill="white" stroke="#b9cbe4" />
+      <text x={x} y={y + 4} fill={value <= 0 ? '#a63812' : '#163f80'} textAnchor="middle">
+        ΔY {Number(value.toFixed(4))} mm
+      </text>
+    </svg>
   )
 }

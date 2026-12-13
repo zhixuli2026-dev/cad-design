@@ -23,6 +23,8 @@ import { BoundaryPanel, headName } from './BoundaryPanel'
 import type { Boundary, Comparison, Release } from './BoundaryPanel'
 import { RoutePanel, routeDraft, viewRoute, motionAt } from './RoutePanel'
 import type { Trial, Route, Cursor } from './RoutePanel'
+import { AxialPanel, blank } from './AxialPanel'
+import type { Axial, AxialTrial, Examples, Input } from './AxialPanel'
 import { SupportView } from './SupportView'
 import type { Insert } from './SupportView'
 import './support.css'
@@ -50,6 +52,8 @@ type Analysis = {
   affected: string[]
 }
 type Assembly = {
+  axial: Axial | null
+  priorAxial: Input | null
   route: Route | null
   routeReview: Route | null
   routeRetired: boolean
@@ -60,6 +64,7 @@ type Assembly = {
   rows: Rows
 }
 type Current = Assembly & {
+  axialExamples: Examples
   catalog: Release[]
   revision: number
   history: { revision: number; label: string }[]
@@ -143,13 +148,21 @@ export function Support({ brand }: { brand: ReactNode }) {
   const [height, setHeight] = useState('40.47')
   const [command, setCommand] = useState('')
   const [installed, setInstalled] = useState(false)
-  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head' | 'route'>(
-    new URLSearchParams(location.search).has('route')
-      ? 'route'
-      : new URLSearchParams(location.search).has('head')
-        ? 'head'
-        : 'study'
+  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head' | 'route' | 'axial'>(
+    new URLSearchParams(location.search).has('axial')
+      ? 'axial'
+      : new URLSearchParams(location.search).has('route')
+        ? 'route'
+        : new URLSearchParams(location.search).has('head')
+          ? 'head'
+          : 'study'
   )
+  const [carry, setCarry] = useState<{ base: number; offset: number; boundary: string; inputs: Input }>()
+  const [chain, setChain] = useState<AxialTrial>()
+  const [axDirty, setAxDirty] = useState(false)
+  const [axReset, setAxReset] = useState(0)
+  const [extreme, setExtreme] = useState(false)
+  const axForm = useRef<HTMLFormElement>(null)
   const [trial, setTrial] = useState<Trial>()
   const [draft, setDraft] = useState(routeDraft())
   const [cursor, setCursor] = useState<Cursor>({ path: 'straight', distance: 32 })
@@ -171,6 +184,111 @@ export function Support({ brand }: { brand: ReactNode }) {
   const savedPath = state?.route ?? state?.routeReview
   const report = tab === 'route' && diameter === 32 ? (trial?.result ?? savedPath) : null
   const motion = useMemo(() => (report ? motionAt(report, cursor).motion : undefined), [report, cursor])
+  const chainReport =
+    tab === 'axial' ? (chain?.result ?? (axDirty ? undefined : state?.axial)) : undefined
+  const carried =
+    carry &&
+    state &&
+    state.boundary.basis === carry.boundary &&
+    (state.revision === carry.base ||
+      (state.revision === carry.base + 1 && state.route?.offset === carry.offset))
+      ? carry.inputs
+      : undefined
+  const axialPose = useMemo(() => {
+    if (tab !== 'axial' || !state?.route || diameter !== 32) return
+    if (extreme && chainReport?.worst) return chainReport.worst
+    if (chainReport) return chainReport.nominal
+    const { half, edge } = state.route.suggestion,
+      endY = half - state.route.offset
+    return { endY, foldY: edge, length: 2 * half, gap: edge - endY }
+  }, [state, chainReport, tab, diameter, extreme])
+  function resetChain() {
+    setChain(undefined)
+    setExtreme(false)
+    setAxDirty(false)
+    setAxReset((v) => v + 1)
+  }
+  function openAxial() {
+    if (!state || busy || proposal) return
+    setTab('axial')
+    clearTrial()
+    clearComparison()
+    setAnalysis(undefined)
+    setRestore(false)
+    setError('')
+    setNotice('')
+    choose(32)
+    resetChain()
+    if (carried) {
+      setAxDirty(true)
+      setNotice('已带回尺寸偏差，请在当前路径上重新只查')
+    }
+    inspector.current?.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    if (tab !== 'axial' && (chain || axDirty)) resetChain()
+  }, [tab, chain, axDirty])
+  async function checkChain(inputs: Input) {
+    if (!state || busy || proposal || !state.route) return
+    const id = ++epoch.current
+    setError('')
+    setNotice('')
+    setCommand('')
+    setBusy('study')
+    try {
+      const checked = await request<AxialTrial>('support/axial', {
+        inputs,
+        base: state.revision,
+        client,
+        epoch: id,
+        action: 'check',
+      })
+      if (id !== epoch.current) return
+      if (
+        checked.base !== state.revision ||
+        checked.result.offset !== state.route.offset ||
+        checked.result.target !== state.route.clearance
+      )
+        throw Error('路径已变，请重读工程')
+      setCarry(undefined)
+      setChain(checked)
+      setAxDirty(false)
+      setExtreme(!!checked.result.worst)
+      inspector.current?.scrollTo(0, 0)
+    } catch (e) {
+      if (epoch.current === id) {
+        setError(textError(e))
+        setChain(undefined)
+        setAxDirty(true)
+        setExtreme(false)
+      }
+    } finally {
+      if (epoch.current === id) setBusy('')
+    }
+  }
+  async function saveChain() {
+    if (!state || busy || !chain?.result.ok || !extreme || tab !== 'axial') return
+    setBusy('save')
+    const meta = { base: state.revision, client, epoch: ++epoch.current }
+    try {
+      const prepared = await request<{ candidate: string }>('support/axial', {
+        ...meta,
+        action: 'prepare',
+        proof: chain.proof,
+        inputs: chain.result.inputs,
+      })
+      await request('support/commit', {
+        ...meta,
+        candidate: prepared.candidate,
+        operation: crypto.randomUUID(),
+      })
+      await load('轴向条件已采用，工件、路径和安装位置不变')
+    } catch (e) {
+      resetChain()
+      setBusy('')
+      setError(textError(e) + ' 请重读已采用版。')
+    }
+  }
   function clearTrial(r = savedPath) {
     setTrial(undefined)
     setDraft(routeDraft(r))
@@ -197,7 +315,7 @@ export function Support({ brand }: { brand: ReactNode }) {
     setHeight(mm(r.height))
   }
   function choose(d: Diameter) {
-    if (tab === 'route' && d !== 32) {
+    if ((tab === 'route' || tab === 'axial') && d !== 32) {
       if (busy) return
       setTab('path')
       clearTrial()
@@ -215,6 +333,7 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (epoch.current !== id) return
       crossCheck(next.rows, next.dev, next.instances)
       setState(next)
+      resetChain()
       clearTrial(next.route ?? next.routeReview)
       clearComparison()
       setProposal(undefined)
@@ -313,20 +432,21 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (id === epoch.current) setBusy('')
     }
   }
-  async function calculateRoute(manual: boolean, condition?: string) {
+  async function calculateRoute(manual: boolean, condition?: string, custom?: typeof draft) {
     if (!state || busy || proposal) return
-    const target = Number(condition ?? draft.clearance)
+    const input = custom ?? draft
+    const target = Number(condition ?? input.clearance)
     const valid = (x: number, max: number) => x >= 0.1 && x <= max && Number(x.toFixed(1)) === x
     if (
       !valid(target, 5) ||
-      (manual && (!valid(Number(draft.lift), 63.9) || !valid(Number(draft.offset), 24)))
+      (manual && (!valid(Number(input.lift), 63.9) || !valid(Number(input.offset), 24)))
     ) {
       setError('净空 0.1–5，首抬 0.1–63.9，让位 0.1–24 mm。请按 0.1 mm 递增。')
       return
     }
     openRoute()
     setCommand('')
-    setDraft(manual ? draft : { ...routeDraft(), clearance: String(target) })
+    setDraft(manual ? input : { ...routeDraft(), clearance: String(target) })
     const id = ++epoch.current
     setBusy('study')
     try {
@@ -336,7 +456,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         epoch: id,
         action: 'check',
         clearance: target,
-        ...(manual ? { lift: Number(draft.lift), offset: Number(draft.offset) } : {}),
+        ...(manual ? { lift: Number(input.lift), offset: Number(input.offset) } : {}),
       })
       if (epoch.current !== id) return
       if (
@@ -389,6 +509,16 @@ export function Support({ brand }: { brand: ReactNode }) {
     }
   }
   function send() {
+    if (/^(?:先查|只查|检查)(?:Ø32)?轴向尺寸链$/i.test(command.replace(/[，。\s]/g, ''))) {
+      if (tab === 'axial' && axForm.current) {
+        axForm.current.requestSubmit()
+        return
+      }
+      openAxial()
+      setCommand('')
+      if (state?.route) void checkChain(carried ?? state.axial?.inputs ?? state.priorAxial ?? blank)
+      return
+    }
     const routeMatch =
       /^(?:目标)?净空(\d+(?:\.\d+)?)(?:mm|毫米)(?:先查|只查|检查)(?:Ø|直径)?32取轴绕让$/i.exec(
         command.replace(/[，。\s]/g, '')
@@ -536,22 +666,27 @@ export function Support({ brand }: { brand: ReactNode }) {
     state.route.clearance === trial.result.clearance &&
     state.route.lift === trial.result.lift &&
     state.route.offset === trial.result.offset
-  const hint = trial
-    ? '只查路径'
-    : comparing
-      ? '比较中'
-      : proposal
-        ? '待采用'
-        : analysis
-          ? '只查结果'
-          : edited
-            ? '条件待复核'
-            : '已保存'
+  const hint = chain
+    ? '只查尺寸链'
+    : axDirty
+      ? '尺寸待核'
+      : trial
+        ? '只查路径'
+        : comparing
+          ? '比较中'
+          : proposal
+            ? '待采用'
+            : analysis
+              ? '只查结果'
+              : edited
+                ? '条件待复核'
+                : '已保存'
   const tabNames = {
     study: '轴高复核',
     edit: '手动设计',
     path: '装卸检查',
     route: '取轴路径',
+    axial: '尺寸链',
     head: '边界件',
   }
   const diff =
@@ -567,7 +702,11 @@ export function Support({ brand }: { brand: ReactNode }) {
       className="shell seats"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
-          if (trial && !saving) {
+          if ((chain || axDirty) && !busy) {
+            setCarry(undefined)
+            resetChain()
+            setNotice('已取消，工位未变')
+          } else if (trial && !saving) {
             clearTrial()
             setNotice('已取消路径比较')
           } else if (comparison && !saving) {
@@ -592,7 +731,9 @@ export function Support({ brand }: { brand: ReactNode }) {
         <b>换型支承座</b>
         <code>{version(state.revision)}</code>
         <span className="seat-state">
-          {!proposal && !analysis && !edited && !comparing && !trial && <CheckCheck size={16} />}
+          {!proposal && !analysis && !edited && !comparing && !trial && !axDirty && !chain && (
+            <CheckCheck size={16} />
+          )}
           {hint}
         </span>
         <div className="header-actions">
@@ -600,7 +741,9 @@ export function Support({ brand }: { brand: ReactNode }) {
             className="icon-btn"
             title="撤销上次采用"
             aria-label="撤销上次采用"
-            disabled={state.revision <= 1 || !!busy || pending || !!comparing || !!trial}
+            disabled={
+              state.revision <= 1 || !!busy || pending || !!comparing || !!trial || !!chain || axDirty
+            }
             onClick={() => setRestore(!restore)}
           >
             <Undo2 size={18} />
@@ -706,10 +849,20 @@ export function Support({ brand }: { brand: ReactNode }) {
           onCpu={setCpu}
           installed={installed}
           onToggle={() => setInstalled(!installed)}
-          sample={tab === 'route' ? 3 : tab === 'path' || tab === 'head' ? sample : null}
+          axial={axialPose}
+          sample={
+            tab === 'route' || tab === 'axial' ? 3 : tab === 'path' || tab === 'head' ? sample : null
+          }
           motion={motion}
           obstacle={tab === 'path' && obstacle}
         >
+          {axialPose && (
+            <div className="route-view ax-coords">
+              {extreme ? '最不利态' : '公称态'} · 轴心 Z 92 mm
+              <br />
+              轴端 Y {Number(axialPose.endY.toFixed(4))}　折边 Y {Number(axialPose.foldY.toFixed(4))} mm
+            </div>
+          )}
           {tab === 'route' && (
             <div className="route-view">
               {!report || cursor.path === 'straight'
@@ -761,11 +914,13 @@ export function Support({ brand }: { brand: ReactNode }) {
                   maxLength={160}
                   disabled={saving}
                   placeholder={
-                    tab === 'route'
-                      ? routeExample
-                      : tab === 'head'
-                        ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
-                        : example
+                    tab === 'axial'
+                      ? '先查轴向尺寸链'
+                      : tab === 'route'
+                        ? routeExample
+                        : tab === 'head'
+                          ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
+                          : example
                   }
                   onChange={(e) => {
                     if (pending) invalidate()
@@ -804,15 +959,17 @@ export function Support({ brand }: { brand: ReactNode }) {
                   <button
                     onClick={() =>
                       setCommand(
-                        tab === 'route'
-                          ? routeExample
-                          : tab === 'head'
-                            ? '先查检测头 ' +
-                              (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
-                              ' 版影响'
-                            : analysis
-                              ? '按建议试改'
-                              : example
+                        tab === 'axial'
+                          ? '先查轴向尺寸链'
+                          : tab === 'route'
+                            ? routeExample
+                            : tab === 'head'
+                              ? '先查检测头 ' +
+                                (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
+                                ' 版影响'
+                              : analysis
+                                ? '按建议试改'
+                                : example
                       )
                     }
                   >
@@ -833,16 +990,20 @@ export function Support({ brand }: { brand: ReactNode }) {
         </SupportView>
         <div className="seat-panel">
           <div className="seat-tabs">
-            {(['study', 'edit', 'path', 'route', 'head'] as const).map((t) => (
+            {(['study', 'edit', 'path', 'route', 'axial', 'head'] as const).map((t) => (
               <button
                 key={t}
                 aria-pressed={tab === t}
                 disabled={
                   saving ||
-                  ((t === 'head' || t === 'route') && pending) ||
-                  ((tab === 'head' || tab === 'route') && !!busy)
+                  ((t === 'head' || t === 'route' || t === 'axial') && pending) ||
+                  ((tab === 'head' || tab === 'route' || tab === 'axial') && !!busy)
                 }
                 onClick={() => {
+                  if (t === 'axial') {
+                    if (tab !== 'axial') openAxial()
+                    return
+                  }
                   if (t === 'route') {
                     if (tab !== 'route') openRoute()
                     return
@@ -907,7 +1068,44 @@ export function Support({ brand }: { brand: ReactNode }) {
                 </div>
               </section>
             )}
-            {tab === 'route' ? (
+            {tab === 'axial' ? (
+              <AxialPanel
+                key={state.revision + '-' + axReset}
+                form={axForm}
+                examples={state.axialExamples}
+                route={state.route}
+                initial={carried ?? state.axial?.inputs ?? state.priorAxial ?? blank}
+                report={chainReport}
+                preview={!!chain}
+                retired={!!state.priorAxial}
+                extreme={extreme}
+                dirty={axDirty}
+                setExtreme={setExtreme}
+                change={() => {
+                  setAxDirty(true)
+                  setChain(undefined)
+                  setExtreme(false)
+                  setNotice('')
+                  setError('')
+                }}
+                check={checkChain}
+                tryMove={(offset) => {
+                  if (chainReport)
+                    setCarry({
+                      base: state.revision,
+                      offset,
+                      boundary: state.boundary.basis,
+                      inputs: chainReport.inputs,
+                    })
+                  void calculateRoute(true, undefined, {
+                    ...routeDraft(state.route),
+                    offset: String(offset),
+                  })
+                }}
+                openRoute={openRoute}
+                busy={!!busy}
+              />
+            ) : tab === 'route' ? (
               <RoutePanel
                 available={state.boundary.pin.revision === 'B'}
                 selectB={() => compareHead('B')}
@@ -1253,6 +1451,30 @@ export function Support({ brand }: { brand: ReactNode }) {
               </details>
             </section>
           </div>
+          {(chain || axDirty) && tab === 'axial' && (
+            <div className="seat-accept">
+              <button
+                className="secondary"
+                disabled={!!busy}
+                onClick={() => {
+                  setCarry(undefined)
+                  resetChain()
+                  setNotice('已取消，工位未变')
+                }}
+              >
+                取消核对
+              </button>
+              <button
+                className="primary"
+                disabled={
+                  !!busy || !chain?.result.ok || !extreme || chain?.result.basis === state.axial?.basis
+                }
+                onClick={saveChain}
+              >
+                采用尺寸链
+              </button>
+            </div>
+          )}
           {trial && tab === 'route' && (
             <div className="seat-accept">
               <button

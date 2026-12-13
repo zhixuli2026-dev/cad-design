@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.5 轴向尺寸链](AXIAL.md) · [CHG-0029 定位基准与余量](changes/CHG-0029.md) · [EV-0042 极限状态](evidence/EV-0042.md) · [交接包](evidence/data/v05/axial-v05.zip) · [极限组合](evidence/data/v05/corners.csv) · [路径与定位对照](evidence/data/v05/compare.csv)
+
 [V0.4 取轴路径](ROUTE.md) · [CHG-0028 保留量测接口](changes/CHG-0028.md) · [EV-0041 分段扫掠](evidence/EV-0041.md) · [工程包](evidence/data/v04/route-v04.zip) · [方案比较表](evidence/data/v04/compare.csv)
 
 [V0.3 接手 STEP 检测头](BOUNDARY.md) · [CHG-0027 边界修订](changes/CHG-0027.md) · [EV-0040 差集与中途干涉](evidence/EV-0040.md) · [演练包](evidence/data/v03/boundary-v03.zip)

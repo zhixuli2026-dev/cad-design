@@ -11,7 +11,8 @@ from .section import BASE, analyze
 
 LEGACY_FORMAT = "cad-design/0.2-support"
 BOUNDARY_FORMAT = "cad-design/0.3-support"
-FORMAT = "cad-design/0.4-support"
+ROUTE_FORMAT = "cad-design/0.4-support"
+FORMAT = "cad-design/0.5-support"
 FILES = ("design.sc", "design.step", "report.json", "profile.json")
 GUIDE = """## 设计依据与交接范围
 
@@ -35,6 +36,8 @@ H01 的局部 (x,y,z) 放到总装 (25−y,x,60+z)，单位 mm。BOX 是早期�
 boundary.json 保留直上路径的离散检查。若含 route.json，Ø32 已采用其 detour 分段平移并沿原路装回。
 逐段检查名义轴件对头、座、基座的扫掠，首次离座和最后落座允许与座从接触过渡。
 目标净空为本演练输入。转折点为相对落座的 [ΔY, ΔZ]，单位 mm。抓具、管线与动态余量均待验证。
+若含 axial.json，按总装 +Y 从轴端到折边核对上提时的功能间隙。缺少该文件表示未采用轴向结论。
+中心定位计入半个长度偏差，直接定位 +Y 端面不再计入长度。只查折边处，未核完整三维动态公差。
 obstacle 是单独的干涉反例，默认工位不含它。
 轴件和紧固件移开后，座升高 4 mm 再沿 −Y 抽出。换座只测离散位姿。整机连续运动、真实接口、工艺能力与检测节拍待检。
 几何更改、边界或偏差变更均使旧结果失效。未满足项不能按合格件发布。
@@ -72,6 +75,13 @@ def package(store, revision, versions, states):
             status.append(
                 f"{stage} Ø32 已采用绕让，首抬 {route['lift']:g} mm，向 −Y 让位 {route['offset']:g} mm，再抬至 +64 mm 后回中。直上仍受阻。"
             )
+        chain = states[stage]["axial"]
+        if chain:
+            data[f"{stage}/axial.json"] = encoded(chain)
+            datum = "中心" if chain["inputs"]["datum"] == "center" else "+Y 端面"
+            status.append(
+                f"{stage} Ø32 轴向{datum}定位 · 折边处间隙 {chain['minimum']:g} 至 {chain['maximum']:g} mm · 仅本尺寸链。"
+            )
         pin = boundary["pin"]
         raw = read_release(pin)
         if raw:
@@ -90,6 +100,7 @@ def package(store, revision, versions, states):
         locked = version["locked"]
         study = analyze(spec, dev, locked)
         meta["versions"][stage] = {
+            "axial": version.get("axial"),
             "route": version.get("route"),
             "boundary": pin,
             "lastHeadAdoption": version.get("headReview"),

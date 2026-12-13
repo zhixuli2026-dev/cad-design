@@ -1,8 +1,8 @@
-# V0.4 开发、隔离运行与恢复
+# V0.5 开发、隔离运行与恢复
 
-修订 r4 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r5 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0041.md) · [受控范围](changes/CHG-0028.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0042.md) · [受控范围](changes/CHG-0029.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,7 +95,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v04 .
+docker build -t cad-design-workbench:v05 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v04
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v05
 ```
 
 ## 5　回归与离线交接
@@ -140,7 +140,10 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/support-v02.zip --rebuild
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/boundary-v03.zip --rebuild
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/route-v04.zip --rebuild
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/axial-v05.zip --rebuild
+.\.venv\Scripts\python.exe scripts/check_axial.py .runtime/qa/axial-v05.zip
 .\.venv\Scripts\python.exe -m scripts.check_routes
+.\.venv\Scripts\python.exe -m scripts.compare_axial
 ```
 
 浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。
@@ -149,9 +152,31 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - [再编辑复核](../scripts/reopen_sample.py)只接受本地可信来源的 8 mm 单件演练包，实际加载 .sc 并创建独立分支，另造两条旧切深反例。输出路径必须为新文件，以免覆盖证据。不能用不明外来文件替代原件。
 - [四种视口检查](../scripts/check_viewport.py)需要本机 7310 正在运行。执行 `.\.venv\Scripts\python.exe -m scripts.check_viewport --output .runtime/views.json`，输出用新路径。此命令仅打开支架并读取量测，模拟无 WebGL 和 WebGL 上下文丢失，未测试实际无显卡机器或生产大装配帧率。
 
-浏览器回归中 support-v02.zip、boundary-v03.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+浏览器回归中 support-v02.zip、boundary-v03.zip、route-v04.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+
+### Ø32 轴向校核接口
+
+入口与单位见[工程师手册](AXIAL.md)。`GET /api/projects/support` 给出当前修订、采用路径、`axialExamples`、有效的 `axial` 和上次失效后仅供再填的 `priorAxial`。工程尚无采用记录时字段可为空。只在当前已采用的 Ø32 绕让路径上计算。
+
+1. 向 `POST /api/projects/support/axial` 提交客户端 UUID、递增操作序号、基版、动作和输入。以下假设已有第 8 版和 10 mm 绕让。实际调用从当前工程读取基版，使用自己的客户端标识。空数组用于核对尚未分配的余量。
+
+```json
+{
+  "client": "4f386077-b3c9-476b-8803-a43702ccdbb8",
+  "epoch": 1,
+  "base": 8,
+  "action": "check",
+  "inputs": { "direction": "+Y", "datum": "center", "links": [] }
+}
+```
+
+2. 每环结构形如 `{"key":"locate","gain":-1,"low":-0.15,"high":0.15,"source":"manual"}`。中心定位依次使用 edge、travel、locate、length，倍率 1、1、−1、−0.5。端面定位用 `end` 且去掉 length。演练值来源为 `sample`，修改后用 `manual`。同一环不能重复。未提供的环从数组中省略。服务端返回 `base`、`result` 和 `proof`，只查前后核对当前修订。
+3. 明确采用完整且达标的结果时，用相同输入和返回的 `proof` 将动作改为 `prepare`。服务端复算并比较基版和整份结果的摘要。候选仍需经工位原有提交接口和操作 UUID 才会写入新修订。相同请求重试复用操作 UUID。过期冲突需重读工位。保存的 `basis` 绑定规则、路径配方及规范化输入。详情见[校核实现](../server/axial.py)与[工位事务](../server/support.py)。
+4. 含有效校核的 [0.5 交接包](evidence/data/v05/axial-v05.zip)保存 `current/axial.json`。运行 [verify_support](../scripts/verify_support.py) 核清单、输入、重算结果和几何，再用 [check_axial](../scripts/check_axial.py) 按实际运动节点独立枚举。可附加 `--output .runtime/corners-new.csv` 写到新文件。后者只查登记 B 版的轴向极限，不验证整包或来源签名。限可信演练数据。
 
 ## 6　回退与数据恢复边界
+
+V0.5 工位清单增加轴向输入、计算依据及失效前输入，无表结构迁移。使用 V0.5 撤销或恢复上一修订。旧版服务不识别尺寸链字段，禁止用其写入 V0.5 工程。需要回看 V0.4 时，在基线 5ec637f 的独立副本和同步保存的旧数据上操作。
 
 V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写入包含路径的工程。V0.3 的边界信息同样保存在修订清单。V0.2 不识别这些字段，不要让旧服务打开已经采用 STEP 的工位。业务撤销使用本版的历史恢复。版本降级须在隔离的旧数据副本进行。
 

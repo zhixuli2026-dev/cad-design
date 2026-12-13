@@ -1,0 +1,13 @@
+offset_mm,single_mm,locating_case,nominal_mm,minimum_mm,maximum_mm,margin_mm,local_solid,axial_status
+9,82.0,center,1.0,-0.15,1.6,-1.15,interference,interference
+9,82.0,center_tight,1.0,0.0,1.6,-1.0,contact,contact
+9,82.0,end,1.0,0.25,1.35,-0.75,separate,short
+10,84.0,center,2.0,0.85,2.6,-0.15,separate,short
+10,84.0,center_tight,2.0,1.0,2.6,0.0,separate,pass
+10,84.0,end,2.0,1.25,2.35,0.25,separate,pass
+10.1,84.2,center,2.1,0.95,2.7,-0.05,separate,short
+10.1,84.2,center_tight,2.1,1.1,2.7,0.1,separate,pass
+10.1,84.2,end,2.1,1.35,2.45,0.35,separate,pass
+10.2,84.4,center,2.2,1.05,2.8,0.05,separate,pass
+10.2,84.4,center_tight,2.2,1.2,2.8,0.2,separate,pass
+10.2,84.4,end,2.2,1.45,2.55,0.45,separate,pass

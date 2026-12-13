@@ -1,10 +1,12 @@
-# CAD Design V0.4 本地工作台使用手册
+# CAD Design V0.5 本地工作台使用手册
 
-修订 r4 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-13
+修订 r5 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-13
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0028.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0029.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 打开工程
+
+本轮从[取轴路径](ROUTE.md)进入[尺寸链](AXIAL.md)。已有检测头 B 和绕让路径时，可以用“先查轴向尺寸链”复核当前输入。仅当明确采用时才记录新的工程条件。演练偏差仍须机械、控制与量测责任人确认。
 
 本机已配置的工作区可直接打开 [三维工作台](http://127.0.0.1:7310/)。服务未运行时，启动 Docker Desktop，双击项目根目录的 [Start-CAD.cmd](../Start-CAD.cmd)。启动窗口会等待工程服务就绪并打开默认浏览器。窗口保留到工作结束。关闭网页不会终止服务。要停用本次工作台，双击 [Stop-CAD.cmd](../Stop-CAD.cmd) 或在启动窗口按 Ctrl+C。首次从源码配置见[开发说明](DEVELOPMENT.md)。
 

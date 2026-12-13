@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile
 
+from server import axial
 from server.boundary import assess, evidence, validate
 from server.engine import VERSION, digest, encoded
 from server.inspection import read_shape
@@ -15,7 +16,7 @@ from server.seat import build_seat, seat_script
 from server.seat_check import ORIGIN, measure_seat
 from server.section import BASE, analyze
 from server.support import confirmed
-from server.support_delivery import BOUNDARY_FORMAT, FILES, FORMAT, LEGACY_FORMAT
+from server.support_delivery import BOUNDARY_FORMAT, FILES, FORMAT, LEGACY_FORMAT, ROUTE_FORMAT
 
 
 def require(value):
@@ -46,18 +47,24 @@ def verify(source, rebuild=False):
         require(sum(i.file_size for i in z.infolist()) < 16 * 1024**2)
         require(z.namelist().count("manifest.json") == 1)
         meta = json.loads(z.read("manifest.json"))
-        if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
+        if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
             for stage in stages:
                 pin = meta["versions"][stage]["boundary"]
                 expected.add(f"{stage}/boundary.json")
-                if meta["format"] == FORMAT and meta["versions"][stage]["route"] is not None:
+                if meta["format"] == FORMAT and meta["versions"][stage]["axial"] is not None:
+                    require(meta["versions"][stage]["route"] is not None)
+                    expected.add(f"{stage}/axial.json")
+                if (
+                    meta["format"] in (ROUTE_FORMAT, FORMAT)
+                    and meta["versions"][stage]["route"] is not None
+                ):
                     expected.add(f"{stage}/route.json")
                 if pin["revision"] != "BOX":
                     expected.add(f"{stage}/head.step")
         require(len(z.namelist()) == len(expected) and set(z.namelist()) == expected)
         data = {k: z.read(k) for k in expected - {"manifest.json"}}
     require(
-        meta["format"] in (FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
+        meta["format"] in (FORMAT, ROUTE_FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
         and meta["engine"] == VERSION
         and meta["unit"] == "mm"
         and meta["translation"] == list(ORIGIN)
@@ -77,7 +84,7 @@ def verify(source, rebuild=False):
                 json.loads(data[f"{stage}/limits.json"]) == analyze(spec, v["dev"], v["locked"])
             )
             items = {}
-            if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
+            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
                 pin = v["boundary"]
                 raw = data.get(f"{stage}/head.step", b"")
                 validate(pin, raw)
@@ -112,14 +119,17 @@ def verify(source, rebuild=False):
                         new["ok"] and new["angle"] == r["angle"] and new["height"] == r["height"]
                     )
                 checks.append((stage, k, r["angle"], r["height"], rows[k]["margin"]))
-            if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
+            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
                 actual = evidence(assess(pin, raw, items))
                 require(same_result(json.loads(data[f"{stage}/boundary.json"]), actual))
-                if meta["format"] == FORMAT and v["route"] is not None:
+                if meta["format"] in (ROUTE_FORMAT, FORMAT) and v["route"] is not None:
                     result = adopted(
                         v["route"], actual, items["32"], spec["32"]["angle"], v["dev"], v["locked"]
                     )
                     require(same_result(json.loads(data[f"{stage}/route.json"]), result))
+                    if meta["format"] == FORMAT and v["axial"] is not None:
+                        chain = axial.recover(v["axial"], result)
+                        require(same_result(json.loads(data[f"{stage}/axial.json"]), chain))
     return checks
 
 
@@ -147,6 +157,11 @@ def main():
                 )
                 for i, s in enumerate(route["detour"]["segments"], 1):
                     print(f"第 {i} 段 · {s['critical']} · 最小工作间隙 {s['focus']['gap']:.6f} mm")
+            if "current/axial.json" in archive.namelist():
+                chain = json.loads(archive.read("current/axial.json"))
+                print(
+                    f"Ø32 折边处 +Y 轴向间隙 {chain['minimum']:g} 至 {chain['maximum']:g} mm · 目标 {chain['target']:g} mm · 仅轴向"
+                )
     except (BadZipFile, KeyError, ValueError, TypeError, RuntimeError, OSError) as exc:
         raise SystemExit("核验失败，停止接手。请取得完整的原交接包。") from exc
 
