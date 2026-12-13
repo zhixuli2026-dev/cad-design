@@ -1,0 +1,130 @@
+.at-shell {
+  font-variant-numeric: tabular-nums;
+}
+.at-shell .pr-panel label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 520;
+  margin-top: 12px;
+}
+.at-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 13px;
+}
+.at-shell input:not([type='checkbox']),
+.at-wrap select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #bac9dc;
+  color: var(--ink);
+  background: #fbfcfe;
+  border-radius: 7px;
+  min-width: 0;
+  width: 100%;
+}
+.at-shell input:not([type='checkbox']):focus,
+.at-wrap select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+  background: white;
+}
+.at-shell .pr-panel .at-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+  margin-top: 17px;
+}
+.at-agree input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  margin-top: 2px;
+  flex: none;
+}
+.at-points {
+  display: grid;
+  gap: 4px;
+  margin: 18px 0 12px;
+}
+.at-points button {
+  justify-content: flex-start;
+  font-size: 13px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  gap: 10px;
+}
+.at-points button span {
+  font-size: 12px;
+  margin-right: auto;
+}
+.at-band {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+.at-band strong {
+  color: var(--ink);
+}
+.at-shell table {
+  border-collapse: collapse;
+  text-align: right;
+  width: 100%;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.at-shell th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.at-shell th:first-child,
+.at-shell td:first-child {
+  text-align: left;
+}
+.at-shell th,
+.at-shell td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.at-picked {
+  font-weight: 600;
+  color: var(--blue);
+}
+.at-shell .pr-change .secondary {
+  margin-top: 12px;
+  width: 100%;
+}
+.at-wrap {
+  flex-wrap: wrap;
+}
+.at-wrap select {
+  max-width: 220px;
+}
+.at-shell .pr-strip {
+  padding-inline: 4%;
+}
+@media (max-width: 480px) {
+  .at-wrap select {
+    max-width: none;
+  }
+  .at-shell .pr-tabs {
+    max-width: 90%;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+  }
+}
+.at-readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.at-shell .pr-legend,
+.at-shell .pr-key {
+  background: #ffffffef;
+  padding: 4px 7px;
+  border-radius: 6px;
+}

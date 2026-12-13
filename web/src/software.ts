@@ -13,6 +13,11 @@ export function paintSoftware(
   const w = canvas.width,
     h = canvas.height
   const image = ctx.createImageData(w, h)
+  // Pack clamped RGBA once per triangle, in the same native byte order as the canvas.
+  const pixels = new Uint32Array(image.data.buffer, image.data.byteOffset, w * h)
+  const rgba = new Uint8ClampedArray([72, 88, 109, 255])
+  const packed = new Uint32Array(rgba.buffer)
+  const edgeColor = packed[0]
   const ids = new Uint16Array(w * h)
   const depth = new Float32Array(w * h).fill(Infinity)
   const dir = (
@@ -46,8 +51,47 @@ export function paintSoftware(
       const endX = Math.min(w - 1, Math.ceil(Math.max(u.x, v.x, s.x)))
       const startY = Math.max(0, Math.floor(Math.min(u.y, v.y, s.y)))
       const endY = Math.min(h - 1, Math.ceil(Math.max(u.y, v.y, s.y)))
-      for (let y = startY; y <= endY; y++)
-        for (let x = startX; x <= endX; x++) {
+      if (startX > endX || startY > endY) continue
+      rgba[0] = rgb.r * 255 * light
+      rgba[1] = rgb.g * 255 * light
+      rgba[2] = rgb.b * 255 * light
+      const color = packed[0]
+      // Long, thin STEP triangles can have a bounding box thousands of
+      // times larger than the covered area. Clip each row to the three
+      // edge half-planes before running the original pixel and depth test.
+      // Use a wider tolerance here and round outward. For ill-conditioned
+      // projections or small boxes keep the entire row.
+      const width = Math.max(u.x, v.x, s.x) - Math.min(u.x, v.x, s.x)
+      const height = Math.max(u.y, v.y, s.y) - Math.min(u.y, v.y, s.y)
+      const clip = (endX - startX) * (endY - startY) > 1024 && Math.abs(area) > width * height * 1e-8
+      const sides = clip
+        ? [
+            [v, s],
+            [s, u],
+            [u, v],
+          ].flatMap(([p, q]) => {
+            const dy = p.y - q.y
+            if (Math.abs(dy) < 1e-8) return []
+            return [
+              {
+                x: q.x,
+                y: q.y,
+                slope: (p.x - q.x) / dy,
+                offset: (2e-6 * area) / dy,
+                left: dy > 0 === area > 0,
+              },
+            ]
+          })
+        : []
+      for (let y = startY; y <= endY; y++) {
+        let lo = startX,
+          hi = endX
+        for (const side of sides) {
+          const intercept = side.x + (y - side.y) * side.slope - side.offset
+          if (side.left) lo = Math.max(lo, Math.floor(intercept))
+          else hi = Math.min(hi, Math.ceil(intercept))
+        }
+        for (let x = lo; x <= hi; x++) {
           const aa = ((v.y - s.y) * (x - s.x) + (s.x - v.x) * (y - s.y)) / area
           const bb = ((s.y - u.y) * (x - s.x) + (u.x - s.x) * (y - s.y)) / area
           const cc = 1 - aa - bb
@@ -57,14 +101,14 @@ export function paintSoftware(
           if (z >= depth[j]) continue
           depth[j] = z
           ids[j] = id + 1
-          image.data.set([rgb.r * 255 * light, rgb.g * 255 * light, rgb.b * 255 * light, 255], 4 * j)
+          pixels[j] = color
         }
+      }
     }
   })
   if (edges) {
     for (let p = w + 1; p < ids.length - 1; p++) {
-      if (ids[p] && (ids[p] !== ids[p - w] || ids[p] !== ids[p - 1]))
-        image.data.set([72, 88, 109, 255], 4 * p)
+      if (ids[p] && (ids[p] !== ids[p - w] || ids[p] !== ids[p - 1])) pixels[p] = edgeColor
     }
   }
   ctx.putImageData(image, 0, 0)

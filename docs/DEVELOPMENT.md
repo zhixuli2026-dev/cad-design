@@ -1,8 +1,8 @@
-# V0.23 开发、隔离运行与恢复
+# V0.24 开发、隔离运行与恢复
 
-修订 r23 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r24 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0060.md) · [受控范围](changes/CHG-0047.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0061.md) · [受控范围](changes/CHG-0048.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v023 .
+docker build -t cad-design-workbench:v024 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v023
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v024
 ```
 
 ## 5　回归与离线交接
@@ -840,3 +840,52 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+### V0.24　装入后的姿态核查
+
+[操作](ATTITUDE.md) · [依据与判定](decisions/ADR-0020.md) · [验收边界](changes/CHG-0048.md) · [实测](evidence/EV-0061.md)
+
+应用版本 0.24.0。未修改数据库、已有交付包或浏览器练习索引。练习 GET 额外返回原安装偏差上限 `mount`。下列两个 POST 共享 `control`，都使用现有本地来源限制与请求头 `X-Cad-Intent: local-workbench`。不接受另传模型、投影矩阵、执行脚本或指向本机文件的路径。
+
+| 入口 | parent | 从哪里取得上游 |
+|---|---|---|
+| `/api/practice/attitude` | 原 `/api/practice/check` 请求，必填 `expected` 为通过记录的 receipt | 练习六份固定输入、规范化委托、preview、pitch、driver 和 confirmed |
+| `/api/projects/support/incoming/joint/attitude` | 原连接的 request 和 receipt，与连接导出请求相同 | 回查原评估、分工、边界、基座姿态、尺寸链、连接版本与授权。仅当前修订 |
+
+最小试算条件使用十进制字符串，`budget` 是附加余量的来源，`reserve` 是单端余量。输入空白不表示零。对照实现 [attitude.py](../server/attitude.py)。
+
+```json
+{
+  "datum": "pattern-midpoint",
+  "kind": "trial",
+  "source": "定位试算 L01",
+  "travel": "0.04",
+  "yaw": "0.24",
+  "reserve": "0.24",
+  "budget": "量程试算 M01",
+  "confirmed": true,
+  "compare": true
+}
+```
+
+- `kind` 取 trial 或 declared，后者表示使用者声称有给定依据。切换类别须重填条件。未同意独立组合、父回执缺失、越过原安装偏差、只换工具却请求比较孔距均不能通过。未获准改连接时原有只查入口仍可用。服务以进程内互斥限制同时执行的姿态核查，不提供持久队列。
+- 200 响应的 `state` 为 pass、fail 或 review。读取 `reasons`、`pending` 和 `proof`，不能只看 HTTP 成功。矩阵按行保存三行四列的刚体变换。显示网格已经在公称总装坐标，只有 head、carrier 要施加 `proof.frames[i].matrix`。同帧的两条射线已是最终总装坐标。视图和点选不重新请求几何。
+- `proof.points[j].worst` 指向本点的最小余量姿态。`proof.critical` 指向全局控制点。`options` 的 cap 为带原安装偏差上限的标量筛选值或 null，不是新零件已通过核查。完整记录格式为 `cad-design/held-sight-1`。`record` 是 [JSON 原始下载文本](evidence/data/v024/held-sight.json)，不能通过 JS 解析再序列化替换。回执的哈希契约见 ADR-0020。
+- 原有来源防护拒绝为 403，错版、原回执不匹配、核查忙碌或几何证明缺项为 409，未确认、越界及几何不适用为 422。浏览器停止等待只放弃该次结果。后台可能尚在复算，不能据此认定已释放计算资源。
+- 项目姿态仅在本机评估。导出文件可能带有来源代号、局部尺寸与回执，应作为相应项目的受控材料。样本脚本只接受本仓库的固定合成案例。
+
+以下在 Windows 已配置开发依赖和 CLI 的环境运行。前端与服务使用同一源码版本。profile 命令要求 7310 服务已启动，目标文件必须不存在。CPU 回退测试、软件 WebGL 和计时条件详见实测。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_practice
+python -m scripts.check_attitude
+python -m pytest -q tests/test_attitude.py tests/test_attitude_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_attitude_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_practice --attitude --output .runtime/attitude-local.json
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+仅最后两行用到预先构建的 Linux 0.24.0 运行镜像。测试隔离创建 PostgreSQL 与对象存储，核对重启前后的同一练习回执、项目换版拒绝及历史连接包重开。默认标签为 cad-design-workbench:v024。离线 QA 使用本机已核验的上版依赖和几何程序，在隔离构建上下文内复制本轮服务和新前端。外网从空缓存构建须按前文另验。

@@ -1,6 +1,8 @@
 import { useRef, useState, type ComponentProps } from 'react'
 import { ArrowLeft, Download, FileUp, Drill } from 'lucide-react'
 import type { Chain, ChainResult } from './Chain'
+import Attitude from './Attitude'
+import { moveMesh } from './attitudeData'
 import { SupportView } from './SupportView'
 import { fixedColor, include } from './Neighbor'
 import { version, type MeshData, type Selection, type XYZ } from './model'
@@ -99,6 +101,7 @@ export function Joint({
   back,
   chain,
 }: Omit<ComponentProps<typeof Chain>, 'primary'> & { chain?: ChainResult }) {
+  const [held, openHeld] = useState(false)
   const [draft, update] = useState(initial)
   const [basis, setBasis] = useState<Basis>()
   const [layout, analyze] = useState<Layout>()
@@ -294,6 +297,25 @@ export function Joint({
     }
   }
   const passed = result?.state === 'pass'
+  if (held && passed && plan && limits && !stale)
+    return (
+      <Attitude
+        brand={brand}
+        compare
+        initial={{
+          ...result.meshes,
+          head: moveMesh(report.mesh, [1, 0, 0, shift[0], 0, 1, 0, 0, 0, 0, 1, 0]),
+          ...(neighbor ? { neighbor } : {}),
+        }}
+        pitch={plan.pitch}
+        play={plan.play}
+        axis={plan.axis}
+        mount={limits.inputs.mount}
+        codes={result.proof.rays.map((r) => r.code)}
+        parent={{ request: result.request, receipt: result.receipt }}
+        back={() => openHeld(false)}
+      />
+    )
   return (
     <div className="shell seats incoming carrier chain joint">
       <header>
@@ -462,6 +484,11 @@ export function Joint({
                     </h3>
                     <small>F2 · 两处</small>
                   </div>
+                  {passed && !stale && (
+                    <button disabled={!!busy} className="secondary" onClick={() => openHeld(true)}>
+                      核查测量姿态
+                    </button>
+                  )}
                   <div className="cr-mark">
                     {views.map((name, i) => (
                       <button key={name} aria-pressed={view === i} onClick={() => changeView(i)}>

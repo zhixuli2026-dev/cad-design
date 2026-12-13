@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Square,
 } from 'lucide-react'
+import Attitude from './Attitude'
 import PracticeView from './PracticeView'
 import type { Focus } from './PracticeView'
 import { angularBound, marginBound, api, choiceOf, download, recover } from './practiceData'
@@ -225,6 +226,7 @@ export default function Practice({ brand }: { brand: ReactNode }) {
   const [choice, setChoice] = useState<Choice>()
   const [report, setReport] = useState<Report>()
   const [expected, expect] = useState<string>()
+  const [held, openHeld] = useState(false)
   const [old, setOld] = useState(true)
   const [focus, look] = useState<Focus>('总装')
   const [busy, work] = useState('')
@@ -347,6 +349,30 @@ export default function Practice({ brand }: { brand: ReactNode }) {
     if (url.has('entry') && history.length === 1) window.close()
     else location.assign('/' + (url.has('cpu') ? '?cpu' : '') + location.hash)
   }
+  if (held && data && plan && choice && report?.state === 'pass' && !old)
+    return (
+      <Attitude
+        brand={brand}
+        practice
+        compare={plan.mode === 'light'}
+        initial={{ ...data.meshes, ...report.meshes }}
+        pitch={choice.pitch}
+        axis={choice.axis}
+        play={choice.play}
+        mount={data.mount}
+        codes={data.rays.map((r) => r.code)}
+        parent={{
+          source: data.source,
+          instruction: text,
+          preview: plan.preview,
+          pitch: choice.pitch,
+          driver: choice.driver,
+          confirmed: true,
+          expected: report.receipt,
+        }}
+        back={() => openHeld(false)}
+      />
+    )
   return (
     <div className="pr-shell">
       <header>
@@ -516,10 +542,15 @@ export default function Practice({ brand }: { brand: ReactNode }) {
                       回到实算模型再下载
                     </button>
                   ) : (
-                    <button className="primary" onClick={save}>
-                      <Download size={16} />
-                      下载原生件和 STEP
-                    </button>
+                    <>
+                      <button className="secondary" onClick={() => openHeld(true)}>
+                        核查测量姿态 <ArrowRight size={16} />
+                      </button>
+                      <button className="primary" onClick={save}>
+                        <Download size={16} />
+                        下载原生件和 STEP
+                      </button>
+                    </>
                   )
                 ) : choice && !report ? (
                   <button className="primary" onClick={verify}>

@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.23.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.24.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v023")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v024")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -972,6 +972,15 @@ def test_linux_cold_reopen(tmp_path):
             assert [r["code"] for r in joined["proof"]["rays"]] == ["P01", "P02"]
             joint_export = {"request": drill, "receipt": joined["receipt"]}
             bundle = api.post(joint + "/export", json=joint_export).raise_for_status().content
+            from test_attitude import CONTROL
+
+            study = {
+                "parent": joint_export,
+                "control": dict(CONTROL, yaw="0.05", travel="0.01", reserve="0"),
+            }
+            project_held = api.post(joint + "/attitude", json=study).raise_for_status().json()
+            assert project_held["state"] == "pass", project_held["reasons"]
+            assert project_held["proof"]["clearances"]["carrier-leg-3"]["safe"]
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -988,6 +997,16 @@ def test_linux_cold_reopen(tmp_path):
             exercise = api.post("/api/practice/check", json=trial).raise_for_status().json()
             assert exercise["state"] == "pass" and exercise["archive"]
             assert exercise["saved"] == 560.05 and exercise["layout"]["room"] == 1
+            held = {"parent": dict(trial, expected=exercise["receipt"]), "control": CONTROL}
+            attitude_url = "/api/practice/attitude"
+            first = api.post(attitude_url, json=held).raise_for_status().json()
+            assert first["state"] == "fail" and first["reasons"] == ["reserve"]
+            from server.engine import encoded
+
+            assert first["record"].encode() == encoded(
+                {k: v for k, v in first.items() if k not in {"meshes", "record"}}
+            )
+            assert first["proof"]["critical"] == 1 and first["options"][1]["cap"] == 0.095
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1045,6 +1064,15 @@ def test_linux_cold_reopen(tmp_path):
             assert reread == {**check_chain, "head": 11}
             assert api.post(joint, json=drill).status_code == 409
             assert api.post(joint + "/export", json=joint_export).status_code == 409
+            assert api.post(joint + "/attitude", json=study).status_code == 409
+            again = api.post(attitude_url, json=held).raise_for_status().json()
+            assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
+            controlled = (
+                api.post(attitude_url, json=dict(held, control=dict(CONTROL, yaw="0.095")))
+                .raise_for_status()
+                .json()
+            )
+            assert controlled["state"] == "pass" and controlled["receipt"] != again["receipt"]
             assert api.post(joint + "/reopen", content=chain_zip).status_code == 409
             assert api.post(chain + "/reopen", content=bundle).status_code == 409
             history = api.post(joint + "/reopen", content=bundle).raise_for_status().json()

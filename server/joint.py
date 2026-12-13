@@ -10,7 +10,7 @@ from .projects import Conflict
 FORMAT = "cad-design/mount-joint-1"
 
 
-def calculate(support, req, *, historical=False):
+def calculate(support, req, *, historical=False, with_context=False):
     if not req.confirmed:
         raise ValueError("需先确认开孔、加宽及底部装配许可")
     b = req.basis
@@ -69,6 +69,8 @@ def calculate(support, req, *, historical=False):
         ],
     }
     data["receipt"] = digest(encoded(data))
+    if with_context:
+        return data, ctx, files
     return data, head, result["meshes"], files
 
 

@@ -31,6 +31,7 @@ import type { Face, Fixture, Instances, Selection, Slot, MeshData, XYZ } from '.
 export type Point = [number, number]
 export type View = 'iso' | 'top' | 'front' | 'side' | 'mount'
 export type Pose = {
+  viewport: Point
   center: Point
   neighbor?: Point[]
   trajectory?: Point[]
@@ -708,6 +709,7 @@ export class CADScene {
     const t = this.parts[slot]?.report.samples[0] ?? 6
     this.update({
       ...p,
+      viewport: [w, h],
       center,
       axes,
       neighbor: this.neighbor?.map((point) => screen(point.clone())),
