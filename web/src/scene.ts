@@ -33,6 +33,7 @@ export type View = 'iso' | 'top' | 'front' | 'side' | 'mount'
 export type Pose = {
   center: Point
   neighbor?: Point[]
+  trajectory?: Point[]
   thickness: Point
   bore: Point
   axes: Point[]
@@ -135,6 +136,7 @@ export class CADScene {
   private dual = false
   private support = false
   private neighbor?: Vector3[]
+  private trajectory?: Vector3[]
   private keyLight = new DirectionalLight(0xfffcf4, 3.4)
   private fillLight = new DirectionalLight(0xd7ebff, 2.45)
   private extent = 92
@@ -268,6 +270,7 @@ export class CADScene {
     this.clear()
     this.support = false
     this.neighbor = undefined
+    this.trajectory = undefined
     this.keyLight.position.set(2, 1, -6)
     this.fillLight.position.set(-2, -5, -1)
     this.fixture = fixture
@@ -323,7 +326,8 @@ export class CADScene {
     translation: XYZ,
     bodies: ContextBody[],
     range: 'part' | 'installed' | 'travel',
-    head?: { mesh: MeshData; blocked: boolean }
+    head?: { mesh: MeshData; blocked: boolean },
+    trajectory?: XYZ[]
   ) {
     this.clear()
     this.support = true
@@ -336,6 +340,7 @@ export class CADScene {
     const z = { part: 43, installed: 57, travel: 80 }[range]
     this.extent = { part: 80, installed: 128, travel: 163 }[range]
     const center = new Vector3(0, 0, -z)
+    this.trajectory = trajectory?.map((p) => new Vector3(...p).add(center))
     this.addPart(mesh, new Vector3(...translation).add(center), 'single')
     if (head) this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
     for (const body of bodies) {
@@ -359,12 +364,32 @@ export class CADScene {
         new MeshStandardMaterial({ color: body.color, roughness: 0.52, metalness: 0.14 })
       )
       m.position.copy(p.add(q).multiplyScalar(0.5).add(center))
-      m.userData = { obstacle: true }
+      m.userData = { obstacle: true, shaftOrigin: body.shaft ? m.position.clone() : undefined }
       this.meshes.push(m)
       this.scene.add(m)
     }
     this.scene.updateMatrixWorld(true)
     this.style()
+  }
+  moveShaft(dy: number, dz: number, blocked: boolean) {
+    if (!this.trajectory) return
+    const shaft = this.meshes.find((m) => m.userData.shaftOrigin)
+    if (!shaft) return
+    const delta = new Vector3(0, dy, dz)
+    shaft.position.copy(shaft.userData.shaftOrigin).add(delta)
+    shaft.material.color.setHex(blocked ? 0xeb7451 : 0x6694c9)
+    this.trajectory[this.trajectory.length - 1].copy(this.trajectory[0]).add(delta)
+    let refresh = false
+    const color = blocked ? 0xe74b25 : 0xd59a54
+    for (const m of this.meshes) {
+      if (m.userData.headColor && m.userData.headColor !== color) {
+        m.userData.headColor = color
+        refresh = true
+      }
+    }
+    shaft.updateMatrixWorld(true)
+    if (refresh) this.style()
+    else this.schedule()
   }
   private addFixture(fixture?: Fixture) {
     if (fixture) {
@@ -589,6 +614,7 @@ export class CADScene {
       center,
       axes,
       neighbor: this.neighbor?.map((point) => screen(point.clone())),
+      trajectory: this.trajectory?.map((point) => screen(point.clone())),
       cpu: !this.renderer,
       thickness: screen(new Vector3(40, -42, -t / 2).add(base)),
       bore: screen(new Vector3(25, -11, -t).add(base)),

@@ -1,0 +1,133 @@
+.route-fields,
+.route-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.route-fields label,
+.route-ends,
+.route-progress {
+  color: var(--muted);
+  font-size: 12px;
+}
+.route-fields input {
+  appearance: textfield;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  border: 1px solid #c5d0df;
+  border-radius: 6px;
+  color: var(--ink);
+  background: white;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 13px;
+}
+.route-fields input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.route-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.route-buttons button:first-child {
+  background: var(--tint);
+  color: var(--blue);
+  border-color: #b6d5ff;
+}
+.route-buttons button:hover {
+  border-color: var(--blue);
+}
+.route-progress,
+.route-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.route-progress {
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.route-ends button,
+.route-progress button,
+.route-result td button,
+.route-go {
+  color: var(--blue);
+  font-weight: 550;
+}
+.route-ends button:hover,
+.route-progress button:hover,
+.route-result td button:hover,
+.route-go:hover {
+  text-decoration: underline;
+}
+.route-slider {
+  display: block;
+  margin: 5px 0;
+  width: 100%;
+  height: 20px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.seat-panel .route-result table {
+  font-variant-numeric: tabular-nums;
+}
+.seat-panel .route-result td {
+  padding: 5px 2px;
+}
+.route-result td button {
+  min-height: 22px;
+  padding-inline: 4px;
+}
+.seat-panel .route-current {
+  background: var(--tint);
+}
+.seat-panel .route-pass {
+  color: var(--green);
+  font-weight: 550;
+}
+.seat-panel section.route-limit p {
+  font-size: 12px;
+  margin: 0;
+}
+.seat-panel .route-editor,
+.seat-panel .route-result {
+  padding-block: 15px;
+}
+.route-go {
+  margin-left: auto;
+}
+.route-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.route-touch {
+  color: #9d3110;
+  font-weight: 600;
+}
+.route-view {
+  position: absolute;
+  top: 65px;
+  left: 14px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #ffffffeb;
+  border: 1px solid #d6e1ef;
+  font-size: 12px;
+  color: var(--ink);
+  pointer-events: none;
+}
+.seat-panel .seat-tabs button {
+  padding-inline: 0;
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .route-view {
+    top: 54px;
+    left: 12px;
+  }
+}

@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v03")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v04")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -182,6 +182,45 @@ def test_linux_cold_reopen(tmp_path):
             assert (
                 api.post(seat_path + "/commit", json=op).raise_for_status().json()["revision"] == 3
             )
+            route_args = {"client": editor, "epoch": 4, "base": 3, "clearance": 1}
+            trial = (
+                api.post(seat_path + "/route", json={**route_args, "action": "check"})
+                .raise_for_status()
+                .json()
+            )
+            assert trial["result"]["detour"]["ok"] and not trial["result"]["straight"]["ok"]
+            assert trial["result"]["detour"]["points"] == [
+                [0, 0],
+                [0, 2],
+                [-10, 2],
+                [-10, 64],
+                [0, 64],
+            ]
+            route_choice = (
+                api.post(
+                    seat_path + "/route",
+                    json={
+                        **route_args,
+                        "action": "prepare",
+                        "proof": trial["proof"],
+                        "lift": 2,
+                        "offset": 10,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            route_op = {
+                "client": editor,
+                "epoch": 4,
+                "base": 3,
+                "operation": str(uuid4()),
+                "candidate": route_choice["candidate"],
+            }
+            assert (
+                api.post(seat_path + "/commit", json=route_op).raise_for_status().json()["revision"]
+                == 4
+            )
             accept = propose(api, base, 1, 8)
             assert (
                 api.post(path + "/commit", json=accept).raise_for_status().json()["revision"] == 2
@@ -191,7 +230,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(path + "/commit", json=accept).raise_for_status().json()["replayed"]
             accepted = api.get(seat_path).raise_for_status().json()
             assert (
-                accepted["revision"] == 3
+                accepted["revision"] == 4
+                and accepted["route"] == trial["result"]
                 and accepted["boundary"] == result["boundary"]
                 and accepted["boundary"]["blocked"]
                 and accepted["instances"]["20"]["id"] == initial["instances"]["20"]["id"]
@@ -206,8 +246,26 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=change).raise_for_status().json()["replayed"]
             )
             assert api.post(seat_path + "/commit", json=op).raise_for_status().json()["replayed"]
-            bundle = api.get(seat_path + "/handoff/3").raise_for_status().content
+            assert (
+                api.post(seat_path + "/commit", json=route_op).raise_for_status().json()["replayed"]
+            )
+            bundle = api.get(seat_path + "/handoff/4").raise_for_status().content
             assert verify(BytesIO(bundle))[-1][3] == 41.52
+            previous_route = {
+                "client": editor,
+                "epoch": 5,
+                "base": 4,
+                "operation": str(uuid4()),
+                "restore": 3,
+            }
+            assert (
+                api.post(seat_path + "/commit", json=previous_route)
+                .raise_for_status()
+                .json()["revision"]
+                == 5
+            )
+            restored_seat = api.get(seat_path).raise_for_status().json()
+            assert restored_seat["route"] is None and restored_seat["boundary"]["blocked"]
             current = api.get(path).raise_for_status().json()
             assert current["revision"] == 2
             check(current, 8)

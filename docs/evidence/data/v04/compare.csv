@@ -1,0 +1,12 @@
+mode,required_mm,lift_mm,offset_minus_y_mm,path,single_mm,segment,test_object,status,min_mm,swept_common_mm3,witness_y_mm,witness_z_lift_mm,witness_common_mm3,shortfall_mm,all_ok
+direct,1,,,straight,64,1,head,interference,0.0,128.0,0,31.994791,126.663524,,False
+auto,1,2.0,10.0,detour,84.0,2,seat,separate,1.732051,0.0,0,2.0,0.0,0,True
+manual,0.5,2.0,8.3,detour,80.6,3,head,separate,0.3,0.0,-8.3,31.994791,0.0,0.2,False
+manual,1,2.0,7.0,detour,78.0,3,head,interference,0.0,16.0,-7.0,31.994791,15.832941,,False
+manual,1,2.0,8.0,detour,80.0,3,head,contact,0.0,0.0,-8.0,31.994791,0.0,,False
+manual,1,2.0,8.9,detour,81.8,3,head,separate,0.9,0.0,-8.9,31.994791,0.0,0.1,False
+manual,1,2.0,9.0,detour,82.0,3,head,separate,1.0,0.0,-9.0,31.994791,0.0,0,True
+manual,1,1.0,10.0,detour,84.0,2,seat,separate,0.866025,0.0,0,1.0,0.0,0.133975,False
+manual,1,60.0,12.0,detour,88.0,1,head,interference,0.0,128.0,0,31.994791,126.663524,,False
+auto,2.4,4.0,11.0,detour,86.0,1,head,separate,3.0,0.0,0,0,0.0,0,True
+auto,3.1,5.0,12.0,detour,88.0,1,head,separate,3.0,0.0,0,0,0.0,0.1,False

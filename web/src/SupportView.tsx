@@ -4,6 +4,7 @@ import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide
 import { CADScene } from './scene'
 import type { ContextBody, Pose } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
+import type { Motion } from './RoutePanel'
 import type { Boundary, Region } from './BoundaryPanel'
 import { Compass, Tool } from './Viewport'
 
@@ -39,6 +40,7 @@ export function SupportView({
   onToggle,
   sample,
   obstacle,
+  motion,
   children,
 }: {
   part: Insert
@@ -51,8 +53,10 @@ export function SupportView({
   onToggle: () => void
   sample: number | null
   obstacle: boolean
+  motion?: Motion
   children: ReactNode
 }) {
+  const trajectory = motion?.points
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<CADScene | null>(null)
   const [pose, setPose] = useState<Pose>()
@@ -77,12 +81,14 @@ export function SupportView({
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
-    const collision = boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
+    const collision = trajectory
+      ? false
+      : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
       add(base, 0x91a3b8)
       const row = study.samples[sample ?? 0]
-      const z = study.shaftZ + row.lift
+      const z = study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,
         l = study.shaftLength / 2
       const blocked =
@@ -102,9 +108,16 @@ export function SupportView({
       part.translation,
       context,
       sample !== null ? 'travel' : installed ? 'installed' : 'part',
-      sample !== null || installed ? { mesh: boundary.mesh, blocked: collision } : undefined
+      sample !== null || installed ? { mesh: boundary.mesh, blocked: collision } : undefined,
+      trajectory &&
+        [...trajectory, trajectory[0]].map(
+          ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
+        )
     )
-  }, [part, boundary, installed, sample, obstacle, delta])
+  }, [part, boundary, installed, sample, obstacle, delta, trajectory])
+  useLayoutEffect(() => {
+    if (motion) scene.current?.moveShaft(motion.position[0], motion.position[1], motion.blocked)
+  }, [motion, part, boundary, installed, sample, obstacle, delta])
   useLayoutEffect(() => scene.current?.setSelection(selection), [selection])
   useLayoutEffect(() => {
     if (scene.current) scene.current.panMode = pan
@@ -171,6 +184,40 @@ export function SupportView({
                 return <line key={i + '-' + bit} x1={x} x2={x2} y1={y} y2={y2} />
               })
           )}
+        </svg>
+      )}
+      {motion && pose?.trajectory && (
+        <svg className="route-trace" aria-label="取轴端面中心轨迹">
+          {[
+            ['#ffffff', 5],
+            ['#1361ce', 2.2],
+          ].map(([stroke, width]) => (
+            <polyline
+              key={stroke}
+              points={pose
+                .trajectory!.slice(0, -1)
+                .map((p) => p.join(','))
+                .join(' ')}
+              fill="none"
+              stroke={String(stroke)}
+              strokeWidth={width}
+              strokeLinejoin="round"
+            />
+          ))}
+          {pose.trajectory.map(([x, y], i) => {
+            const live = i === pose.trajectory!.length - 1
+            return (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={live ? 5 : 3}
+                strokeWidth={2}
+                stroke={live ? 'white' : '#1361ce'}
+                fill={live ? (motion.blocked ? '#dd410f' : '#1361ce') : 'white'}
+              />
+            )
+          })}
         </svg>
       )}
       {children}
