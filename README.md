@@ -4,6 +4,8 @@
 
 **当前处于产品与技术规划阶段。** 仓库包含文档、验证样本和研究记录。产品程序、自动检查与发布流程尚未实现。首个贯穿示例采用双孔安装板，便于核对每项要求能否被验证。
 
+**AI 怎样提出不同的机械方案**　从[跨工位移载任务](docs/specs/SPEC-0009.md)看何时改动作、换机构或反求尺寸。[研究依据](docs/evidence/EV-0010.md)与[离线复算](docs/evidence/EV-0011.md)分开记录。只想先独立构思，可直接打开[无答案题面](docs/validation/data/synthesis13/brief.md)。
+
 **一次设计任务如何交给 AI**　[先从第 05 节选一条路径](docs/specs/SPEC-0008.md)，比较 AI 自主选择、用户锁定位置和交接动作再次变慢后的方案。再查看[六种输入的复算结果](docs/evidence/EV-0009.md)。案例为规划样本，产品尚未运行。
 
 **从一项工程决定读懂知识系统**　[产品行为](docs/specs/SPEC-0007.md)第 03 至 04 节用供应商误差变更说明如何筛选支承位置、切换装配坐标和反求锁定点所需精度。另见[八条知识样例](docs/rules/data/design-knowledge.csv)、[技术方案](docs/decisions/ADR-0004.md)与[十五组复算记录](docs/evidence/EV-0008.md)。

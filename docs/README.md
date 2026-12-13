@@ -1,8 +1,21 @@
 # CAD Design 文档中心
 
-2026-12-13 文档基线 v0.12 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-13 文档基线 v0.13 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
+
+## 自主方案生成的研究与评审
+
+[CHG-0012　范围和未验证项](changes/CHG-0012.md)登记本轮提案。希望独立作答时只分发[任务单](validation/data/synthesis13/brief.md)。评审稿第 03 节可以转到真实厂商资料、时序调整或连杆路线。
+
+| 章节 | 权威入口 | 建议核查 |
+|---|---|---|
+| 01 至 09 | [SPEC-0009　从功能到布局与零件](specs/SPEC-0009.md) | 保留工程师给定边界，提出能改变设计决定的方案 |
+| 10 至 11 | [RULE-0005　构思动作与组合](rules/RULE-0005.md) | 复用已有方法时增加什么检查 |
+| 12 至 13 | [ADR-0006　混合生成和筛选](decisions/ADR-0006.md) | 区分原理变化、运动链、工步和尺寸，避免错删 |
+| 14 至 17 | [EV-0010　研究依据](evidence/EV-0010.md) | 研究、目录与项目假设分别能证明什么 |
+| 18 至 19 | [EV-0011　复算方法与输入](evidence/EV-0011.md) | 核对[连杆档位](evidence/data/synthesis13/arm-cases.csv)、[连续范围](evidence/data/synthesis13/arm-domains.csv)、[时序](evidence/data/synthesis13/timing-cases.csv) |
+| 20 | [TEST-0009　自主设计验收](validation/TEST-0009.md) | 独立构思与给定条件复算分开，尚未运行产品 |
 
 ## 机械设计 Agent 评审路径
 
@@ -71,7 +84,7 @@
 
 | 环节 | 权威入口 | 维护重点 |
 |---|---|---|
-| 需求 | [PRD-0001　通用 CAD Agent](product/PRD-0001.md) | 用户目标、二十一项需求、范围和术语 |
+| 需求 | [PRD-0001　通用 CAD Agent](product/PRD-0001.md) | 用户目标、二十二项需求、范围和术语 |
 | 变更 | [CHG-0002　新柱组与旧安装板](changes/CHG-0002.md) | 问题、允许改动、回退方式与未决问题 |
 | 行为 | [SPEC-0001　检查与改孔](specs/SPEC-0001.md) | 三维操作、澄清时机、八条可核查的验收条件 |
 | 架构 | [ARCH-0001　模块与工程状态](architecture/ARCH-0001.md) | 主数据在哪里，谁能修改，失败如何恢复 |
