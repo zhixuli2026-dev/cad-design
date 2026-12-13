@@ -183,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.12.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.13.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -288,6 +288,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         result = await run_in_threadpool(supports.inspect_incoming, placement, raw)
         response.headers["X-Cad-Report"] = reviews.proof(result)
         return result
+
+    @app.post("/api/projects/support/incoming/compare")
+    def compare_reviews(req: reviews.Comparison):
+        return reviews.compare(supports, req)
 
     @app.get("/api/projects/support/incoming/reviews")
     def list_reviews(before: UUID | None = None):

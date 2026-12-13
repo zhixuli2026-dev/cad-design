@@ -52,6 +52,11 @@ export const views: Record<View, [number, number]> = {
   side: [90, 0],
   mount: [0, -89.999],
 }
+export type ComparisonLayers = {
+  local: boolean
+  chunks: { mesh: MeshData; color: number }[]
+  outlines: MeshData[]
+}
 export type ContextBody = {
   low: XYZ
   high: XYZ
@@ -299,7 +304,7 @@ export class CADScene {
     slot: Slot,
     foot?: number,
     headColor?: number,
-    component?: 'stopGuide' | 'stopPin',
+    component?: 'stopGuide' | 'stopPin' | 'revision',
     highlight = false
   ) {
     for (const face of data.faces) {
@@ -348,6 +353,7 @@ export class CADScene {
       bounds?: number[]
       seatBlocked?: boolean
       reveal?: boolean
+      layers?: ComparisonLayers
     },
     trajectory?: XYZ[],
     stop?: { mesh: MeshData; origin: XYZ; color: number; component: 'stopPin' | 'stopGuide' }[]
@@ -371,19 +377,38 @@ export class CADScene {
       this.extent = Math.max(this.extent, 2.15 * Math.hypot(...radii))
     }
     const center = new Vector3(0, 0, -z)
+    const layers = head?.layers
+    if (layers?.local && head?.bounds) {
+      const b = head.bounds
+      center.set(-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -(b[2] + b[5]) / 2)
+      this.extent = Math.max(4, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) * 1.22)
+      bodies = []
+      stop = undefined
+      trajectory = undefined
+    }
+    if (layers) {
+      for (const chunk of layers.chunks)
+        this.addPart(chunk.mesh, center, 'single', undefined, chunk.color, 'revision')
+      if (layers.outlines.length)
+        this.reveal = layers.outlines.flatMap((data) =>
+          data.edges.map((edge) => edge.map((p) => new Vector3(...p).add(center)))
+        )
+    }
     this.trajectory = trajectory?.map((p) => new Vector3(...p).add(center))
     if (head?.reveal)
       this.reveal = head.mesh.edges.map((edge) => edge.map((p) => new Vector3(...p).add(center)))
-    this.addPart(
-      mesh,
-      new Vector3(...translation).add(center),
-      'single',
-      undefined,
-      undefined,
-      undefined,
-      head?.seatBlocked
-    )
-    if (head) this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
+    if (!layers?.local)
+      this.addPart(
+        mesh,
+        new Vector3(...translation).add(center),
+        'single',
+        undefined,
+        undefined,
+        undefined,
+        head?.seatBlocked
+      )
+    if (head && !layers)
+      this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
     for (const piece of stop ?? []) {
       this.addPart(
         piece.mesh,
@@ -569,7 +594,9 @@ export class CADScene {
       this.camera
     )
     const object = this.ray.intersectObjects(this.meshes, false)[0]?.object
-    return object?.userData.obstacle ? undefined : (object as HitMesh | undefined)
+    return object?.userData.obstacle || object?.userData.face === 'revision'
+      ? undefined
+      : (object as HitMesh | undefined)
   }
   private move = (e: PointerEvent) => {
     const d = this.drag

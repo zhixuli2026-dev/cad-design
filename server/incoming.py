@@ -36,7 +36,9 @@ def environment(folder):
     return env
 
 
-def inspect_part(placement, raw, seat, station):
+def inspect_part(placement, raw, seat, station, *, other=None, comparison=None):
+    if other is not None and not 0 < len(other) <= MAX_BYTES:
+        raise ValueError("新件输入不符合单件限制")
     if not 0 < len(raw) <= MAX_BYTES or digest(raw) != placement.sha256:
         raise ValueError("文件为空、过大或摘要已变，请重新选择原件")
     if not _slot.acquire(blocking=False):
@@ -45,6 +47,10 @@ def inspect_part(placement, raw, seat, station):
         with TemporaryDirectory(prefix="cad-incoming-") as folder:
             root = Path(folder).resolve()
             job = {"pose": placement.model_dump(), "station": station, "seat": digest(seat)}
+            if other is not None:
+                job["comparison"] = comparison
+                job["after"] = digest(other)
+                (root / "after.step").write_bytes(other)
             (root / "part.step").write_bytes(raw)
             (root / "seat.step").write_bytes(seat)
             (root / "job.json").write_bytes(encoded(job))

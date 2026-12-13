@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.13 找到 STEP 改版区域](COMPARISON.md) · [CHG-0037 改版影响](changes/CHG-0037.md) · [EV-0050 实测](evidence/EV-0050.md) · [同位重放](evidence/data/v013/compare-sweep.png) · [复算表](evidence/data/v013/changes.csv)
+
 [V0.12 接手外来件评估](REVIEWS.md) · [CHG-0036 保存与另存](changes/CHG-0036.md) · [EV-0049 实测](evidence/EV-0049.md) · [四份记录](evidence/data/v012/review-history.json) · [变因复算](evidence/data/v012/changes.csv)
 
 [V0.11 试放外来 STEP](INCOMING.md) · [CHG-0035 变更](changes/CHG-0035.md) · [EV-0048 实测](evidence/EV-0048.md) · [原件](evidence/data/v011/bridge.step) · [五组位姿复算](evidence/data/v011/checks.csv)

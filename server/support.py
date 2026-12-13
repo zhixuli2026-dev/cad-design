@@ -471,11 +471,11 @@ class Supports(Projects):
         report, _ = self.incoming_at(placement, raw, historical=False)
         return report
 
-    def incoming_at(self, placement, raw, *, historical):
+    def incoming_resources(self, base, *, historical):
         with self.connect() as db:
             if not historical:
-                self._head(db, PROJECT, placement.base)
-            manifest = self._revision(db, PROJECT, placement.base)
+                self._head(db, PROJECT, base)
+            manifest = self._revision(db, PROJECT, base)
         state = self._load_revision(PROJECT, manifest)
         active = state["route"]
         station = {
@@ -488,16 +488,24 @@ class Supports(Projects):
             "stop": state["stop"]["spec"] if state["stop"] else None,
         }
         seat = self.store.get(PROJECT, manifest["parts"]["32"], "design.step")
+        return (
+            seat,
+            station,
+            {
+                "revision": base,
+                "boundary": state["boundary"],
+                "instances": {"32": state["instances"]["32"]},
+                "stop": state["stop"],
+            },
+        )
+
+    def incoming_at(self, placement, raw, *, historical):
+        seat, station, state = self.incoming_resources(placement.base, historical=historical)
         report = incoming.inspect_part(placement, raw, seat, station)
         if not historical:
             with self.connect() as db:
                 self._head(db, PROJECT, placement.base)
-        return report, {
-            "revision": placement.base,
-            "boundary": state["boundary"],
-            "instances": {"32": state["instances"]["32"]},
-            "stop": state["stop"],
-        }
+        return report, state
 
     def compare_boundary(self, req):
         with self.connect() as db:

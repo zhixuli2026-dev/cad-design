@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide-react'
 import { CADScene } from './scene'
-import type { ContextBody, Pose } from './scene'
+import type { ContextBody, Pose, ComparisonLayers } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
 import { adjustFold } from './AxialPanel'
 import type { AxialPose } from './AxialPanel'
@@ -70,6 +70,7 @@ export function SupportView({
     hardware?: StopPose['r'] | null
     released: boolean
     conflict: string
+    layers?: ComparisonLayers
     reveal: boolean
   }
   stop?: StopPose
@@ -150,7 +151,8 @@ export function SupportView({
               bounds: incoming.bounds,
               blocked: !!incoming.conflict,
               seatBlocked: incoming.conflict === 'site-seat',
-              reveal: incoming.reveal,
+              reveal: incoming.reveal && !incoming.layers,
+              layers: incoming.layers,
             }
           : { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
         : undefined,
@@ -315,7 +317,7 @@ export function SupportView({
           danger={axialTarget != null && axial.gap < axialTarget}
         />
       )}
-      {incoming?.reveal && pose?.reveal && (
+      {(incoming?.reveal || !!incoming?.layers?.outlines.length) && pose?.reveal && (
         <svg className="route-trace" aria-label="外来件全部棱边投影" fill="none" strokeLinejoin="round">
           <path d={pose.reveal} stroke="white" strokeWidth={3} opacity={0.87} />
           <path d={pose.reveal} stroke="#5b257d" strokeWidth={1.6} strokeDasharray="5 2" />

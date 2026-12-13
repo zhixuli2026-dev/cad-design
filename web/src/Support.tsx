@@ -18,6 +18,7 @@ import {
 import { TaskDiscussion } from './TaskDiscussion'
 import type { Reply } from './TaskDiscussion'
 import { Incoming } from './Incoming'
+import { Compare } from './Compare'
 import { DesignTasks } from './DesignTasks'
 import type { TaskRef, Saved } from './DesignTasks'
 import { BriefPanel, briefExample, useBrief } from './BriefPanel'
@@ -948,6 +949,8 @@ export function Support({ brand }: { brand: ReactNode }) {
         )}
       </div>
     )
+  if (new URLSearchParams(location.search).has('compare'))
+    return <Compare brand={brand} initial={state} suffix={suffix} />
   if (new URLSearchParams(location.search).has('incoming'))
     return <Incoming brand={brand} state={state} suffix={suffix} />
   const part = current.instances[diameter]

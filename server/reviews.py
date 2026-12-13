@@ -3,12 +3,13 @@
 import json
 import re
 from threading import Lock
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .engine import digest, encoded
-from .incoming import MAX_BYTES, Placement
+from .incoming import MAX_BYTES, Placement, inspect_part
 from .projects import Conflict
 from .storage import ObjectUnavailable
 from .support import PROJECT
@@ -245,3 +246,46 @@ def save(support, placement, raw, meta):
                 ),
             ).fetchone()
             return {"item": card(row, read(row)), "replayed": False}
+
+
+class Comparison(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    before: Link
+    after: Link
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    reference: Literal["before", "after"]
+    sameDatum: bool = Field(strict=True)
+
+
+def compare(support, req):
+    if not req.sameDatum:
+        raise ValueError("请先核对两件的局部原点和坐标轴是否一致")
+    if req.before.id == req.after.id:
+        raise ValueError("请选择两条不同的评估记录")
+    spec = req.model_dump(mode="json")
+
+    def pair():
+        with support.connect() as db:
+            support._head(db, PROJECT, req.base)
+            return [parent_entry(db, spec[k]) for k in ("before", "after")]
+
+    old, new = pair()
+    first, second = card(*old), card(*new)
+    a, b = original(support, *old), original(support, *new)
+    position = first["placement"] if req.reference == "before" else second["placement"]
+    pose = Placement.model_validate({**position, "base": req.base, "sha256": digest(a)})
+    seat, station, state = support.incoming_resources(req.base, historical=False)
+    result = inspect_part(pose, a, seat, station, other=b, comparison=spec)
+    if (
+        result["before"]["sha256"] != first["placement"]["sha256"]
+        or result["after"]["sha256"] != second["placement"]["sha256"]
+    ):
+        raise Conflict("比对的原件摘要已改变")
+    pair()
+    return {
+        "before": first,
+        "after": second,
+        "reference": req.reference,
+        "state": state,
+        "result": result,
+    }

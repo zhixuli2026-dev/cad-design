@@ -537,6 +537,14 @@ export function Incoming({
                       评估记录
                     </button>
                   )}
+                  <a
+                    className="incoming-text"
+                    href={'?support=1&compare=1' + suffix}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    改版比对
+                  </a>
                   {mode === 'trial' &&
                     (opened ? (
                       <button className="incoming-text" onClick={() => editRecord(false)}>

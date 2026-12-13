@@ -62,6 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.13.0"
             yield api
     finally:
         if (
@@ -73,8 +74,9 @@ def service(settings, image):
             docker("stop", "-t", "5", cid)
 
 
-def try_placement(api, revision, x=25, meta=None):
-    raw = (Path(__file__).resolve().parents[1] / "docs/evidence/data/v011/bridge.step").read_bytes()
+def try_placement(api, revision, x=25, meta=None, outer=False):
+    file = "v013/outer.step" if outer else "v011/bridge.step"
+    raw = (Path(__file__).resolve().parents[1] / "docs/evidence/data" / file).read_bytes()
     placement = {
         "base": revision,
         "sha256": sha256(raw).hexdigest(),
@@ -101,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v012")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v013")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -645,6 +647,38 @@ def test_linux_cold_reopen(tmp_path):
             assert all(seg["meets"] for seg in ext["segments"])
             assert {"guide", "pin", "retracted"} <= ext["installed"].keys()
             assert api.get(seat_path).raise_for_status().json() == current
+            exterior = try_placement(api, 10, x=27, outer=True).raise_for_status()
+            outer_meta = {
+                **meta_first,
+                "operation": str(uuid4()),
+                "title": "外侧薄耳",
+                "issue": "H01-OUT",
+                "proof": exterior.headers["X-Cad-Report"],
+            }
+            outer = (
+                try_placement(api, 10, x=27, outer=True, meta=outer_meta)
+                .raise_for_status()
+                .json()["item"]
+            )
+            compare_url = seat_path + "/incoming/compare"
+            compare_args = {
+                "base": 10,
+                "sameDatum": True,
+                "before": outer["ref"],
+                "after": old_trial["ref"],
+                "reference": "after",
+            }
+            compared = api.post(compare_url, json=compare_args).raise_for_status().json()
+            diff = compared["result"]
+            assert compared["state"]["revision"] == 10
+            assert diff["added"] == diff["removed"] == 56
+            assert diff["plus"][0]["overlap"] == {"leg-2": 8}
+            assert (
+                len(diff["positions"]) == 4
+                and diff["positions"][2]["after"]["status"] == "interference"
+            )
+            assert diff["before"]["station"]["target"] == 1 and diff["after"]["station"]["stop"]
+            assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
             assert (
@@ -674,3 +708,4 @@ def test_linux_cold_reopen(tmp_path):
             assert len(reopened["comparison"]["report"]["segments"]) == 1
             assert len(reopened["report"]["segments"]) == 4
             assert api.get(seat_path).json()["revision"] == 11
+            assert api.post(compare_url, json=compare_args).status_code == 409

@@ -1315,3 +1315,116 @@ def test_review_journey(workbench):
     page.wait_for_timeout(200)
     expect(saved).to_contain_text("新座复核")
     assert len(cards()) == 4 and page.request.get(root).json() == now
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_revision_journey(workbench, saved_pair):
+    import httpx
+
+    page, base, shots, btn, snap, _ = workbench
+    page.goto(base + "/?support=1&incoming=1")
+    link = page.get_by_role("link", name="改版比对")
+    expect(link).to_be_visible(timeout=45000)
+    url = base + "/" + link.get_attribute("href")
+    page.goto(url)
+    expect(page.locator(".cmp-choices")).to_contain_text("需要两条已保存")
+    root = base + "/api/projects/support"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        c = saved_pair(api, "bridge", "B2 平移", x=27)
+        updated = api.get("/api/projects/support/incoming/reviews").json()
+        initial = api.get("/api/projects/support").json()
+    btn("刷新列表").click()
+    old = page.locator("#cmp-before")
+    new = page.locator("#cmp-after")
+    confirm = page.get_by_role("checkbox")
+    compare = btn("比对实体与装卸")
+    summary = page.locator(".cmp-summary")
+    view = page.locator(".incoming-view")
+    old.select_option(a["ref"]["id"])
+    new.select_option(b["ref"]["id"])
+    expect(compare).to_be_disabled()
+    confirm.check()
+    btn("调换").click()
+    expect(compare).to_be_disabled()
+    btn("调换").click()
+    confirm.check()
+    snap("compare-source")
+    compare.click()
+    expect(summary).to_contain_text("总体积相同", timeout=40000)
+    expect(summary).to_contain_text("6 个节点均分离")
+    expect(summary).to_contain_text("干涉 8 mm³")
+    snap("compare-regions")
+    add = page.locator(".cmp-region").filter(has_text="加料区 1")
+    add.click()
+    expect(add).to_contain_text("X 15.5 至 19")
+    expect(page.locator("svg[aria-label='外来件全部棱边投影']")).to_be_visible()
+    snap("compare-lug")
+    btn("旧件").click()
+    expect(view).to_contain_text("旧件")
+    page.wait_for_timeout(250)
+    old_pic = page.locator(".model-view canvas").screenshot()
+    btn("新件").click()
+    page.wait_for_timeout(250)
+    assert page.locator(".model-view canvas").screenshot() != old_pic
+    page.locator("button.cmp-line").filter(has_text="第 1 段").click()
+    expect(view).to_contain_text("23.997607")
+    expect(view).to_contain_text("7.833236 mm³")
+    snap("compare-sweep")
+    with page.expect_download() as event:
+        btn("导出比对").click()
+    output = shots / "revision-export.json"
+    event.value.save_as(output)
+    receipt = json.loads(output.read_bytes())
+    assert receipt["format"] == "cad-design/revision-1" and receipt["result"]["added"] == 56
+    assert "mesh" not in output.read_text(encoding="utf-8").lower()
+    btn("重新选择").click()
+    old.select_option(b["ref"]["id"])
+    new.select_option(c["ref"]["id"])
+    confirm.check()
+    btn("以新件位姿").click()
+    expect(compare).to_be_disabled()
+    confirm.check()
+    compare.click()
+    expect(summary).to_contain_text("未检出实体差异", timeout=40000)
+    expect(summary).to_contain_text("原位姿不同")
+    expect(summary).to_contain_text("1.5 mm")
+    snap("compare-moved")
+    page.goto(url + "&cpu")
+    page.set_viewport_size({"width": 390, "height": 844})
+    old.select_option(a["ref"]["id"])
+    new.select_option(b["ref"]["id"])
+    confirm.check()
+    compare.click()
+    expect(summary).to_contain_text("加料 56 mm³", timeout=40000)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("compare-cpu")
+    btn("重新选择").click()
+    old.select_option(a["ref"]["id"])
+    new.select_option(b["ref"]["id"])
+    confirm.check()
+    held = []
+
+    def hold(route):
+        held.append((route, route.fetch(timeout=40000)))
+
+    page.route("**/incoming/compare", hold, times=1)
+    compare.click()
+    for _ in range(100):
+        if held:
+            break
+        page.wait_for_timeout(100)
+    route, reply = held[0]
+    assert reply.ok
+    btn("取消比对").click()
+    new.select_option(c["ref"]["id"])
+    route.fulfill(response=reply)
+    page.wait_for_timeout(200)
+    expect(summary).to_have_count(0)
+    expect(confirm).not_to_be_checked()
+    assert page.request.get(root).json() == initial
+    assert page.request.get(root + "/incoming/reviews").json() == updated

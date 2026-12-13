@@ -1,7 +1,11 @@
 """Offline intent and UI math tests do not require a SolidCraft installation."""
 
+import json
 import time
+from hashlib import sha256
+from pathlib import Path
 from threading import Thread
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -18,6 +22,7 @@ def native_dependency(request):
         "test_engine",
         "test_incoming",
         "test_reviews",
+        "test_revisions",
     }:
         find_cli()
 
@@ -51,3 +56,46 @@ def web(isolated_settings):
     finally:
         server.should_exit = True
         thread.join(timeout=20)
+
+
+DATA = Path(__file__).resolve().parents[1] / "docs/evidence/data"
+ROOT = "/api/projects/support"
+QUICK = ROOT + "/incoming"
+
+
+def register(web, filename, issue, *, base=1, x=25, z=60):
+    sub = "v011" if filename == "bridge" else "v013"
+    raw = (DATA / sub / (filename + ".step")).read_bytes()
+    placement = {
+        "x": x,
+        "y": 0,
+        "z": z,
+        "rx": 0,
+        "ry": 0,
+        "rz": 90,
+        "sha256": sha256(raw).hexdigest(),
+        "base": base,
+    }
+    headers = {
+        "X-Cad-Placement": json.dumps(placement),
+        "Content-Type": "application/octet-stream",
+        "X-Cad-Intent": "local-workbench",
+    }
+    response = web.post(QUICK, content=raw, headers=headers).raise_for_status()
+    headers["X-Cad-Review"] = json.dumps(
+        {
+            "operation": str(uuid4()),
+            "proof": response.headers["X-Cad-Report"],
+            "title": issue,
+            "issue": issue.split()[0],
+            "source": "量测组",
+        }
+    )
+    return (
+        web.post(QUICK + "/reviews", content=raw, headers=headers).raise_for_status().json()["item"]
+    )
+
+
+@pytest.fixture
+def saved_pair():
+    return register

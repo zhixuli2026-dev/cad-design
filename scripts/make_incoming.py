@@ -12,10 +12,10 @@ from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
 
 
-def bridge():
+def bridge(*, outer=False, level=23):
     # At the H01 placement, the thin tip reaches x = 15.5 mm between the lift checks.
     body = BRepPrimAPI_MakeBox(gp_Pnt(-6, -6, 0), 12, 12, 32).Shape()
-    tip = BRepPrimAPI_MakeBox(gp_Pnt(-4, 5, 23), 8, 4.5, 2).Shape()
+    tip = BRepPrimAPI_MakeBox(gp_Pnt(-4, -9.5 if outer else 5, level), 8, 4.5, 2).Shape()
     bore = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, -9, 7), gp_Dir(0, 1, 0)), 2.5, 18).Shape()
     return BRepAlgoAPI_Cut(BRepAlgoAPI_Fuse(body, tip).Shape(), bore).Shape()
 
@@ -27,8 +27,12 @@ def sleeve():
 
 
 def build(destination):
+    write_samples(destination, (("bridge", bridge()), ("sleeve", sleeve())))
+
+
+def write_samples(destination, samples):
     destination.mkdir(parents=True, exist_ok=True)
-    for name, geometry in (("bridge", bridge()), ("sleeve", sleeve())):
+    for name, geometry in samples:
         path = destination / f"{name}.step"
         if path.exists():
             raise FileExistsError(path)

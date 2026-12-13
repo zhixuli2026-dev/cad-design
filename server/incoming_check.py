@@ -172,7 +172,29 @@ def segment(z, start, end, part, target):
 
 
 def evaluate(job):
-    path = Path("part.step")
+    if "comparison" in job:
+        from .revision_check import compare_shapes
+
+        return compare_shapes(job)
+    return measure(job, Path("part.step"))[1]
+
+
+def hardware(seat_file, state):
+    z = state["shaftZ"]
+    fixtures = {
+        "seat": translated(read_shape(seat_file), ORIGIN),
+        "base": BRepPrimAPI_MakeBox(*(gp_Pnt(*v) for v in ENVELOPES["base"])).Shape(),
+        "shaft": route.cylinder(z, -route.HALF),
+    }
+    if spec := state["stop"]:
+        solids = stop.solids(spec["diameter"], spec["foot"], z)
+        fixtures["guide"] = translated(solids["guide"], (0, spec["foot"], stop.TOP))
+        fixtures["pin"] = translated(solids["pin"], (0, route.HALF, z))
+        fixtures["retracted"] = translated(solids["pin"], (0, route.HALF + spec["stroke"], z))
+    return fixtures
+
+
+def measure(job, path):
     pose = job["pose"]
     state = job["station"]
     raw = path.read_bytes()
@@ -195,22 +217,9 @@ def evaluate(job):
     volume = route.volume(part)
     require(volume > 1e-6 and math.isfinite(volume), "外来件体积无效")
     z = state["shaftZ"]
-    seat = translated(read_shape(seat_file), ORIGIN)
-    base = BRepPrimAPI_MakeBox(*(gp_Pnt(*v) for v in ENVELOPES["base"])).Shape()
-    installed = {
-        "seat": relation(seat, part),
-        "base": relation(base, part),
-        "shaft": at(z, [0, 0], part),
-    }
-    if spec := state["stop"]:
-        fixtures = stop.solids(spec["diameter"], spec["foot"], z)
-        installed["guide"] = relation(
-            translated(fixtures["guide"], (0, spec["foot"], stop.TOP)), part
-        )
-        installed["pin"] = relation(translated(fixtures["pin"], (0, route.HALF, z)), part)
-        installed["retracted"] = relation(
-            translated(fixtures["pin"], (0, route.HALF + spec["stroke"], z)), part
-        )
+    fixtures = hardware(seat_file, state)
+    installed = {k: relation(shape, part) for k, shape in fixtures.items()}
+    installed["shaft"]["point"] = [0, 0]
     points = state["points"]
     checks = points if state["adopted"] else [[0, h] for h in LIFTS]
     samples = [at(z, p, part) for p in checks]
@@ -218,7 +227,7 @@ def evaluate(job):
     mesh = display_mesh(part, classify=lambda _: "surface", require_mount=False)
     triangles = sum(len(f["indices"]) // 3 for f in mesh["faces"])
     require(0 < triangles <= 80000, "显示网格超出 80000 个三角形的限制")
-    return {
+    return part, {
         "basis": digest(encoded(job)),
         "base": pose["base"],
         "sha256": digest(raw),
