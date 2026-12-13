@@ -1,0 +1,13 @@
+.gitattributes text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.png binary
+*.pdf binary
+*.zip binary
+*.sc binary
+
+# Preserve the original line endings used in evidence digests.
+*.csv -text whitespace=cr-at-eol
+
+# This self-contained report embeds large base64 images.
+reports/SolidCraft-v0.62.0-report.html -text -diff
