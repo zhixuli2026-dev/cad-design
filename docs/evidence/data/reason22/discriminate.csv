@@ -1,0 +1,5 @@
+test,linear_min,linear_max,blind_rotation_min,blind_rotation_max,local_motion_min,local_motion_max,linear_vs_blind_rotation,linear_vs_local_motion,blind_rotation_vs_local_motion,purpose
+same_load_0100,0.162752,0.174048,0.162752,0.174048,0.162752,0.174048,0,0,0,repeated_direction
+root_at_minus40,-0.0005,0.0005,0.0195,0.0205,-0.0005,0.0005,1,0,1,rotation
+zero_load_at_P,0.182,0.198,0.212,0.228,0.212,0.228,1,1,0,height_first
+special_0010,0.182408,0.193272,0.182408,0.193272,0.200408,0.215272,0,1,1,low_branch_only

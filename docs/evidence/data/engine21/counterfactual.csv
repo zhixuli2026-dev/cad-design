@@ -1,0 +1,8 @@
+day,request,scenario_reference,allow_if_geom_same,allow_if_journal_same,allow_if_reads_match,status
+14,T1,1,1,0,1,ok
+25,T2,0,1,0,0,stale_policy
+32,T3,1,1,0,1,ok
+39,T4,0,1,0,0,stale_pin
+62,T7,0,1,0,0,stale_method
+74,T8,0,1,0,0,stale_zone
+83,T9,1,1,0,1,ok

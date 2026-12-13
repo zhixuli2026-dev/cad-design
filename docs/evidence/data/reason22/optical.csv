@@ -1,0 +1,13 @@
+set,policy,total,correct_in,correct_out,false_in,false_out,defer_in,defer_out,defer
+corners,optical_4um,9216,2648,4848,0,0,1128,592,1720
+corners,optical_8um,9216,2464,4848,0,0,1312,592,1904
+corners,optical_12um,9216,1992,4400,0,0,1784,1040,2824
+corners,optical_16um,9216,1992,4400,0,0,1784,1040,2824
+interior,optical_4um,4096,1255,2410,0,0,232,199,431
+interior,optical_8um,4096,1125,2276,0,0,362,333,695
+interior,optical_12um,4096,988,2136,0,0,499,473,972
+interior,optical_16um,4096,857,2002,0,0,630,607,1237
+outside_height,optical_4um,360,0,324,0,0,0,36,36
+outside_height,optical_8um,360,0,261,0,0,0,99,99
+outside_height,optical_12um,360,0,234,0,0,0,126,126
+outside_height,optical_16um,360,0,198,0,0,0,162,162

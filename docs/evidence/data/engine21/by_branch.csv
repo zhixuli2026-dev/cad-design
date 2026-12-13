@@ -1,0 +1,20 @@
+file,branch,source_paths,xde_paths,paired,extra_solid,extra_compound,no_box
+v0,Banana,1,1,1,0,0,0
+v0,Electronics,770,773,770,1,2,0
+v0,Extrusion Tophat,113,113,113,0,0,0
+v0,Filament Spool,3,3,3,0,0,0
+v0,Frame,151,155,151,4,0,0
+v0,Gantry,292,294,292,2,0,0
+v0,Panels & Clips,136,138,136,2,0,0
+v0,Skirts,97,107,97,10,0,8
+v0,Tools,1,1,1,0,0,0
+v0,Z Axis,106,106,106,0,0,0
+v2,Bed Components,16,16,16,0,0,0
+v2,Electronics,70,83,70,10,3,0
+v2,Exhaust Filter Assembly,32,35,32,3,0,0
+v2,Frame,158,180,158,22,0,0
+v2,Gantry,474,491,474,15,2,0
+v2,Panels,164,209,164,41,4,0
+v2,Skirt,137,145,137,5,3,0
+v2,Spool Holder,5,7,5,2,0,0
+v2,Z Assembly,239,262,239,19,4,0

@@ -1,0 +1,8 @@
+policy,total,correct_in,correct_out,false_in,false_out,defer_in,defer_out,defer
+nominal_force,4096,1144,2104,505,343,0,0,0
+raw_single,4096,1259,2453,156,228,0,0,0
+force_interval,4096,0,1053,0,0,1487,1556,3043
+one_intervals,4096,1096,2199,0,0,391,410,801
+two_intervals,4096,995,2141,0,0,492,468,960
+joint1,4096,1163,2303,0,0,324,306,630
+joint2,4096,1187,2325,0,0,300,284,584

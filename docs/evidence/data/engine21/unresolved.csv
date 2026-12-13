@@ -1,0 +1,163 @@
+file,root_branch,tag_path,source_path,name,pair_by_name_path,has_box
+v0,Frame,1/3/1/1/1/2,unresolved,SOLID,0,1
+v0,Frame,1/3/1/2/1/2,unresolved,SOLID,0,1
+v0,Frame,1/3/2/1/1/2,unresolved,SOLID,0,1
+v0,Frame,1/3/2/2/1/2,unresolved,SOLID,0,1
+v0,Gantry,2/4/4/1/1/2,unresolved,SOLID,0,1
+v0,Gantry,2/5/6/1/2,unresolved,SOLID,0,1
+v0,Skirts,4/1/2/2/2,unresolved,SOLID,0,1
+v0,Skirts,4/1/2/3/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/1/2/3/1/1,24207/22610/22597/22595/22592/22495/22493,Threaded Inserts (1),1,0
+v0,Skirts,4/2/1/2/3/1/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/1/2/3/2/1,24207/22610/22597/22595/22592/22496/22494,Threaded Inserts (1),1,0
+v0,Skirts,4/2/1/2/3/2/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/2/1/3/1,24207/22610/22598/22531/22530/22497,Threaded Inserts (1),1,0
+v0,Skirts,4/2/2/1/3/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/3/1/2/1/1,24207/22610/22599/22540/22538/22499/22498,Threaded Inserts (1),1,0
+v0,Skirts,4/2/3/1/2/1/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/4/1/2/1/1,24207/22610/22600/22550/22547/22502/22500,Threaded Inserts (1),1,0
+v0,Skirts,4/2/4/1/2/1/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/4/1/2/2/1,24207/22610/22600/22550/22547/22503/22501,Threaded Inserts (1),1,0
+v0,Skirts,4/2/4/1/2/2/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/5/1/3/1,24207/22610/22601/22512/22509/22505,Threaded Inserts (1) (1),1,0
+v0,Skirts,4/2/5/1/3/2/1,24207/22610/22601/22512/22509/22506/22504,Threaded Inserts (1),1,0
+v0,Skirts,4/2/5/1/3/2/2,unresolved,SOLID,0,1
+v0,Skirts,4/2/5/1/3/3,unresolved,SOLID,0,1
+v0,Panels & Clips,5/2/2/2,unresolved,SOLID,0,1
+v0,Panels & Clips,5/2/4/2,unresolved,SOLID,0,1
+v0,Electronics,7/2/1/127/1/2,unresolved,SOLID,0,1
+v0,Electronics,7/3/2,unresolved,COMPOUND,0,1
+v0,Electronics,7/4/2,unresolved,COMPOUND,0,1
+v2,Gantry,1/1/2/5/2,unresolved,SOLID,0,1
+v2,Gantry,1/2/1/1/3,unresolved,SOLID,0,1
+v2,Gantry,1/2/1/2/3,unresolved,SOLID,0,1
+v2,Gantry,1/2/2/20,unresolved,COMPOUND,0,1
+v2,Gantry,1/2/3/1/4,unresolved,SOLID,0,1
+v2,Gantry,1/2/3/4/4,unresolved,SOLID,0,1
+v2,Gantry,1/2/3/24,unresolved,COMPOUND,0,1
+v2,Gantry,1/2/4/14/7,unresolved,SOLID,0,1
+v2,Gantry,1/2/4/15,unresolved,SOLID,0,1
+v2,Gantry,1/3/1/3/5,unresolved,SOLID,0,1
+v2,Gantry,1/3/2/4/5,unresolved,SOLID,0,1
+v2,Gantry,1/5/2,unresolved,SOLID,0,1
+v2,Gantry,1/8/1/10,unresolved,SOLID,0,1
+v2,Gantry,1/8/2/18/9,unresolved,SOLID,0,1
+v2,Gantry,1/8/2/19,unresolved,SOLID,0,1
+v2,Gantry,1/8/3/17/9,unresolved,SOLID,0,1
+v2,Gantry,1/8/3/18,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/1/1/4,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/1/2/2,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/1/7,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/2/1/4,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/2/2/2,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/2/7,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/3/1/4,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/3/2/2,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/3/7,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/4/1/4,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/4/2/2,unresolved,SOLID,0,1
+v2,Z Assembly,2/1/4/7,unresolved,SOLID,0,1
+v2,Z Assembly,2/2/3/6,unresolved,SOLID,0,1
+v2,Z Assembly,2/2/26,unresolved,COMPOUND,0,1
+v2,Z Assembly,2/3/3/6,unresolved,SOLID,0,1
+v2,Z Assembly,2/3/26,unresolved,COMPOUND,0,1
+v2,Z Assembly,2/4/7/6,unresolved,SOLID,0,1
+v2,Z Assembly,2/4/26,unresolved,COMPOUND,0,1
+v2,Z Assembly,2/5/3/6,unresolved,SOLID,0,1
+v2,Z Assembly,2/5/26,unresolved,COMPOUND,0,1
+v2,Z Assembly,2/6/1/2,unresolved,SOLID,0,1
+v2,Z Assembly,2/6/3,unresolved,SOLID,0,1
+v2,Z Assembly,2/7/7,unresolved,SOLID,0,1
+v2,Electronics,3/1/1/3,unresolved,SOLID,0,1
+v2,Electronics,3/1/2/11,unresolved,SOLID,0,1
+v2,Electronics,3/1/3/3,unresolved,SOLID,0,1
+v2,Electronics,3/1/4/4,unresolved,COMPOUND,0,1
+v2,Electronics,3/1/5/3,unresolved,SOLID,0,1
+v2,Electronics,3/1/6/3,unresolved,SOLID,0,1
+v2,Electronics,3/1/7/3,unresolved,SOLID,0,1
+v2,Electronics,3/2/1/11,unresolved,SOLID,0,1
+v2,Electronics,3/2/2/3,unresolved,SOLID,0,1
+v2,Electronics,3/3/4,unresolved,COMPOUND,0,1
+v2,Electronics,3/4/1/3,unresolved,SOLID,0,1
+v2,Electronics,3/4/8,unresolved,COMPOUND,0,1
+v2,Electronics,3/8/4,unresolved,SOLID,0,1
+v2,Skirt,4/1/2/1/6,unresolved,COMPOUND,0,1
+v2,Skirt,4/1/2/2/5,unresolved,SOLID,0,1
+v2,Skirt,4/1/2/3/4,unresolved,SOLID,0,1
+v2,Skirt,4/1/2/4/3,unresolved,COMPOUND,0,1
+v2,Skirt,4/1/2/6,unresolved,SOLID,0,1
+v2,Skirt,4/2/3/9,unresolved,SOLID,0,1
+v2,Skirt,4/2/5/9,unresolved,SOLID,0,1
+v2,Skirt,4/3/3/2/1/3,unresolved,COMPOUND,0,1
+v2,Frame,5/1/1/7,unresolved,SOLID,0,1
+v2,Frame,5/1/2/7,unresolved,SOLID,0,1
+v2,Frame,5/1/3/3,unresolved,SOLID,0,1
+v2,Frame,5/1/4/5,unresolved,SOLID,0,1
+v2,Frame,5/2/1/10,unresolved,SOLID,0,1
+v2,Frame,5/2/2/15,unresolved,SOLID,0,1
+v2,Frame,5/2/3/18,unresolved,SOLID,0,1
+v2,Frame,5/2/4/11,unresolved,SOLID,0,1
+v2,Frame,5/3/1/10/9,unresolved,SOLID,0,1
+v2,Frame,5/3/1/11,unresolved,SOLID,0,1
+v2,Frame,5/3/2/10/9,unresolved,SOLID,0,1
+v2,Frame,5/3/2/11,unresolved,SOLID,0,1
+v2,Frame,5/3/3/10/9,unresolved,SOLID,0,1
+v2,Frame,5/3/3/11,unresolved,SOLID,0,1
+v2,Frame,5/3/4/10/9,unresolved,SOLID,0,1
+v2,Frame,5/3/4/11,unresolved,SOLID,0,1
+v2,Frame,5/4/1/9,unresolved,SOLID,0,1
+v2,Frame,5/4/2/7,unresolved,SOLID,0,1
+v2,Frame,5/4/3/3,unresolved,SOLID,0,1
+v2,Frame,5/4/4/3,unresolved,SOLID,0,1
+v2,Frame,5/4/5/3,unresolved,SOLID,0,1
+v2,Frame,5/4/6/3,unresolved,SOLID,0,1
+v2,Panels,7/1/1/1/5,unresolved,SOLID,0,1
+v2,Panels,7/1/1/2/5,unresolved,SOLID,0,1
+v2,Panels,7/1/1/3/5,unresolved,SOLID,0,1
+v2,Panels,7/1/1/4/5,unresolved,SOLID,0,1
+v2,Panels,7/1/1/5/3,unresolved,SOLID,0,1
+v2,Panels,7/1/1/6/3,unresolved,SOLID,0,1
+v2,Panels,7/1/1/7/3,unresolved,SOLID,0,1
+v2,Panels,7/1/1/9,unresolved,SOLID,0,1
+v2,Panels,7/2/1/2/5,unresolved,SOLID,0,1
+v2,Panels,7/2/1/3/5,unresolved,SOLID,0,1
+v2,Panels,7/2/1/4/5,unresolved,SOLID,0,1
+v2,Panels,7/2/1/5/5,unresolved,SOLID,0,1
+v2,Panels,7/2/1/6/3,unresolved,SOLID,0,1
+v2,Panels,7/2/1/7/3,unresolved,SOLID,0,1
+v2,Panels,7/2/1/8/3,unresolved,SOLID,0,1
+v2,Panels,7/2/1/9/3,unresolved,SOLID,0,1
+v2,Panels,7/2/1/10,unresolved,SOLID,0,1
+v2,Panels,7/2/2/2/5,unresolved,SOLID,0,1
+v2,Panels,7/2/2/3/5,unresolved,SOLID,0,1
+v2,Panels,7/2/2/4/5,unresolved,SOLID,0,1
+v2,Panels,7/2/2/5/5,unresolved,SOLID,0,1
+v2,Panels,7/2/2/6/3,unresolved,SOLID,0,1
+v2,Panels,7/2/2/7/3,unresolved,SOLID,0,1
+v2,Panels,7/2/2/8/3,unresolved,SOLID,0,1
+v2,Panels,7/2/2/9/3,unresolved,SOLID,0,1
+v2,Panels,7/2/2/10,unresolved,SOLID,0,1
+v2,Panels,7/2/3/2/5,unresolved,SOLID,0,1
+v2,Panels,7/2/3/3/5,unresolved,SOLID,0,1
+v2,Panels,7/2/3/4/5,unresolved,SOLID,0,1
+v2,Panels,7/2/3/5/5,unresolved,SOLID,0,1
+v2,Panels,7/2/3/6/3,unresolved,SOLID,0,1
+v2,Panels,7/2/3/7/3,unresolved,SOLID,0,1
+v2,Panels,7/2/3/8/3,unresolved,SOLID,0,1
+v2,Panels,7/2/3/9/3,unresolved,SOLID,0,1
+v2,Panels,7/2/3/10,unresolved,SOLID,0,1
+v2,Panels,7/2/4/4/2,unresolved,COMPOUND,0,1
+v2,Panels,7/2/4/5/2,unresolved,COMPOUND,0,1
+v2,Panels,7/2/4/6,unresolved,SOLID,0,1
+v2,Panels,7/2/5/1/2,unresolved,COMPOUND,0,1
+v2,Panels,7/2/5/2/2,unresolved,COMPOUND,0,1
+v2,Panels,7/2/5/6,unresolved,SOLID,0,1
+v2,Panels,7/3/5,unresolved,SOLID,0,1
+v2,Panels,7/4/5,unresolved,SOLID,0,1
+v2,Panels,7/7/3,unresolved,SOLID,0,1
+v2,Panels,7/8/3,unresolved,SOLID,0,1
+v2,Spool Holder,8/4/3,unresolved,SOLID,0,1
+v2,Spool Holder,8/5,unresolved,SOLID,0,1
+v2,Exhaust Filter Assembly,9/1/20,unresolved,SOLID,0,1
+v2,Exhaust Filter Assembly,9/4/2,unresolved,SOLID,0,1
+v2,Exhaust Filter Assembly,9/5/2,unresolved,SOLID,0,1

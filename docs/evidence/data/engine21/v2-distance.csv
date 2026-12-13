@@ -1,0 +1,200 @@
+file,move,fixed,source_paths,move_label,fixed_label,before_mm,after_mm,common_mm3,result
+v2,1/1/2/1,7/2/2/10,0,A Drive Frame Upper,SOLID,2.9999924,0.0,400.5737751,positive_volume
+v2,1/1/2/2,7/2/2/10,0,A Drive Frame Lower,SOLID,2.9999924,0.0,355.5761993,positive_volume
+v2,1/1/2/3,5/3/1/5,1,Cable Cover,"2020 Drop-in T-nut, M3 (63)",6.6386562,0.0,4.2172421,positive_volume
+v2,1/1/2/3,5/3/1/10/2,1,Cable Cover,M3x8 SHCS (116),3.4215729,0.0,25.9942571,positive_volume
+v2,1/1/2/3,5/3/1/10/9,0,Cable Cover,SOLID,1.9235796,0.0,151.5466275,positive_volume
+v2,1/1/2/4,7/2/2/10,0,Z Belt Clamp Upper (1),SOLID,2.9999882,0.0,418.6636153,positive_volume
+v2,1/1/2/6,2/9/4,1,NEMA17 Black,Z Belt (3),4.3793486,0.0,334.8135023,positive_volume
+v2,1/1/2/8/1,5/3/1/11,0,M5 1mm Shim (6),SOLID,4.1658484,0.0,7.8165791,positive_volume
+v2,1/1/2/8/2,5/3/1/11,0,F695 ZZ (5),SOLID,1.6658484,0.0,132.1857103,positive_volume
+v2,1/1/2/8/3,5/3/1/11,0,F695 ZZ (8),SOLID,1.6658484,0.0,132.1857103,positive_volume
+v2,1/1/2/8/4,5/3/1/11,0,M5 1mm Shim (7),SOLID,4.1658484,0.0,7.8165791,positive_volume
+v2,1/1/2/10/1,5/3/1/11,0,M5 1mm Shim (10),SOLID,4.1658484,0.0,7.8165791,positive_volume
+v2,1/1/2/10/2,5/3/1/11,0,F695 ZZ (7),SOLID,1.6658484,0.0,132.1857103,positive_volume
+v2,1/1/2/10/3,5/3/1/11,0,F695 ZZ (9),SOLID,1.6658484,0.0,132.1857103,positive_volume
+v2,1/1/2/10/4,5/3/1/11,0,M5 1mm Shim (11),SOLID,4.1658484,0.0,7.8165791,positive_volume
+v2,1/1/2/17,7/2/2/1,1,M5x16 BHCS (9),Foam Tape (3mm),15.2085272,12.5226072,,outside
+v2,1/1/2/17,7/2/2/10,0,M5x16 BHCS (9),SOLID,8.2499924,0.0,11.9207515,positive_volume
+v2,1/1/2/18,7/2/2/1,1,M5x16 BHCS (10),Foam Tape (3mm),29.5143201,28.0226072,,outside
+v2,1/1/2/18,7/2/2/10,0,M5x16 BHCS (10),SOLID,8.2499924,0.0,11.9232888,positive_volume
+v2,1/1/2/19,5/3/1/5,1,M5x30 BHCS (4),"2020 Drop-in T-nut, M3 (63)",12.062804,3.7476016,,outside
+v2,1/1/2/19,5/3/1/9,1,M5x30 BHCS (4),"2020 Drop-in T-nut, M3 (58)",14.3195963,6.013793,,outside
+v2,1/1/2/19,5/3/1/11,0,M5x30 BHCS (4),SOLID,4.4220767,0.0,10.8702022,positive_volume
+v2,1/1/2/20,2/9/4,1,M3x30 SHCS (5),Z Belt (3),7.2313384,0.0,96.9668032,positive_volume
+v2,1/2/3/1/1,7/2/2/1,1,M3 Threaded Insert (80),Foam Tape (3mm),169.6906305,169.3999989,,outside
+v2,1/2/3/1/3,7/2/2/1,1,M3 Threaded Insert (25),Foam Tape (3mm),161.5288449,161.400761,,outside
+v2,1/2/3/1/3,7/2/2/10,0,M3 Threaded Insert (25),SOLID,7.0001785,0.0,22.4209028,positive_volume
+v2,1/2/3/1/4,7/2/2/1,0,SOLID,Foam Tape (3mm),135.8486593,134.2008112,,outside
+v2,1/2/3/1/4,7/2/2/10,0,SOLID,SOLID,4.3001786,0.0,444.2381193,positive_volume
+v2,1/2/3/2,7/2/2/1,1,XY Cable Chain Bridge - 2 Hole,Foam Tape (3mm),135.8486593,134.2008112,,outside
+v2,1/2/3/2,7/2/2/10,0,XY Cable Chain Bridge - 2 Hole,SOLID,4.3001786,0.0,500.014122,positive_volume
+v2,1/2/3/3/1,7/2/2/10,0,D2F_Endstop_Pod,SOLID,3.0,0.0,809.2388743,positive_volume
+v2,1/2/3/3/2/2/1,7/2/2/1,1,SOLID,Foam Tape (3mm),76.0295046,76.0118451,,outside
+v2,1/2/3/3/2/2/1,7/2/2/10,0,SOLID,SOLID,4.6385735,0.0,98.3147252,positive_volume
+v2,1/2/3/3/2/5,7/2/2/1,1,PCB,Foam Tape (3mm),77.1191118,77.1118457,,outside
+v2,1/2/3/3/2/5,7/2/2/10,0,PCB,SOLID,4.0585735,0.0,79.650889,positive_volume
+v2,1/2/3/3/2/7,7/2/2/1,1,M3x8 SHCS (165),Foam Tape (3mm),71.0683171,70.4118423,,outside
+v2,1/2/3/3/3,7/2/2/1,1,M2x10 Self-tapping Screw,Foam Tape (3mm),71.9835032,71.4123406,,outside
+v2,1/2/3/3/5,7/2/2/10,0,M2x10 Self-tapping Screw (6),SOLID,4.4999915,0.0,4.2017099,positive_volume
+v2,1/2/3/3/7,7/2/2/10,0,KW10 Microswitch (3),SOLID,3.0999915,0.0,113.7150553,positive_volume
+v2,1/2/3/4/1,7/2/2/10,0,VORONDESIGN_XY-Endstop,SOLID,3.314092,0.0,96.5523461,positive_volume
+v2,1/2/3/4/2,7/2/2/1,1,M3x8 SHCS (38),Foam Tape (3mm),70.9768645,70.2129495,,outside
+v2,1/2/3/4/4,7/2/2/10,0,SOLID,SOLID,2.9999998,0.0,701.9882877,positive_volume
+v2,1/2/3/15,7/2/2/10,0,M3x30 SHCS (17),SOLID,2.7499997,0.0,12.0324402,positive_volume
+v2,1/2/3/19,7/2/2/10,0,M3x16 SHCS (5),SOLID,2.7499972,0.0,11.9461994,positive_volume
+v2,1/2/3/23/1,7/2/2/10,0,MGN9H - Carriage (19),SOLID,3.0,0.0,446.5966652,positive_volume
+v2,1/2/3/23/2,7/2/2/10,0,MGN9H - Carriage (20),SOLID,3.0,0.0,59.4481038,positive_volume
+v2,1/2/3/23/3,7/2/2/10,0,MGN9H - Carriage (21),SOLID,5.9597262,0.0,2.4754397,positive_volume
+v2,1/2/3/23/5,7/2/2/10,0,MGN9H - Carriage (23),SOLID,3.0,0.0,12.2958231,positive_volume
+v2,1/2/3/23/6,7/2/2/10,0,MGN9H - Carriage (24),SOLID,3.0,0.0,59.4481038,positive_volume
+v2,1/2/3/23/7,7/2/2/10,0,MGN9H - Carriage (25),SOLID,3.0,0.0,12.2958231,positive_volume
+v2,1/2/3/23/8,7/2/2/10,0,MGN9H - Carriage (26),SOLID,5.9597262,0.0,2.4754397,positive_volume
+v2,1/2/3/24,7/2/2/10,0,COMPOUND,SOLID,2.7000024,0.0,1475.7205624,positive_volume
+v2,1/3/1/1,7/2/2/10,0,Front Idler A Bottom,SOLID,3.0,0.0,355.579007,positive_volume
+v2,1/3/1/2,7/2/2/10,0,Front Idler A Top,SOLID,2.9999998,0.0,400.5778385,positive_volume
+v2,1/3/1/3/1,5/3/2/10/8,1,M5 Hex Nut (14),M3x8 SHCS (110) (1),12.5905263,3.8239439,,outside
+v2,1/3/1/3/1,5/3/2/10/9,0,M5 Hex Nut (14),SOLID,10.7364604,1.9968072,,outside
+v2,1/3/1/3/2,2/9/3,1,M3 Threaded Insert (15),Z Belt (2),5.9587227,0.0,6.5269994,positive_volume
+v2,1/3/1/3/3/1,5/3/2/10/9,0,M5 1mm Shim (18),SOLID,10.095733,1.1551812,,outside
+v2,1/3/1/3/3/2,5/3/2/10/9,0,F695 ZZ (15),SOLID,7.595733,0.0,2.0879374,positive_volume
+v2,1/3/1/3/3/3,5/3/2/10/9,0,F695 ZZ (16),SOLID,7.595733,0.0,2.0879374,positive_volume
+v2,1/3/1/3/3/4,5/3/2/10/9,0,M5 1mm Shim (19),SOLID,10.095733,1.1551812,,outside
+v2,1/3/1/3/4,5/3/2/10/9,0,M5x40 SHCS (10),SOLID,10.845733,1.9051812,,outside
+v2,1/3/1/3/5,5/3/2/10/2,0,SOLID,M3x8 SHCS (116) (1),8.25,0.0,10.9172613,positive_volume
+v2,1/3/1/3/5,5/3/2/10/8,0,SOLID,M3x8 SHCS (110) (1),8.8091219,0.0,0.0945681,positive_volume
+v2,1/3/1/3/5,5/3/2/10/9,0,SOLID,SOLID,6.5,0.0,90.4355737,positive_volume
+v2,1/3/1/4,7/2/2/10,0,Z Belt Clamp Upper (3),SOLID,3.0226959,0.0,418.6715107,positive_volume
+v2,1/3/1/6,2/9/3,1,M3x40 SHCS,Z Belt (2),6.9587243,0.0,16.6207946,positive_volume
+v2,1/3/1/7,7/2/2/1,1,M5x16 BHCS (11),Foam Tape (3mm),29.4777201,27.9774016,,outside
+v2,1/3/1/7,7/2/2/10,0,M5x16 BHCS (11),SOLID,8.2727001,0.0,11.6142378,positive_volume
+v2,1/3/1/8,7/2/2/1,1,M5x16 BHCS (12),Foam Tape (3mm),15.1808207,12.4774087,,outside
+v2,1/3/1/8,7/2/2/10,0,M5x16 BHCS (12),SOLID,8.2727001,0.0,11.6187368,positive_volume
+v2,1/4/1,7/2/2/1,1,0,Foam Tape (3mm),46.1559453,45.7659832,,outside
+v2,1/4/1,7/2/2/10,0,0,SOLID,4.1001709,0.0,407.0773938,positive_volume
+v2,1/4/2,7/2/2/1,1,0 (2),Foam Tape (3mm),123.4867716,123.548982,,outside
+v2,1/4/2,7/2/2/10,0,0 (2),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/3,7/2/2/1,1,0 (3),Foam Tape (3mm),112.6624744,112.7306583,,outside
+v2,1/4/3,7/2/2/10,0,0 (3),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/4,7/2/2/1,1,0 (4),Foam Tape (3mm),112.6960236,112.6756495,,outside
+v2,1/4/4,7/2/2/10,0,0 (4),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/5,7/2/2/1,1,0 (5),Foam Tape (3mm),162.5039526,162.5512313,,outside
+v2,1/4/5,7/2/2/10,0,0 (5),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/6,7/2/2/1,1,0 (6),Foam Tape (3mm),142.5045746,142.5584861,,outside
+v2,1/4/6,7/2/2/10,0,0 (6),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/7,7/2/2/1,1,0 (7),Foam Tape (3mm),122.2176165,122.1988299,,outside
+v2,1/4/7,7/2/2/10,0,0 (7),SOLID,4.2001709,0.0,333.3736509,positive_volume
+v2,1/4/8,7/2/2/1,1,0 (8),Foam Tape (3mm),127.1282272,127.1424989,,outside
+v2,1/4/8,7/2/2/10,0,0 (8),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/9,7/2/2/1,1,0 (9),Foam Tape (3mm),127.1282272,127.1424989,,outside
+v2,1/4/9,7/2/2/10,0,0 (9),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/10,7/2/2/1,1,0 (10),Foam Tape (3mm),127.1282272,127.1424989,,outside
+v2,1/4/10,7/2/2/10,0,0 (10),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/11,7/2/2/1,1,0 (11),Foam Tape (3mm),127.1282272,127.1424989,,outside
+v2,1/4/11,7/2/2/10,0,0 (11),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/12,7/2/2/1,1,0 (12),Foam Tape (3mm),115.7712108,115.8421402,,outside
+v2,1/4/12,7/2/2/10,0,0 (12),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/13,7/2/2/1,1,0 (13),Foam Tape (3mm),95.7723025,95.858031,,outside
+v2,1/4/13,7/2/2/10,0,0 (13),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/14,7/2/2/1,1,0 (14),Foam Tape (3mm),75.7739704,75.8822956,,outside
+v2,1/4/14,7/2/2/10,0,0 (14),SOLID,4.1001709,0.0,308.6826022,positive_volume
+v2,1/4/15,7/2/2/1,1,0 (1),Foam Tape (3mm),158.0511084,158.0004794,,outside
+v2,1/4/15,7/2/2/10,0,0 (1),SOLID,4.3001709,0.0,273.4622199,positive_volume
+v2,1/4/16,7/2/2/1,1,M3x6 FHCS (4),Foam Tape (3mm),161.3050841,161.0004794,,outside
+v2,1/4/16,7/2/2/10,0,M3x6 FHCS (4),SOLID,10.0001709,0.0001709,,near
+v2,1/4/17,7/2/2/1,1,M3x6 FHCS (5),Foam Tape (3mm),169.290941,169.0004794,,outside
+v2,1/4/17,7/2/2/10,0,M3x6 FHCS (5),SOLID,10.0001709,0.0001709,,near
+v2,1/4/18,7/2/2/1,1,M3x6 FHCS (3),Foam Tape (3mm),62.997666,62.2659832,,outside
+v2,1/4/18,7/2/2/10,0,M3x6 FHCS (3),SOLID,9.8001709,0.0,0.0806899,positive_volume
+v2,1/5/1,2/8/14,1,M5x10 BHCS (28),0 (48),9.4816134,3.4343711,,outside
+v2,1/5/1,2/8/15,1,M5x10 BHCS (28),0 (49),5.1480585,0.0,66.2725791,positive_volume
+v2,1/5/1,2/8/16,1,M5x10 BHCS (28),0 (16),6.350525,0.0,1.2096626,positive_volume
+v2,1/6,5/3/1/10/9,0,A Belt,SOLID,6.4288529,0.0,53.8200059,positive_volume
+v2,1/6,5/3/1/11,0,A Belt,SOLID,0.9254869,0.0,87.6460255,positive_volume
+v2,1/6,5/3/2/10/9,0,A Belt,SOLID,7.1937495,0.0,12.0876018,positive_volume
+v2,1/7,5/3/1/10/9,0,B Belt,SOLID,6.4696252,0.0,29.8495116,positive_volume
+v2,1/7,5/3/1/11,0,B Belt,SOLID,0.9696252,0.0,89.2935928,positive_volume
+v2,1/7,5/3/2/10/9,0,B Belt,SOLID,170.7131587,170.1776419,,outside
+v2,1/8/2/1,7/2/2/1,1,"2020 Drop-in T-nut, M5 (55)",Foam Tape (3mm),14.4238766,13.0495972,,outside
+v2,1/8/2/1,7/2/2/10,0,"2020 Drop-in T-nut, M5 (55)",SOLID,9.1446097,0.0,16.6474864,positive_volume
+v2,1/8/2/2,7/2/2/1,1,"2020 Drop-in T-nut, M5 (54)",Foam Tape (3mm),29.2033513,28.5495972,,outside
+v2,1/8/2/2,7/2/2/10,0,"2020 Drop-in T-nut, M5 (54)",SOLID,9.1446097,0.0,16.6474864,positive_volume
+v2,1/8/2/3,7/2/2/1,1,"2020 Drop-in T-nut, M5 (53)",Foam Tape (3mm),14.4238766,13.0495972,,outside
+v2,1/8/2/3,7/2/2/10,0,"2020 Drop-in T-nut, M5 (53)",SOLID,9.1446097,0.0,16.6474865,positive_volume
+v2,1/8/2/4,7/2/2/1,1,"2020 Drop-in T-nut, M3 (56)",Foam Tape (3mm),28.4522006,27.784186,,outside
+v2,1/8/2/4,7/2/2/10,0,"2020 Drop-in T-nut, M3 (56)",SOLID,9.1291704,0.0,16.445843,positive_volume
+v2,1/8/2/5,7/2/2/1,1,"2020 Drop-in T-nut, M3 (37)",Foam Tape (3mm),82.2303811,82.0000797,,outside
+v2,1/8/2/5,7/2/2/10,0,"2020 Drop-in T-nut, M3 (37)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/6,7/2/2/1,1,"2020 Drop-in T-nut, M3 (38)",Foam Tape (3mm),42.4479586,42.0000797,,outside
+v2,1/8/2/6,7/2/2/10,0,"2020 Drop-in T-nut, M3 (38)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/7,7/2/2/1,1,"2020 Drop-in T-nut, M3 (39)",Foam Tape (3mm),108.6890057,108.4094081,,outside
+v2,1/8/2/7,7/2/2/10,0,"2020 Drop-in T-nut, M3 (39)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/8,7/2/2/1,1,"2020 Drop-in T-nut, M3 (40)",Foam Tape (3mm),42.447801,41.9999203,,outside
+v2,1/8/2/8,7/2/2/10,0,"2020 Drop-in T-nut, M3 (40)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/9,7/2/2/1,1,"2020 Drop-in T-nut, M3 (41)",Foam Tape (3mm),108.6890057,108.4094081,,outside
+v2,1/8/2/9,7/2/2/10,0,"2020 Drop-in T-nut, M3 (41)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/10,7/2/2/1,1,"2020 Drop-in T-nut, M3 (42)",Foam Tape (3mm),82.2302221,81.9999203,,outside
+v2,1/8/2/10,7/2/2/10,0,"2020 Drop-in T-nut, M3 (42)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/11,7/2/2/1,1,"2020 Drop-in T-nut, M3 (43)",Foam Tape (3mm),108.6890057,108.4094081,,outside
+v2,1/8/2/11,7/2/2/10,0,"2020 Drop-in T-nut, M3 (43)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/12,7/2/2/1,1,"2020 Drop-in T-nut, M3 (44)",Foam Tape (3mm),108.6890057,108.4094081,,outside
+v2,1/8/2/12,7/2/2/10,0,"2020 Drop-in T-nut, M3 (44)",SOLID,9.15,0.0,15.854952,positive_volume
+v2,1/8/2/13,7/2/2/1,1,"2020 Drop-in T-nut, M3 (54)",Foam Tape (3mm),61.5542463,61.2659832,,outside
+v2,1/8/2/13,7/2/2/10,0,"2020 Drop-in T-nut, M3 (54)",SOLID,8.9501709,0.0,21.8002825,positive_volume
+v2,1/8/2/14,7/2/2/1,1,"2020 Drop-in T-nut, M3 (30)",Foam Tape (3mm),28.4592479,27.7845729,,outside
+v2,1/8/2/14,7/2/2/10,0,"2020 Drop-in T-nut, M3 (30)",SOLID,9.1600568,0.0,15.5721429,positive_volume
+v2,1/8/2/15,7/2/2/1,1,"2020 Drop-in T-nut, M5 (14)",Foam Tape (3mm),29.1875731,28.5273938,,outside
+v2,1/8/2/15,7/2/2/10,0,"2020 Drop-in T-nut, M5 (14)",SOLID,9.1727001,0.0,15.8276667,positive_volume
+v2,1/8/2/16,7/2/2/1,1,"2020 Drop-in T-nut, M5 (13)",Foam Tape (3mm),14.4242299,13.0499841,,outside
+v2,1/8/2/16,7/2/2/10,0,"2020 Drop-in T-nut, M5 (13)",SOLID,9.1446175,0.0,16.6472589,positive_volume
+v2,1/8/2/17,7/2/2/1,1,"2020 Drop-in T-nut, M5 (15)",Foam Tape (3mm),14.4157974,13.0273938,,outside
+v2,1/8/2/17,7/2/2/10,0,"2020 Drop-in T-nut, M5 (15)",SOLID,9.1727001,0.0,15.8276667,positive_volume
+v2,1/8/2/18/1,7/2/2/1,1,M3x8 SHCS (76),Foam Tape (3mm),44.3243313,43.2499203,,outside
+v2,1/8/2/18/1,7/2/2/10,0,M3x8 SHCS (76),SOLID,10.25,0.25,,near
+v2,1/8/2/18/2,7/2/2/1,1,M3x8 SHCS (77),Foam Tape (3mm),101.2812063,101.0094081,,outside
+v2,1/8/2/18/2,7/2/2/10,0,M3x8 SHCS (77),SOLID,10.25,0.25,,near
+v2,1/8/2/18/3,7/2/2/1,1,M3x8 SHCS (78),Foam Tape (3mm),101.2812063,101.0094081,,outside
+v2,1/8/2/18/3,7/2/2/10,0,M3x8 SHCS (78),SOLID,10.25,0.25,,near
+v2,1/8/2/18/4,7/2/2/1,1,M3x8 SHCS (79),Foam Tape (3mm),101.2812063,101.0094081,,outside
+v2,1/8/2/18/4,7/2/2/10,0,M3x8 SHCS (79),SOLID,10.25,0.25,,near
+v2,1/8/2/18/5,7/2/2/1,1,M3x8 SHCS (80),Foam Tape (3mm),83.8293641,83.2499203,,outside
+v2,1/8/2/18/5,7/2/2/10,0,M3x8 SHCS (80),SOLID,10.25,0.25,,near
+v2,1/8/2/18/6,7/2/2/1,1,M3x8 SHCS (81),Foam Tape (3mm),44.324487,43.2500797,,outside
+v2,1/8/2/18/6,7/2/2/10,0,M3x8 SHCS (81),SOLID,10.25,0.25,,near
+v2,1/8/2/18/7,7/2/2/1,1,M3x8 SHCS (82),Foam Tape (3mm),83.8295224,83.2500797,,outside
+v2,1/8/2/18/7,7/2/2/10,0,M3x8 SHCS (82),SOLID,10.25,0.25,,near
+v2,1/8/2/18/8,7/2/2/1,1,M3x8 SHCS (83),Foam Tape (3mm),101.2812063,101.0094081,,outside
+v2,1/8/2/18/8,7/2/2/10,0,M3x8 SHCS (83),SOLID,10.25,0.25,,near
+v2,1/8/2/18/9,7/2/2/1,0,SOLID,Foam Tape (3mm),36.4176367,35.9999203,,outside
+v2,1/8/2/18/9,7/2/2/10,0,SOLID,SOLID,8.5,0.0,2431.936557,positive_volume
+v2,1/8/2/19,7/2/2/10,0,SOLID,SOLID,2.9999924,0.0,10307.7506768,positive_volume
+v2,1/9/1/1,7/2/2/10,0,Z Bearing Block Top,SOLID,3.0000011,0.0,1335.7731062,positive_volume
+v2,1/9/1/2,7/2/2/10,0,Z Bearing Block Bottom,SOLID,2.7500011,0.0,1839.9174541,positive_volume
+v2,1/9/1/3,7/2/2/10,0,Z Belt Clamp Lower,SOLID,3.0227009,0.0,402.8998031,positive_volume
+v2,1/9/1/5,7/2/2/1,1,M5x30 BHCS,Foam Tape (3mm),15.1862566,12.4999841,,outside
+v2,1/9/1/5,7/2/2/10,0,M5x30 BHCS,SOLID,8.2446175,0.0,11.9865147,positive_volume
+v2,1/9/1/6,7/2/2/10,0,M3x20 SHCS (12),SOLID,2.75,0.0,11.9462443,positive_volume
+v2,1/9/1/8,7/2/2/10,0,M3x20 SHCS (14),SOLID,2.75,0.0,11.9462348,positive_volume
+v2,1/9/1/9,7/2/2/1,1,M3x30 SHCS (20),Foam Tape (3mm),30.5735699,29.0345744,,outside
+v2,1/9/1/9,7/2/2/10,0,M3x30 SHCS (20),SOLID,10.2600568,0.2600568,,near
+v2,1/9/1/10,7/2/2/1,1,M5x40 SHCS,Foam Tape (3mm),22.6738121,20.7499856,,outside
+v2,1/9/1/10,7/2/2/10,0,M5x40 SHCS,SOLID,8.7446175,0.0,25.3311899,positive_volume
+v2,1/9/1/11,7/2/2/1,1,M5 Hex Nut (11),Foam Tape (3mm),22.3620649,20.9999856,,outside
+v2,1/9/1/11,7/2/2/10,0,M5 Hex Nut (11),SOLID,8.3758153,0.0,19.9168251,positive_volume
+v2,1/9/1/12,7/2/2/10,0,MGN9H,SOLID,3.0,0.0,595.6955273,positive_volume
+v2,1/9/4/1,7/2/2/10,0,Z Bearing Block Top HallEffect,SOLID,2.9999924,0.0,1299.7255459,positive_volume
+v2,1/9/4/2,7/2/2/10,0,Z Bearing Block Bottom (3),SOLID,2.7499924,0.0,0.0,zero_no_positive
+v2,1/9/4/3,7/2/2/10,0,Z Belt Clamp Lower (3),SOLID,2.999992,0.0,402.8942448,positive_volume
+v2,1/9/4/5,7/2/2/10,0,M3x20 SHCS (9),SOLID,2.7499933,0.0,11.946178,positive_volume
+v2,1/9/4/6,7/2/2/1,1,M5x30 BHCS (9),Foam Tape (3mm),15.1913176,12.499598,,outside
+v2,1/9/4/6,7/2/2/10,0,M5x30 BHCS (9),SOLID,8.2553758,0.0,11.8428385,positive_volume
+v2,1/9/4/7,7/2/2/1,1,M5x40 SHCS (13),Foam Tape (3mm),22.677447,20.7495977,,outside
+v2,1/9/4/7,7/2/2/10,0,M5x40 SHCS (13),SOLID,8.7553758,0.0,25.0113004,positive_volume
+v2,1/9/4/9,7/2/2/10,0,M3x20 SHCS (11),SOLID,2.7499933,0.0,11.946178,positive_volume
+v2,1/9/4/10,7/2/2/1,1,M3x30 SHCS (19),Foam Tape (3mm),30.5671623,29.034186,,outside
+v2,1/9/4/10,7/2/2/10,0,M3x30 SHCS (19),SOLID,10.2399364,0.2399364,,near
+v2,1/9/4/11,7/2/2/1,1,M5 Hex Nut (10),Foam Tape (3mm),22.3654013,20.9995987,,outside
+v2,1/9/4/11,7/2/2/10,0,M5 Hex Nut (10),SOLID,8.3865736,0.0,19.6515834,positive_volume
+v2,1/9/4/12,7/2/2/1,1,3x6mm Magnet,Foam Tape (3mm),33.017621,33.0070218,,outside
+v2,1/9/4/12,7/2/2/10,0,3x6mm Magnet,SOLID,3.6967467,0.0,41.304338,positive_volume
+v2,1/9/4/13,7/2/2/10,0,MGN9H (5),SOLID,3.0,0.0,595.6954363,positive_volume

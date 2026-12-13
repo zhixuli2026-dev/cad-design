@@ -4,6 +4,20 @@
 
 面向机械设计工程师的本地网页 CAD Agent。工程师用三维点选确定对象，用尺寸和约束表达精确关系，用自然语言说明目的。Agent 提出可编辑的方案，工程师在模型上复核后决定是否采用。
 
+**自主机械设计推理 v0.22**　[打开评审稿](reports/CAD-Design-Reasoning-v0.22.pdf)或[阅读产品方案](docs/specs/SPEC-0018.md)。一件合格、一件超差，三组读数却完全相同。AI 应先查什么，又该怎样改案？参阅[检具计算](docs/evidence/EV-0029.md)、[反例与双头设备](docs/evidence/EV-0030.md)和[独立验证计划](docs/validation/TEST-0018.md)。研究只包含资料核对和合成试验。
+
+**CAD Agent 核心架构 v0.21**　[打开评审稿](reports/CAD-Design-Architecture-v0.21.pdf)或[阅读产品规格](docs/specs/SPEC-0017.md)。同一处改件可能涉及 1、36 或 108 个位置。跨月重开时，哪些设计判断仍有效？参阅[两套装配实测](docs/evidence/EV-0026.md)、[中断与经验试算](docs/evidence/EV-0027.md)和[验证计划](docs/validation/TEST-0017.md)。产品未实现。
+
+**机械设计细节与专业判断 v0.20**　[打开评审稿](reports/CAD-Design-Detail-v0.20.pdf)或[查看产品规格](docs/specs/SPEC-0016.md)。四孔都能穿过，为什么换件后未必能复位？参阅[数模核对与尺寸链](docs/evidence/EV-0024.md)、[独立任务](docs/validation/data/detail20/brief.md)及[同行评审方案](docs/validation/TEST-0016.md)。尚未完成产品和实物验证。
+
+**从边界件构思结构 v0.19**　[打开评审稿](reports/CAD-Design-Creation-v0.19.pdf)或[查看产品方案](docs/specs/SPEC-0015.md)。为什么再加一条腿可能让检测头偏得更多？从[分段委托](docs/validation/data/creation19/brief.md)读起，或看[支架计算与反例](docs/evidence/EV-0022.md)。这是有限候选的离线探索，未验证产品自主设计能力。
+
+**机械空间认知 v0.18**　[打开评审稿](reports/CAD-Design-Spatial-v0.18.pdf)或[查看产品方案](docs/specs/SPEC-0014.md)。同名手柄的网页与 STEP 孔内材料不同，界面锁定也未必说明机构已过死点。可查看[真实文件复测](docs/evidence/EV-0019.md)、[机构与载荷推演](docs/evidence/EV-0020.md)或[先独立读题](docs/validation/data/spatial18/brief.md)。结论不代表已实现自动识别。
+
+**自主机械设计 v0.17**　[打开评审稿](reports/CAD-Design-Engine-v0.17.pdf)，或从[产品设计](docs/specs/SPEC-0013.md)读起。用[支架实测](docs/evidence/EV-0016.md)核对参数是否改到了目标，用[检测工位换型](docs/evidence/EV-0017.md)讨论何时改结构、换工艺或调整分工。实测仅覆盖 SolidCraft 组件，其余为离线研究和技术提案。
+
+**工作台设计 v0.16**　[打开可点击评审稿](reports/CAD-Design-Workbench-v0.16.pdf)，从一项预取路径修改出发，看工程师怎样保留部分方案、直接接手、处理同事改版并交接。另有[完整规格](docs/specs/SPEC-0012.md)、[独立任务单](docs/validation/data/workbench16/brief.md)和[复算记录](docs/evidence/EV-0014.md)。当前为交互提案，尚未开发。
+
 **两项长期必需能力**　[自主积累工程经验与自主设计判断](docs/specs/SPEC-0011.md)。AI 在获准使用的工程活动中主动总结和纠错。面对新问题，即使没有先例或旧经验不适用，也能依据当前工程作出判断。两种能力[分别验证](docs/validation/TEST-0011.md)。
 
 **当前处于产品与技术规划阶段。** 仓库包含文档、验证样本和研究记录。产品程序、自动检查与发布流程尚未实现。首个贯穿示例采用双孔安装板，便于核对每项要求能否被验证。

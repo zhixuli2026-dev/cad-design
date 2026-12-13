@@ -1,8 +1,92 @@
 # CAD Design 文档中心
 
-2026-12-13 文档基线 v0.15 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-13 文档基线 v0.22 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
+
+## AI 如何判断现有设计能否实现目的
+
+[评审稿](../reports/CAD-Design-Reasoning-v0.22.pdf)从薄片检具与双头设备出发，研究自主构思、反驳和改案。变更记录见 [CHG-0021](changes/CHG-0021.md)。
+
+| 入口 | 记录 |
+|---|---|
+| 工程师、规划器与检查工具如何分工 | [SPEC-0018](specs/SPEC-0018.md) · [ADR-0014](decisions/ADR-0014.md) · [CON-0010](contracts/CON-0010.md) |
+| 实物研究、测力方向与工程简化 | [EV-0028](evidence/EV-0028.md) · [RULE-0010](rules/RULE-0010.md) |
+| 误差预算和七种判定方法 | [EV-0029](evidence/EV-0029.md) |
+| 同读数反例、改版和新设备迁移 | [EV-0030](evidence/EV-0030.md) |
+| 自主性与同行接手的独立验证 | [TEST-0018](validation/TEST-0018.md) · [分段委托](validation/data/reason22/brief.md) |
+
+## CAD Agent 怎样持续承担设计工作
+
+[评审稿](../reports/CAD-Design-Architecture-v0.21.pdf)用两套整机的选件、移动和检查说明核心架构。变更记录为 [CHG-0020](changes/CHG-0020.md)。
+
+| 评审入口 | 记录 |
+|---|---|
+| 持续设计、恢复和经验使用 | [SPEC-0017](specs/SPEC-0017.md) · [ADR-0013](decisions/ADR-0013.md) · [CON-0009](contracts/CON-0009.md) |
+| 模型能力与技术选择 | [EV-0025](evidence/EV-0025.md) |
+| 整机装配身份、空间查找及形状逐对复核 | [EV-0026](evidence/EV-0026.md) |
+| 进程中断、漏依赖与导向销经验 | [EV-0027](evidence/EV-0027.md) |
+| 如何检验独立接手和长期收益 | [TEST-0017](validation/TEST-0017.md) · [分段任务](validation/data/engine21/brief.md) |
+
+## 如何判断机械设计细节是否专业
+
+[评审稿](../reports/CAD-Design-Detail-v0.20.pdf)从便携相机的四个安装孔出发，讨论换件、复位与检具定位。变更记录为 [CHG-0019](changes/CHG-0019.md)。
+
+| 评审入口 | 记录 |
+|---|---|
+| AI 什么时候应反驳、改案或保留现状 | [SPEC-0016](specs/SPEC-0016.md) · [ADR-0012](decisions/ADR-0012.md) · [CON-0008](contracts/CON-0008.md) |
+| 厂商尺寸、实测和假设 | [EV-0023](evidence/EV-0023.md) · [RULE-0009](rules/RULE-0009.md) · [EV-0024](evidence/EV-0024.md) |
+| 如何组织同行评审与接管试验 | [TEST-0016](validation/TEST-0016.md) · [分段任务](validation/data/detail20/brief.md) |
+| 复算入口 | [孔阵](evidence/data/detail20/fit.csv) · [尺寸链](evidence/data/detail20/stack.csv) · [复位](evidence/data/detail20/poses.csv) · [检具](evidence/data/detail20/fixture.csv) |
+
+## 从边界件出发构思新结构
+
+[评审稿](../reports/CAD-Design-Creation-v0.19.pdf)用检测头支架说明支点、分件、制造和下一次改型怎样相互影响。变更记录为 [CHG-0018](changes/CHG-0018.md)。
+
+| 想核对的问题 | 记录 |
+|---|---|
+| AI 如何主动提出方案，工程师能否只采纳一部分 | [SPEC-0015](specs/SPEC-0015.md) · [ADR-0011](decisions/ADR-0011.md) · [CON-0007](contracts/CON-0007.md) |
+| 公开依据与算例假设怎么分 | [EV-0021](evidence/EV-0021.md) · [RULE-0008](rules/RULE-0008.md) |
+| 为什么加一条腿或加固接头有时会超差 | [EV-0022](evidence/EV-0022.md) · [情景汇总](evidence/data/creation19/screen.csv) · [完整组合](evidence/data/creation19/topologies.csv) |
+| 哪些输入能改变选择 | [斜撑位置](evidence/data/creation19/brace.csv) · [接头复算](evidence/data/creation19/splice.csv) · [反求边界](evidence/data/creation19/limits.csv) |
+| 如何区分复算、独立构思与同事接管 | [TEST-0015](validation/TEST-0015.md) · [分段任务](validation/data/creation19/brief.md) |
+
+## 机械空间认知与陌生数模接手
+
+[评审稿](../reports/CAD-Design-Spatial-v0.18.pdf)用一套公开夹具，讨论显示几何与交付对象的差异、机构是否过中心以及左右传力的条件。[CHG-0017](changes/CHG-0017.md) 记录该轮变更。
+
+| 想核对的问题 | 记录 |
+|---|---|
+| AI 怎样理解未完整放置的零件，允许工程师纠正 | [SPEC-0014](specs/SPEC-0014.md) · [ADR-0010](decisions/ADR-0010.md) · [CON-0006](contracts/CON-0006.md) |
+| 方法的适用条件、证据和边界 | [RULE-0007](rules/RULE-0007.md) · [EV-0018](evidence/EV-0018.md) |
+| 为什么两端有孔，中间仍有材料 | [EV-0019](evidence/EV-0019.md) · [实体](evidence/data/spatial18/solids.csv) · [圆柱](evidence/data/spatial18/cylinders.csv) · [网格](evidence/data/spatial18/mesh.csv) |
+| 原位与试装的区别、共同变换是否影响间隙 | [逐对求交](evidence/data/spatial18/overlap.csv) · [坐标复算](evidence/data/spatial18/controls.csv) |
+| 未建模能否判断死点，两片连杆是否均分载荷 | [EV-0020](evidence/EV-0020.md) · [运动](evidence/data/spatial18/kinematics.csv) · [载荷分配](evidence/data/spatial18/sharing.csv) |
+| 如何独立考查用途判断和跨场景能力 | [分段任务单](validation/data/spatial18/brief.md) · [TEST-0014](validation/TEST-0014.md) |
+
+## 自主机械设计与工程复核
+
+[评审稿](../reports/CAD-Design-Engine-v0.17.pdf)用实际支架暴露目标与参数的错位，另用可换型工位推演 AI 怎样改案。提案范围与自检见 [CHG-0016](changes/CHG-0016.md)。
+
+| 需要判断的事 | 入口 |
+|---|---|
+| 从功能出发如何自主分解、选择机构和保留修改入口 | [SPEC-0013](specs/SPEC-0013.md) · [ADR-0009](decisions/ADR-0009.md) |
+| 谁定义目标，怎样独立检查、更改和撤回 | [CON-0005](contracts/CON-0005.md) · [验证计划 TEST-0013](validation/TEST-0013.md) |
+| 研究依据，SolidCraft 能告诉我们什么 | [EV-0015](evidence/EV-0015.md) · [EV-0016](evidence/EV-0016.md) · [双入口求值](evidence/data/synthesis17/bracket.csv) |
+| 先独立做一次换型题，再对照公式与结果 | [任务单](validation/data/synthesis17/brief.md) · [RULE-0006](rules/RULE-0006.md) · [EV-0017](evidence/EV-0017.md) |
+| 复核接触区、极限和分组后的误差 | [固定支承与校准](evidence/data/synthesis17/fixture.csv) · [分组](evidence/data/synthesis17/sorting.csv) |
+
+## 工作台与协同设计
+
+[交互评审稿](../reports/CAD-Design-Workbench-v0.16.pdf)用同一台检测设备演示人和 AI 的交替接手。[CHG-0015](changes/CHG-0015.md) 区分方向与产品提案。按需要查阅以下记录。
+
+| 想确认的事项 | 记录 |
+|---|---|
+| 从边界件开始、只保留半个方案、接手与移交 | [SPEC-0012](specs/SPEC-0012.md) · [ADR-0008](decisions/ADR-0008.md) |
+| 只看他人进度、选入修订和采用实现的区别 | [CON-0004](contracts/CON-0004.md) · [ARCH-0001](architecture/ARCH-0001.md) |
+| 商业 CAD 能力、人机研究与判断边界 | [EV-0013](evidence/EV-0013.md) |
+| 为什么 1 mm 多出的空间会改变节拍 | [EV-0014](evidence/EV-0014.md) · [32 个对照](evidence/data/workbench16/offset.csv) |
+| 能否第二次修改、换人继续和按项目交付 | [独立任务单](validation/data/workbench16/brief.md) · [TEST-0012](validation/TEST-0012.md) |
 
 ## 两项长期必需能力
 

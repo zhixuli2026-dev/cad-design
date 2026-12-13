@@ -4,6 +4,34 @@
 
 这里保存各阶段交付的原始报告。早期方案反映当时的判断，当前决定与实现进度见[项目状态](../docs/STATUS.md)。报告版本号和文档快照版本号各自沿用原始编号。
 
+## 自主机械设计推理
+
+[AI 什么时候应该推翻自己的方案 v0.22](CAD-Design-Reasoning-v0.22.pdf) · [研究依据](../docs/evidence/EV-0028.md) · [检具与误差预算](../docs/evidence/EV-0029.md) · [反例与改案](../docs/evidence/EV-0030.md) · [产品规格](../docs/specs/SPEC-0018.md) · [评测设计](../docs/validation/TEST-0018.md)。研究包含文献核对、合成试验和验证设计。未测真实 AI 或检具。
+
+## CAD Agent 核心技术架构
+
+[跨月改版后，AI 怎样继续设计 v0.21](CAD-Design-Architecture-v0.21.pdf) · [能力依据](../docs/evidence/EV-0025.md) · [两套整机](../docs/evidence/EV-0026.md) · [恢复与学习试算](../docs/evidence/EV-0027.md) · [架构建议](../docs/decisions/ADR-0013.md) · [验证方案](../docs/validation/TEST-0017.md)。公开装配施加人为位移，长期事件采用模拟日期，均未验证产品或真实工程师使用效果。
+
+## 专业细节与可维护性
+
+[如何判断 AI 的机械设计是否专业 v0.20](CAD-Design-Detail-v0.20.pdf) · [公开输入](../docs/evidence/EV-0023.md) · [数模与尺寸链](../docs/evidence/EV-0024.md) · [方法](../docs/rules/RULE-0009.md) · [产品规格](../docs/specs/SPEC-0016.md) · [评测设计](../docs/validation/TEST-0016.md)。实测仅指读取公开数模。换件目标、区间和检具条件来自构造题，未经产品及实物验证。
+
+## 从边界件出发构思结构
+
+[AI 怎样从几个边界件构思新结构 v0.19](CAD-Design-Creation-v0.19.pdf) · [研究出处](../docs/evidence/EV-0021.md) · [计算方法](../docs/rules/RULE-0008.md) · [完整数据](../docs/evidence/EV-0022.md) · [产品设计](../docs/specs/SPEC-0015.md) · [验收题](../docs/validation/TEST-0015.md)。比较同一检测工位的支承、分块和连接，研究上游变更如何推翻原建议。仅为构造任务的数值研究。
+
+## 陌生数模与机械空间认知
+
+[AI 怎样读懂陌生数模和机构 v0.18](CAD-Design-Spatial-v0.18.pdf) · [公开研究](../docs/evidence/EV-0018.md) · [三种文件表达](../docs/evidence/EV-0019.md) · [机构与传力](../docs/evidence/EV-0020.md) · [产品设计](../docs/specs/SPEC-0014.md) · [分段验证](../docs/validation/TEST-0014.md)。公开夹具的用途已知，结果只用于检查方法和产品设计。
+
+## 自主机械设计
+
+[AI 怎样把设计要求变成可接手的机械结构 v0.17](CAD-Design-Engine-v0.17.pdf) · [公开研究](../docs/evidence/EV-0015.md) · [实测](../docs/evidence/EV-0016.md) · [工位算例](../docs/evidence/EV-0017.md) · [机制与取舍](../docs/decisions/ADR-0009.md) · [验收题](../docs/validation/TEST-0013.md)。包含外部工具观测和产品提案，尚无产品实测成绩。
+
+## 工作台设计
+
+[工程师与 AI 共用一个三维工作台 v0.16](CAD-Design-Workbench-v0.16.pdf) · [产品规格](../docs/specs/SPEC-0012.md) · [研究依据](../docs/evidence/EV-0013.md) · [走查任务](../docs/validation/data/workbench16/brief.md)。PDF 中的可点击路径用于评审交互设计，尚未运行真实 CAD。
+
 ## 接手数模与评估设计变更
 
 - [三个孔没挪，原来的检测结论还能用吗？](CAD-Design-NIST-10.md)　对照 NIST 的两份 STEP AP242 公开样本，沿几何和标注引用核查孔组、位置度与基准。

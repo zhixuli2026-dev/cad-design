@@ -1,0 +1,105 @@
+file,move,fixed,source_paths,move_label,fixed_label,before_mm,after_mm,common_mm3,result
+v0,2/1/1,5/1/1,1,B Belt,Side Panel,1.12,0.0,19.2719516,positive_volume
+v0,2/1/1,5/1/2/2/3,1,B Belt,Right Top Panel Clip,1.1201565,0.0,27.9746842,positive_volume
+v0,2/1/2,5/1/1,1,A Belt,Side Panel,1.12,0.0,39.5522499,positive_volume
+v0,2/1/2,5/1/2/2/3,1,A Belt,Right Top Panel Clip,1.1582907,0.0,37.8951748,positive_volume
+v0,2/2/1/1/1,1/2/1/14,1,Nema14,M3x8 BHCS (2),4.5902654,0.0,82.2833966,positive_volume
+v0,2/2/1/1/1,5/2/5/4/1/2,1,Nema14,M3x10 BHCS (1),6.2822761,0.0,1.9815137,positive_volume
+v0,2/2/1/1/1,5/2/5/4/3/1,1,Nema14,M3 Hexnut (1),4.976375,0.0,5.8366727,positive_volume
+v0,2/2/1/2/2,5/1/1,1,Spacer,Side Panel,4.0,0.0,116.1419684,positive_volume
+v0,2/2/1/2/2,5/1/2/2/3,1,Spacer,Right Top Panel Clip,7.7511989,1.2553095,,outside
+v0,2/2/1/3/1/1,5/1/1,1,M3x10 BHCS (4),Side Panel,4.7380158,0.0,7.3236086,positive_volume
+v0,2/2/1/3/1/1,5/1/2/2/3,1,M3x10 BHCS (4),Right Top Panel Clip,4.65,0.0,75.2045129,positive_volume
+v0,2/2/1/3/1/4,1/1/7,1,M3x35 BHCS,1515_200mm - B,2.1933715,0.0,0.1017625,positive_volume
+v0,2/2/1/3/1/4,1/1/11,1,M3x35 BHCS,1515_200mm - E,3.0,0.0,8.1597517,positive_volume
+v0,2/2/1/3/1/5,5/1/1,1,M3x35 BHCS,Side Panel,4.7987089,0.0,2.8779415,positive_volume
+v0,2/2/1/3/1/5,5/1/2/2/3,1,M3x35 BHCS,Right Top Panel Clip,4.65,0.0,244.2982682,positive_volume
+v0,2/2/1/3/1/7,5/1/1,1,M3x35 BHCS,Side Panel,4.65,0.0,190.560036,positive_volume
+v0,2/2/1/3/1/8,5/1/1,1,M3x35 BHCS,Side Panel,4.65,0.0,190.5540288,positive_volume
+v0,2/2/1/3/1/8,5/1/2/2/3,1,M3x35 BHCS,Right Top Panel Clip,7.6504718,0.0,3.1923146,positive_volume
+v0,2/2/1/3/1/9,1/1/2,1,M3x35 BHCS,1515_200mm - C,3.058846,0.0,17.6656509,positive_volume
+v0,2/2/1/3/1/9,5/2/5/4/1/1,1,M3x35 BHCS,M3x10 BHCS (1),8.4268236,1.0676071,,outside
+v0,2/2/1/3/2/2,5/2/5/4/1/1,1,M3_Washer,M3x10 BHCS (1),7.8550703,1.0166524,,outside
+v0,2/2/1/3/3/1/1,5/1/1,1,f623-rs,Side Panel,1.7987089,0.0,30.6278443,positive_volume
+v0,2/2/1/3/3/1/1,5/1/2/2/3,1,f623-rs,Right Top Panel Clip,1.65,0.0,79.7052864,positive_volume
+v0,2/2/1/3/3/1/3,5/1/1,1,M3_Washer,Side Panel,4.1487089,0.0,2.5515205,positive_volume
+v0,2/2/1/3/3/1/3,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,4.0,0.0,7.2863115,positive_volume
+v0,2/2/1/3/3/1/4,5/1/1,1,M3_Washer,Side Panel,4.1487089,0.0,2.5515205,positive_volume
+v0,2/2/1/3/3/1/4,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,4.0,0.0,7.2863115,positive_volume
+v0,2/2/1/3/3/2/1,5/1/1,1,f623-rs,Side Panel,1.7987089,0.0,30.6278443,positive_volume
+v0,2/2/1/3/3/2/1,5/1/2/2/3,1,f623-rs,Right Top Panel Clip,1.65,0.0,79.7052864,positive_volume
+v0,2/2/1/3/3/2/3,5/1/1,1,M3_Washer,Side Panel,4.1487089,0.0,2.5515205,positive_volume
+v0,2/2/1/3/3/2/3,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,4.0,0.0,7.2863115,positive_volume
+v0,2/2/1/3/3/2/4,5/1/1,1,M3_Washer,Side Panel,4.1487089,0.0,2.5515205,positive_volume
+v0,2/2/1/3/3/2/4,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,4.0,0.0,7.2863115,positive_volume
+v0,2/2/1/3/3/3/2,5/1/1,1,f623-rs,Side Panel,1.65,0.0,76.2387603,positive_volume
+v0,2/2/1/3/3/3/2,5/1/2/2/3,1,f623-rs,Right Top Panel Clip,9.6043355,6.0168279,,outside
+v0,2/2/1/3/3/3/3,5/1/1,1,M3_Washer,Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/2/1/3/3/3/3,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,12.4445297,8.5094974,,outside
+v0,2/2/1/3/3/3/4,5/1/1,1,M3_Washer,Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/2/1/3/3/3/4,5/1/2/2/3,1,M3_Washer,Right Top Panel Clip,11.3261079,7.3264121,,outside
+v0,2/2/1/3/4/3,5/1/2/2/3,1,M3 Threaded Insert (2),Right Top Panel Clip,4.72,0.0,47.9113898,positive_volume
+v0,2/2/1/3/5/1,5/1/1,1,M3 Hexnut (7),Side Panel,4.75,0.0,23.5693842,positive_volume
+v0,2/2/1/3/5/2,5/1/1,1,M3 Hexnut (7),Side Panel,4.75,0.0,23.5693842,positive_volume
+v0,2/2/1/3/5/2,5/1/2/2/3,1,M3 Hexnut (7),Right Top Panel Clip,12.9791815,8.8378131,,outside
+v0,2/2/2/1/1,5/2/4/1/1/1,1,Nema14 (1),M3x6 BHCS,4.15,0.0,47.7708727,positive_volume
+v0,2/2/2/1/1,5/2/4/2,0,Nema14 (1),SOLID,4.0,0.0,515.0147646,positive_volume
+v0,2/2/2/3/1/2,5/2/4/2,0,M3x35 BHCS (1),SOLID,7.0,0.0,21.2057504,positive_volume
+v0,2/2/2/3/1/6,1/1/12,1,M3x35 BHCS (1),1515_200mm - B,6.0634664,0.0,0.0,zero_no_positive
+v0,2/2/2/3/1/6,1/2/1/19,1,M3x35 BHCS (1),M3x8 BHCS (2),3.7512728,1.5,,outside
+v0,2/2/2/3/1/10,5/2/4/2,0,M3x35 BHCS (1),SOLID,7.0,0.0,21.2057504,positive_volume
+v0,2/2/2/3/5/2,1/1/12,1,M3 Hexnut (8),1515_200mm - B,4.75,0.0,8.7031562,positive_volume
+v0,2/2/2/3/5/2,1/2/1/19,1,M3 Hexnut (8),M3x8 BHCS (2),2.4840854,0.8631338,,outside
+v0,2/3/1/1/3,5/1/1,1,Idler Cam Lock,Side Panel,2.0380158,0.0,13.0962521,positive_volume
+v0,2/3/1/1/3,5/1/2/2/1,1,Idler Cam Lock,Upper Hinge Clip,1.951831,0.0,232.1328062,positive_volume
+v0,2/3/1/2/1/1/2,5/1/1,1,M3 Washer (2),Side Panel,4.1483498,0.0,2.5532996,positive_volume
+v0,2/3/1/2/1/1/2,5/1/2/2/1,1,M3 Washer (2),Upper Hinge Clip,4.001831,0.0,7.0401748,positive_volume
+v0,2/3/1/2/1/1/3,5/1/1,1,F623-RS,Side Panel,1.7983498,0.0,30.6479678,positive_volume
+v0,2/3/1/2/1/1/3,5/1/2/2/1,1,F623-RS,Upper Hinge Clip,1.651831,0.0,76.81543,positive_volume
+v0,2/3/1/2/1/1/4,5/1/1,1,M3 Washer (2),Side Panel,4.1483498,0.0,2.5532996,positive_volume
+v0,2/3/1/2/1/1/4,5/1/2/2/1,1,M3 Washer (2),Upper Hinge Clip,4.001831,0.0,7.0401748,positive_volume
+v0,2/3/1/2/2/1,5/1/1,1,M3x10 BHCS (6),Side Panel,4.7380158,0.0,8.0415307,positive_volume
+v0,2/3/1/2/2/1,5/1/2/2/1,1,M3x10 BHCS (6),Upper Hinge Clip,4.651831,0.0,67.4892557,positive_volume
+v0,2/3/1/2/2/1,5/1/3/2/1/6,1,M3x10 BHCS (6),M3x8 BHCS (1),2.401831,0.0,4.7067436,positive_volume
+v0,2/3/1/2/2/2,5/1/1,1,M3x35 BHCS (2),Side Panel,4.7983498,0.0,2.8875783,positive_volume
+v0,2/3/1/2/2/2,5/1/2/2/1,1,M3x35 BHCS (2),Upper Hinge Clip,4.651831,0.0,240.5947279,positive_volume
+v0,2/3/1/2/2/3,5/1/1,1,M3x35 BHCS (2),Side Panel,4.65,0.0,190.5663374,positive_volume
+v0,2/3/1/2/2/3,5/1/2/2/1,1,M3x35 BHCS (2),Upper Hinge Clip,7.901831,0.0,15.8147618,positive_volume
+v0,2/3/1/2/3/1,5/1/1,1,M3 Hexnut (9),Side Panel,4.3245735,0.0,23.0215647,positive_volume
+v0,2/3/1/2/3/1,5/1/2/2/1,1,M3 Hexnut (9),Upper Hinge Clip,9.660901,3.4490845,,outside
+v0,2/3/2/2/1/3,1/4/1/1,1,M3x35 BHCS (3),Rail Stop,6.0,0.0,24.2871167,positive_volume
+v0,2/3/2/2/3/1,1/4/1/1,1,M3 Hexnut (10),Rail Stop,4.3245735,0.0,27.0267961,positive_volume
+v0,2/4/1/2/1/1,1/3/1/1/1/1,1,M2x10 Self Tapper (2),MGN7H Carriage (1),7.1631435,0.4,,near
+v0,2/4/1/2/3/1,1/3/1/1/1/1,1,M3 Threaded Insert (4),MGN7H Carriage (1),6.3231638,0.0,0.0,zero_no_positive
+v0,2/4/3/1/1/2,5/1/1,1,M3x25 BHCS,Side Panel,4.65,0.0,140.5028872,positive_volume
+v0,2/4/3/1/1/5,1/1/11,1,M2x6 FHCS,1515_200mm - E,6.5,0.0,7.0155015,positive_volume
+v0,2/4/3/1/1/5,1/3/1/2/1/2,0,M2x6 FHCS,SOLID,2.6162951,0.5,,near
+v0,2/4/3/1/1/5,1/3/1/2/2/1,1,M2x6 FHCS,M2 Hex Adapter (1),8.1168036,2.25,,outside
+v0,2/4/3/1/1/6,1/1/11,1,M2x6 FHCS,1515_200mm - E,6.5,0.0,7.0155021,positive_volume
+v0,2/4/3/1/1/6,1/3/1/2/1/2,0,M2x6 FHCS,SOLID,2.6162951,0.5,,near
+v0,2/4/3/1/1/6,1/3/1/2/2/1,1,M2x6 FHCS,M2 Hex Adapter (1),8.1168036,2.25,,outside
+v0,2/4/3/1/1/6,1/3/1/2/3/2/5,1,M2x6 FHCS,M2 Hex Nut (1),9.6422435,4.3908996,,outside
+v0,2/4/3/1/1/7,1/1/11,1,M2x6 FHCS,1515_200mm - E,6.5,0.0,7.0155068,positive_volume
+v0,2/4/3/1/1/7,1/3/1/2/1/2,0,M2x6 FHCS,SOLID,2.6162951,0.5,,near
+v0,2/4/3/1/1/7,1/3/1/2/2/1,1,M2x6 FHCS,M2 Hex Adapter (1),8.1168036,2.25,,outside
+v0,2/4/3/1/1/8,1/1/11,1,M2x6 FHCS,1515_200mm - E,6.5,0.0,7.0155077,positive_volume
+v0,2/4/3/1/1/8,1/3/1/2/1/2,0,M2x6 FHCS,SOLID,2.6162951,0.5,,near
+v0,2/4/3/1/1/9,5/1/1,1,M2x10 Self Tapper (2),Side Panel,5.825,0.0,31.3034403,positive_volume
+v0,2/4/3/1/2/2,5/1/1,1,M3 Threaded Insert (4),Side Panel,4.72,0.0,31.4270981,positive_volume
+v0,2/4/3/1/3/1/1,5/1/1,1,M3 Washer (4),Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/4/3/1/3/1/3,5/1/1,1,M3 Washer (4),Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/4/3/1/3/3/2,5/1/1,1,M3 Washer (4),Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/4/3/1/3/3/3,5/1/1,1,F623-RS (2),Side Panel,1.65,0.0,76.2387592,positive_volume
+v0,2/4/3/1/3/3/4,5/1/1,1,M3 Washer (4),Side Panel,4.0,0.0,6.8815588,positive_volume
+v0,2/4/3/2/1,5/1/1,1,XY Joint Right Upper,Side Panel,2.0,0.0,733.1314049,positive_volume
+v0,2/4/3/2/2,5/1/1,1,XY Joint Right Lower,Side Panel,2.0,0.0,379.5236407,positive_volume
+v0,2/4/3/2/3,5/1/1,1,Spacers (1),Side Panel,4.0,0.0,109.6279864,positive_volume
+v0,2/4/4/1/3/1/10,8/3,1,M2x6 SHCS (4),Filament Guide Path,42.1593333,41.120162,,outside
+v0,2/4/4/1/3/2/5,8/3,1,M2 Hex Nut (4),Filament Guide Path,47.3246706,46.4100227,,outside
+v0,2/5/4/1/9,8/3,1,M3x35 BHCS (4),Filament Guide Path,31.6648756,29.9628189,,outside
+v0,2/5/4/1/18,8/3,1,M3x8 BHCS (3),Filament Guide Path,40.8785727,39.1057796,,outside
+v0,2/5/4/1/24,8/3,1,M3x25 BHCS (1),Filament Guide Path,7.4536198,0.0,20.8707707,positive_volume
+v0,2/5/4/2/1,8/3,1,M3 Hexnut (11),Filament Guide Path,32.8408953,30.7703108,,outside
+v0,2/5/4/3/2,8/3,1,M3 Threaded Insert (5),Filament Guide Path,22.7994002,17.5026215,,outside
+v0,2/5/4/3/3,8/3,1,M3 Threaded Insert (5),Filament Guide Path,39.5102901,37.7779099,,outside
+v0,2/5/8/3/1/3,8/3,1,M3x12 BHCS (5),Filament Guide Path,39.8663118,38.0767063,,outside

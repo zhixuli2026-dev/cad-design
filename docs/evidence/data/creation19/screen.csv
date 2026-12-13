@@ -1,0 +1,11 @@
+scenario,mode,total,gap_reject,left_only,right_only,bridges,within,translation_false_accept,translation_false_reject
+S0,whole,1760,0,6,6,1579,1591,13,0
+S0,split,1600,0,0,0,1377,1377,156,5
+S1,whole,1760,0,6,0,1,7,16,0
+S1,split,1600,0,0,0,31,31,11,0
+S2,whole,1760,608,2,0,0,2,2,0
+S2,split,1600,576,0,0,6,6,2,0
+S3,whole,1760,608,0,0,0,0,0,0
+S3,split,1600,576,0,0,2,2,1,0
+S4,whole,1760,608,0,0,0,0,0,0
+S4,split,1600,576,0,0,2,2,0,0

@@ -1,0 +1,21 @@
+day,token,proposed_at,base,journal_before,global_stale,geom_stale,read,write,result,new_events,journal_after,geom,policy,pin,offer,method,finding,zone
+10,note_1,10,0,0,0,0,note0,note,ok,1,1,0,0,0,0,0,0,0
+14,T1,7,0,1,1,0,choice0 geom0 guard0 pin0 policy0 zone0,choice,ok,1,2,0,0,0,0,0,0,0
+20,lock,20,2,2,0,0,policy0,policy,ok,1,3,0,1,0,0,0,0,0
+25,T2,16,2,3,1,0,choice1 geom0 guard0 pin0 policy0 zone0,geom,stale_policy,0,3,0,1,0,0,0,0,0
+31,offer_B,31,3,3,0,0,offer0,offer,ok,1,4,0,1,0,1,0,0,0
+32,T3,30,3,4,1,0,finding0 geom0 guard0 pin0 policy1 zone0,finding,ok,1,5,0,1,0,1,0,1,0
+35,adopt_B,35,5,5,0,0,pin0,pin,ok,1,6,0,1,1,1,0,1,0
+39,T4,33,5,6,1,0,finding1 geom0 guard0 pin0 policy1 zone0,finding,stale_pin,0,6,0,1,1,1,0,1,0
+42,release,42,6,6,0,0,policy1,policy,ok,1,7,0,2,1,1,0,1,0
+44,T5,43,7,7,0,0,choice1 finding1 geom0 guard0 pin1 policy2 zone0,geom finding,exit_71,0,7,0,2,1,1,0,1,0
+45,T5,43,7,7,0,0,choice1 finding1 geom0 guard0 pin1 policy2 zone0,geom finding,ok,1,8,1,2,1,1,0,2,0
+50,T6,49,8,8,0,0,finding2 geom1 guard0 pin1 policy2 zone0,geom finding,exit_72,1,9,2,2,1,1,0,3,0
+50,T6,49,8,9,1,1,finding2 geom1 guard0 pin1 policy2 zone0,geom finding,duplicate,0,9,2,2,1,1,0,3,0
+51,T6,49,8,9,1,1,finding2 geom1 guard0 pin1 policy2 zone0,geom,token_conflict,0,9,2,2,1,1,0,3,0
+60,revoke,60,9,9,0,0,method0,method,ok,1,10,2,2,1,1,1,3,0
+62,T7,55,9,10,1,0,choice1 geom2 guard0 method0 pin1 policy2 zone0,choice,stale_method,0,10,2,2,1,1,1,3,0
+70,new_body,70,10,10,0,0,zone0,zone,ok,1,11,2,2,1,1,1,3,1
+74,T8,64,10,11,1,0,finding3 geom2 guard0 pin1 policy2 zone0,finding,stale_zone,0,11,2,2,1,1,1,3,1
+78,note_2,78,11,11,0,0,note1,note,ok,1,12,2,2,1,1,1,3,1
+83,T9,77,11,12,1,0,finding3 geom2 guard0 pin1 policy2 zone1,finding,ok,1,13,2,2,1,1,1,4,1
