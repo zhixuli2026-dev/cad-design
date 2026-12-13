@@ -23,6 +23,7 @@ def native_dependency(request):
         "test_incoming",
         "test_reviews",
         "test_revisions",
+        "test_adjust",
     }:
         find_cli()
 

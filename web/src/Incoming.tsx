@@ -586,6 +586,29 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {opened.adjustment && (
+                        <details className="adj-past">
+                          <summary>
+                            避让依据 · {opened.adjustment.request.direction} 移动{' '}
+                            {opened.adjustment.offset} mm
+                          </summary>
+                          <p>
+                            取轴目标 ≥ {opened.adjustment.target} mm · {opened.adjustment.request.source}
+                          </p>
+                          <p>
+                            可调上限 {opened.adjustment.request.limit} mm · 搜索步距{' '}
+                            {opened.adjustment.request.step} mm · {opened.adjustment.request.permission}
+                          </p>
+                          <p>
+                            {opened.adjustment.recommended === opened.adjustment.selected
+                              ? '选择推荐位置'
+                              : '工程师另选位置'}{' '}
+                            · 原试算最小净空 {opened.adjustment.minimum.toFixed(7)}{' '}
+                            mm。须核对测量功能与实际安装。
+                          </p>
+                          <code>{opened.adjustment.receipt}</code>
+                        </details>
+                      )}
                       <p className={state.revision !== head ? 'incoming-alert' : ''}>
                         {state.revision !== head
                           ? '历史评估 · 按 ' +

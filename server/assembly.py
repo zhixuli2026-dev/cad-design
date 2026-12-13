@@ -44,7 +44,7 @@ def bounds(shape):
     return box
 
 
-def relation(first, second):
+def relation(first, second, *, exact=False):
     clearance = BRepExtrema_DistShapeShape(first, second)
     if not clearance.IsDone() or clearance.NbSolution() < 1:
         raise EngineError("距离计算未收敛，不能确认间隙")
@@ -58,6 +58,7 @@ def relation(first, second):
     # For this controlled sample only. Treat unresolved distances as contact.
     status = "interference" if volume > 1e-6 else "contact" if distance <= 1e-6 else "separate"
     return {
+        **({"exactGap": distance} if exact else {}),
         "gap": round(distance, 6),
         "volume": round(volume, 6),
         "status": status,

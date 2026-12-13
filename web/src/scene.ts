@@ -54,7 +54,7 @@ export const views: Record<View, [number, number]> = {
 }
 export type ComparisonLayers = {
   local: boolean
-  chunks: { mesh: MeshData; color: number }[]
+  chunks: { mesh: MeshData; color: number; shift?: XYZ }[]
   outlines: MeshData[]
 }
 export type ContextBody = {
@@ -388,7 +388,14 @@ export class CADScene {
     }
     if (layers) {
       for (const chunk of layers.chunks)
-        this.addPart(chunk.mesh, center, 'single', undefined, chunk.color, 'revision')
+        this.addPart(
+          chunk.mesh,
+          chunk.shift ? center.clone().add(new Vector3(...chunk.shift)) : center,
+          'single',
+          undefined,
+          chunk.color,
+          'revision'
+        )
       if (layers.outlines.length)
         this.reveal = layers.outlines.flatMap((data) =>
           data.edges.map((edge) => edge.map((p) => new Vector3(...p).add(center)))

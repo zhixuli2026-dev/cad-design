@@ -27,6 +27,22 @@ export type Item = {
   created: string
   placement: Placement
   parent: Reference | null
+  adjustment?: {
+    request: {
+      source: string
+      permission: string
+      direction: string
+      limit: string
+      step: string
+      instruction: string
+    }
+    offset: number
+    minimum: number
+    target: number
+    recommended: number | null
+    selected: number
+    receipt: string
+  }
 }
 export type Previous = { item: Item; report: Omit<Report, 'mesh'> }
 export type Historical = {

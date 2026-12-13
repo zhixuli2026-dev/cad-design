@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import reviews
+from . import adjust, reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -183,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.13.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.14.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -292,6 +292,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/projects/support/incoming/compare")
     def compare_reviews(req: reviews.Comparison):
         return reviews.compare(supports, req)
+
+    @app.post("/api/projects/support/incoming/adjust")
+    def adjust_trials(req: adjust.Request):
+        return adjust.study(supports, req)
+
+    @app.post("/api/projects/support/incoming/adjust/save")
+    def save_adjustment(req: adjust.Keep):
+        return adjust.keep(supports, req)
 
     @app.get("/api/projects/support/incoming/reviews")
     def list_reviews(before: UUID | None = None):

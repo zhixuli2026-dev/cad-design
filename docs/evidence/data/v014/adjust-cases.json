@@ -1,0 +1,5097 @@
+{
+  "trials": [
+    {
+      "basis": "c94a99a3421c98f41d48f3267f62bfd91a45107d1cdb82fd5ddf340d59e31fe5",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              60.0,
+              31.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.006366,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.008337,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 8.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 1.006366391616228,
+            "sample-3": 1.0083365915372882,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 0.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "5817156c6806eb2727ad8f9d7079f059f4be15b4cf1fb36966fdefd42fc4e2de",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.0,
+              -6.0,
+              60.0,
+              31.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.043225,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.46329,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.465209,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.225515,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.475368,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 0.0,
+                "status": "contact",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 0.0,
+                  "status": "contact",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "184649ef90bcc5bba134ae0f43b572d28ed8c3ab2e61a14c704ba0625ec66378",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.5,
+            "sample-1": 3.5,
+            "sample-2": 1.4632900063502903,
+            "sample-3": 1.465208662109548,
+            "sample-4": 9.22551476529915,
+            "sample-5": 21.47536770493641
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "0d864399773d79f56540c099335437b10c8482813875f5be095ebfe7c3a7d3b6",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.5,
+              -6.0,
+              60.0,
+              32.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.179212,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.922514,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.924383,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.613992,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.737954,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "2c1e59da74482fa41011e9a7a803c4191af6116cbf3fe829704499c160dee6fd",
+          "minimum": 0.5,
+          "gaps": {
+            "leg-0": 0.5,
+            "sample-0": 4.0,
+            "sample-1": 4.0,
+            "sample-2": 1.922513714484754,
+            "sample-3": 1.924383214242721,
+            "sample-4": 9.613992175651289,
+            "sample-5": 21.737954165802247
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "412ef104b1ddd7921b424de3841b020cafa79ffb427010f01a9880b30be006ab",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.0,
+              -6.0,
+              60.0,
+              32.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.337619,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.383865,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.385688,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.00628,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.005305,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 1.0,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "e7eee89f9f6bdf6c88bbfeb9bac54d4b4d671a2e37943917fa57fbfb7cce3e83",
+          "minimum": 1.0,
+          "gaps": {
+            "leg-0": 1.0,
+            "sample-0": 4.5,
+            "sample-1": 4.5,
+            "sample-2": 2.383865149796278,
+            "sample-3": 2.385687738320431,
+            "sample-4": 10.006279918018377,
+            "sample-5": 22.00530469053224
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "1.5",
+        "step": "0.5",
+        "manual": null
+      },
+      "target": 1.0,
+      "recommended": 3,
+      "before": "A",
+      "after": "B",
+      "receipt": "a3af653494043a772c2c0e696adcba628f2cc0b420a319c6902dc36e04fae146"
+    },
+    {
+      "basis": "8ff2d30634eb8b44c55f5e4cc1ccf7d48d202447114127133fd2587959b89bb6",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              60.0,
+              31.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.006366,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.008337,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 8.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 1.006366391616228,
+            "sample-3": 1.0083365915372882,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 0.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "5817156c6806eb2727ad8f9d7079f059f4be15b4cf1fb36966fdefd42fc4e2de",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.0,
+              -6.0,
+              60.0,
+              31.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.043225,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.46329,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.465209,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.225515,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.475368,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 0.0,
+                "status": "contact",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 0.0,
+                  "status": "contact",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "184649ef90bcc5bba134ae0f43b572d28ed8c3ab2e61a14c704ba0625ec66378",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.5,
+            "sample-1": 3.5,
+            "sample-2": 1.4632900063502903,
+            "sample-3": 1.465208662109548,
+            "sample-4": 9.22551476529915,
+            "sample-5": 21.47536770493641
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "0d864399773d79f56540c099335437b10c8482813875f5be095ebfe7c3a7d3b6",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.5,
+              -6.0,
+              60.0,
+              32.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.179212,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.922514,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.924383,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.613992,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.737954,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "2c1e59da74482fa41011e9a7a803c4191af6116cbf3fe829704499c160dee6fd",
+          "minimum": 0.5,
+          "gaps": {
+            "leg-0": 0.5,
+            "sample-0": 4.0,
+            "sample-1": 4.0,
+            "sample-2": 1.922513714484754,
+            "sample-3": 1.924383214242721,
+            "sample-4": 9.613992175651289,
+            "sample-5": 21.737954165802247
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.3,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.3,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "d88d48d7bd8efb35a8dd697c170bc1ff517f3c49229e7d72788a0deffdadbacc",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.8,
+              -6.0,
+              60.0,
+              32.3,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.3,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.271629,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.3,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.3,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.3,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.19908,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.200921,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.848919,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.897799,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.8,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.8,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "827f70fa1d6caf827fa60e3cacb68bdbd10db59079fb77ab1740ac80da4f3963",
+          "minimum": 0.8000000000000007,
+          "gaps": {
+            "leg-0": 0.8000000000000007,
+            "sample-0": 4.300000000000001,
+            "sample-1": 4.300000000000001,
+            "sample-2": 2.1990795878773537,
+            "sample-3": 2.200920680312474,
+            "sample-4": 9.848918646131521,
+            "sample-5": 21.897799205497293
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "1.3",
+        "step": "0.5",
+        "manual": null
+      },
+      "target": 1.0,
+      "recommended": null,
+      "before": "A",
+      "after": "B",
+      "receipt": "3753d4ea54cdbd593332567821fa52e472999b2a42732bda4ab068069b475432"
+    },
+    {
+      "basis": "ee3f1af66f257a0f5e6497fab99643a8707965c2ea30c219ab285e8bca7c9f47",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              60.0,
+              31.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.006366,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.008337,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 8.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 1.006366391616228,
+            "sample-3": 1.0083365915372882,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "0d864399773d79f56540c099335437b10c8482813875f5be095ebfe7c3a7d3b6",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.5,
+              -6.0,
+              60.0,
+              32.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.179212,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.922514,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.924383,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.613992,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.737954,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "2c1e59da74482fa41011e9a7a803c4191af6116cbf3fe829704499c160dee6fd",
+          "minimum": 0.5,
+          "gaps": {
+            "leg-0": 0.5,
+            "sample-0": 4.0,
+            "sample-1": 4.0,
+            "sample-2": 1.922513714484754,
+            "sample-3": 1.924383214242721,
+            "sample-4": 9.613992175651289,
+            "sample-5": 21.737954165802247
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.4999996,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.4999996,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "970d4a8556647b77db91cda925666abc2864aedea300b2b54a7a28d605404952",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.0,
+              -6.0,
+              60.0,
+              32.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.4999996,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.337619,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.383865,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.385687,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.00628,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.005304,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 1.0,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "79b0b729d3d4f4c65aab4e2cf71d55a0dbe7343df5c2d8090631d39f92a186f9",
+          "minimum": 0.9999995999999989,
+          "gaps": {
+            "leg-0": 0.9999995999999989,
+            "sample-0": 4.499999599999999,
+            "sample-1": 4.499999599999999,
+            "sample-2": 2.3838647799067054,
+            "sample-3": 2.3856873684675275,
+            "sample-4": 10.006279602709913,
+            "sample-5": 22.005304474772878
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 2.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 27.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "3683739278c03ad31a340797e700cb01b282f59154f9cd17c191e8c4ae189397",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.5,
+              -6.0,
+              60.0,
+              33.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              27.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.517432,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.847188,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.848966,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.402208,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.277319,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 1.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "33af67fa2e97f2aab1959ab0ff7bbc45dd19af4ad42f54cdf6a3de80a3f023dc",
+          "minimum": 1.5,
+          "gaps": {
+            "leg-0": 1.5,
+            "sample-0": 5.0,
+            "sample-1": 5.0,
+            "sample-2": 2.8471880620397587,
+            "sample-3": 2.848965849908752,
+            "sample-4": 10.402208149590932,
+            "sample-5": 22.277319454478402
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "2",
+        "step": "1",
+        "manual": "1.4999996"
+      },
+      "target": 1.0,
+      "recommended": 3,
+      "before": "A",
+      "after": "B",
+      "receipt": "2ad0747ba28eaa3d7aa222bd469eec5cc8003dede4b92ba1828fe66eb988dbea"
+    },
+    {
+      "basis": "20c5f4735b2995a87573c860225a096bad27ff65701c5796bd2d0ba690ebef55",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              60.0,
+              31.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.006366,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.008337,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 8.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 1.006366391616228,
+            "sample-3": 1.0083365915372882,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "0d864399773d79f56540c099335437b10c8482813875f5be095ebfe7c3a7d3b6",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              16.5,
+              -6.0,
+              60.0,
+              32.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.179212,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.922514,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.924383,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.613992,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.737954,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 0.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "2c1e59da74482fa41011e9a7a803c4191af6116cbf3fe829704499c160dee6fd",
+          "minimum": 0.5,
+          "gaps": {
+            "leg-0": 0.5,
+            "sample-0": 4.0,
+            "sample-1": 4.0,
+            "sample-2": 1.922513714484754,
+            "sample-3": 1.924383214242721,
+            "sample-4": 9.613992175651289,
+            "sample-5": 21.737954165802247
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 26.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "412ef104b1ddd7921b424de3841b020cafa79ffb427010f01a9880b30be006ab",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.0,
+              -6.0,
+              60.0,
+              32.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.337619,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.383865,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.385688,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.00628,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.005305,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 1.0,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "e7eee89f9f6bdf6c88bbfeb9bac54d4b4d671a2e37943917fa57fbfb7cce3e83",
+          "minimum": 1.0,
+          "gaps": {
+            "leg-0": 1.0,
+            "sample-0": 4.5,
+            "sample-1": 4.5,
+            "sample-2": 2.383865149796278,
+            "sample-3": 2.385687738320431,
+            "sample-4": 10.006279918018377,
+            "sample-5": 22.00530469053224
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        },
+        {
+          "offset": 2.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 27.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "3683739278c03ad31a340797e700cb01b282f59154f9cd17c191e8c4ae189397",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.5,
+              -6.0,
+              60.0,
+              33.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              27.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.517432,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 5.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 2.847188,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 2.848966,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.402208,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.277319,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    24.997607
+                  ],
+                  "gap": 1.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "33af67fa2e97f2aab1959ab0ff7bbc45dd19af4ad42f54cdf6a3de80a3f023dc",
+          "minimum": 1.5,
+          "gaps": {
+            "leg-0": 1.5,
+            "sample-0": 5.0,
+            "sample-1": 5.0,
+            "sample-2": 2.8471880620397587,
+            "sample-3": 2.848965849908752,
+            "sample-4": 10.402208149590932,
+            "sample-5": 22.277319454478402
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "2",
+        "step": "1",
+        "manual": "1.5"
+      },
+      "target": 1.0,
+      "recommended": 2,
+      "before": "A",
+      "after": "B",
+      "receipt": "7e268823d04798def829fe6726a629a69547aa4550236832ef4ddf9eebc9954f"
+    },
+    {
+      "basis": "f3a693ea5ab392eac26220e8b08a45d0382323cc788571011fb70df799113219",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              60.0,
+              31.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 1.006366,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 1.008337,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 8.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 1.006366391616228,
+            "sample-3": 1.0083365915372882,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 1.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 23.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "96703f9fe72b9b950f925370b3e4c6c1471acc5d370d6a2d591a708def109124",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              14.0,
+              -6.0,
+              60.0,
+              29.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              23.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.739937,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 0.0,
+                "volume": 1.188417,
+                "status": "interference",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 0.0,
+                "volume": 1.173578,
+                "status": "interference",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 7.713426,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 20.474692,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 32.0,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    23.997607
+                  ],
+                  "gap": 0.0,
+                  "volume": 31.833236,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "b00a835ec207c3a30dcb4e84332ab52bfbcbe339f458eb43d9b9748d1656f9aa",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 1.5,
+            "sample-1": 1.5,
+            "sample-2": 0.0,
+            "sample-3": 0.0,
+            "sample-4": 7.713426474770057,
+            "sample-5": 20.47469238554578
+          },
+          "limit": "leg-0",
+          "issues": [
+            "leg-0",
+            "sample-2",
+            "sample-3"
+          ],
+          "eligible": false
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "-X",
+        "limit": "1.5",
+        "step": "1.5",
+        "manual": null
+      },
+      "target": 1.0,
+      "recommended": null,
+      "before": "A",
+      "after": "B",
+      "receipt": "8181f93b65242af27a7ad23d2839c51108b32f6544193c9b511449b2e55a1e1e"
+    },
+    {
+      "basis": "a5d7d1298d9b04390787c29fa4061885b1f1dc6056fec0cedae14692050b2000",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "44f2fbdd8a45e5e2dfa0e7d14ff2259523eca7f909299c45cdb00755faf4a072",
+            "base": 1,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "bytes": 33311,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -9.5,
+              0.0,
+              6.0,
+              6.0,
+              32.0
+            ],
+            "bounds": [
+              19.0,
+              -6.0,
+              60.0,
+              34.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 9.930577,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 8.841026,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.217646,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 3.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    31.997607
+                  ],
+                  "gap": 3.0,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "86ec37452304ce6175b36b482401521fed29da95be182d056f7c2ac829200a4f",
+          "minimum": 3.0,
+          "gaps": {
+            "leg-0": 3.0,
+            "sample-0": 3.0,
+            "sample-1": 3.0,
+            "sample-2": 3.0,
+            "sample-3": 3.0000001507489507,
+            "sample-4": 8.84102645170537,
+            "sample-5": 21.217646145614736
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        },
+        {
+          "offset": 1.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "x": 26.0,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "ea9088a320821b49bc62c044ef4769d7741087fb94aa74fd3489bb9d0940600f",
+            "base": 1,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "bytes": 33311,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -9.5,
+              0.0,
+              6.0,
+              6.0,
+              32.0
+            ],
+            "bounds": [
+              20.0,
+              -6.0,
+              60.0,
+              35.5,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.179212,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 9.613992,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 21.737954,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 4.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    31.997607
+                  ],
+                  "gap": 4.0,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "81bcc4db5ce132ff537de68d9bf6fddd69bc57b677647fb3805ca91232556ad3",
+          "minimum": 4.0,
+          "gaps": {
+            "leg-0": 4.0,
+            "sample-0": 4.0,
+            "sample-1": 4.0,
+            "sample-2": 4.0,
+            "sample-3": 4.000000143211504,
+            "sample-4": 9.613992175651289,
+            "sample-5": 21.737954165802247
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        },
+        {
+          "offset": 1.5,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "x": 26.5,
+            "y": 0.0,
+            "z": 60.0
+          },
+          "report": {
+            "basis": "5f5c4d4b3076fcf335e8255aaea0a07da11395d328d85640cec10bc151e926a5",
+            "base": 1,
+            "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+            "bytes": 33311,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -9.5,
+              0.0,
+              6.0,
+              6.0,
+              32.0
+            ],
+            "bounds": [
+              20.5,
+              -6.0,
+              60.0,
+              36.0,
+              6.0,
+              92.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              26.5,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              60.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 10.337619,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "base": {
+                "gap": 30.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 10.00628,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 22.005305,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 4.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    31.997607
+                  ],
+                  "gap": 4.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "e4cd27ec967307969d803cdfb834f55aa196e116ec5b55f349bc818cda34ffe7",
+          "minimum": 4.5,
+          "gaps": {
+            "leg-0": 4.5,
+            "sample-0": 4.5,
+            "sample-1": 4.5,
+            "sample-2": 4.5,
+            "sample-3": 4.50000013971854,
+            "sample-4": 10.006279918018377,
+            "sample-5": 22.00530469053224
+          },
+          "limit": "leg-0",
+          "issues": [],
+          "eligible": true
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "after": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "9402bdd518e9efcc4ef63d173fdd6a25833aa086d6158d82e8f4172f23fffe12",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "1.5",
+        "step": "1",
+        "manual": null
+      },
+      "target": 1.0,
+      "recommended": 0,
+      "before": "B",
+      "after": "A",
+      "receipt": "fa02eab17780a823ca0b85bf20d9a3e8f7ab751cb5da8d7c746585b14c8283a8"
+    },
+    {
+      "basis": "a8c51570d2d4150d729b3cdc09502a283952b045603131d61bb35c0f8b353f25",
+      "options": [
+        {
+          "offset": 0.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 25.0,
+            "y": 0.0,
+            "z": 36.0
+          },
+          "report": {
+            "basis": "be2f5b89b6c0fd8ffa5cd26aa4a1893e5446e8e05111226f846bea4c4082f203",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              15.5,
+              -6.0,
+              36.0,
+              31.0,
+              6.0,
+              68.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              25.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              36.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 0.0,
+                "volume": 0.0,
+                "status": "contact",
+                "boxOverlap": true
+              },
+              "base": {
+                "gap": 6.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 0.0,
+                "volume": 7.833233,
+                "status": "interference",
+                "boxOverlap": true,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 0.0,
+                "volume": 7.833233,
+                "status": "interference",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 0.0,
+                "volume": 7.329356,
+                "status": "interference",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 4.616457,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": true
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 14.612332,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 28.285342,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 43.137704,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 0.0,
+                "volume": 7.916017,
+                "status": "interference",
+                "boxOverlap": true,
+                "witness": {
+                  "point": [
+                    0,
+                    0
+                  ],
+                  "gap": 0.0,
+                  "volume": 7.833233,
+                  "status": "interference",
+                  "boxOverlap": true
+                },
+                "meets": false
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "56a0639deeacc7e7e9fd1684d5efd96e606d6738d20066a56e974882e0e8ce99",
+          "minimum": 0.0,
+          "gaps": {
+            "leg-0": 0.0,
+            "sample-0": 0.0,
+            "sample-1": 0.0,
+            "sample-2": 4.616457029552698,
+            "sample-3": 14.612332317176662,
+            "sample-4": 28.28534158548542,
+            "sample-5": 43.137704290824395
+          },
+          "limit": "leg-0",
+          "issues": [
+            "site-seat",
+            "site-shaft",
+            "leg-0",
+            "sample-0",
+            "sample-1"
+          ],
+          "eligible": false
+        },
+        {
+          "offset": 2.0,
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "x": 27.0,
+            "y": 0.0,
+            "z": 36.0
+          },
+          "report": {
+            "basis": "3ba07217c8c36a0d9f57071476024932e4badb9487a839351cc7213d49327fc5",
+            "base": 1,
+            "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+            "bytes": 33280,
+            "unit": "mm",
+            "solids": 1,
+            "faces": 12,
+            "size": [
+              12.0,
+              15.5,
+              32.0
+            ],
+            "volume": 4428.380551,
+            "localBounds": [
+              -6.0,
+              -6.0,
+              0.0,
+              6.0,
+              9.5,
+              32.0
+            ],
+            "bounds": [
+              17.5,
+              -6.0,
+              36.0,
+              33.0,
+              6.0,
+              68.0
+            ],
+            "matrix": [
+              0.0,
+              -1.0,
+              0.0,
+              27.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.0,
+              0.0,
+              1.0,
+              36.0
+            ],
+            "station": {
+              "adopted": false,
+              "diameter": 32,
+              "original": "A",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  64
+                ]
+              ],
+              "shaftZ": 60.002393420183296,
+              "stop": null,
+              "target": null
+            },
+            "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "installed": {
+              "seat": {
+                "gap": 0.0,
+                "volume": 0.0,
+                "status": "contact",
+                "boxOverlap": true
+              },
+              "base": {
+                "gap": 6.0,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "shaft": {
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "point": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "samples": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  1
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  16
+                ],
+                "gap": 6.473057,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  32
+                ],
+                "gap": 15.892239,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  48
+                ],
+                "gap": 29.179547,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              {
+                "point": [
+                  0,
+                  64
+                ],
+                "gap": 43.810267,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false
+              }
+            ],
+            "segments": [
+              {
+                "start": [
+                  0,
+                  0
+                ],
+                "end": [
+                  0,
+                  64
+                ],
+                "gap": 1.5,
+                "volume": 0.0,
+                "status": "separate",
+                "boxOverlap": false,
+                "witness": {
+                  "point": [
+                    0,
+                    0.997607
+                  ],
+                  "gap": 1.5,
+                  "volume": 0.0,
+                  "status": "separate",
+                  "boxOverlap": false
+                },
+                "meets": true
+              }
+            ],
+            "axisChain": "unverified"
+          },
+          "proof": "2b0ed291ae3abe765c955302ea8078ee9c0d516eeac27b6ff9a10c43521d0165",
+          "minimum": 1.5,
+          "gaps": {
+            "leg-0": 1.5,
+            "sample-0": 1.5,
+            "sample-1": 1.5000001636702902,
+            "sample-2": 6.473057211945882,
+            "sample-3": 15.892238709398534,
+            "sample-4": 29.179547135215106,
+            "sample-5": 43.8102672522786
+          },
+          "limit": "leg-0",
+          "issues": [
+            "site-seat"
+          ],
+          "eligible": false
+        }
+      ],
+      "refinement": null,
+      "request": {
+        "comparison": {
+          "before": {
+            "id": "695fe3cd-0cb4-4fb0-9e2f-8e456ee61612",
+            "seal": "829df7b585aefba89cdbc41b57ee6dfab547728b64d7f3705221409493188861"
+          },
+          "after": {
+            "id": "59e9895f-82db-4f5d-a446-cf76539faccb",
+            "seal": "57e1c3ef3d52964ec4e0fc1d18b00a52d454cacdb9adc876876e5d09feba9292"
+          },
+          "base": 1,
+          "reference": "before",
+          "sameDatum": true
+        },
+        "basis": "bb7706cc743bafd2ca5cc3a70474130c9f8835791702cf9f54ccdddf49d888c4",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "source": "工位任务 T01",
+        "permission": "布置确认 M02",
+        "authorized": true,
+        "direction": "+X",
+        "limit": "2",
+        "step": "2",
+        "manual": null
+      },
+      "target": 1.0,
+      "recommended": null,
+      "before": "A3",
+      "after": "B3",
+      "receipt": "af172c08de50c06d2eaed5872b4943f663d6a3529757a67ab28188f3bf04c70d"
+    }
+  ],
+  "saved": {
+    "ref": {
+      "id": "1d138cde-fdd6-4218-bceb-70f730b56507",
+      "seal": "08e8f518082ab0314046fb7e145491b465e718cf27ca720daa4133faeb395fda"
+    },
+    "title": "B 让位试算",
+    "verdict": "公称分离",
+    "source": "量测组",
+    "issue": "B",
+    "parent": {
+      "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+      "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+    },
+    "placement": {
+      "base": 1,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 26.5,
+      "y": 0.0,
+      "z": 60.0
+    },
+    "created": "2026-12-13T17:28:48.090110+00:00",
+    "proof": "e7eee89f9f6bdf6c88bbfeb9bac54d4b4d671a2e37943917fa57fbfb7cce3e83",
+    "adjustment": {
+      "key": "a10ea88a8b573e3a6e2972dffcaa2fac7a4b4aab086f84c7969c96208908eca8",
+      "minimum": 1.0,
+      "offset": 1.5,
+      "options": [
+        {
+          "issues": [
+            "leg-0"
+          ],
+          "limit": "leg-0",
+          "minimum": 0.0,
+          "offset": 0.0,
+          "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f"
+        },
+        {
+          "issues": [
+            "leg-0"
+          ],
+          "limit": "leg-0",
+          "minimum": 0.0,
+          "offset": 0.5,
+          "proof": "184649ef90bcc5bba134ae0f43b572d28ed8c3ab2e61a14c704ba0625ec66378"
+        },
+        {
+          "issues": [
+            "leg-0"
+          ],
+          "limit": "leg-0",
+          "minimum": 0.5,
+          "offset": 1.0,
+          "proof": "2c1e59da74482fa41011e9a7a803c4191af6116cbf3fe829704499c160dee6fd"
+        },
+        {
+          "issues": [],
+          "limit": "leg-0",
+          "minimum": 1.0,
+          "offset": 1.5,
+          "proof": "e7eee89f9f6bdf6c88bbfeb9bac54d4b4d671a2e37943917fa57fbfb7cce3e83"
+        }
+      ],
+      "receipt": "a3af653494043a772c2c0e696adcba628f2cc0b420a319c6902dc36e04fae146",
+      "recommended": 3,
+      "request": {
+        "authorized": true,
+        "basis": "68e170a9efff6a91f6828cfd05fae5917f63da5f3f455b2964710dfc521a079e",
+        "comparison": {
+          "after": {
+            "id": "7df2f21c-f506-4e74-b919-c00c6295c436",
+            "seal": "4f90d6711a997281ff356c100a728b12e92e261da922a057d4c750c9e6b9ef51"
+          },
+          "base": 1,
+          "before": {
+            "id": "dc9ce4f4-4d22-4cef-b838-8c63144b25a6",
+            "seal": "838b4c831e2d0d4e28d24858098b1355634e00c50b7d1049e469ec18f9aa348e"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "instruction": "取轴至少留 1 mm，看看能怎么避让",
+        "limit": "1.5",
+        "manual": null,
+        "permission": "布置确认 M02",
+        "source": "工位任务 T01",
+        "step": "0.5"
+      },
+      "selected": 3,
+      "target": 1.0
+    }
+  }
+}

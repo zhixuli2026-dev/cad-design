@@ -103,6 +103,7 @@ def card(row, entry):
         "placement": req["placement"],
         "created": row["created_at"].isoformat(),
         "proof": meta["proof"],
+        **({"adjustment": req["adjustment"]} if "adjustment" in req else {}),
     }
 
 
@@ -195,7 +196,7 @@ def reopen(support, identity):
     }
 
 
-def save(support, placement, raw, meta):
+def save(support, placement, raw, meta, *, adjustment=None):
     if digest(raw) != placement.sha256:
         raise ValueError("试放原件与保存输入不同")
     request = {
@@ -203,6 +204,8 @@ def save(support, placement, raw, meta):
         "metadata": meta.model_dump(mode="json"),
         "placement": placement.model_dump(),
     }
+    if adjustment is not None:
+        request["adjustment"] = adjustment
     signature = digest(encoded(request))
 
     def replay(pair):
@@ -257,7 +260,7 @@ class Comparison(BaseModel):
     sameDatum: bool = Field(strict=True)
 
 
-def compare(support, req):
+def comparison_inputs(support, req):
     if not req.sameDatum:
         raise ValueError("请先核对两件的局部原点和坐标轴是否一致")
     if req.before.id == req.after.id:
@@ -275,6 +278,11 @@ def compare(support, req):
     position = first["placement"] if req.reference == "before" else second["placement"]
     pose = Placement.model_validate({**position, "base": req.base, "sha256": digest(a)})
     seat, station, state = support.incoming_resources(req.base, historical=False)
+    return spec, first, second, a, b, pose, seat, station, state, pair
+
+
+def compare(support, req):
+    spec, first, second, a, b, pose, seat, station, state, pair = comparison_inputs(support, req)
     result = inspect_part(pose, a, seat, station, other=b, comparison=spec)
     if (
         result["before"]["sha256"] != first["placement"]["sha256"]

@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.14 试算新件避让。** [进入比对](http://127.0.0.1:7310/?support=1&compare=1) · [跟做示例](docs/ADJUSTMENT.md) · [初选与补查](docs/evidence/data/v014/adjust-auto.png) · [局部叠加](docs/evidence/data/v014/adjust-local.png) · [23 个位置](docs/evidence/data/v014/positions.csv)。确认新件可沿某一总装轴试移后，输入「取轴至少留 1 mm」和工程依据。助手复核各位置的安装与取轴，提示应补查的位移。可手改、另选并单独保存评估。仅按公称几何判断，测量功能和尺寸链仍需复核。
+
 **V0.13 找到挡住取轴的改动。** [比对两份 STEP 评估](http://127.0.0.1:7310/?support=1&compare=1) · [跟做样例](docs/COMPARISON.md) · [三维增减料](docs/evidence/data/v013/compare-regions.png) · [查看干涉位置](docs/evidence/data/v013/compare-sweep.png) · [七组复算](docs/evidence/data/v013/changes.csv)。两版检测头体积相等，安装间隙同为 3 mm。把 56 mm³ 的薄耳移到内侧后，取轴六个节点都分离，整段却有 8 mm³ 交叠。核对局部基准后，用同一位置和当前工位复算两版。仅限受信毫米制单实体和已有 Ø32 工位，保留原设计。
 
 **V0.12 保存试放，跨会话复核。** [进入工作台](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做三种变化](docs/REVIEWS.md) · [右移 2 mm](docs/evidence/data/v012/review-move.png) · [旧件放到新工位](docs/evidence/data/v012/review-rebase.png) · [离线复算表](docs/evidence/data/v012/changes.csv)。检查外来 STEP 后可明确保存原件、来源、位姿和工位依据。重开按原工位复算，在现版复查后另存，分别看原件、位姿、座体和路径的变化。已采用工程不受影响。
@@ -36,7 +38,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0050.md) · [变更与回退](docs/changes/CHG-0037.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0051.md) · [变更与回退](docs/changes/CHG-0038.md)
 
 ## 从性能目标推到支承几何
 

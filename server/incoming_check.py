@@ -127,15 +127,15 @@ def rigid(p):
     return transform
 
 
-def at(z, point, part):
+def at(z, point, part, *, exact=False):
     y, h = point
-    return {"point": point, **relation(route.cylinder(z + h, y - route.HALF), part)}
+    return {"point": point, **relation(route.cylinder(z + h, y - route.HALF), part, exact=exact)}
 
 
-def segment(z, start, end, part, target):
+def segment(z, start, end, part, target, *, exact=False):
     motion = route.sweep(z, start, end)
     require(BRepCheck_Analyzer(motion).IsValid(), "扫掠实体无效")
-    check = relation(motion, part)
+    check = relation(motion, part, exact=exact)
     matches = None
     meets = False
     # Use the swept overlap or nearest point to propose a position. Verify it again
@@ -172,6 +172,10 @@ def segment(z, start, end, part, target):
 
 
 def evaluate(job):
+    if "adjustment" in job:
+        from .adjust_check import evaluate_offsets
+
+        return evaluate_offsets(job)
     if "comparison" in job:
         from .revision_check import compare_shapes
 
@@ -194,7 +198,7 @@ def hardware(seat_file, state):
     return fixtures
 
 
-def measure(job, path):
+def measure(job, path, *, exact=False):
     pose = job["pose"]
     state = job["station"]
     raw = path.read_bytes()
@@ -222,8 +226,8 @@ def measure(job, path):
     installed["shaft"]["point"] = [0, 0]
     points = state["points"]
     checks = points if state["adopted"] else [[0, h] for h in LIFTS]
-    samples = [at(z, p, part) for p in checks]
-    segments = [segment(z, a, b, part, state["target"]) for a, b in pairwise(points)]
+    samples = [at(z, p, part, exact=exact) for p in checks]
+    segments = [segment(z, a, b, part, state["target"], exact=exact) for a, b in pairwise(points)]
     mesh = display_mesh(part, classify=lambda _: "surface", require_mount=False)
     triangles = sum(len(f["indices"]) // 3 for f in mesh["faces"])
     require(0 < triangles <= 80000, "显示网格超出 80000 个三角形的限制")

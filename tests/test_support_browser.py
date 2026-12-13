@@ -1428,3 +1428,118 @@ def test_revision_journey(workbench, saved_pair):
     expect(confirm).not_to_be_checked()
     assert page.request.get(root).json() == initial
     assert page.request.get(root + "/incoming/reviews").json() == updated
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_adjust_journey(workbench, saved_pair):
+    import httpx
+
+    page, base, shots, btn, snap, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        records = api.get(archive).json()
+
+    def begin(cpu=False):
+        page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
+        page.locator("#cmp-before").select_option(a["ref"]["id"])
+        page.locator("#cmp-after").select_option(b["ref"]["id"])
+        page.get_by_role("checkbox").check()
+        btn("比对实体与装卸").click()
+        btn("试算新件避让").click()
+        run = btn("生成并验证位置")
+        expect(run).to_be_disabled()
+        page.get_by_label("设计委托").fill("取轴至少留 1 mm，看看能怎么避让")
+        page.get_by_label("目标来源").fill("工位任务 T01")
+        page.get_by_label("总装方向").select_option("+X")
+        page.get_by_label("上限 mm").fill("2")
+        page.get_by_label("步距 mm").fill("1")
+        page.get_by_label("调整许可来源").fill("布置确认 M02")
+        expect(run).to_be_disabled()
+        page.get_by_role("checkbox").check()
+        if not cpu:
+            snap("adjust-input")
+        run.click()
+        expect(page.locator(".adj-answer")).to_contain_text("移动 2 mm", timeout=45000)
+
+    begin()
+    screen = page.locator(".incoming-view")
+    expect(screen).to_contain_text("原位轮廓")
+    snap("adjust-auto")
+    manual = page.get_by_label("补查位移 mm")
+    manual.fill("2.1")
+    expect(btn("导出试算")).to_be_disabled()
+    btn("重新试算").click()
+    expect(page.get_by_role("alert")).to_contain_text("超过许可范围")
+    manual.fill("")
+    btn("补查 1.5 mm").click()
+    expect(manual).to_have_value("1.5")
+    expect(page.locator(".adj-answer")).to_contain_text("移动 1.5 mm", timeout=45000)
+    expect(page.locator(".adj-answer")).to_contain_text("未留偏差余量")
+    snap("adjust-recommended")
+    with page.expect_download() as event:
+        btn("导出试算").click()
+    path = shots / "adjust-export.json"
+    event.value.save_as(path)
+    assert json.loads(path.read_bytes())["plan"]["recommended"] == 2
+    assert "mesh" not in path.read_text(encoding="utf-8").lower()
+    btn("局部").click()
+    snap("adjust-local")
+    btn("原位轮廓").click()
+    expect(screen).not_to_contain_text("原位轮廓")
+    page.locator(".adj-table .adj-row").first.click()
+    expect(screen).to_contain_text("7.833236 mm³")
+    expect(btn("另存当前评估")).to_have_count(0)
+    snap("adjust-conflict")
+    page.locator(".adj-checks .adj-row").filter(has_text="节点 3").click()
+    expect(screen).to_contain_text("Z 16 mm")
+    page.locator(".adj-table .adj-row").nth(2).click()
+    btn("另存当前评估").click()
+    btn("返回试算").click()
+    assert page.request.get(archive).json() == records
+    btn("另存当前评估").click()
+    page.get_by_label("评估名称").fill("B 让位试算")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=55000)
+    snap("adjust-saved")
+    btn("修改条件").click()
+    expect(page.get_by_role("checkbox")).not_to_be_checked()
+    assert page.request.get(root).json() == original
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 让位试算").click()
+    page.locator(".adj-past summary").click()
+    expect(page.locator(".adj-past")).to_contain_text("布置确认 M02")
+    snap("adjust-reopen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    begin(True)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("adjust-cpu")
+    held = []
+
+    def hold(route):
+        held.append((route, route.fetch(timeout=45000)))
+
+    page.route("**/incoming/adjust", hold, times=1)
+    manual.fill("1.4")
+    btn("重新试算").click()
+    for _ in range(150):
+        if held:
+            break
+        page.wait_for_timeout(100)
+    route, response = held[0]
+    assert response.ok
+    btn("取消试算").click()
+    btn("修改条件").click()
+    route.fulfill(response=response)
+    page.wait_for_timeout(250)
+    expect(page.locator(".adj-answer")).to_have_count(0)
+    expect(btn("生成并验证位置")).to_be_disabled()
+    assert len(page.request.get(archive).json()["items"]) == 3
+    assert page.request.get(root).json() == original

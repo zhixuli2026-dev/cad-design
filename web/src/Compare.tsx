@@ -7,6 +7,7 @@ import type { Report, State } from './Incoming'
 import { SupportView } from './SupportView'
 import { checked, get, service, shortDate } from './ReviewPanel'
 import type { Item } from './ReviewPanel'
+import { Adjustment } from './Adjustment'
 import './comparison.css'
 
 type Side = 'before' | 'after'
@@ -26,7 +27,7 @@ type Result = {
   minus: Zone[]
   positions: (Static | null)[]
 }
-type RecordPair = { before: Item; after: Item; reference: Side; result: Result; state: State }
+export type RecordPair = { before: Item; after: Item; reference: Side; result: Result; state: State }
 type Listing = { items: (Item | { broken: true; id: string })[]; next: string | null; head: number }
 type CheckRow = {
   name: string
@@ -388,6 +389,7 @@ function Summary({
   onCheck,
   onZone,
   onReset,
+  onAdjust,
 }: {
   record: RecordPair
   rows: CheckRow[]
@@ -397,6 +399,7 @@ function Summary({
   onCheck: (r: CheckRow) => void
   onZone: (z: Change) => void
   onReset: () => void
+  onAdjust: () => void
 }) {
   const d = record.result,
     a = record.before,
@@ -461,6 +464,13 @@ function Summary({
           d.after.segments.some((r) => r.status === 'interference') && (
             <p>新件 {d.after.samples.length} 个节点均分离，途中仍干涉。</p>
           )}
+        {samePose || record.reference === 'after' ? (
+          <button className="secondary adj-action" onClick={onAdjust}>
+            试算新件避让 <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <p>要试算避让，请先以新件位姿重新比对。</p>
+        )}
       </div>
       {!!zones.length && (
         <section className="cmp-regions">
@@ -560,6 +570,7 @@ export function Compare({
   suffix: string
 }) {
   const [cpu, setCpu] = useState(false)
+  const [adjust, setAdjust] = useState(false)
   const [record, setRecord] = useState<RecordPair>()
   const [mode, setMode] = useState<View>('difference')
   const [local, focus] = useState(true)
@@ -618,6 +629,8 @@ export function Compare({
   const problem = row && (mode === 'before' ? row.before : row.after)
   const risk = !!problem && severity(problem) >= 2
   const showMotion = row && !local && (row.id.startsWith('leg-') || row.id.startsWith('sample-'))
+  if (adjust && record)
+    return <Adjustment record={record} brand={brand} onExit={() => setAdjust(false)} />
   const mark = row?.static === null ? '未找到复现点，显示段首' : '轴件位移'
   return (
     <div className="shell seats incoming compare">
@@ -746,6 +759,7 @@ export function Compare({
               row={row}
               zone={zone}
               onReset={() => change()}
+              onAdjust={() => setAdjust(true)}
               onCheck={(r) => {
                 place(false)
                 select(r.id)
