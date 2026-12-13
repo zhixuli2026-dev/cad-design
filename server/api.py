@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
 from .engine import EngineError
@@ -70,8 +71,9 @@ class BriefStudy(Edit):
     action: Literal["check", "prepare"]
     instruction: str | None = Field(default=None, max_length=180)
     conditions: Conditions | None = None
+    changes: Changes | None = None
     proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
-    choice: Literal["nominal", "short", "margin", "previous"] | None = None
+    choice: Literal["nominal", "short", "margin", "previous", "repair"] | None = None
     concept_only: bool = Field(default=False, strict=True)
 
 
@@ -99,11 +101,15 @@ class AxialTerm(BaseModel):
     source: Literal["sample", "manual"]
 
 
+class ProjectTerm(Replacement):
+    source: Literal["project"]
+
+
 class AxialInputs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     datum: Literal["center", "end"]
     direction: str = Field(max_length=3)
-    links: list[AxialTerm] = Field(max_length=4)
+    links: list[AxialTerm | ProjectTerm] = Field(max_length=4)
 
 
 class AxialStudy(Edit):
@@ -149,7 +155,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.7.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.8.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(

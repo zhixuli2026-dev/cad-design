@@ -219,7 +219,8 @@ class Supports(Projects):
             state["dev"],
             state["locked"],
         )
-        report = brief.compare(scope, items, brief.context(state, req.base, cond))
+        changes = req.changes.model_dump() if req.changes else None
+        report = brief.compare(scope, items, brief.context(state, req.base, cond, changes))
         proof = digest(encoded(brief.summary(report)))
         if req.action == "check":
             with self.connect() as db:
@@ -290,8 +291,13 @@ class Supports(Projects):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
             current = self._revision(db, PROJECT, req.base)
-        route = self._load_revision(PROJECT, current)["route"]
+        state = self._load_revision(PROJECT, current)
+        route = state["route"]
         result = axial.evaluate(route, req.inputs.model_dump())
+        prior = state["axial"]["inputs"] if state["axial"] else state["priorAxial"]
+        for row in result["inputs"]["links"]:
+            if row["source"] == "project" and (not prior or row not in prior["links"]):
+                raise ValueError("请在联合试算中按版本修订项目条件，或明确标为手改")
         proof = digest(encoded([req.base, result]))
         if req.action == "check":
             with self.connect() as db:

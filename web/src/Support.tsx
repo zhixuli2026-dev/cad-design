@@ -16,7 +16,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { BriefPanel, briefExample, useBrief } from './BriefPanel'
-import type { BriefTrial, Conditions, Decision } from './BriefPanel'
+import type { BriefTrial, Review, Decision } from './BriefPanel'
 import { request, version, faceNames } from './model'
 import type { Selection } from './model'
 import type { Diameter, Angle } from './section'
@@ -184,7 +184,7 @@ export function Support({ brand }: { brand: ReactNode }) {
   const [trial, setTrial] = useState<Trial>()
   const [draft, setDraft] = useState(routeDraft())
   const [cursor, setCursor] = useState<Cursor>({ path: 'straight', distance: 32 })
-  const [comparison, setComparison] = useState<Comparison>()
+  const [comparison, setComparison] = useState<Comparison & { returnToBrief?: boolean }>()
   const [prior, setPrior] = useState(false)
   const [acceptedRisk, setAcceptedRisk] = useState(false)
   const [sample, setSample] = useState(0)
@@ -243,20 +243,25 @@ export function Support({ brand }: { brand: ReactNode }) {
   useEffect(() => {
     if (tab !== 'brief' && briefEditing) bundle.reset()
   }, [tab, briefEditing])
-  async function compareBrief(value: Conditions | string) {
+  async function compareBrief(value: Review | string) {
     if (!state || busy || proposal) return
+    if (typeof value === 'string' && Object.keys(bundle.draft.edits).length) {
+      setError('正在试改偏差，请先比较方案或取消试改，再发送新委托')
+      return
+    }
     openBrief()
     if (state.boundary.pin.revision !== 'B') return
     const id = ++epoch.current
     setBusy('study')
     bundle.edit({})
     try {
+      const { changes, ...conditions } = typeof value === 'string' ? { changes: undefined } : value
       const result = await request<BriefTrial>('support/brief', {
         base: state.revision,
         epoch: id,
         client,
         action: 'check',
-        ...(typeof value === 'string' ? { instruction: value } : { conditions: value }),
+        ...(typeof value === 'string' ? { instruction: value } : { conditions, changes }),
       })
       if (id !== epoch.current) return
       if (result.base !== state.revision) throw Error('工位已变更，请重读后再试')
@@ -270,7 +275,7 @@ export function Support({ brand }: { brand: ReactNode }) {
     }
   }
   async function saveBrief() {
-    if (!state || busy || !joint?.ok || !bundle.trial || !bundle.ack) return
+    if (!state || busy || !joint?.ok || !bundle.trial || !bundle.ack || bundle.compare) return
     const meta = { client, base: state.revision, epoch: ++epoch.current }
     setBusy('save')
     try {
@@ -280,6 +285,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         proof: bundle.trial.proof,
         choice: joint.id,
         conditions: bundle.trial.result.context.requirements,
+        changes: bundle.trial.result.context.amendment?.changes,
         concept_only: true,
       })
       await request('support/commit', {
@@ -558,7 +564,7 @@ export function Support({ brand }: { brand: ReactNode }) {
     setRestore(false)
     inspector.current?.scrollTo(0, 0)
   }
-  async function compareHead(rev: string) {
+  async function compareHead(rev: string, returnToBrief = false) {
     if (!state || busy || proposal) return
     const target = state.catalog.find((entry) => entry.revision === rev)
     if (!target) return
@@ -584,7 +590,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         result.boundary.pin.revision !== rev
       )
         throw Error('工位依据已变，请重新读取。')
-      setComparison(result)
+      setComparison({ ...result, returnToBrief })
       const problem = diameters.find((k) => result.boundary.configs[k].blocked) ?? diameter
       choose(problem)
       const focus = result.boundary.configs[problem].shaft.findIndex((r) => r.status !== 'separate')
@@ -739,6 +745,10 @@ export function Support({ brand }: { brand: ReactNode }) {
         operation: crypto.randomUUID(),
       })
       await load('已接收检测头 ' + pin.revision + '，支承座未变')
+      if (comparison.returnToBrief) {
+        setTab('brief')
+        inspector.current?.scrollTo(0, 0)
+      }
     } catch (e) {
       clearComparison()
       setBusy('')
@@ -1095,7 +1105,14 @@ export function Support({ brand }: { brand: ReactNode }) {
           )}
           {joint && (
             <div className="route-view ax-coords brief-pose">
-              {joint.ok ? '可选预案' : '只查'} · 让位 {joint.route.offset} mm
+              {bundle.compare
+                ? bundle.compare === 'before'
+                  ? '原动作改前'
+                  : '原动作改后'
+                : joint.ok
+                  ? '可选预案'
+                  : '只查'}{' '}
+              · 让位 {bundle.compare ? bundle.report?.impact?.original?.offset : joint.route.offset} mm
               <br />
               {bundle.pose
                 ? '极限轴端 Y ' +
@@ -1365,9 +1382,10 @@ export function Support({ brand }: { brand: ReactNode }) {
                 available={state.boundary.pin.revision === 'B'}
                 prior={state.brief}
                 busy={!!busy}
-                known={stopReady}
+                adopted={stopReady ? state.axial?.inputs : undefined}
+                sample={state.axialExamples.end}
                 same={!!joint?.stop && joint.stop.basis === state.stop?.basis}
-                openHead={() => compareHead('B')}
+                openHead={() => compareHead('B', true)}
                 submit={compareBrief}
               />
             ) : tab === 'stop' ? (
@@ -1777,7 +1795,8 @@ export function Support({ brand }: { brand: ReactNode }) {
           </div>
           {briefEditing && tab === 'brief' && (
             <div className="joint-accept">
-              {joint?.ok && (
+              {bundle.compare && <p className="review-note">查看原动作中，切回所选方案后可采用。</p>}
+              {joint?.ok && !bundle.compare && (
                 <label className="brief-check">
                   <input
                     type="checkbox"
@@ -1803,7 +1822,11 @@ export function Support({ brand }: { brand: ReactNode }) {
                 <button
                   className="primary"
                   disabled={
-                    !!busy || !joint?.ok || !bundle.ack || joint.stop?.basis === state.stop?.basis
+                    !!busy ||
+                    !!bundle.compare ||
+                    !joint?.ok ||
+                    !bundle.ack ||
+                    joint.stop?.basis === state.stop?.basis
                   }
                   onClick={saveBrief}
                 >

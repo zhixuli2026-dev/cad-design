@@ -7,10 +7,18 @@ import './axial.css'
 
 type Key = 'edge' | 'travel' | 'locate' | 'length'
 type Datum = 'center' | 'end'
-type Source = 'sample' | 'manual'
-type Term = { key: Key; gain: number; low: number; high: number; source: Source }
+type Source = 'sample' | 'manual' | 'project'
+export type Term = {
+  key: Key
+  gain: number
+  low: number
+  high: number
+  source: Source
+  owner?: string
+  reference?: string
+}
 export type Input = { datum: Datum; direction: '+Y'; links: Term[] }
-type Draft = { key: Key; gain: number; low: string; high: string; source: Source }
+type Draft = Omit<Term, 'low' | 'high'> & { low: string; high: string }
 export type AxialPose = { endY: number; foldY: number; gap: number; length: number }
 export type Axial = {
   inputs: Input
@@ -52,6 +60,8 @@ const edit = (ex: Examples, d: Input): Draft[] =>
       low: saved ? String(saved.low) : '',
       high: saved ? String(saved.high) : '',
       source: saved?.source ?? 'manual',
+      owner: saved?.owner,
+      reference: saved?.reference,
     }
   })
 
@@ -108,7 +118,13 @@ export function AxialPanel({
     change()
   }
   function update(key: Key, field: 'low' | 'high', v: string) {
-    setRows(rows.map((r) => (r.key === key ? { ...r, [field]: v, source: 'manual' } : r)))
+    setRows(
+      rows.map((r) =>
+        r.key === key
+          ? { ...r, [field]: v, source: 'manual', owner: undefined, reference: undefined }
+          : r
+      )
+    )
     setError('')
     change()
   }
@@ -279,8 +295,14 @@ export function AxialPanel({
                 <div>
                   <b>{titles[r.key]}</b>
                   <small>
-                    {owners[r.key]} ·{' '}
-                    {r.low === '' && r.high === '' ? '缺' : r.source === 'sample' ? '例' : '手改'}
+                    {r.owner ?? owners[r.key]} ·{' '}
+                    {r.low === '' && r.high === ''
+                      ? '缺'
+                      : r.source === 'sample'
+                        ? '例'
+                        : r.source === 'project'
+                          ? r.reference
+                          : '手改'}
                   </small>
                 </div>
                 {(['low', 'high'] as const).map((k) => (

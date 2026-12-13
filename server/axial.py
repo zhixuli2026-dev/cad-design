@@ -1,5 +1,6 @@
 """One signed axial chain for Ø32 as its axis passes the return lip on the B detour."""
 
+import re
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from math import isfinite
 
@@ -41,6 +42,18 @@ def example(datum):
     return {"datum": datum, "direction": "+Y", "links": rows}
 
 
+def identifier(value):
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or value != value.strip()
+        or not re.fullmatch(r"[\w .+（）()、-]+", value)
+        or not any(c.isalnum() for c in value)
+    ):
+        raise ValueError("请填写责任方与版本或会议编号，只使用名称和简短标识")
+    return value
+
+
 def inputs(data):
     if (
         not isinstance(data, dict)
@@ -55,7 +68,11 @@ def inputs(data):
         raise ValueError("请按环给出尺寸来源")
     rows = {}
     for link in data["links"]:
-        if not isinstance(link, dict) or set(link) != {"key", "gain", "low", "high", "source"}:
+        fields = {"key", "gain", "low", "high", "source"}
+        project = isinstance(link, dict) and link.get("source") == "project"
+        if project:
+            fields.update(("owner", "reference"))
+        if not isinstance(link, dict) or set(link) != fields:
             raise ValueError("每一环都需要方向、上下偏差和来源")
         k = link["key"]
         if k not in expected:
@@ -64,7 +81,13 @@ def inputs(data):
             raise ValueError("同一尺寸不能重复计入")
         if dec(link["gain"]) != dec(GAINS[k]):
             raise ValueError("尺寸链方向或倍率与 +Y 定义不一致")
-        if link["source"] not in ("sample", "manual") or (
+        if project and (
+            datum != "end"
+            or len(identifier(link["owner"])) > 24
+            or len(identifier(link["reference"])) > 56
+        ):
+            raise ValueError("项目条件仅支持端面定位，责任方限 24 字，依据限 56 字")
+        if link["source"] not in ("sample", "manual", "project") or (
             link["source"] == "sample" and link != samples[k]
         ):
             raise ValueError("偏差来源不符。修改演练数据后须标明手改")
@@ -127,7 +150,7 @@ def evaluate(route, data):
         detail.append(
             {
                 "key": key,
-                "owner": OWNERS[key],
+                "owner": row.get("owner", OWNERS[key]),
                 "min": float(x),
                 "max": float(y),
                 "atMin": float(worst[key]),

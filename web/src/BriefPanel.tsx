@@ -5,10 +5,12 @@ import { motionAt, viewRoute } from './RoutePanel'
 import type { Route } from './RoutePanel'
 import type { Axial, Input } from './AxialPanel'
 import type { StopReport } from './StopPanel'
+import { AllowanceEditor, Effects, origin, changesFor } from './AllowanceEditor'
+import type { Amendment, Changes, CompareView, Edits, Impact } from './AllowanceEditor'
 import './brief.css'
 
 export const briefExample = '别改两只座和检测头，Ø32 端面定位，净空至少 1 mm，尽量少走，先给我比较'
-type Name = 'nominal' | 'short' | 'margin' | 'previous'
+type Name = 'nominal' | 'short' | 'margin' | 'previous' | 'repair'
 type View = 'fold' | 'pin' | 'path'
 type Preference = 'short' | 'margin'
 export type Conditions = {
@@ -19,10 +21,12 @@ export type Conditions = {
   offset: number | null
   stroke: number | null
 }
+export type Review = Conditions & { changes?: Changes }
 type Context = {
+  amendment?: Amendment
   base: number
   requirements: Conditions
-  source: 'unknown' | 'sample' | 'adopted'
+  source: 'unknown' | 'sample' | 'adopted' | 'revised'
   previousDatum: 'center' | 'end' | null
   inputs: Input
   diameter: number
@@ -41,6 +45,7 @@ type Metrics = {
 }
 type Row = Metrics & { route: Route; chain: Axial | null; stop: StopReport | null }
 export type Decision = {
+  impact?: Impact
   choice: Name
   best: Name
   context: Context
@@ -49,10 +54,22 @@ export type Decision = {
 export type BriefTrial = {
   base: number
   proof: string
-  result: { context: Context; rows: Row[]; best: Name | null; minimumOffset: number | null }
+  result: {
+    context: Context
+    impact?: Impact
+    rows: Row[]
+    best: Name | null
+    minimumOffset: number | null
+  }
 }
 const fields = { clearance: '目标净空', maximum: '单程上限', offset: '锁定让位', stroke: '锁定退销' }
-const names = { nominal: '公称线', short: '短行程', margin: '留余量', previous: '原动作' }
+const names = {
+  nominal: '公称线',
+  short: '短行程',
+  margin: '留余量',
+  previous: '原动作',
+  repair: '只改让位',
+}
 const limits = { path: '原工位扫掠', axial: '折边极限', stop: '止挡间隙' }
 const stages = ['首抬', '让位', '上提', '回中']
 const objects = { head: '检测头', seat: '座', base: '基座' }
@@ -60,6 +77,7 @@ const views = { fold: '折边极限', pin: '首抬与销', path: '路径瓶颈' 
 const rows = Object.keys(fields) as (keyof typeof fields)[]
 const fmt = (v?: number | null) => (v == null ? '—' : Number(v.toFixed(4)))
 const draftFor = (c?: Conditions) => ({
+  edits: {} as Edits,
   clearance: String(c?.clearance ?? ''),
   maximum: String(c?.maximum ?? ''),
   offset: String(c?.offset ?? ''),
@@ -80,16 +98,24 @@ export function useBrief() {
   const [selected, select] = useState<Name>('nominal')
   const [view, setView] = useState<View>('fold')
   const [ack, setAck] = useState(false)
+  const [compare, setCompare] = useState<CompareView>()
+  function show(mode?: CompareView) {
+    setAck(false)
+    setCompare(mode)
+    setView('fold')
+  }
   const report = trial?.result
   const current = report?.rows.find((r) => r.id === selected)
   function reset() {
     setTrial(undefined)
+    setCompare(undefined)
     setDirty(false)
     setAck(false)
     setDraft(draftFor())
     setView('fold')
   }
   function edit(value: Partial<typeof draft>) {
+    setCompare(undefined)
     setDraft((d) => ({ ...d, ...value }))
     setTrial(undefined)
     setDirty(true)
@@ -97,7 +123,10 @@ export function useBrief() {
   }
   function receive(t: BriefTrial) {
     setTrial(t)
-    setDraft(draftFor(t.result.context.requirements))
+    setDraft((d) => ({
+      ...draftFor(t.result.context.requirements),
+      edits: t.result.context.amendment ? d.edits : {},
+    }))
     setDirty(false)
     setAck(false)
     const first = t.result.rows.find((r) => r.id === t.result.best) ?? t.result.rows[0]
@@ -106,11 +135,14 @@ export function useBrief() {
   }
   function pick(r: Row) {
     select(r.id)
+    setCompare(undefined)
     setAck(false)
     if ((view === 'fold' && !r.chain?.worst) || (view === 'pin' && !r.stop))
       setView(r.chain?.worst ? 'fold' : 'path')
   }
-  const pose = current && view === 'fold' ? current.chain?.worst : undefined
+  const pose =
+    (compare && report?.impact?.original?.[compare]) ??
+    (current && view === 'fold' ? current.chain?.worst : undefined)
   const pin =
     current && view === 'pin' && current.stop
       ? {
@@ -138,7 +170,12 @@ export function useBrief() {
     report,
     current,
     view,
-    setView,
+    compare,
+    show,
+    setView: (v: View) => {
+      setCompare(undefined)
+      setView(v)
+    },
     ack,
     setAck,
     draft,
@@ -157,7 +194,8 @@ type Study = ReturnType<typeof useBrief>
 export function BriefPanel({
   study,
   available,
-  known,
+  adopted,
+  sample,
   same,
   busy,
   prior,
@@ -166,15 +204,19 @@ export function BriefPanel({
 }: {
   study: Study
   available: boolean
-  known: boolean
+  adopted?: Input
+  sample: Input
   same: boolean
   busy: boolean
   prior: Decision | null
   openHead: () => void
-  submit: (conditions: Conditions | string) => void
+  submit: (conditions: Review | string) => void
 }) {
   const { report, current, draft, edit, leg, view, setView } = study
   const ctx = report?.context
+  const known = !!adopted
+  const pending = !!Object.keys(draft.edits).length
+  const incomplete = ctx?.inputs.links.length !== 3
   if (!available)
     return (
       <section className="brief-empty">
@@ -187,7 +229,8 @@ export function BriefPanel({
         </button>
       </section>
     )
-  const conditions = (): Conditions => ({
+  const conditions = (): Review => ({
+    changes: changesFor(draft.edits),
     clearance: Number(draft.clearance),
     maximum: draft.maximum === '' ? null : Number(draft.maximum),
     offset: draft.offset === '' ? null : Number(draft.offset),
@@ -203,11 +246,13 @@ export function BriefPanel({
         </h3>
         <p>
           保护检测头 B、两只座及安装位置。
-          {known
-            ? '沿用当前端面偏差。'
-            : draft.sample
-              ? '使用合成偏差试算。'
-              : '需补充折边、行程与端面定位偏差。'}
+          {pending
+            ? '试改未保存，沿用未改项。'
+            : known
+              ? '沿用当前端面偏差。'
+              : draft.sample
+                ? '使用合成偏差试算。'
+                : '需补充折边、行程与端面定位偏差。'}
         </p>
         {!report && prior && !study.dirty && (
           <div className="brief-prior">
@@ -233,6 +278,14 @@ export function BriefPanel({
             </button>
           </div>
         )}
+        {!report && prior?.impact && prior.context.amendment && !study.dirty && (
+          <Effects
+            amendment={prior.context.amendment}
+            impact={prior.impact}
+            inputs={prior.context.inputs}
+            adopted={prior.rows.find((r) => r.id === prior.choice)?.reserve ?? undefined}
+          />
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -257,6 +310,21 @@ export function BriefPanel({
               </label>
             ))}
           </div>
+          <AllowanceEditor
+            seed={adopted ?? (draft.sample ? sample : undefined)}
+            known={known}
+            edits={draft.edits}
+            busy={busy}
+            review={!!report}
+            set={(edits) =>
+              edit({
+                ...(prior && !draft.clearance && !study.dirty
+                  ? { ...draftFor(prior.context.requirements), sample: false }
+                  : {}),
+                edits,
+              })
+            }
+          />
           <div className="brief-controls">
             <select
               value={draft.preference}
@@ -270,7 +338,7 @@ export function BriefPanel({
             <button className="secondary" type="submit" disabled={busy}>
               比较方案
             </button>
-            {!report && !draft.clearance && (
+            {!report && !draft.clearance && !pending && (
               <button
                 type="button"
                 className="head-file"
@@ -285,11 +353,11 @@ export function BriefPanel({
             <label className="brief-check">
               <input
                 type="checkbox"
-                disabled={busy}
+                disabled={busy || pending}
                 checked={draft.sample}
                 onChange={(e) => edit({ sample: e.target.checked })}
               />
-              使用端面演练偏差，未经现场确认
+              使用端面演练偏差，未经现场确认{pending ? '。切换前请取消分项试改' : ''}
             </label>
           )}
         </form>
@@ -297,11 +365,21 @@ export function BriefPanel({
       </section>
       {report && current && ctx && (
         <>
+          {report.impact && ctx.amendment && (
+            <Effects
+              impact={report.impact}
+              amendment={ctx.amendment}
+              inputs={ctx.inputs}
+              active={study.compare}
+              show={study.show}
+              busy={busy}
+            />
+          )}
           <section className="brief-results">
             <h3>
               {report.best
                 ? '同版比较'
-                : ctx.source === 'unknown' && report.rows.some((r) => !!r.chain)
+                : incomplete && report.rows.some((r) => !!r.chain)
                   ? '条件待补'
                   : '所试组合均不满足'}
               <small>{version(ctx.base)} · mm</small>
@@ -328,19 +406,24 @@ export function BriefPanel({
                 <span>{r.route.offset}</span>
                 <span>{r.stroke}</span>
                 <span>{r.route.detour.length}</span>
-                <span className={r.ok ? 'route-pass' : ctx.source === 'unknown' ? '' : 'out'}>
-                  {r.ok ? fmt(r.reserve) : ctx.source === 'unknown' && r.chain ? '待补' : '未通过'}
+                <span className={r.ok ? 'route-pass' : incomplete ? '' : 'out'}>
+                  {r.ok ? fmt(r.reserve) : incomplete && r.chain ? '待补' : '未通过'}
                 </span>
               </button>
             ))}
             {same && <p>已采用相同的动作与偏差，无需重复提交。</p>}
             {current.issues.map((i) => (
-              <p className={ctx.source === 'unknown' ? '' : 'out'} key={i}>
+              <p className={incomplete ? '' : 'out'} key={i}>
                 {i}
               </p>
             ))}
             {current.chain?.missing.length ? (
-              <p>尚可分配 {fmt(current.chain.remaining)} mm。未核极限与止挡。</p>
+              <p>
+                {current.chain.remaining < 0
+                  ? '已知偏差已超出 ' + fmt(-current.chain.remaining)
+                  : '尚可分配 ' + fmt(current.chain.remaining)}{' '}
+                mm。未核极限与止挡。
+              </p>
             ) : null}
             {report.best && (
               <p>
@@ -357,7 +440,7 @@ export function BriefPanel({
                 <button
                   key={k}
                   disabled={k === 'pin' ? !current.stop : k === 'fold' ? !current.chain?.worst : false}
-                  aria-pressed={view === k}
+                  aria-pressed={!study.compare && view === k}
                   onClick={() => setView(k)}
                 >
                   {views[k]}
@@ -369,6 +452,12 @@ export function BriefPanel({
               {leg && objects[leg.critical]} {fmt(current.gaps.path)}。折边极限 {fmt(current.gaps.axial)}
               ，距止挡 {fmt(current.gaps.stop)}。
             </p>
+            {current.id === 'repair' && (
+              <p>
+                保留原首抬、退销与销径，仅增加让位。单程增加{' '}
+                {fmt(current.route.detour.length - (report.impact?.original?.travel ?? 0))} mm。
+              </p>
+            )}
             {current.ok && (
               <p>
                 限制项为{limits[current.limiting]}。
@@ -396,15 +485,17 @@ export function BriefPanel({
               <p>
                 {ctx.source === 'sample'
                   ? '演练输入'
-                  : ctx.source === 'adopted'
-                    ? version(ctx.base) + ' 已采用端面链'
-                    : '待补充'}
+                  : ctx.source === 'revised'
+                    ? '已录入改版，来源未签署'
+                    : ctx.source === 'adopted'
+                      ? version(ctx.base) + ' 已采用端面链'
+                      : '待补充'}
                 。仅比较表中组合。
               </p>
               {ctx.inputs.links.map((t) => (
                 <p key={t.key}>
                   {{ edge: '折边', travel: '让位', locate: '端面', length: '全长' }[t.key]} {t.low} 至{' '}
-                  {t.high} · {t.source === 'sample' ? '演练' : '手改'}
+                  {t.high} · {origin(t)}
                 </p>
               ))}
               <p>

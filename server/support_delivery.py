@@ -15,7 +15,8 @@ BOUNDARY_FORMAT = "cad-design/0.3-support"
 ROUTE_FORMAT = "cad-design/0.4-support"
 AXIAL_FORMAT = "cad-design/0.5-support"
 STOP_FORMAT = "cad-design/0.6-support"
-FORMAT = "cad-design/0.7-support"
+BRIEF_FORMAT = "cad-design/0.7-support"
+FORMAT = "cad-design/0.8-support"
 FILES = ("design.sc", "design.step", "report.json", "profile.json")
 GUIDE = """## 设计依据与交接范围
 
@@ -42,6 +43,7 @@ boundary.json 保留直上路径的离散检查。若含 route.json，Ø32 已�
 若含 axial.json，按总装 +Y 从轴端到折边核对上提时的功能间隙。缺少该文件表示未采用轴向结论。
 中心定位计入半个长度偏差，直接定位 +Y 端面不再计入长度。只查折边处，未核完整三维动态公差。
 若含 brief.json，路径、端面尺寸链和止挡在同一次预案中采用。choice 为实际选项，best 为按偏好排序的首选，rows 保留同版对照。
+若含 impact，按 context.amendment 保留原始条件和变更。original 只比较同一原动作通过折边的轴向极限。项目条件未核验签署。
 若含 stop.json，S01 为 +Y 端面定位的几何预案。guide.step 和 pin.step 使用各自局部坐标，按 parts.translation 平移到总装。
 先沿 +Y 退销，再完成四段取轴。回装逆序，落座后才伸销。定位公差沿用 axial.json 的 locate 环，仅计一次。
 底脚两孔为接口提案，基座未开孔。驱动、紧固、互锁、刚度与重复精度尚无依据。不要把几何预案作为现场指令。
@@ -89,12 +91,21 @@ def package(store, revision, versions, states):
             status.append(
                 f"{stage} Ø32 轴向{datum}定位 · 折边处间隙 {chain['minimum']:g} 至 {chain['maximum']:g} mm · 仅本尺寸链。"
             )
+            for term in chain["inputs"]["links"]:
+                if term["source"] == "project":
+                    status.append(
+                        f"{stage} 项目输入 {term['key']} · {term['low']:g} 至 {term['high']:g} mm · {term['owner']} · {term['reference']}。"
+                    )
         brief = states[stage]["brief"]
         if brief:
             data[f"{stage}/brief.json"] = encoded(brief)
             status.append(
                 f"{stage} 联合预案来自 V{brief['context']['base']:02d}，选择 {brief['choice']}，计算首选 {brief['best']}。"
             )
+            if original := brief.get("impact", {}).get("original"):
+                status.append(
+                    f"{stage} 原动作让位 {original['offset']:g} mm，折边极限 {original['before']['gap']:g} → {original['after']['gap']:g} mm，对新目标余量 {original['remaining']:g} mm。"
+                )
         concept = states[stage]["stop"]
         if concept:
             data[f"{stage}/stop.json"] = encoded(stop.evidence(concept))

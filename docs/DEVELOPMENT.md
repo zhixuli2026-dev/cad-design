@@ -1,8 +1,8 @@
-# V0.7 开发、隔离运行与恢复
+# V0.8 开发、隔离运行与恢复
 
-修订 r7 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r8 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0044.md) · [受控范围](changes/CHG-0031.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0045.md) · [受控范围](changes/CHG-0032.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,7 +95,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v07 .
+docker build -t cad-design-workbench:v08 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v07
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v08
 ```
 
 ## 5　回归与离线交接
@@ -148,6 +148,8 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 .\.venv\Scripts\python.exe -m scripts.check_stop .runtime/qa/stop-v06.zip
 .\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/brief-v07.zip --rebuild
 .\.venv\Scripts\python.exe -m scripts.check_brief .runtime/qa/brief-v07.zip
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/allowance-v08.zip --rebuild
+.\.venv\Scripts\python.exe -m scripts.check_allowances .runtime/qa/allowance-v08.zip
 ```
 
 浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。
@@ -156,7 +158,7 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - [再编辑复核](../scripts/reopen_sample.py)只接受本地可信来源的 8 mm 单件演练包，实际加载 .sc 并创建独立分支，另造两条旧切深反例。输出路径必须为新文件，以免覆盖证据。不能用不明外来文件替代原件。
 - [四种视口检查](../scripts/check_viewport.py)需要本机 7310 正在运行。执行 `.\.venv\Scripts\python.exe -m scripts.check_viewport --output .runtime/views.json`，输出用新路径。此命令仅打开支架并读取量测，模拟无 WebGL 和 WebGL 上下文丢失，未测试实际无显卡机器或生产大装配帧率。
 
-浏览器回归中 support-v02.zip、boundary-v03.zip、route-v04.zip、axial-v05.zip、stop-v06.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+浏览器回归中 support-v02.zip、boundary-v03.zip、route-v04.zip、axial-v05.zip、stop-v06.zip、brief-v07.zip 保留旧检查点名称，均按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 及 [V0.3 留样](evidence/data/v03/boundary-v03.zip) 测试。离线重算可直接选用 [V0.4 留样](evidence/data/v04/route-v04.zip)。`scripts.check_routes` 以固定 V0.3 样本计算 120 组解析预期和几何判定，另比对 [11 条路径记录](evidence/data/v04/compare.csv)。需要另存时加 `--output` 和全新文件路径。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
 
 ### Ø32 轴向校核接口
 
@@ -231,7 +233,36 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 
 交接格式 `cad-design/0.7-support` 在有联合决策时带上对应阶段的 `brief.json` 与清单摘要。复核工具依次核验摘要、实体、单项计算和联合结论。另用 [check_brief](../scripts/check_brief.py) 在可信手改座样件上独立验算，不依赖服务或 OCCT。需要另存时附加 `--output .runtime/options-new.csv` 并指定全新路径。早期格式回归与镜像复用记录见 [EV-0044](evidence/EV-0044.md)。
 
+### 试改有来源的端面条件
+
+在联合试算请求中增加与 `conditions` 同级的 `changes`，可同时提供一至三个变更项。带上客户端、基版和序号。下例沿用当前端面数据，仅修订实际让位。计算与交接见[来源处理](../server/allowances.py)、[极限检查](../server/axial.py)和[评审样件](ALLOWANCES.md)。
+
+```json
+{
+  "client": "5789c315-46f1-4037-b61a-acde6ed1a789",
+  "epoch": 4,
+  "base": 4,
+  "action": "check",
+  "conditions": {"clearance": 1, "maximum": 85, "preference": "short"},
+  "changes": {
+    "datum": "end",
+    "direction": "+Y",
+    "links": [
+      {"key": "travel", "gain": 1, "low": -0.95, "high": 0.15, "owner": "控制组", "reference": "CTRL-B"}
+    ]
+  }
+}
+```
+
+- 每个环一次。edge 和 travel 的 gain 为 1，locate 为 −1。区间成对输入，±2 mm 内至多三位小数。owner 和 reference 是简短标识，分别最多 24、56 字符。修订同一环不能重复上一责任方和依据的组合。此处仅作版本记录，未校验外部发布状态。整环撤回时换成 `{"key":"travel","gain":1,"withdraw":true}`，恢复未知。未列出的环沿用原始条件。
+- 来源按已采用端面、明确载入的演练值、缺项三种情况建立。已有端面链时不允许覆盖为整套演练。新行标记 project。单项尺寸链可以沿用现有 project 行，直接改值要按 manual 重录，或回到联合页补齐新版依据。未提交的分项编辑只在浏览器当前面板内保留。
+- 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
+- `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
+- [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
 ## 6　回退与数据恢复边界
+
+V0.8 沿用同一数据库结构。请先用本版撤销或恢复历史，勿让旧程序改写含 project 环或 amendment 的工程。回到 d7d8d31 时使用隔离的旧版数据副本。
 
 V0.7 应使用当前服务撤销联合采用或恢复历史修订。含 brief 的修订只能用配套程序继续改。回看 307ae05 时另建隔离副本并使用对应的旧数据。保留演练依据与手改来源标记，文件校验通过不代表条件已由现场责任人确认。
 

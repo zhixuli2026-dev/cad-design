@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import axial, stop
+from . import allowances, axial, stop
 from .boundary import release
 from .engine import digest, encoded
 from .route import plan, recipe
@@ -103,13 +103,13 @@ def interpret(text):
         ) from e
 
 
-def context(state, base, requirements):
+def context(state, base, requirements, changes=None):
     active = state["axial"]
     known = active and active["inputs"]["datum"] == "end"
     if known and requirements["sample"]:
         raise ValueError("原端面条件已受保护，不能用演练偏差覆盖")
     previous = state["stop"]["spec"] if state["stop"] else state["priorStop"]
-    return {
+    ctx = {
         "base": base,
         "requirements": validate(requirements),
         "source": "adopted" if known else "sample" if requirements["sample"] else "unknown",
@@ -130,6 +130,10 @@ def context(state, base, requirements):
             "stroke": state["stop"]["spec"]["stroke"] if state["stop"] else None,
         },
     }
+
+    if changes is None:
+        return ctx
+    return allowances.amend(ctx, changes, state["route"]["clearance"] if known else None)
 
 
 def up(v):
@@ -163,7 +167,11 @@ def evaluate_candidate(route, inputs, items, stroke, ctx):
     else:
         chain = axial.evaluate(route, inputs)
         if chain["missing"]:
-            issues.append("缺折边、行程与端面定位偏差")
+            owners = allowances.contacts(ctx)
+            names = {"edge": "折边", "travel": "实际让位", "locate": "端面定位"}
+            issues.append(
+                "缺" + "、".join(owners[k] + "的" + names[k] for k in chain["missing"]) + "偏差"
+            )
         elif not chain["ok"]:
             issues.append(f"折边极限间隙差 {-chain['remaining']:g} mm")
         else:
@@ -202,10 +210,15 @@ def compare(scope, items, ctx):
     req = validate(ctx["requirements"])
     inputs = axial.inputs(ctx["inputs"])
     source = ctx["source"]
+    revised = source == "revised"
+    if revised != ("amendment" in ctx):
+        raise ValueError("改版缺少变更依据")
+    impact = allowances.impact(scope, ctx) if revised else None
     if (
         inputs["datum"] != "end"
-        or source not in ("sample", "unknown", "adopted")
-        or (
+        or source not in ("sample", "unknown", "adopted", "revised")
+        or not revised
+        and (
             req["sample"] != (source == "sample")
             or source == "sample"
             and inputs != axial.example("end")
@@ -233,7 +246,21 @@ def compare(scope, items, ctx):
         )
     else:
         choices.append(("margin", float(suggestion["offset"]), float(ceil(g + 0.5))))
-    if old := ctx["previous"]:
+    old = ctx["previous"]
+    if (
+        revised
+        and old
+        and old["stroke"] is not None
+        and not incomplete
+        and short > old["offset"]
+        and req["offset"] in (None, short)
+        and req["stroke"] in (None, old["stroke"])
+    ):
+        choices.append(("repair", short, old["stroke"]))
+    if old and (
+        not revised
+        or (req["offset"] in (None, old["offset"]) and req["stroke"] in (None, old["stroke"]))
+    ):
         choices.append(
             (
                 "previous",
@@ -248,7 +275,7 @@ def compare(scope, items, ctx):
             offset = req["offset"]
         if req["stroke"] is not None:
             stroke = req["stroke"]
-        h = old["lift"] if name == "previous" else lift
+        h = old["lift"] if name in ("previous", "repair") else lift
         key = (h, offset, stroke)
         if key in seen:
             continue
@@ -265,7 +292,8 @@ def compare(scope, items, ctx):
     ok = [r for r in rows if r["ok"]]
     best = min(ok, key=cost)["id"] if ok else None
     return {
-        "rule": RULE,
+        "rule": "B-end-revision-1" if revised else RULE,
+        **({"impact": impact} if revised else {}),
         "context": ctx,
         "protected": list(PROTECTED),
         "minimumOffset": None if incomplete else short,

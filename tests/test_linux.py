@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v07")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v08")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -331,6 +331,51 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=brief_op).raise_for_status().json()["revision"]
                 == 7
             )
+            meta = {"client": editor, "epoch": 8, "base": 7}
+            patch = {
+                "datum": "end",
+                "direction": "+Y",
+                "links": [
+                    {
+                        "key": "travel",
+                        "low": -0.95,
+                        "high": 0.15,
+                        "gain": 1,
+                        "owner": "控制组",
+                        "reference": "CTRL-B",
+                    }
+                ],
+            }
+            data = {
+                **meta,
+                "changes": patch,
+                "conditions": {"clearance": 1, "maximum": 85, "preference": "short"},
+            }
+            test = api.post(brief_url, json={**data, "action": "check"}).raise_for_status().json()
+            impact = test["result"]["impact"]["original"]
+            assert impact["before"]["gap"] == 1.55 and impact["after"]["gap"] == 0.95
+            assert test["result"]["best"] == "short"
+            repair = next(r for r in test["result"]["rows"] if r["id"] == "repair")
+            assert repair["stop"]["spec"] == selected["stop"]["spec"]
+            save = {
+                **data,
+                "action": "prepare",
+                "proof": test["proof"],
+                "choice": "repair",
+                "concept_only": True,
+            }
+            wrong = {**patch, "links": [{**patch["links"][0], "reference": "CTRL-Z"}]}
+            assert api.post(brief_url, json={**save, "changes": wrong}).status_code == 409
+            assert api.get(seat_path).raise_for_status().json()["revision"] == 7
+            preview = api.post(brief_url, json=save).raise_for_status().json()
+            revision_op = {**meta, "operation": str(uuid4()), "candidate": preview["candidate"]}
+            assert (
+                api.post(seat_path + "/commit", json=revision_op)
+                .raise_for_status()
+                .json()["revision"]
+                == 8
+            )
+            assert api.post(brief_url, json=save).status_code == 409
             accept = propose(api, base, 1, 8)
             assert (
                 api.post(path + "/commit", json=accept).raise_for_status().json()["revision"] == 2
@@ -340,11 +385,12 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(path + "/commit", json=accept).raise_for_status().json()["replayed"]
             accepted = api.get(seat_path).raise_for_status().json()
             assert (
-                accepted["revision"] == 7
-                and accepted["brief"]["choice"] == "margin"
-                and accepted["stop"] == selected["stop"]
-                and accepted["axial"] == selected["chain"]
-                and accepted["route"] == selected["route"]
+                accepted["revision"] == 8
+                and accepted["brief"]["choice"] == "repair"
+                and accepted["brief"]["impact"]["original"] == impact
+                and accepted["stop"] == repair["stop"]
+                and accepted["axial"] == repair["chain"]
+                and accepted["route"] == repair["route"]
                 and accepted["boundary"] == result["boundary"]
                 and accepted["boundary"]["blocked"]
                 and accepted["instances"]["20"]["id"] == initial["instances"]["20"]["id"]
@@ -377,10 +423,19 @@ def test_linux_cold_reopen(tmp_path):
                 verify(BytesIO(api.get(seat_path + "/handoff/7").raise_for_status().content))[-1][3]
                 == 41.52
             )
+            assert (
+                api.post(seat_path + "/commit", json=revision_op)
+                .raise_for_status()
+                .json()["replayed"]
+            )
+            assert (
+                verify(BytesIO(api.get(seat_path + "/handoff/8").raise_for_status().content))[-1][3]
+                == 41.52
+            )
             previous_route = {
                 "client": editor,
-                "epoch": 8,
-                "base": 7,
+                "epoch": 9,
+                "base": 8,
                 "operation": str(uuid4()),
                 "restore": 3,
             }
@@ -388,7 +443,7 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=previous_route)
                 .raise_for_status()
                 .json()["revision"]
-                == 8
+                == 9
             )
             restored_seat = api.get(seat_path).raise_for_status().json()
             assert restored_seat["brief"] is None

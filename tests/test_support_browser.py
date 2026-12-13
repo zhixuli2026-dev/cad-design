@@ -4,6 +4,7 @@ import os
 import time
 from pathlib import Path
 from threading import Thread
+from uuid import uuid4
 
 import pytest
 import uvicorn
@@ -536,3 +537,162 @@ def test_brief_journey(workbench):
     state = page.request.get(base + "/api/projects/support").json()
     assert all(state[k] is None for k in ("brief", "stop", "axial", "route"))
     assert state["boundary"]["pin"]["revision"] == "B"
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_allowance_journey(workbench):
+    page, base, shots, btn, snap, checkrev = workbench
+
+    def field(label):
+        return page.get_by_label(label, exact=True)
+
+    def current():
+        return page.request.get(base + "/api/projects/support").json()
+
+    def edit():
+        page.locator(".allowances summary").click()
+
+    def adopt(n):
+        page.get_by_label("一次采用路径、端面链和止挡预案").check()
+        btn("采用联合预案").click()
+        checkrev(n)
+
+    page.goto(base + "/?support=1")
+    checkrev(1)
+    page.locator("#deviation").fill("0.032")
+    btn("手动设计").click()
+    page.locator("#angle").select_option("120")
+    page.locator("#height").fill("41.53")
+    btn("试改 Ø32").click()
+    btn("采用修改").click()
+    checkrev(2)
+    page.goto(base + "/?support=1&brief=1")
+    btn("先核对检测头 B").click()
+    page.get_by_label("仅接收边界，保持装卸受阻").check()
+    btn("采用检测头 B").click()
+    checkrev(3)
+    expect(page.locator(".allowances")).to_be_visible()
+    impact = page.locator(".change-impact")
+    results = page.locator(".brief-results")
+    marker = page.locator(".ax-marker")
+    options = page.locator("button.brief-grid")
+    field("目标净空").fill("1")
+    edit()
+    btn("录入实际让位").click()
+    field("实际让位下偏差").fill("-0.95")
+    field("实际让位上偏差").fill("0.15")
+    btn("比较方案").click()
+    assert not field("实际让位版本或会议编号").evaluate("e=>e.validity.valid")
+    field("实际让位版本或会议编号").fill("CTRL-B")
+    snap("allow-input")
+    btn("比较方案").click()
+    expect(impact).to_contain_text("待补 量测组的折边、机械组的端面定位", timeout=30000)
+    expect(btn("采用联合预案")).to_be_disabled()
+    options.nth(1).click()
+    expect(results).to_contain_text("尚可分配 0.05")
+    snap("allow-partial")
+    btn("取消联合试算").click()
+    checkrev(3)
+    field("目标净空").fill("1")
+    field("单程上限").fill("85")
+    page.get_by_label("使用端面演练偏差").check()
+    btn("比较方案").click()
+    options.nth(2).click()
+    adopt(4)
+    old = current()
+    assert old["axial"]["minimum"] == 1.55 and old["route"]["offset"] == 10.3
+    edit()
+    btn("撤回实际让位").click()
+    btn("比较方案").click()
+    expect(impact).to_contain_text("还可分配 0.9 mm", timeout=30000)
+    expect(btn("原动作改后")).to_be_disabled()
+    expect(btn("采用联合预案")).to_be_disabled()
+    btn("取消联合试算").click()
+    edit()
+    btn("修订实际让位").click()
+    expect(field("单程上限")).to_have_value("85")
+    field("实际让位下偏差").fill("-0.9")
+    field("实际让位版本或会议编号").fill("CTRL-A")
+    btn("比较方案").click()
+    expect(impact).to_contain_text("刚好达标，余量为零", timeout=30000)
+    btn("原动作改后").click()
+    expect(marker).to_contain_text("ΔY 1 mm")
+    snap("allow-limit")
+    edit()
+    field("实际让位下偏差").fill("-0.95")
+    field("实际让位版本或会议编号").fill("CTRL-B")
+    field("锁定让位").fill("10.3")
+    btn("比较方案").click()
+    expect(results).to_contain_text("所试组合均不满足", timeout=30000)
+    expect(btn("采用联合预案")).to_be_disabled()
+    field("锁定让位").fill("")
+    btn("比较方案").click()
+    expect(impact).to_contain_text("距目标还差 0.05 mm", timeout=30000)
+    expect(options).to_have_count(5)
+    btn("原动作改前").click()
+    expect(marker).to_contain_text("ΔY 1.55 mm")
+    snap("allow-before")
+    btn("原动作改后").click()
+    expect(marker).to_contain_text("ΔY 0.95 mm")
+    expect(btn("采用联合预案")).to_be_disabled()
+    snap("allow-shortfall")
+    options.filter(has_text="只改让位").click()
+    expect(marker).to_contain_text("ΔY 1.05 mm")
+    expect(page.locator(".brief-focus")).to_contain_text("单程增加 0.2 mm")
+    assert current() == old
+    snap("allow-repair")
+    adopt(5)
+    page.reload()
+    checkrev(5)
+    expect(impact).to_contain_text("CTRL-B")
+    expect(marker).to_contain_text("ΔY 1.05 mm")
+    expect(impact).to_contain_text("已采用方案 · 最小额外余量 0.05 mm")
+    snap("allow-adopted")
+    saved = current()
+    assert saved["brief"]["choice"] == "repair" and saved["stop"]["spec"] == old["stop"]["spec"]
+    assert saved["rows"] == old["rows"] and saved["boundary"] == old["boundary"]
+    with page.expect_download(timeout=40000) as download:
+        page.get_by_role("link", name="交接包").click()
+    out = shots / "allowance-v08.zip"
+    download.value.save_as(out)
+    assert verify(out)[-1][3] == 41.53
+    axial = base + "/api/projects/support/axial"
+    query = {
+        "base": 5,
+        "client": str(uuid4()),
+        "epoch": 1,
+        "inputs": saved["axial"]["inputs"],
+        "action": "check",
+    }
+    assert page.request.post(axial, data=query).status == 403
+    headers = {"X-Cad-Intent": "local-workbench"}
+    assert page.request.post(axial, data=query, headers=headers).ok
+    entry = next(link for link in query["inputs"]["links"] if link["key"] == "travel")
+    entry["reference"] = "CTRL-X"
+    assert page.request.post(axial, data=query, headers=headers).status == 422
+    page.goto(base + "/?support=1&brief=1&cpu")
+    checkrev(5)
+    page.set_viewport_size({"width": 1280, "height": 720})
+    expect(page.locator("footer")).to_contain_text("CPU 显示")
+    edit()
+    btn("修订实际让位").click()
+    expect(field("实际让位下偏差")).to_have_value("-0.95")
+    field("实际让位版本或会议编号").fill("控制例会第3次")
+    btn("比较方案").click()
+    expect(impact).to_contain_text("控制例会第3次", timeout=30000)
+    btn("原动作改后").click()
+    expect(marker).to_contain_text("ΔY 1.05 mm")
+    snap("allow-cpu")
+    page.set_viewport_size({"width": 390, "height": 844})
+    snap("allow-narrow")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    btn("取消联合试算").click()
+    btn("撤销上次采用").click()
+    btn("确认恢复").click()
+    checkrev(6)
+    restored = current()
+    for k in ("brief", "stop", "route", "axial", "rows", "boundary"):
+        assert restored[k] == old[k]

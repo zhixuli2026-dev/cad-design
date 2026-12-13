@@ -19,6 +19,7 @@ from server.support import confirmed
 from server.support_delivery import (
     AXIAL_FORMAT,
     BOUNDARY_FORMAT,
+    BRIEF_FORMAT,
     FILES,
     FORMAT,
     LEGACY_FORMAT,
@@ -44,6 +45,17 @@ def same_result(a, b):
     return a == b
 
 
+FORMATS = (
+    LEGACY_FORMAT,
+    BOUNDARY_FORMAT,
+    ROUTE_FORMAT,
+    AXIAL_FORMAT,
+    STOP_FORMAT,
+    BRIEF_FORMAT,
+    FORMAT,
+)
+
+
 def verify(source, rebuild=False):
     stages = ("baseline", "current")
     expected = (
@@ -55,40 +67,29 @@ def verify(source, rebuild=False):
         require(sum(i.file_size for i in z.infolist()) < 16 * 1024**2)
         require(z.namelist().count("manifest.json") == 1)
         meta = json.loads(z.read("manifest.json"))
-        if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, STOP_FORMAT, FORMAT):
+        require(meta["format"] in FORMATS)
+        version = FORMATS.index(meta["format"]) + 2
+        if version >= 3:
             for stage in stages:
                 pin = meta["versions"][stage]["boundary"]
                 expected.add(f"{stage}/boundary.json")
-                if meta["format"] == FORMAT and meta["versions"][stage]["brief"] is not None:
+                if version >= 7 and meta["versions"][stage]["brief"] is not None:
                     require(meta["versions"][stage]["stop"] is not None)
                     expected.add(f"{stage}/brief.json")
-                if (
-                    meta["format"] in (STOP_FORMAT, FORMAT)
-                    and meta["versions"][stage]["stop"] is not None
-                ):
+                if version >= 6 and meta["versions"][stage]["stop"] is not None:
                     require(meta["versions"][stage]["axial"] is not None)
                     expected.update(f"{stage}/{n}" for n in ("guide.step", "pin.step", "stop.json"))
-                if (
-                    meta["format"] in (AXIAL_FORMAT, STOP_FORMAT, FORMAT)
-                    and meta["versions"][stage]["axial"] is not None
-                ):
+                if version >= 5 and meta["versions"][stage]["axial"] is not None:
                     require(meta["versions"][stage]["route"] is not None)
                     expected.add(f"{stage}/axial.json")
-                if (
-                    meta["format"] in (ROUTE_FORMAT, AXIAL_FORMAT, STOP_FORMAT, FORMAT)
-                    and meta["versions"][stage]["route"] is not None
-                ):
+                if version >= 4 and meta["versions"][stage]["route"] is not None:
                     expected.add(f"{stage}/route.json")
                 if pin["revision"] != "BOX":
                     expected.add(f"{stage}/head.step")
         require(len(z.namelist()) == len(expected) and set(z.namelist()) == expected)
         data = {k: z.read(k) for k in expected - {"manifest.json"}}
     require(
-        meta["format"]
-        in (FORMAT, STOP_FORMAT, AXIAL_FORMAT, ROUTE_FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
-        and meta["engine"] == VERSION
-        and meta["unit"] == "mm"
-        and meta["translation"] == list(ORIGIN)
+        meta["engine"] == VERSION and meta["unit"] == "mm" and meta["translation"] == list(ORIGIN)
     )
     require(meta["sha256"] == {k: digest(v) for k, v in data.items()})
     require(
@@ -105,7 +106,7 @@ def verify(source, rebuild=False):
                 json.loads(data[f"{stage}/limits.json"]) == analyze(spec, v["dev"], v["locked"])
             )
             items = {}
-            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, STOP_FORMAT, FORMAT):
+            if version >= 3:
                 pin = v["boundary"]
                 raw = data.get(f"{stage}/head.step", b"")
                 validate(pin, raw)
@@ -143,21 +144,17 @@ def verify(source, rebuild=False):
             if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, STOP_FORMAT, FORMAT):
                 actual = evidence(assess(pin, raw, items))
                 require(same_result(json.loads(data[f"{stage}/boundary.json"]), actual))
-                if (
-                    meta["format"] in (ROUTE_FORMAT, AXIAL_FORMAT, STOP_FORMAT, FORMAT)
-                    and v["route"] is not None
-                ):
+                if version >= 4 and v["route"] is not None:
                     result = adopted(
                         v["route"], actual, items["32"], spec["32"]["angle"], v["dev"], v["locked"]
                     )
                     require(same_result(json.loads(data[f"{stage}/route.json"]), result))
-                    if (
-                        meta["format"] in (AXIAL_FORMAT, STOP_FORMAT, FORMAT)
-                        and v["axial"] is not None
-                    ):
+                    if version >= 5 and v["axial"] is not None:
                         chain = axial.recover(v["axial"], result)
+                        if version < 8:
+                            require(all(r["source"] != "project" for r in chain["inputs"]["links"]))
                         require(same_result(json.loads(data[f"{stage}/axial.json"]), chain))
-                        if meta["format"] in (STOP_FORMAT, FORMAT) and v["stop"] is not None:
+                        if version >= 6 and v["stop"] is not None:
                             concept = stop.recover(v["stop"], result, chain, items)
                             require(
                                 same_result(
@@ -167,9 +164,11 @@ def verify(source, rebuild=False):
                             stop.verify_exchange(
                                 concept, {k: data[f"{stage}/{k}.step"] for k in ("guide", "pin")}
                             )
-                            if meta["format"] == FORMAT and v["brief"] is not None:
+                            if version >= 7 and v["brief"] is not None:
                                 record = json.loads(data[f"{stage}/brief.json"])
                                 require(v["brief"] == record["digest"])
+                                if version < 8:
+                                    require("amendment" not in record["context"])
                                 scope = (
                                     actual,
                                     items["32"],
@@ -220,6 +219,14 @@ def main():
                 print(
                     f"联合预案 · {len(record['rows'])} 项已复算 · 计算首选 {record['best']} · 实际选择 {record['choice']}"
                 )
+                original = record.get("impact", {}).get("original")
+                if original:
+                    print(
+                        f"原动作折边 · {original['before']['gap']:g} → {original['after']['gap']:g} mm · 对当前目标余量 {original['remaining']:g} mm"
+                    )
+                for row in record["context"]["inputs"]["links"]:
+                    if row["source"] == "project":
+                        print(f"{row['key']} · {row['owner']} · {row['reference']} · 录入值未签署")
     except (BadZipFile, KeyError, ValueError, TypeError, RuntimeError, OSError) as exc:
         raise SystemExit("核验失败，停止接手。请取得完整的原交接包。") from exc
 
