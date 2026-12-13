@@ -7,6 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
+from . import axial, brief, stop
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -60,7 +61,22 @@ def confirmed(spec, dev, locked):
     return rows
 
 
+def retire_stop(manifest):
+    manifest.pop("brief", None)
+    if previous := manifest.pop("stop", None):
+        manifest["priorStop"] = previous["spec"]
+    return manifest
+
+
+def retire_axial(manifest):
+    retire_stop(manifest)
+    if previous := manifest.pop("axial", None):
+        manifest["priorAxial"] = previous["inputs"]
+    return manifest
+
+
 def retire_route(manifest):
+    retire_axial(manifest)
     if old := manifest.pop("route", None):
         manifest["priorRoute"] = old
     return manifest
@@ -125,6 +141,7 @@ class Supports(Projects):
         boundary = assess(pin, read_release(pin), items)
         scope = (boundary, items["32"], rows["32"]["angle"], manifest["dev"], manifest["locked"])
         active = adopted(manifest.get("route"), *scope)
+        chain = axial.recover(manifest.get("axial"), active)
         former = manifest.get("priorRoute")
         review = None
         if former and pin["revision"] == "B":
@@ -137,7 +154,13 @@ class Supports(Projects):
             for entry in (*study["samples"], *study["changeover"]):
                 entry.pop("head", None)
             part["report"]["checks"].pop("head", None)
+        concept = stop.recover(manifest.get("stop"), active, chain, items)
         return {
+            "brief": brief.recover(manifest.get("brief"), scope, items, active, chain, concept),
+            "stop": concept,
+            "priorStop": manifest.get("priorStop"),
+            "axial": chain,
+            "priorAxial": manifest.get("priorAxial"),
             "route": active,
             "routeReview": review,
             "routeRetired": bool(former),
@@ -164,8 +187,138 @@ class Supports(Projects):
             revision=rev,
             history=history,
             catalog=[release(r) for r in HASHES],
+            axialExamples={k: axial.example(k) for k in ("center", "end")},
             **self._load_revision(PROJECT, manifest),
         )
+
+    def compare_brief(self, req):
+        if (req.instruction is None) == (req.conditions is None):
+            raise ValueError("请提交一条完整委托或一组已核对条件")
+        if req.instruction is not None and req.action != "check":
+            raise ValueError("自然语言只允许试算，采用前请核对条件")
+        cond = (
+            brief.interpret(req.instruction)
+            if req.instruction is not None
+            else brief.validate(req.conditions.model_dump())
+        )
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        state = self._load_revision(PROJECT, current)
+        items = {
+            k: {
+                "step": self.store.get(PROJECT, current["parts"][k], "design.step"),
+                "shaftZ": p["report"]["study"]["shaftZ"],
+            }
+            for k, p in state["instances"].items()
+        }
+        scope = (
+            state["boundary"],
+            items["32"],
+            state["rows"]["32"]["angle"],
+            state["dev"],
+            state["locked"],
+        )
+        changes = req.changes.model_dump() if req.changes else None
+        report = brief.compare(scope, items, brief.context(state, req.base, cond, changes))
+        proof = digest(encoded(brief.summary(report)))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"proof": proof, "base": req.base, "result": report}
+        if req.proof != proof:
+            raise Conflict("联合方案或采用版已变化，请在当前工位重新比较")
+        if not req.concept_only:
+            raise ValueError("请确认当前选择只作为联合预案")
+        record = brief.decision(report, req.choice)
+        row = next(r for r in report["rows"] if r["id"] == req.choice)
+        path = recipe(row["route"])
+        chain = axial.stored(row["chain"])
+        concept = stop.stored(row["stop"])
+        if (
+            current.get("route") == path
+            and current.get("axial") == chain
+            and current.get("stop") == concept
+        ):
+            raise ValueError("当前工程已经采用这组动作和条件")
+        revised = {**current, "route": path, "axial": chain, "stop": concept, "brief": record}
+        for k in ("priorStop", "priorAxial", "priorRoute"):
+            revised.pop(k, None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        label = f"Ø32 联合预案 · 让位 {path['offset']:g} · 退销 {row['stroke']:g} mm"
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
+    def design_stop(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        state = self._load_revision(PROJECT, current)
+        items = {
+            k: {
+                "step": self.store.get(PROJECT, current["parts"][k], "design.step"),
+                "shaftZ": p["report"]["study"]["shaftZ"],
+            }
+            for k, p in state["instances"].items()
+        }
+        result = stop.evaluate(state["route"], state["axial"], items, req.inputs.model_dump())
+        proof = digest(encoded([req.base, stop.evidence(result)]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"base": req.base, "proof": proof, "result": result}
+        if req.proof != proof:
+            raise Conflict("止挡参数或工位已变化，请重查")
+        if not result["ok"] or not req.concept_only:
+            raise ValueError("仅允许采用已核对的止挡预案，须确认安装和驱动仍待验证")
+        save = stop.stored(result)
+        if current.get("stop") == save:
+            raise ValueError("止挡预案已采用")
+        revised = {**current, "stop": save}
+        revised.pop("brief", None)
+        revised.pop("priorStop", None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        s = save["spec"]
+        label = f"止挡预案 · Ø{s['diameter']:g} · 退 {s['stroke']:g} mm"
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
+    def check_axial(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        state = self._load_revision(PROJECT, current)
+        route = state["route"]
+        result = axial.evaluate(route, req.inputs.model_dump())
+        prior = state["axial"]["inputs"] if state["axial"] else state["priorAxial"]
+        for row in result["inputs"]["links"]:
+            if row["source"] == "project" and (not prior or row not in prior["links"]):
+                raise ValueError("请在联合试算中按版本修订项目条件，或明确标为手改")
+        proof = digest(encoded([req.base, result]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"base": req.base, "proof": proof, "result": result}
+        if proof != req.proof:
+            raise Conflict("尺寸链依据或工位已变，请重新只查")
+        if not result["ok"]:
+            raise ValueError("轴向输入不完整或最小间隙不足，不能采用")
+        save = axial.stored(result)
+        if current.get("axial") == save:
+            raise ValueError("已采用相同的尺寸链")
+        revised = retire_stop({**current, "axial": save})
+        revised.pop("priorAxial", None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        datum = "中心" if req.inputs.datum == "center" else "+Y 端面"
+        label = f"Ø32 轴向尺寸链 · {datum}定位 · 最小 {result['minimum']:g} mm"
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 
     def compare_route(self, req):
         with self.connect() as db:
@@ -204,7 +357,7 @@ class Supports(Projects):
         choice = recipe(result)
         if current.get("route") == choice:
             raise ValueError("当前工位已采用这条路径")
-        revised = {**current, "route": choice}
+        revised = retire_axial({**current, "route": choice})
         revised.pop("priorRoute", None)
         with self.connect() as db:
             self._head(db, PROJECT, req.base)

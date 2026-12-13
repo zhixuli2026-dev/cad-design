@@ -1,0 +1,8 @@
+case,actual_travel_low_mm,offset_mm,stroke_mm,single_mm,fold_y_mm,end_y_mm,gap_mm,fold_vs_target_mm,combined_extra_mm,within_length
+initial,-0.35,10.3,2,84.6,27.8,26.25,1.55,0.55,0.55,True
+limit,-0.90,10.3,2,84.6,27.8,26.80,1.00,0.00,0.00,True
+nominal,-0.95,9.0,1.0,82.0,27.8,28.15,-0.35,-1.35,,True
+short,-0.95,10.4,1.0,84.8,27.8,26.75,1.05,0.05,0.0,True
+margin,-0.95,10.9,2.0,85.8,27.8,26.25,1.55,0.55,0.55,False
+repair,-0.95,10.4,2.0,84.8,27.8,26.75,1.05,0.05,0.05,True
+previous,-0.95,10.3,2.0,84.6,27.8,26.85,0.95,-0.05,,True
