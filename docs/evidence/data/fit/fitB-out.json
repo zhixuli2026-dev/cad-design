@@ -1,0 +1,384 @@
+[
+  {
+    "display_value": 52.0,
+    "errors": [],
+    "expression": "52 mm",
+    "name": "postPitch",
+    "recomputed": 2,
+    "restored": 0,
+    "value": 52.0
+  },
+  {
+    "angle_tolerance_deg": 0.001,
+    "groups": [
+      {
+        "depth": 6.0,
+        "diameter": 6.6,
+        "holes": [
+          0,
+          1
+        ],
+        "quantity": 2,
+        "through": true
+      }
+    ],
+    "holes": [
+      {
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "body": "Plate",
+        "center": [
+          15.0,
+          20.0,
+          6.0
+        ],
+        "depth": 6.0,
+        "diameter": 6.6,
+        "normal_deviation_deg": 0.0,
+        "off_normal": false,
+        "source_feature": {
+          "id": 2,
+          "name": "Hole1"
+        },
+        "through": true
+      },
+      {
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "body": "Plate",
+        "center": [
+          65.0,
+          20.0,
+          6.0
+        ],
+        "depth": 6.0,
+        "diameter": 6.6,
+        "normal_deviation_deg": 0.0,
+        "off_normal": false,
+        "source_feature": {
+          "id": 3,
+          "name": "Hole2"
+        },
+        "through": true
+      }
+    ],
+    "unchecked": []
+  },
+  {
+    "bodies": 1,
+    "elapsed_ms": 85.7257,
+    "ms": 85.7257,
+    "near": [],
+    "nearest": {},
+    "overlaps": [
+      {
+        "a": "Plate",
+        "area_mm2": 102.63184929644237,
+        "b": "LeftPost",
+        "bbox": {
+          "max": [
+            13.555000000000009,
+            22.96681226234489,
+            6.000000000000001
+          ],
+          "min": [
+            10.999999999999998,
+            17.03318773765511,
+            0.0
+          ]
+        },
+        "center": [
+          11.806467421064623,
+          20.0,
+          2.999999999999994
+        ],
+        "volume_mm3": 21.562937841588255
+      },
+      {
+        "a": "Plate",
+        "area_mm2": 102.63184929644338,
+        "b": "RightPost",
+        "bbox": {
+          "max": [
+            69.00000000000001,
+            22.9668122623449,
+            6.0
+          ],
+          "min": [
+            66.44499999999994,
+            17.033187737655098,
+            0.0
+          ]
+        },
+        "center": [
+          68.19353257893536,
+          19.999999999999968,
+          2.9999999999999907
+        ],
+        "volume_mm3": 21.56293784158854
+      }
+    ],
+    "pairs_checked": 2,
+    "pairs_pruned": 0,
+    "pairs_reused": 0,
+    "pairs_tested": 2,
+    "truncated": false,
+    "unchecked": [],
+    "unchecked_count": 0
+  },
+  {
+    "boolean_ms": 34.291,
+    "budget_exceeded": false,
+    "budget_s": 240.0,
+    "checked": 1,
+    "count": 2,
+    "interferences": [
+      {
+        "a": "Plate",
+        "a_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "area_mm2": 102.63184929644243,
+        "b": "LeftPost",
+        "b_part": {
+          "component": "LeftPostPart",
+          "path": [
+            "LeftPostPart:1"
+          ],
+          "path_ids": [
+            5
+          ]
+        },
+        "bbox": {
+          "max": [
+            13.555000000000009,
+            22.96681226234489,
+            6.000000000000001
+          ],
+          "min": [
+            10.999999999999998,
+            17.03318773765511,
+            0.0
+          ]
+        },
+        "center": [
+          11.806467421064621,
+          20.000000000000004,
+          2.9999999999999942
+        ],
+        "intent": "unintended",
+        "volume_mm3": 21.562937841588237
+      },
+      {
+        "a": "Plate",
+        "a_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "area_mm2": 102.63184929644342,
+        "b": "RightPost",
+        "b_part": {
+          "component": "RightPostPart",
+          "path": [
+            "RightPostPart:1"
+          ],
+          "path_ids": [
+            8
+          ]
+        },
+        "bbox": {
+          "max": [
+            69.00000000000001,
+            22.9668122623449,
+            6.0
+          ],
+          "min": [
+            66.44499999999994,
+            17.033187737655098,
+            0.0
+          ]
+        },
+        "center": [
+          68.19353257893538,
+          19.999999999999982,
+          2.999999999999999
+        ],
+        "intent": "unintended",
+        "volume_mm3": 21.562937841588436
+      }
+    ],
+    "ms": 49.637,
+    "pairs_candidate": 2,
+    "pairs_cleared": 0,
+    "pairs_excluded": 0,
+    "pairs_intersected": 2,
+    "pairs_not_checked": 0,
+    "skipped_pairs": 0,
+    "slowest": [
+      {
+        "a": "Plate",
+        "b": "RightPost",
+        "boolean_ms": 18.765,
+        "ms": 37.843,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Plate",
+        "b": "LeftPost",
+        "boolean_ms": 15.525,
+        "ms": 23.246,
+        "tessellate_ms": 0.0
+      }
+    ],
+    "tessellate_ms": 0.0,
+    "threads": 2,
+    "truncated": false,
+    "unchecked": []
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 7951.96636217394,
+        "bbox": {
+          "max": [
+            80.0,
+            40.0,
+            6.0
+          ],
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "center_of_mass": [
+          40.0,
+          20.0,
+          3.0
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 18,
+        "face_types": {
+          "cylinder": 2,
+          "plane": 6
+        },
+        "faces": 8,
+        "kernel": {
+          "edges": 18,
+          "faces": 8,
+          "shells": 1,
+          "vertices": 12
+        },
+        "mass_g": 24.238399106917264,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Plate",
+        "notes": [],
+        "vertices": 12,
+        "volume_mm3": 18789.456672028886
+      },
+      {
+        "area_mm2": 282.74333882308156,
+        "bbox": {
+          "max": [
+            17.000000000000004,
+            23.000000000000004,
+            11.000000000000002
+          ],
+          "min": [
+            10.999999999999998,
+            17.0,
+            -1.0
+          ]
+        },
+        "center_of_mass": [
+          14.0,
+          20.0,
+          5.0
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 3,
+        "face_types": {
+          "cylinder": 1,
+          "plane": 2
+        },
+        "faces": 3,
+        "kernel": {
+          "edges": 3,
+          "faces": 3,
+          "shells": 1,
+          "vertices": 2
+        },
+        "mass_g": 0.43768668849813025,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "LeftPost",
+        "notes": [],
+        "vertices": 2,
+        "volume_mm3": 339.29200658769787
+      },
+      {
+        "area_mm2": 282.7433388230815,
+        "bbox": {
+          "max": [
+            69.0,
+            23.000000000000004,
+            11.000000000000002
+          ],
+          "min": [
+            62.99999999999999,
+            17.0,
+            -1.0
+          ]
+        },
+        "center_of_mass": [
+          66.0,
+          20.0,
+          4.999999999999999
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 3,
+        "face_types": {
+          "cylinder": 1,
+          "plane": 2
+        },
+        "faces": 3,
+        "kernel": {
+          "edges": 3,
+          "faces": 3,
+          "shells": 1,
+          "vertices": 2
+        },
+        "mass_g": 0.43768668849813036,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "RightPost",
+        "notes": [],
+        "vertices": 2,
+        "volume_mm3": 339.2920065876979
+      }
+    ],
+    "body_count": 3,
+    "total": {
+      "area_mm2": 8517.453039820104,
+      "edges": 24,
+      "faces": 14,
+      "mass_g": 25.11377248391352,
+      "open_bodies_skipped": 0,
+      "vertices": 16,
+      "volume_mm3": 19468.04068520428
+    }
+  }
+]
