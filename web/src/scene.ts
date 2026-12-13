@@ -34,6 +34,7 @@ export type Pose = {
   center: Point
   neighbor?: Point[]
   trajectory?: Point[]
+  probe?: Point[]
   reveal?: string
   thickness: Point
   bore: Point
@@ -54,8 +55,10 @@ export const views: Record<View, [number, number]> = {
 }
 export type ComparisonLayers = {
   local: boolean
+  probe?: XYZ[]
   chunks: { mesh: MeshData; color: number; shift?: XYZ }[]
   outlines: MeshData[]
+  outlineShift?: XYZ
 }
 export type ContextBody = {
   low: XYZ
@@ -143,6 +146,7 @@ export class CADScene {
   private support = false
   private neighbor?: Vector3[]
   private trajectory?: Vector3[]
+  private probe?: Vector3[]
   private reveal?: Vector3[][]
   private keyLight = new DirectionalLight(0xfffcf4, 3.4)
   private fillLight = new DirectionalLight(0xd7ebff, 2.45)
@@ -236,6 +240,7 @@ export class CADScene {
   }
   private clear() {
     this.reveal = undefined
+    this.probe = undefined
     this.clearOutline()
     for (const item of this.ground) {
       this.scene.remove(item)
@@ -387,6 +392,7 @@ export class CADScene {
       trajectory = undefined
     }
     if (layers) {
+      this.probe = layers.probe?.map((p) => new Vector3(...p).add(center))
       for (const chunk of layers.chunks)
         this.addPart(
           chunk.mesh,
@@ -396,10 +402,14 @@ export class CADScene {
           chunk.color,
           'revision'
         )
-      if (layers.outlines.length)
+      if (layers.outlines.length) {
+        const origin = layers.outlineShift
+          ? center.clone().add(new Vector3(...layers.outlineShift))
+          : center
         this.reveal = layers.outlines.flatMap((data) =>
-          data.edges.map((edge) => edge.map((p) => new Vector3(...p).add(center)))
+          data.edges.map((edge) => edge.map((p) => new Vector3(...p).add(origin)))
         )
+      }
     }
     this.trajectory = trajectory?.map((p) => new Vector3(...p).add(center))
     if (head?.reveal)
@@ -701,6 +711,7 @@ export class CADScene {
       center,
       axes,
       neighbor: this.neighbor?.map((point) => screen(point.clone())),
+      probe: this.probe?.map((p) => screen(p.clone())),
       trajectory: this.trajectory?.map((point) => screen(point.clone())),
       reveal: this.reveal
         ?.map(

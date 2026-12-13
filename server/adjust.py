@@ -20,6 +20,14 @@ GOAL = re.compile(
 )
 
 
+class Neighbor(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    ref: reviews.Link
+    clearance: str = Field(min_length=1, max_length=12)
+    source: str = Field(min_length=1, max_length=64)
+    confirmed: bool = Field(strict=True)
+
+
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     comparison: reviews.Comparison
@@ -32,6 +40,11 @@ class Request(BaseModel):
     limit: str = Field(min_length=1, max_length=12)
     step: str = Field(min_length=1, max_length=12)
     manual: str | None = Field(default=None, max_length=12)
+    neighbors: list[Neighbor] = Field(default_factory=list, max_length=1)
+
+    def payload(self):
+        # Preserve the exact request hash of a V0.14 study.
+        return self.model_dump(mode="json", exclude=set() if self.neighbors else {"neighbors"})
 
 
 class Keep(BaseModel):
@@ -84,10 +97,38 @@ def proposed_moves(placement, direction, offsets):
     return moves
 
 
-def calculate(support, req):
+def context(support, req):
+    if not req.neighbors:
+        return [], [], []
+    items, inputs, files = [], [], []
+    used = {req.comparison.before.id, req.comparison.after.id}
+    with support.connect() as db:
+        for guard in req.neighbors:
+            if not guard.confirmed:
+                raise ValueError("请确认固定邻件的总装位姿和净空来源")
+            if guard.ref.id in used:
+                raise ValueError("固定邻件须选择独立的评估实例")
+            used.add(guard.ref.id)
+            reviews.Save.label(guard.source)
+            clearance = float(number(guard.clearance))
+            entry = reviews.parent_entry(db, guard.ref.model_dump(mode="json"))
+            card = reviews.card(*entry)
+            if card["placement"]["base"] != req.comparison.base:
+                raise Conflict("固定邻件不在本次工位，请先按现版复查并另存")
+            # Avoid embedding a recursive history of earlier adjustments.
+            item = {k: card[k] for k in ("ref", "title", "issue", "source", "placement", "proof")}
+            items.append(item)
+            inputs.append(
+                {"id": item["ref"]["id"], "pose": item["placement"], "clearance": clearance}
+            )
+            files.append(reviews.original(support, *entry))
+    return items, inputs, files
+
+
+def calculate(support, req, *, historical=False):
     target, offsets = scope(req)
     spec, first, second, _, raw, pose, seat, station, _, recheck = reviews.comparison_inputs(
-        support, req.comparison
+        support, req.comparison, historical=historical
     )
     if digest(encoded(request_data(pose, seat, station, raw, spec))) != req.basis:
         raise Conflict("比对依据已改变，请重新比对两件")
@@ -97,9 +138,33 @@ def calculate(support, req):
     if station["target"] is not None and target < station["target"]:
         raise ValueError("净空不能低于当前工位的取轴目标")
     moves = proposed_moves(placement, req.direction, offsets)
-    request = req.model_dump(mode="json")
+    request = req.payload()
+    items, specs, files = context(support, req)
     plan = {"moves": moves, "target": target, "requestHash": digest(encoded(request))}
-    result = inspect_part(Placement.model_validate(placement), raw, seat, station, adjustment=plan)
+    if specs:
+        plan["neighbors"] = specs
+    result = inspect_part(
+        Placement.model_validate(placement), raw, seat, station, adjustment=plan, fixed=files
+    )
+    meshes = result.pop("neighborMeshes", [])
+    if items:
+        if (
+            context(support, req)[0] != items
+            or len(meshes) != len(items)
+            or len(result.get("neighbors", [])) != len(items)
+        ):
+            raise Conflict("固定邻件依据有变化，请核对原始评估")
+        for check, item in zip(result["neighbors"], items, strict=True):
+            if (
+                check["id"] != item["ref"]["id"]
+                or check["proof"] != item["proof"]
+                or reviews.proof(check["report"]) != item["proof"]
+            ):
+                raise Conflict("固定邻件与原评估不一致，请复查")
+            check["item"] = item
+        result["withoutNeighbors"] = next(
+            (i for i, r in enumerate(result["options"]) if r["withoutNeighbors"]), None
+        )
     recheck()
     rows = result["options"]
     if len(rows) != len(moves) or any(
@@ -122,7 +187,7 @@ def calculate(support, req):
         if (
             prior["minimum"] > 0
             and prior["offset"] < probe < rows[choice]["offset"]
-            and not any(key.startswith("site-") for key in prior["issues"])
+            and all(key.startswith(("leg-", "sample-")) for key in prior["issues"])
         ):
             refinement = {"from": prior["offset"], "deficit": deficit, "offset": probe}
     result.update(
@@ -134,6 +199,8 @@ def calculate(support, req):
         after=second["issue"],
     )
     result["receipt"] = digest(encoded(result))
+    if meshes:
+        result["neighborMeshes"] = meshes
     return result, second, raw
 
 
@@ -141,11 +208,27 @@ def study(support, req):
     return calculate(support, req)[0]
 
 
+def restore(support, trace, placement, proof):
+    # Historical reads use their own immutable station even after an undo.
+    result, _, _ = calculate(support, Request.model_validate(trace["request"]), historical=True)
+    if result["receipt"] != trace["receipt"] or trace["selected"] >= len(result["options"]):
+        raise Conflict("带邻件的原试算无法复现")
+    row = result["options"][trace["selected"]]
+    if (
+        not row["eligible"]
+        or row["pose"] != placement.model_dump()
+        or row["proof"] != proof
+        or row["neighbors"] != trace["pairs"]
+    ):
+        raise Conflict("邻件校核与原选择不符")
+    return result["neighborMeshes"]
+
+
 def keep(support, req):
     if not req.confirmed:
         raise ValueError("请先确认另存为新评估")
     title = reviews.Save.label(req.title)
-    key = digest(encoded(req.model_dump(mode="json")))
+    key = digest(encoded({**req.model_dump(mode="json"), "request": req.request.payload()}))
     with support.connect() as db:
         prior = reviews.find(db, req.operation, optional=True)
     if prior:
@@ -159,7 +242,7 @@ def keep(support, req):
         raise Conflict("试算依据已改变，请重新计算后选择")
     chosen = result["options"][req.selected]
     if not chosen["eligible"]:
-        raise ValueError("安装或取轴条件不满足，不能作为避让方案另存")
+        raise ValueError("安装、取轴或邻件条件不满足，不能作为避让方案另存")
     meta = reviews.Save(
         operation=req.operation,
         title=title,
@@ -182,6 +265,18 @@ def keep(support, req):
             for r in result["options"]
         ],
     }
+    if req.request.neighbors:
+        trace["neighbors"] = [
+            {
+                **{k: n[k] for k in ("item", "clearance", "minimum", "issues", "limit")},
+                "bounds": n["report"]["bounds"],
+            }
+            for n in result["neighbors"]
+        ]
+        trace["pairs"] = chosen["neighbors"]
+        trace["withoutNeighbors"] = result["withoutNeighbors"]
+        for option, summary in zip(result["options"], trace["options"], strict=True):
+            summary["neighbors"] = option["neighbors"]
     return reviews.save(
         support, Placement.model_validate(chosen["pose"]), raw, meta, adjustment=trace
     )

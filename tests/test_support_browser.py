@@ -1543,3 +1543,182 @@ def test_adjust_journey(workbench, saved_pair):
     expect(btn("生成并验证位置")).to_be_disabled()
     assert len(page.request.get(archive).json()["items"]) == 3
     assert page.request.get(root).json() == original
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_neighbor_journey(workbench, saved_pair):
+    import httpx
+
+    page, base, shots, btn, snap, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        c = saved_pair(api, "tab", "C 固定挡块", x=19, z=88)
+        records = api.get(archive).json()
+
+    def begin(cpu=False):
+        page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
+        page.locator("#cmp-before").select_option(a["ref"]["id"])
+        page.locator("#cmp-after").select_option(b["ref"]["id"])
+        page.get_by_role("checkbox").check()
+        btn("比对实体与装卸").click()
+        btn("试算新件避让").click()
+        run = btn("生成并验证位置")
+        expect(run).to_be_disabled()
+        page.get_by_label("设计委托").fill("取轴至少留 1 mm")
+        page.get_by_label("目标来源").fill("取轴委托 T01")
+        page.get_by_label("总装方向").select_option("+X")
+        page.get_by_label("上限 mm").fill("2")
+        page.get_by_label("步距 mm").fill("0.5")
+        page.get_by_label("调整许可来源").fill("布置许可 M02")
+        expect(run).to_be_disabled()
+        btn("加入固定邻件").click()
+        listing = page.locator(".nb-edit select")
+        listing.select_option(c["ref"]["id"])
+        page.get_by_label("两件净空 mm").fill("1", timeout=45000)
+        source = page.get_by_label("邻件净空来源")
+        source.fill("邻件边界 K02")
+        fixed = page.locator(".nb-edit input[type=checkbox]")
+        movable = page.locator(".adj-fields:not(.nb-edit) input[type=checkbox]")
+        fixed.check()
+        movable.check()
+        source.fill("邻件边界 K03")
+        expect(fixed).not_to_be_checked()
+        expect(movable).not_to_be_checked()
+        expect(run).to_be_disabled()
+        fixed.check()
+        movable.check()
+        expect(page.locator(".incoming-view")).to_contain_text("金色固定")
+        if not cpu:
+            snap("neighbor-input")
+        run.click()
+        answer = page.locator(".adj-answer")
+        expect(answer).to_contain_text("移动 2 mm", timeout=65000)
+        expect(answer).to_contain_text("单件原建议 1.5 mm 已排除")
+        expect(answer).to_contain_text("未留偏差余量")
+        expect(page.locator(".nb-result")).to_contain_text("两件净空 1 mm")
+        btn("两件定位").click()
+        expect(page.locator('svg[aria-label="邻件最近点"] circle')).to_have_count(2)
+
+    begin()
+    snap("neighbor-result")
+    rows = page.locator(".adj-table .adj-row")
+    expect(rows).to_have_count(5)
+    rows.first.click()
+    btn("两件定位").click()
+    expect(page.locator('svg[aria-label="两件交叠范围"] line')).to_have_count(12)
+    expect(page.locator(".nb-result")).to_contain_text("交叠 24 mm³")
+    snap("neighbor-overlap")
+    rows.nth(2).click()
+    expect(page.locator(".nb-info")).to_contain_text("两件接触")
+    rows.nth(3).click()
+    expect(page.locator(".nb-info")).to_contain_text("两件净空 0.5 mm")
+    expect(btn("另存当前评估")).to_have_count(0)
+    assert page.request.get(archive).json() == records
+    rows.nth(4).click()
+    with page.expect_download() as event:
+        btn("导出试算").click()
+    target = shots / "neighbor-export.json"
+    event.value.save_as(target)
+    assert "mesh" not in target.read_text(encoding="utf-8").lower()
+    exported = json.loads(target.read_bytes())
+    assert exported["format"] == "cad-design/adjustment-2"
+    assert exported["plan"]["neighbors"][0]["item"]["ref"] == c["ref"]
+    btn("另存当前评估").click()
+    page.get_by_label("评估名称").fill("B 避让固定挡块")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=65000)
+    btn("修改条件").click()
+    expect(page.locator(".nb-edit input[type=checkbox]")).not_to_be_checked()
+    btn("移除邻件").click()
+    expect(page.locator(".incoming-view")).not_to_contain_text("金色固定")
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 避让固定挡块").click()
+    page.locator(".nb-past summary").click(timeout=65000)
+    expect(page.locator(".nb-past")).to_contain_text("邻件边界 K03")
+    expect(page.locator(".nb-past")).to_contain_text("两件净空 1 mm")
+    expect(page.locator(".incoming-view")).to_contain_text("金色固定")
+    snap("neighbor-reopen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    begin(True)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("neighbor-cpu")
+    assert page.request.get(root).json() == original
+    assert len(page.request.get(archive).json()["items"]) == 4
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_fixed_veto(workbench, saved_pair):
+    import httpx
+
+    page, base, _, btn, snap, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        g = saved_pair(api, "bridge", "G 原有挡轴", x=25, y=18)
+        f = saved_pair(api, "gauge", "F 孔内量销", x=25, z=67)
+        records = api.get(archive).json()
+    page.goto(base + "/?support=1&compare=1")
+    page.locator("#cmp-before").select_option(a["ref"]["id"])
+    page.locator("#cmp-after").select_option(b["ref"]["id"])
+    page.get_by_role("checkbox").check()
+    btn("比对实体与装卸").click()
+    btn("试算新件避让").click()
+    page.get_by_label("设计委托").fill("取轴至少留 1 mm")
+    page.get_by_label("目标来源").fill("取轴委托 T01")
+    page.get_by_label("总装方向").select_option("+X")
+    page.get_by_label("上限 mm").fill("2")
+    page.get_by_label("步距 mm").fill("0.5")
+    page.get_by_label("调整许可来源").fill("布置许可 M02")
+    btn("加入固定邻件").click()
+
+    def change(record):
+        page.locator(".nb-edit select").select_option(record["ref"]["id"])
+        expect(page.get_by_label("两件净空 mm")).to_have_value("")
+        page.get_by_label("两件净空 mm").fill("1")
+        page.get_by_label("邻件净空来源").fill("邻件边界 K03")
+        page.locator(".nb-edit input[type=checkbox]").check()
+        page.locator(".adj-fields:not(.nb-edit) input[type=checkbox]").check()
+        with page.expect_response("**/incoming/adjust", timeout=60000) as response:
+            btn("生成并验证位置").click()
+        expect(page.locator(".adj-answer")).to_be_visible()
+        return response.value.json()
+
+    assert change(g)["recommended"] is None
+    expect(page.locator(".adj-answer")).to_contain_text("已查位置均未达标")
+    expect(page.locator(".adj-answer")).to_contain_text("只移动新件无法解决")
+    expect(page.locator(".nb-info")).to_contain_text("两件净空 6 mm")
+    expect(btn("另存当前评估")).to_have_count(0)
+    btn("两件定位").click()
+    page.locator(".nb-result button").filter(has_text="邻件自身未通过").click()
+    expect(page.locator(".incoming-view")).to_contain_text("邻件 · 第 1 段")
+    snap("neighbor-veto")
+    btn("修改条件").click()
+    result = change(f)
+    page.locator(".adj-table .adj-row").last.click()
+    btn("两件定位").click()
+    expect(page.locator(".nb-info")).to_contain_text("包围盒重叠，实体仍分离")
+    if result["options"][-1]["neighbors"][0]["exactGap"] < 1:
+        expect(page.locator(".nb-info")).to_contain_text("临界值待复核")
+        expect(btn("另存当前评估")).to_have_count(0)
+    btn("看穿新件").click()
+    expect(page.locator(".incoming-view")).to_contain_text("新件当前位置")
+    expect(page.locator('svg[aria-label="外来件全部棱边投影"]')).to_have_count(1)
+    expect(btn("原位轮廓")).to_have_count(0)
+    snap("neighbor-pin")
+    btn("看穿新件").click()
+    expect(page.locator(".incoming-view")).not_to_contain_text("新件当前位置")
+    assert page.request.get(root).json() == original
+    assert page.request.get(archive).json() == records

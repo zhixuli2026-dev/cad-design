@@ -16,7 +16,7 @@ from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 from OCP.GProp import GProp_GProps
 
 from .engine import EngineError, geometry_lock
-from .inspection import read_shape
+from .inspection import coordinates, read_shape
 
 # Identity rotations. Locations refer to part origins, not the display center.
 PLACEMENTS = {"single": (0, 0, 0), "left": (0, 37, 0), "right": (0, -37, 0)}
@@ -44,7 +44,7 @@ def bounds(shape):
     return box
 
 
-def relation(first, second, *, exact=False):
+def relation(first, second, *, exact=False, locate=False):
     clearance = BRepExtrema_DistShapeShape(first, second)
     if not clearance.IsDone() or clearance.NbSolution() < 1:
         raise EngineError("距离计算未收敛，不能确认间隙")
@@ -57,7 +57,20 @@ def relation(first, second, *, exact=False):
     volume = abs(props.Mass())
     # For this controlled sample only. Treat unresolved distances as contact.
     status = "interference" if volume > 1e-6 else "contact" if distance <= 1e-6 else "separate"
+    evidence = {}
+    if locate:
+        if status == "interference":
+            box = bounds(common.Shape())
+            if box.IsVoid() or box.IsOpen():
+                raise EngineError("交叠范围不明确，无法定位")
+            evidence["zone"] = coordinates(box.CornerMin()) + coordinates(box.CornerMax())
+        else:
+            evidence["closest"] = [
+                coordinates(clearance.PointOnShape1(1)),
+                coordinates(clearance.PointOnShape2(1)),
+            ]
     return {
+        **evidence,
         **({"exactGap": distance} if exact else {}),
         "gap": round(distance, 6),
         "volume": round(volume, 6),

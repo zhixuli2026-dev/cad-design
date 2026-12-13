@@ -1,8 +1,8 @@
-# V0.14 开发、隔离运行与恢复
+# V0.15 开发、隔离运行与恢复
 
-修订 r14 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r15 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0051.md) · [受控范围](changes/CHG-0038.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0052.md) · [受控范围](changes/CHG-0039.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,7 +95,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v014 .
+docker build -t cad-design-workbench:v015 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v014
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v015
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +263,48 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.15　把一件独立的 STEP 边界带进试算
+
+[工程师示例](NEIGHBORS.md) · [输入与保存](../server/adjust.py) · [批次计算](../server/adjust_check.py) · [选择与定位](../web/src/Neighbor.tsx) · [原始下载](evidence/data/v015/neighbor-export.json) · [测试记录](evidence/EV-0052.md)
+
+#### 可选输入与身份
+
+在下节 V0.14 试算请求中可加 `neighbors`。字段缺失或给空数组时，序列化会移除该字段，沿用旧试算的摘要、重放键和导出格式。当前最多一项。以下片段中 ref 要换成现版评估列表所给的完整对象。
+
+```json
+{
+  "neighbors": [
+    {
+      "ref": { "id": "<评估 UUID>", "seal": "<64 位评估摘要>" },
+      "clearance": "1",
+      "source": "邻件边界 K03",
+      "confirmed": true
+    }
+  ]
+}
+```
+
+- 一条记录定义一次固定放置。三条记录的 UUID 必须不同。允许同一 STEP 字节在两个位置出现。读记录时校验版本、摘要和原件，使用该记录的总装变换。邻件不使用 A/B 比对的参考位姿，不接受临时矩阵、坐标覆盖或改写原件。记录与本次工位版本须相同。指定的是单一实例，不会递归加入该记录自己的历史邻件。
+- clearance 是大于零且不超过 100 的毫米十进制字符串，最多七位小数。source 是必填的净空来源，沿用记录文字校验，最长 64 字。confirmed 是严格布尔值 true。来源及许可由操作者确认，不校验外部审批系统。目标或许可改变需要重算。浏览器在移除邻件和变更条件时清除相应确认。
+- 工位的已采用取轴下限仍是底线。本次取轴目标同时用于 B 和 C。上述 clearance 仅用于 B 对 C，无关固定件与底座的净空。全局采用、测量基准、调节动作、两件公差与动态负载都不在本次结论内。
+
+#### 求解和前端展示
+
+1. 先核对比对输入与依据。服务端用引用读取私有对象的确切版本，在送入原有受限进程前检查数量、长度和 SHA-256。临时文件名由程序生成。工位和单件输入沿用下节上限，多一件不增加总时限。新件与邻件在同一工位复核，仍由一次批处理给出整组建议。
+2. 固定件仅按其固定位姿计算一次安装、取轴节点和连续段。每个候选用自身位姿重复工位检查，再以实体距离和布尔公共体积计算其与固定件的关系。碰撞分类阈值沿用下节。无论阈值多小，接触或干涉均不满足。距离分离后，仍须用原始浮点值与各自的下限比较。求解失败不返回部分可用方案。
+3. 带邻件时，`neighbors[0]` 中的 item 是精简评估卡，含引用、标题、原件来源、版次、位姿、单件证明摘要。report、proof、gaps、limit、minimum 和 issues 属于固定件的工位复算。返回前再次核对引用、工位及原评估摘要。顶层 `withoutNeighbors` 是跳过固定件时的首个合格下标，找不到为 null。行内同名项是该位置能否独立通过的布尔值。原推荐改变时，可直接按原下标解释新增限制。
+4. `options[i].neighbors[0]` 以 id 指向固定实例，含 status、volume、gap、exactGap、boxOverlap、passed。分离或接触时 closest 是一对最近点，先 B 后 C。交叠时 zone 是公共实体的轴对齐范围，按低点 XYZ、高点 XYZ 排列。坐标在总装系，单位 mm。重叠体积用 mm³。最近点可能不唯一，包围盒仅用于定位。显示层叠加点线或十二条框线，投影不做深度裁剪。判定不依赖投影、网格或包围盒。
+5. `fixed-0` 表示邻件本身未通过，详查其 issues。此时全部候选失效。`neighbor-0` 表示该候选对固定件不合格。原有 site、leg、sample 原因继续保留。只有行内所有问题为空时 eligible 才为真。新件的 minimum 始终指取轴连续段，不能用它代替两件净空。若前一行因固定件或两件关系失败，不能用取轴差额建议补点。允许手动补查。
+6. 计算回执覆盖请求、原始距离、全部行和固定件证据。可视网格 `neighborMeshes` 在摘要计算后附加。浏览器导出 `cad-design/adjustment-2` 排除该网格，允许与无邻件的旧版格式并存。JSON 经浏览器序列化会失去整数与浮点字面值的区别，不要直接哈希下载文件与回执对比。参见[离线核验](../scripts/check_neighbors.py)。
+
+#### 另存、重放与恢复
+
+沿用下节保存端点，提交返回的 request、receipt、selected、operation、title、confirmed。新操作先重算全部位置，复核所选位置合格且非零。工位锁内再查固定引用和原件。新评估保存精简邻件身份、包围盒、取轴限制、原建议、各位置两件证据及选中关系。仅原件可下载，保存不会复制一份新的固定件。重复提交同一操作按原键返回，不能凭这个回执把旧条件应用到现在的工位。
+
+打开带邻件的历史记录会从原工位和指定原件版本重跑整组试算，核对原回执、选择、位姿和单件证明。历史读取与当前试算分开，调用者不能用参数切换到历史求解。若原版本缺失、引用过期或计算不可复现，停止本次操作，不转成单件结论。原件摘要异常需先按备份恢复。换内核后极小的距离或最近点变化也可能使严格复现失败，升级前须在副本验证。
+
+无需迁移表结构。备份时同时保留工位历史、评估记录、旧件、新件和固定件对象版本。需回退时一并恢复基线 5a61b31 的前后端，在隔离副本验证。旧界面没有固定件复核能力，不能据此改写或放行带此依据的评估。
 
 ### V0.14　外来件安装位置避让
 

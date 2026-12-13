@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.15 新件与固定邻件](NEIGHBORS.md) · [CHG-0039 实例与约束](changes/CHG-0039.md) · [EV-0052 实测](evidence/EV-0052.md) · [三维定位](evidence/data/v015/neighbor-result.png) · [40 个位置](evidence/data/v015/positions.csv)
+
 [V0.14 新件避让](ADJUSTMENT.md) · [CHG-0038 授权范围](changes/CHG-0038.md) · [EV-0051 实测](evidence/EV-0051.md) · [原位叠加](evidence/data/v014/adjust-local.png) · [23 个位置](evidence/data/v014/positions.csv)
 
 [V0.13 找到 STEP 改版区域](COMPARISON.md) · [CHG-0037 改版影响](changes/CHG-0037.md) · [EV-0050 实测](evidence/EV-0050.md) · [同位重放](evidence/data/v013/compare-sweep.png) · [复算表](evidence/data/v013/changes.csv)

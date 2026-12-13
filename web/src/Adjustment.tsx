@@ -17,6 +17,9 @@ import type { Item } from './ReviewPanel'
 import { SupportView } from './SupportView'
 import { version } from './model'
 import type { Relation, Selection, XYZ } from './model'
+import type { MeshData } from './model'
+import { NeighborPicker, PairInfo, fixedColor, identity, include, marker } from './Neighbor'
+import type { Contact, Guard, FixedPart, NeighborDraft } from './Neighbor'
 import './adjustment.css'
 
 const endpoint = '/api/projects/support/incoming/adjust'
@@ -31,8 +34,17 @@ const hardware: Record<string, string> = {
 }
 type Pair = [number, number]
 type Measures = Omit<Report, 'mesh'>
-type Row = { id: string; name: string; r: Relation; point: Pair; static?: Relation | null }
+type Row = {
+  actual?: string
+  id: string
+  name: string
+  r: Relation
+  point: Pair
+  static?: Relation | null
+}
 type Proposal = {
+  neighbors?: Contact[]
+  withoutNeighbors?: boolean
   offset: number
   pose: Item['placement']
   report: Measures
@@ -44,12 +56,16 @@ type Proposal = {
   gaps: Record<string, number>
 }
 type Plan = {
+  neighbors?: FixedPart[]
+  neighborMeshes?: MeshData[]
+  withoutNeighbors?: number | null
   receipt: string
   target: number
   recommended: number | null
   refinement: { from: number; deficit: number; offset: number } | null
   options: Proposal[]
   request: {
+    neighbors?: Guard[]
     basis: string
     direction: string
     limit: string
@@ -83,24 +99,53 @@ function relationRows(report: Measures): Row[] {
     ...report.samples.map((r, i) => ({ id: 'sample-' + i, name: '节点 ' + (i + 1), r, point: r.point })),
   ]
 }
-function obstacle(r: Proposal) {
-  const id = r.issues[0] ?? r.limit
-  return relationRows(r.report).find((q) => q.id === id)!
+function obstacles(r: Proposal, fixed?: FixedPart) {
+  const rows = relationRows(r.report)
+  const contact = r.neighbors?.[0]
+  if (fixed && contact) {
+    rows.push({ id: 'neighbor-0', name: '固定邻件', r: contact, point: [0, 0] })
+    const issue = relationRows(fixed.report).find((q) => q.id === fixed.issues[0])
+    if (issue) rows.push({ ...issue, actual: issue.id, id: 'fixed-0', name: '邻件 · ' + issue.name })
+  }
+  return rows
 }
-function explanation(r: Proposal) {
-  const q = obstacle(r)
+function obstacle(r: Proposal, fixed?: FixedPart) {
+  const id = r.issues[0] ?? r.limit
+  return obstacles(r, fixed).find((q) => q.id === id)!
+}
+function explanation(r: Proposal, fixed?: FixedPart) {
+  const q = obstacle(r, fixed)
   if (!r.eligible) {
     return (
-      q.name + ' · ' + (q.r.status === 'separate' ? '净空 ' + metric(q.r, r.gaps[q.id]) : metric(q.r))
+      q.name +
+      ' · ' +
+      (q.r.status === 'separate'
+        ? '净空 ' +
+          metric(
+            q.r,
+            q.actual
+              ? fixed?.gaps[q.actual]
+              : q.id === 'neighbor-0'
+                ? r.neighbors?.[0].exactGap
+                : r.gaps[q.id]
+          )
+        : metric(q.r))
     )
   }
-  return r.offset ? '最小净空 ' + mm(r.minimum) : '原位已满足'
+  return r.offset ? (fixed ? '取轴净空 ' : '最小净空 ') + mm(r.minimum) : '原位已满足'
 }
 function download(plan: Plan, pair: RecordPair) {
-  const data = { format: 'cad-design/adjustment-1', before: pair.before, after: pair.after, plan }
+  const data = {
+    format: plan.neighbors ? 'cad-design/adjustment-2' : 'cad-design/adjustment-1',
+    before: pair.before,
+    after: pair.after,
+    plan,
+  }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' })
+    new Blob([JSON.stringify(data, (k, v) => (k === 'neighborMeshes' ? undefined : v), 2) + '\n'], {
+      type: 'application/json',
+    })
   )
   link.download = 'adjust-' + plan.receipt.slice(0, 12) + '.json'
   link.click()
@@ -122,6 +167,8 @@ async function post(path: string, body: unknown, signal?: AbortSignal) {
 const blank = { instruction: '', source: '', direction: '', step: '', limit: '', permission: '' }
 type Inputs = typeof blank
 function Assignment({
+  picker,
+  ready,
   form,
   set,
   approved,
@@ -131,6 +178,8 @@ function Assignment({
   cancel,
   manual,
 }: {
+  picker: ReactNode
+  ready: boolean
   form: Inputs
   set: (f: Inputs) => void
   approved: boolean
@@ -164,6 +213,7 @@ function Assignment({
         {field('instruction', '设计委托', '如 取轴至少留 1 mm')}
         {field('source', '目标来源', '如 工位任务 T01')}
       </section>
+      {picker}
       <section className="adj-fields">
         <h3>
           <LockKeyhole size={15} />
@@ -195,18 +245,18 @@ function Assignment({
           <input
             type="checkbox"
             checked={approved}
-            disabled={busy || Object.values(form).some((v) => !v.trim())}
+            disabled={busy || !ready || Object.values(form).some((v) => !v.trim())}
             onChange={(e) => approve(e.target.checked)}
           />
           已确认新件沿{form.direction || '所选方向'}在
-          {form.limit ? ' 0 至 ' + form.limit + ' mm' : '许可范围'}内可连续调整
+          {form.limit ? ' 0 至 ' + form.limit + ' mm' : '许可范围'}内有安装调整权限
         </label>
         {busy ? (
           <button className="secondary incoming-wide" onClick={cancel}>
             取消试算
           </button>
         ) : (
-          <button className="primary incoming-wide" disabled={!approved} onClick={run}>
+          <button className="primary incoming-wide" disabled={!approved || !ready} onClick={run}>
             <ScanLine size={16} />
             生成并验证位置
           </button>
@@ -229,6 +279,14 @@ export function Adjustment({
   const [cpu, setCpu] = useState(false)
   const [selection, setSelection] = useState<Selection>({ slot: 'single', face: 'part' })
   const [form, update] = useState(blank)
+  const [neighbor, updateNeighbor] = useState<NeighborDraft | undefined>(() => {
+    const item = after.adjustment?.neighbors?.[0].item,
+      guard = after.adjustment?.request.neighbors?.[0]
+    return item && guard
+      ? { item, clearance: guard.clearance, source: guard.source, confirmed: false }
+      : undefined
+  })
+  const ready = !neighbor || !!(neighbor.confirmed && neighbor.mesh && neighbor.item)
   const [approved, approve] = useState(false)
   const [manual, typeOffset] = useState('')
   const [plan, setPlan] = useState<Plan>()
@@ -236,6 +294,7 @@ export function Adjustment({
   const [key, locate] = useState('')
   const [local, focus] = useState(false)
   const [outline, reveal] = useState(true)
+  const [wire, showWire] = useState(false)
   const [busy, wait] = useState(false)
   const [saving, saveBusy] = useState(false)
   const [title, name] = useState('')
@@ -248,24 +307,31 @@ export function Adjustment({
   const selected = plan?.options[active]
   const winner = plan && plan.recommended !== null ? plan.options[plan.recommended] : undefined
   const report = selected?.report ?? current
-  const rows = relationRows(report)
+  const fixed = plan?.neighbors?.[0]
+  const pair = selected?.neighbors?.[0]
+  const fixedMesh = plan?.neighborMeshes?.[0] ?? neighbor?.mesh
+  const single = plan?.withoutNeighbors != null ? plan.options[plan.withoutNeighbors] : undefined
+  const rows = selected ? obstacles(selected, fixed) : relationRows(report)
   const worst = selected
-    ? obstacle(selected)
+    ? obstacle(selected, fixed)
     : (rows.find((q) => q.r.status === 'interference') ??
       rows.find((q) => q.r.status === 'contact') ??
       rows[0])
   const row = rows.find((q) => q.id === key) ?? worst
-  const motion = !row.id.startsWith('site-')
+  const id = row.actual ?? row.id
+  const motion = !id.startsWith('site-') && !id.startsWith('neighbor-')
   const blocked = (row.static ?? row.r).status !== 'separate' && row.static !== null
   const base = after.placement
   const pose = selected?.pose ?? base
   const shift: XYZ = [pose.x - base.x, pose.y - base.y, pose.z - base.z]
-  const bounds = report.bounds.map((n, i) =>
-    i < 3 ? Math.min(n, current.bounds[i]) : Math.max(n, current.bounds[i])
+  const bounds = include(
+    include(report.bounds, current.bounds),
+    fixed?.report.bounds ?? neighbor?.bounds
   )
   const moving = !!selected?.offset
   const distance = moving ? form.direction + ' ' + mm(selected.offset) : '新件原位'
-  const showOutline = moving && outline
+  const seeThrough = local && !!fixedMesh && !!pair && wire
+  const showOutline = moving && outline && !seeThrough
   const changed = plan && manual.trim() !== (plan.request.manual ?? '')
   function cancel() {
     controller.current?.abort()
@@ -283,6 +349,7 @@ export function Adjustment({
   }, [busy])
   function choose(i: number) {
     select(i)
+    showWire(false)
     locate('')
     ask(false)
     stored(undefined)
@@ -291,13 +358,14 @@ export function Adjustment({
   }
   function edit() {
     setPlan(undefined)
+    updateNeighbor((n) => (n ? { ...n, confirmed: false } : undefined))
     choose(0)
     approve(false)
     typeOffset('')
     panel.current?.scrollTo(0, 0)
   }
   async function run(extra = manual) {
-    if (!approved || busy || saving) return
+    if (!approved || !ready || busy || saving) return
     const ctl = new AbortController()
     controller.current = ctl
     wait(true)
@@ -316,12 +384,28 @@ export function Adjustment({
         },
         basis: result.basis,
         authorized: approved,
+        ...(neighbor?.item
+          ? {
+              neighbors: [
+                {
+                  ref: neighbor.item.ref,
+                  clearance: neighbor.clearance,
+                  source: neighbor.source,
+                  confirmed: neighbor.confirmed,
+                },
+              ],
+            }
+          : {}),
         manual: extra.trim() || null,
       }
       const data: Plan = await post('', request, ctl.signal)
       if (ctl.signal.aborted || controller.current !== ctl) return
       if (
         data.request.basis !== result.basis ||
+        data.neighbors?.[0].item.ref.seal !== neighbor?.item?.ref.seal ||
+        (neighbor &&
+          (!data.neighborMeshes?.[0] ||
+            data.options.some((r) => r.neighbors?.[0].id !== neighbor.item?.ref.id))) ||
         data.options.some((r) => r.pose.base !== state.revision || r.pose.sha256 !== current.sha256)
       )
         throw Error('比对依据变化，请重新比对。')
@@ -402,12 +486,21 @@ export function Adjustment({
             mesh: current.mesh,
             bounds,
             hardware: state.stop,
-            released: motion || row.id === 'site-retracted',
-            conflict: blocked ? row.id : '',
+            released: motion || id === 'site-retracted',
+            conflict: blocked ? id : '',
             reveal: false,
             layers: {
-              chunks: [{ mesh: current.mesh, color: blocked ? 0xe47741 : 0x248c9c, shift }],
-              outlines: showOutline ? [current.mesh] : [],
+              chunks: [
+                ...(seeThrough
+                  ? []
+                  : [
+                      { mesh: current.mesh, color: blocked && !row.actual ? 0xe47741 : 0x248c9c, shift },
+                    ]),
+                ...(fixedMesh ? [{ mesh: fixedMesh, color: fixedColor }] : []),
+              ],
+              probe: local || row.id === 'neighbor-0' ? marker(pair) : undefined,
+              outlines: showOutline || seeThrough ? [current.mesh] : [],
+              outlineShift: seeThrough ? shift : undefined,
               local,
             },
           }}
@@ -422,6 +515,14 @@ export function Adjustment({
               {distance} · {local ? '局部' : '工位'}
             </strong>
             <span>新件原点 ({[pose.x, pose.y, pose.z].join(', ')}) mm</span>
+            {fixedMesh && <span className="nb-caption">金色固定 · {neighbor?.item?.title}</span>}
+            {local && pair && (
+              <span>
+                两件{pair.zone ? '交叠范围 · ' : '最近点 · '}
+                {metric(pair, pair.exactGap)}
+              </span>
+            )}
+            {seeThrough && <span>紫色虚线 · 新件当前位置</span>}
             {showOutline && <span>紫色虚线 · 原位轮廓</span>}
             {!local && (
               <>
@@ -446,7 +547,14 @@ export function Adjustment({
                 局部
               </button>
             </div>
-            {moving && (
+            {local && pair && (
+              <div className="cmp-switch">
+                <button aria-pressed={seeThrough} onClick={() => showWire(!wire)}>
+                  看穿新件
+                </button>
+              </div>
+            )}
+            {moving && !seeThrough && (
               <div className="cmp-switch">
                 <button aria-pressed={outline} onClick={() => reveal(!outline)}>
                   原位轮廓
@@ -489,6 +597,19 @@ export function Adjustment({
           </section>
           {!plan || !selected ? (
             <Assignment
+              ready={ready}
+              picker={
+                <NeighborPicker
+                  record={record}
+                  value={neighbor}
+                  busy={busy}
+                  onChange={(v) => {
+                    updateNeighbor(v)
+                    approve(false)
+                    fail('')
+                  }}
+                />
+              }
               form={form}
               set={(f) => {
                 update(f)
@@ -519,14 +640,24 @@ export function Adjustment({
                       plan.options.length +
                       ' 个位置，' +
                       (winner.offset ? '其中这个位置达标且移动最少。' : '原位已满足安装和取轴要求。') +
-                      '整段最小净空 ' +
+                      '取轴全程最小净空 ' +
                       mm(winner.minimum) +
                       '。' +
                       (winner.minimum === plan.target ? '刚好达到下限，未留偏差余量。' : '')
-                    : '已查 ' +
-                      plan.options.length +
-                      ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
+                    : fixed?.issues.length
+                      ? '固定邻件自身已与工位要求冲突。只移动新件无法解决，请先复核邻件位姿和取轴条件。'
+                      : '已查 ' +
+                        plan.options.length +
+                        ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
                 </p>
+                {fixed && single && !single.eligible && (
+                  <p>
+                    单件原建议 {mm(single.offset)} 已排除，{explanation(single, fixed)}。
+                  </p>
+                )}
+                {pair?.passed && fixed && pair.exactGap === fixed.clearance && (
+                  <p>当前位置两件净空刚好达标，未留偏差余量。</p>
+                )}
                 {plan.refinement && !changed && (
                   <p className="adj-probe">
                     移动 {mm(plan.refinement.from)} 时净空还差 {mm(plan.refinement.deficit)}。
@@ -547,6 +678,47 @@ export function Adjustment({
                   </p>
                 )}
               </section>
+              {fixed && pair && (
+                <section className="nb-result">
+                  <div className="incoming-inline">
+                    <h3>
+                      <LockKeyhole size={14} />
+                      {fixed.item.title}
+                    </h3>
+                    <button
+                      className="incoming-text"
+                      onClick={() => {
+                        locate('neighbor-0')
+                        focus(true)
+                        reveal(false)
+                      }}
+                    >
+                      两件定位
+                    </button>
+                  </div>
+                  <PairInfo pair={pair} required={fixed.clearance} />
+                  {fixed.issues.length ? (
+                    <button
+                      className="incoming-text adj-fail"
+                      onClick={() => {
+                        locate('fixed-0')
+                        focus(false)
+                      }}
+                    >
+                      邻件自身未通过 · 定位{rows.find((q) => q.id === 'fixed-0')?.name}
+                    </button>
+                  ) : (
+                    <p>邻件自身安装及取轴通过</p>
+                  )}
+                  <details>
+                    <summary>固定依据 · {plan.request.neighbors?.[0].source}</summary>
+                    {identity(fixed.item)}
+                    <p>
+                      邻件取轴最小净空 {mm(fixed.minimum)} · 要求 ≥ {plan.target} mm
+                    </p>
+                  </details>
+                </section>
+              )}
               <section className="adj-table">
                 <h3>
                   位置对照 <small>相对原位 · {form.direction} · mm</small>
@@ -560,7 +732,7 @@ export function Adjustment({
                     onClick={() => choose(i)}
                   >
                     <b>{r.offset || '原位'}</b>
-                    <span className={r.eligible ? 'adj-pass' : 'adj-fail'}>{explanation(r)}</span>
+                    <span className={r.eligible ? 'adj-pass' : 'adj-fail'}>{explanation(r, fixed)}</span>
                     <small>{plan.recommended === i ? '推荐' : r.eligible ? '可选' : '未通过'}</small>
                   </button>
                 ))}
@@ -604,7 +776,7 @@ export function Adjustment({
                   <small>{selected.eligible ? '满足公称条件' : '未通过'}</small>
                 </h3>
                 <p>
-                  {explanation(selected)}
+                  {explanation(selected, fixed)}
                   {selected.eligible && ' · ' + worst.name + ' 限制取轴'}
                 </p>
                 {selected.issues.some((k) => k.startsWith('site-')) && (
@@ -633,7 +805,10 @@ export function Adjustment({
                           disabled={saving}
                         />
                       </label>
-                      <p>保留新件原件、来源、许可条件和所选位置。关联「{after.title}」，不改工位。</p>
+                      <p>
+                        保留新件原件、来源、许可条件{fixed ? '、固定邻件依据' : ''}和所选位置。关联「
+                        {after.title}」，不改工位。
+                      </p>
                       <div className="incoming-inline">
                         <button className="secondary" onClick={() => ask(false)} disabled={saving}>
                           返回试算
@@ -685,14 +860,21 @@ export function Adjustment({
                     {q.id.startsWith('sample-') ? 'Y ' + q.point[0] + ' · Z ' + q.point[1] : ''}
                   </span>
                   <span className={selected.issues.includes(q.id) ? 'adj-fail' : ''}>
-                    {metric(q.r, selected.gaps[q.id])}
+                    {metric(
+                      q.r,
+                      q.actual
+                        ? fixed?.gaps[q.actual]
+                        : q.id === 'neighbor-0'
+                          ? pair?.exactGap
+                          : selected.gaps[q.id]
+                    )}
                   </span>
                 </button>
               ))}
             </section>
           )}
           <p className="incoming-note">
-            本地几何试算。安装对象均须分离，取轴按未舍入距离判断。试移会改变测量位置，请复核测量功能、夹爪、安装与公差。
+            仅核查离散安装位置。取轴路径按连续段复核，未验证新件移位过程。试移会改变测量位置，请复核测量功能、夹爪、安装与公差。
           </p>
         </aside>
       </main>

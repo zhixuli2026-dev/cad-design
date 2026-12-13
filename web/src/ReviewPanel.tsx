@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileBox, Save } from 'lucide-react'
 import { version } from './model'
-import type { Relation } from './model'
+import type { Contact, Preflight, Guard } from './Neighbor'
+import type { MeshData, Relation } from './model'
 import type { Report, State } from './Incoming'
 import './reviews.css'
 
@@ -28,7 +29,11 @@ export type Item = {
   placement: Placement
   parent: Reference | null
   adjustment?: {
+    neighbors?: Preflight[]
+    pairs?: Contact[]
+    withoutNeighbors?: number | null
     request: {
+      neighbors?: Guard[]
       source: string
       permission: string
       direction: string
@@ -46,6 +51,7 @@ export type Item = {
 }
 export type Previous = { item: Item; report: Omit<Report, 'mesh'> }
 export type Historical = {
+  neighborMeshes?: MeshData[]
   item: Item
   report: Report
   state: State

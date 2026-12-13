@@ -181,6 +181,12 @@ def reopen(support, identity):
     report, state = support.incoming_at(placement, raw, historical=True)
     if proof(report) != entry["request"]["metadata"]["proof"]:
         raise Conflict("重算结果与原记录不同，不能复现。请单独核对原件和工位")
+    fixed = {}
+    trace = entry["request"].get("adjustment")
+    if trace and trace.get("neighbors"):
+        from .adjust import restore
+
+        fixed["neighborMeshes"] = restore(support, trace, placement, proof(report))
     comparison = None
     if parent:
         previous, old = parent
@@ -193,6 +199,7 @@ def reopen(support, identity):
         "report": report,
         "head": current,
         "comparison": comparison,
+        **fixed,
     }
 
 
@@ -232,6 +239,8 @@ def save(support, placement, raw, meta, *, adjustment=None):
             if prior := find(db, meta.operation, optional=True):
                 return replay(prior)
             parent_entry(db, request["metadata"]["parent"])
+            for neighbor in (adjustment or {}).get("neighbors", []):
+                original(support, *parent_entry(db, neighbor["item"]["ref"]))
             obj = support.store.save_review(PROJECT, meta.operation, raw)
             snapshot = encoded({"request": request, "object": obj, "report": measures(report)})
             row = db.execute(
@@ -260,7 +269,7 @@ class Comparison(BaseModel):
     sameDatum: bool = Field(strict=True)
 
 
-def comparison_inputs(support, req):
+def comparison_inputs(support, req, *, historical=False):
     if not req.sameDatum:
         raise ValueError("请先核对两件的局部原点和坐标轴是否一致")
     if req.before.id == req.after.id:
@@ -269,7 +278,8 @@ def comparison_inputs(support, req):
 
     def pair():
         with support.connect() as db:
-            support._head(db, PROJECT, req.base)
+            if not historical:
+                support._head(db, PROJECT, req.base)
             return [parent_entry(db, spec[k]) for k in ("before", "after")]
 
     old, new = pair()
@@ -277,7 +287,7 @@ def comparison_inputs(support, req):
     a, b = original(support, *old), original(support, *new)
     position = first["placement"] if req.reference == "before" else second["placement"]
     pose = Placement.model_validate({**position, "base": req.base, "sha256": digest(a)})
-    seat, station, state = support.incoming_resources(req.base, historical=False)
+    seat, station, state = support.incoming_resources(req.base, historical=historical)
     return spec, first, second, a, b, pose, seat, station, state, pair
 
 

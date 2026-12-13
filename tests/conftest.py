@@ -24,6 +24,7 @@ def native_dependency(request):
         "test_reviews",
         "test_revisions",
         "test_adjust",
+        "test_neighbors",
     }:
         find_cli()
 
@@ -64,12 +65,12 @@ ROOT = "/api/projects/support"
 QUICK = ROOT + "/incoming"
 
 
-def register(web, filename, issue, *, base=1, x=25, z=60):
-    sub = "v011" if filename == "bridge" else "v013"
+def register(web, filename, issue, *, base=1, x=25, y=0, z=60):
+    sub = {"bridge": "v011", "tab": "v015", "gauge": "v015"}.get(filename, "v013")
     raw = (DATA / sub / (filename + ".step")).read_bytes()
     placement = {
         "x": x,
-        "y": 0,
+        "y": y,
         "z": z,
         "rx": 0,
         "ry": 0,

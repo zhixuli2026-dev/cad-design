@@ -30,6 +30,7 @@ import {
   checked,
   service,
 } from './ReviewPanel'
+import { PairInfo, fixedColor, identity, include, marker } from './Neighbor'
 import type { Item, Historical, Previous } from './ReviewPanel'
 import './incoming.css'
 
@@ -178,6 +179,9 @@ export function Incoming({
   const [head, setHead] = useState(initial.revision)
   const [mode, setMode] = useState<'trial' | 'list' | 'save'>('trial')
   const [opened, setOpened] = useState<Item>()
+  const [neighborMesh, setNeighborMesh] = useState<MeshData>()
+  const fixed = opened?.adjustment?.neighbors?.[0]
+  const pair = opened?.adjustment?.pairs?.[0]
   const [previous, setPrevious] = useState<Previous>()
   const [proof, setProof] = useState('')
   const [saving, setSaving] = useState(false)
@@ -268,6 +272,7 @@ export function Incoming({
         setFile(undefined)
         setOriginal(false)
         setSelection({ slot: 'single', face: 'part' })
+        setNeighborMesh(data.neighborMeshes?.[0])
         setOpened(data.item)
         setPrevious(data.comparison ?? undefined)
         setState(data.state)
@@ -297,6 +302,7 @@ export function Incoming({
         setState(latest)
         setHead(latest.revision)
         setOpened(undefined)
+        setNeighborMesh(undefined)
         setPrevious(derive ? { item, report } : undefined)
         setDraft(derive ? positionOf(item.placement) : origin)
         setFile(original)
@@ -452,7 +458,19 @@ export function Incoming({
             active
               ? {
                   mesh: report.mesh,
-                  bounds: report.bounds,
+                  bounds: include(report.bounds, fixed?.bounds),
+                  layers:
+                    fixed && neighborMesh
+                      ? {
+                          local: false,
+                          chunks: [
+                            { mesh: report.mesh, color: risky ? 0xeb7451 : 0x248c9c },
+                            { mesh: neighborMesh, color: fixedColor },
+                          ],
+                          outlines: reveal ? [report.mesh] : [],
+                          probe: marker(pair),
+                        }
+                      : undefined,
                   hardware: state.stop,
                   released: current.released,
                   conflict: risky ? choice : '',
@@ -480,6 +498,7 @@ export function Incoming({
                 <span>
                   {leg && !leg.witness ? '未复现，显示段首' : '轴件位移 ' + label(pose) + ' mm'}
                 </span>
+                {fixed && <span className="nb-caption">金色固定 · {fixed.item.title}</span>}
                 {reveal && <span>紫色虚线 · 外来件全部棱边</span>}
                 {leg?.witness && (
                   <span>
@@ -586,6 +605,18 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {fixed && pair && (
+                        <details className="nb-past">
+                          <summary>固定邻件 · {fixed.item.title}</summary>
+                          {identity(fixed.item)}
+                          <PairInfo pair={pair} required={fixed.clearance} />
+                          <p>
+                            {opened.adjustment?.request.neighbors?.[0].source} · 邻件取轴最小净空{' '}
+                            {Number(fixed.minimum.toFixed(7))} mm
+                          </p>
+                          <p>现版复查仅试放新件。请在避让时重新确认固定邻件。</p>
+                        </details>
+                      )}
                       {opened.adjustment && (
                         <details className="adj-past">
                           <summary>

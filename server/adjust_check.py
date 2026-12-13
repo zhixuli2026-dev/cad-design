@@ -1,47 +1,74 @@
-"""Verify every proposed mounting position in a bounded, read-only native process."""
+"""Verify all positions and the fixed context in one bounded, read-only process."""
 
 from pathlib import Path
 
+from .assembly import relation
 from .engine import digest, encoded
 from .incoming_check import measure, require
 
 
+def assess(job, pose, path):
+    source = {"pose": pose, "station": job["station"], "seat": job["seat"]}
+    solid, report = measure(source, path, exact=True)
+    mesh = report.pop("mesh")
+    issues = []
+    gaps = {}
+    for name, check in report["installed"].items():
+        if check["status"] != "separate":
+            issues.append("site-" + name)
+    for group, prefix in (("segments", "leg-"), ("samples", "sample-")):
+        for i, check in enumerate(report[group]):
+            key = prefix + str(i)
+            gap = check.pop("exactGap")
+            gaps[key] = gap
+            if check["status"] != "separate" or gap < job["adjustment"]["target"]:
+                issues.append(key)
+    # The continuous minimum controls the path. Samples can only veto.
+    limit = min((f"leg-{i}" for i in range(len(report["segments"]))), key=gaps.get)
+    return (
+        solid,
+        mesh,
+        {
+            "report": report,
+            "proof": digest(encoded(report)),
+            "minimum": gaps[limit],
+            "gaps": gaps,
+            "limit": limit,
+            "issues": issues,
+        },
+    )
+
+
 def evaluate_offsets(job):
     plan = job["adjustment"]
-    rows = []
     require(2 <= len(plan["moves"]) <= 8, "候选数量超出本轮试算范围")
+    fixed = []
+    meshes = []
+    preflight = []
+    for i, spec in enumerate(plan.get("neighbors", [])):
+        solid, mesh, check = assess(job, spec["pose"], Path(f"fixed-{i}.step"))
+        fixed.append(solid)
+        meshes.append(mesh)
+        preflight.append({**check, "id": spec["id"], "clearance": spec["clearance"]})
+    rows = []
     for move in plan["moves"]:
-        source = {"pose": move["pose"], "station": job["station"], "seat": job["seat"]}
-        _, report = measure(source, Path("part.step"), exact=True)
-        # The comparison already has the new part mesh. Each proposal is a pure
-        # assembly translation. Keep the original per-placement proof reproducible.
-        report.pop("mesh")
-        issues = []
-        gaps = {}
-        for name, check in report["installed"].items():
-            if check["status"] != "separate":
-                issues.append("site-" + name)
-        for group, prefix in (("segments", "leg-"), ("samples", "sample-")):
-            for index, check in enumerate(report[group]):
-                key = prefix + str(index)
-                gap = check.pop("exactGap")
-                gaps[key] = gap
-                if check["status"] != "separate" or gap < plan["target"]:
-                    issues.append(key)
-        # The limiting path segment controls the continuous minimum. The static
-        # samples are additional vetoes, never substitutes for this measurement.
-        leg = min(range(len(report["segments"])), key=lambda i: gaps["leg-" + str(i)])
-        limit = "leg-" + str(leg)
-        rows.append(
-            {
-                **move,
-                "report": report,
-                "proof": digest(encoded(report)),
-                "minimum": gaps[limit],
-                "gaps": gaps,
-                "limit": limit,
-                "issues": issues,
-                "eligible": not issues,
-            }
-        )
-    return {"basis": digest(encoded(job)), "options": rows}
+        part, _, evaluation = assess(job, move["pose"], Path("part.step"))
+        issues = evaluation["issues"]
+        if fixed:
+            evaluation["withoutNeighbors"] = not issues
+            pairs = []
+            for i, neighbor in enumerate(fixed):
+                spec = preflight[i]
+                pair = relation(part, neighbor, exact=True, locate=True)
+                passed = pair["status"] == "separate" and pair["exactGap"] >= spec["clearance"]
+                pairs.append({**pair, "id": spec["id"], "passed": passed})
+                if spec["issues"]:
+                    issues.append(f"fixed-{i}")
+                if not passed:
+                    issues.append(f"neighbor-{i}")
+            evaluation["neighbors"] = pairs
+        rows.append({**move, **evaluation, "eligible": not issues})
+    result = {"basis": digest(encoded(job)), "options": rows}
+    if fixed:
+        result.update(neighbors=preflight, neighborMeshes=meshes)
+    return result

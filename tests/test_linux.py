@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.14.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.15.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v014")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v015")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -698,6 +698,48 @@ def test_linux_cold_reopen(tmp_path):
             assert "leg-2" in zero["issues"] and "leg-2" in short["issues"]
             assert right["eligible"] and len(right["report"]["segments"]) == 4
             assert len(right["report"]["installed"]) == 6 and right["minimum"] == 1.5
+            fixed = try_placement(api, 10, x=43.5).raise_for_status()
+            neighbor = (
+                try_placement(
+                    api,
+                    10,
+                    x=43.5,
+                    meta={
+                        **meta_first,
+                        "operation": str(uuid4()),
+                        "title": "固定邻件",
+                        "issue": "H01-D",
+                        "proof": fixed.headers["X-Cad-Report"],
+                    },
+                )
+                .raise_for_status()
+                .json()["item"]
+            )
+            guard = {
+                "ref": neighbor["ref"],
+                "clearance": "1",
+                "source": "安装边界 K03",
+                "confirmed": True,
+            }
+            # Same bytes on an earlier station are insufficient for a fixed reference.
+            old_guard = {**guard, "ref": old_trial["ref"]}
+            args = {**compare_args, "after": updated["ref"]}
+            comparison = api.post(compare_url, json=args).raise_for_status().json()
+            outdated = {
+                **request,
+                "comparison": args,
+                "basis": comparison["result"]["basis"],
+                "neighbors": [old_guard],
+            }
+            stale = api.post(solve_url, json=outdated)
+            assert stale.status_code == 409 and "固定邻件" in stale.json()["detail"]
+            request = {**request, "neighbors": [guard]}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["recommended"] == solution["withoutNeighbors"] == 2
+            assert solution["options"][2]["neighbors"][0]["gap"] == 1
+            assert solution["neighbors"][0]["item"]["ref"] == neighbor["ref"]
+            assert solution["neighbors"][0]["report"]["sha256"] == old_trial["placement"]["sha256"]
+            assert solution["neighborMeshes"][0]["faces"]
             keep = {
                 "request": request,
                 "receipt": solution["receipt"],
@@ -747,4 +789,6 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(solve_url + "/save", json=keep).raise_for_status().json()["replayed"]
             prior = api.get(archive + "/" + adjusted["ref"]["id"]).raise_for_status().json()
             assert prior["head"] == 11 and prior["item"] == adjusted
+            assert prior["neighborMeshes"][0]["edges"]
+            assert prior["item"]["adjustment"]["neighbors"][0]["item"]["ref"] == neighbor["ref"]
             assert prior["item"]["adjustment"]["receipt"] == solution["receipt"]

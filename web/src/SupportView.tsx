@@ -323,6 +323,24 @@ export function SupportView({
           <path d={pose.reveal} stroke="#5b257d" strokeWidth={1.6} strokeDasharray="5 2" />
         </svg>
       )}
+      {pose?.probe && (
+        <svg
+          className="route-trace"
+          aria-label={pose.probe.length === 2 ? '邻件最近点' : '两件交叠范围'}
+          fill="none"
+        >
+          {pose.probe.map(([x, y], i, pts) => (
+            <g key={i} stroke="#9e3151" strokeWidth={2}>
+              {(pts.length === 2 ? [1] : [1, 2, 4])
+                .filter((b) => !(i & b))
+                .map((b) => (
+                  <line key={b} x1={x} y1={y} x2={pts[i | b][0]} y2={pts[i | b][1]} />
+                ))}
+              {pts.length === 2 && <circle cx={x} cy={y} r={4} fill="white" />}
+            </g>
+          ))}
+        </svg>
+      )}
       {motion && pose?.trajectory && (
         <svg className="route-trace" aria-label="取轴端面中心轨迹">
           {[

@@ -43,7 +43,19 @@ def request_data(placement, seat, station, other=None, comparison=None):
     return job
 
 
-def inspect_part(placement, raw, seat, station, *, other=None, comparison=None, adjustment=None):
+def inspect_part(
+    placement, raw, seat, station, *, other=None, comparison=None, adjustment=None, fixed=()
+):
+    specs = (adjustment or {}).get("neighbors", [])
+    if (
+        len(fixed) != len(specs)
+        or len(fixed) > 1
+        or any(
+            not 0 < len(data) <= MAX_BYTES or digest(data) != item["pose"]["sha256"]
+            for data, item in zip(fixed, specs, strict=True)
+        )
+    ):
+        raise ValueError("固定邻件的原件数量、长度或摘要不符")
     if other is not None and not 0 < len(other) <= MAX_BYTES:
         raise ValueError("新件输入不符合单件限制")
     if not 0 < len(raw) <= MAX_BYTES or digest(raw) != placement.sha256:
@@ -56,6 +68,8 @@ def inspect_part(placement, raw, seat, station, *, other=None, comparison=None, 
             job = request_data(placement, seat, station, other, comparison)
             if adjustment is not None:
                 job["adjustment"] = adjustment
+                for i, data in enumerate(fixed):
+                    (root / f"fixed-{i}.step").write_bytes(data)
             if other is not None:
                 (root / "after.step").write_bytes(other)
             (root / "part.step").write_bytes(raw)
