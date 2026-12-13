@@ -10,6 +10,7 @@ from psycopg.types.json import Jsonb
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
+from .route import adopted, plan, recipe
 from .seat import build_seat
 from .seat_check import ORIGIN
 from .section import BASE, analyze, drivers, limits
@@ -57,6 +58,12 @@ def confirmed(spec, dev, locked):
         if not row["ok"]:
             raise ValueError(f"Ø{k} {row['reason']}，不能采用。请检查交线高和夹角")
     return rows
+
+
+def retire_route(manifest):
+    if old := manifest.pop("route", None):
+        manifest["priorRoute"] = old
+    return manifest
 
 
 class Supports(Projects):
@@ -116,6 +123,12 @@ class Supports(Projects):
             for k, p in instances.items()
         }
         boundary = assess(pin, read_release(pin), items)
+        scope = (boundary, items["32"], rows["32"]["angle"], manifest["dev"], manifest["locked"])
+        active = adopted(manifest.get("route"), *scope)
+        former = manifest.get("priorRoute")
+        review = None
+        if former and pin["revision"] == "B":
+            review = plan(*scope, former["clearance"], former["lift"], former["offset"])
         # The original component report is immutable. Expose only the live head
         # study in the assembly response, never the historic V0.2 box clearances.
         for k, part in instances.items():
@@ -125,6 +138,9 @@ class Supports(Projects):
                 entry.pop("head", None)
             part["report"]["checks"].pop("head", None)
         return {
+            "route": active,
+            "routeReview": review,
+            "routeRetired": bool(former),
             "boundary": boundary,
             "instances": instances,
             "dev": manifest["dev"],
@@ -151,6 +167,55 @@ class Supports(Projects):
             **self._load_revision(PROJECT, manifest),
         )
 
+    def compare_route(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        state = self._load_revision(PROJECT, current)
+        part = state["instances"]["32"]
+        item = {
+            "step": self.store.get(PROJECT, current["parts"]["32"], "design.step"),
+            "shaftZ": part["report"]["study"]["shaftZ"],
+        }
+        result = plan(
+            state["boundary"],
+            item,
+            part["report"]["angle"],
+            current["dev"],
+            current["locked"],
+            req.clearance,
+            req.lift,
+            req.offset,
+        )
+        proof = digest(encoded([req.base, result]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {
+                "base": req.base,
+                "before": state["boundary"]["basis"],
+                "proof": proof,
+                "result": result,
+            }
+        if req.proof != proof:
+            raise Conflict("路径或基线已变化，请重新复核")
+        if not result["detour"]["ok"]:
+            raise ValueError("这条路径未达到净空要求，不能采用")
+        choice = recipe(result)
+        if current.get("route") == choice:
+            raise ValueError("当前工位已采用这条路径")
+        revised = {**current, "route": choice}
+        revised.pop("priorRoute", None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        label = (
+            f"Ø32 绕让 · 抬 {choice['lift']:g} / 退 {choice['offset']:g} mm"
+            f" · 净空目标 {choice['clearance']:g} mm"
+        )
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
     def compare_boundary(self, req):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
@@ -161,7 +226,7 @@ class Supports(Projects):
         if current.get("boundary") == target:
             raise ValueError("该检测头已经采用")
         previous = self._load_revision(PROJECT, current)["boundary"]
-        revised = {**current, "boundary": target}
+        revised = retire_route({**current, "boundary": target})
         result = self._load_revision(PROJECT, revised)["boundary"]
         old = previous["pin"]
         delta = difference(
@@ -244,7 +309,9 @@ class Supports(Projects):
         parts = manifest["parts"].copy()
         for k in changed:
             parts[k] = self.store.save(PROJECT, build_seat(int(k), **target[k]))
-        revised = {**manifest, "parts": parts, "dev": dev, "locked": locked, "spec": target}
+        revised = retire_route(
+            {**manifest, "parts": parts, "dev": dev, "locked": locked, "spec": target}
+        )
         loaded = self._load_revision(PROJECT, revised)
         scope = "、".join(f"Ø{k} {target[k]['angle']}°" for k in changed) or "仅更新条件"
         label = f"{scope} · ±{dev:.3f} mm" + (" · 锁定共角" if locked else "")
@@ -268,7 +335,5 @@ class Supports(Projects):
                 "baseline": self._revision(db, PROJECT, 1),
                 "current": self._revision(db, PROJECT, revision),
             }
-        heads = {
-            stage: self._load_revision(PROJECT, v)["boundary"] for stage, v in versions.items()
-        }
-        return package(self.store, revision, versions, heads)
+        states = {stage: self._load_revision(PROJECT, v) for stage, v in versions.items()}
+        return package(self.store, revision, versions, states)

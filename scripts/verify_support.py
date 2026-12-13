@@ -10,11 +10,12 @@ from zipfile import BadZipFile, ZipFile
 from server.boundary import assess, evidence, validate
 from server.engine import VERSION, digest, encoded
 from server.inspection import read_shape
+from server.route import adopted
 from server.seat import build_seat, seat_script
 from server.seat_check import ORIGIN, measure_seat
 from server.section import BASE, analyze
 from server.support import confirmed
-from server.support_delivery import FILES, FORMAT, LEGACY_FORMAT
+from server.support_delivery import BOUNDARY_FORMAT, FILES, FORMAT, LEGACY_FORMAT
 
 
 def require(value):
@@ -45,16 +46,18 @@ def verify(source, rebuild=False):
         require(sum(i.file_size for i in z.infolist()) < 16 * 1024**2)
         require(z.namelist().count("manifest.json") == 1)
         meta = json.loads(z.read("manifest.json"))
-        if meta["format"] == FORMAT:
+        if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
             for stage in stages:
                 pin = meta["versions"][stage]["boundary"]
                 expected.add(f"{stage}/boundary.json")
+                if meta["format"] == FORMAT and meta["versions"][stage]["route"] is not None:
+                    expected.add(f"{stage}/route.json")
                 if pin["revision"] != "BOX":
                     expected.add(f"{stage}/head.step")
         require(len(z.namelist()) == len(expected) and set(z.namelist()) == expected)
         data = {k: z.read(k) for k in expected - {"manifest.json"}}
     require(
-        meta["format"] in (FORMAT, LEGACY_FORMAT)
+        meta["format"] in (FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
         and meta["engine"] == VERSION
         and meta["unit"] == "mm"
         and meta["translation"] == list(ORIGIN)
@@ -74,7 +77,7 @@ def verify(source, rebuild=False):
                 json.loads(data[f"{stage}/limits.json"]) == analyze(spec, v["dev"], v["locked"])
             )
             items = {}
-            if meta["format"] == FORMAT:
+            if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
                 pin = v["boundary"]
                 raw = data.get(f"{stage}/head.step", b"")
                 validate(pin, raw)
@@ -109,9 +112,14 @@ def verify(source, rebuild=False):
                         new["ok"] and new["angle"] == r["angle"] and new["height"] == r["height"]
                     )
                 checks.append((stage, k, r["angle"], r["height"], rows[k]["margin"]))
-            if meta["format"] == FORMAT:
+            if meta["format"] in (BOUNDARY_FORMAT, FORMAT):
                 actual = evidence(assess(pin, raw, items))
                 require(same_result(json.loads(data[f"{stage}/boundary.json"]), actual))
+                if meta["format"] == FORMAT and v["route"] is not None:
+                    result = adopted(
+                        v["route"], actual, items["32"], spec["32"]["angle"], v["dev"], v["locked"]
+                    )
+                    require(same_result(json.loads(data[f"{stage}/route.json"]), result))
     return checks
 
 
@@ -126,12 +134,19 @@ def main():
         with ZipFile(args.source) as archive:
             if "current/boundary.json" in archive.namelist():
                 report = json.loads(archive.read("current/boundary.json"))
-                label = "装卸受阻" if report["blocked"] else "仅离散位姿分离"
+                label = "直上或换座受阻" if report["blocked"] else "仅离散位姿分离"
                 print(f"检测头 {report['pin']['revision']} · {label}")
                 for k, cfg in report["configs"].items():
                     for pos in cfg["shaft"]:
                         if pos["status"] != "separate":
                             print(f"Ø{k} 抬高 {pos['lift']} mm · 交叠 {pos['volume']} mm³")
+            if "current/route.json" in archive.namelist():
+                route = json.loads(archive.read("current/route.json"))
+                print(
+                    f"Ø32 已采用绕让 · 目标 {route['clearance']:g} mm · 公称扫掠复核 · 单程 {route['detour']['length']:g} mm"
+                )
+                for i, s in enumerate(route["detour"]["segments"], 1):
+                    print(f"第 {i} 段 · {s['critical']} · 最小工作间隙 {s['focus']['gap']:.6f} mm")
     except (BadZipFile, KeyError, ValueError, TypeError, RuntimeError, OSError) as exc:
         raise SystemExit("核验失败，停止接手。请取得完整的原交接包。") from exc
 

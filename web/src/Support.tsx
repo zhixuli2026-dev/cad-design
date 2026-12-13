@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -21,6 +21,8 @@ import type { Diameter, Angle } from './section'
 import { angles, diameters, checkSection } from './section'
 import { BoundaryPanel, headName } from './BoundaryPanel'
 import type { Boundary, Comparison, Release } from './BoundaryPanel'
+import { RoutePanel, routeDraft, viewRoute, motionAt } from './RoutePanel'
+import type { Trial, Route, Cursor } from './RoutePanel'
 import { SupportView } from './SupportView'
 import type { Insert } from './SupportView'
 import './support.css'
@@ -48,6 +50,9 @@ type Analysis = {
   affected: string[]
 }
 type Assembly = {
+  route: Route | null
+  routeReview: Route | null
+  routeRetired: boolean
   boundary: Boundary
   instances: Record<Diameter, Insert>
   dev: number
@@ -72,6 +77,7 @@ type Check = { action: 'check'; base: number; analysis: Analysis }
 const none: Selection = { slot: 'single', face: 'part' }
 const mm = (v: number) => v.toFixed(2)
 const sum = (r: Row) => r.angle + '° · ' + mm(r.height) + ' mm'
+const routeExample = '净空 1 mm，先查 Ø32 取轴绕让'
 const example = '偏差改为 ±0.032 mm，先查影响'
 const suffix = new URLSearchParams(location.search).has('cpu') ? '&cpu' : ''
 const textError = (e: unknown) => (e instanceof Error ? e.message : '暂时无法连接，重新读取工程后再试。')
@@ -137,9 +143,16 @@ export function Support({ brand }: { brand: ReactNode }) {
   const [height, setHeight] = useState('40.47')
   const [command, setCommand] = useState('')
   const [installed, setInstalled] = useState(false)
-  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head'>(
-    new URLSearchParams(location.search).has('head') ? 'head' : 'study'
+  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head' | 'route'>(
+    new URLSearchParams(location.search).has('route')
+      ? 'route'
+      : new URLSearchParams(location.search).has('head')
+        ? 'head'
+        : 'study'
   )
+  const [trial, setTrial] = useState<Trial>()
+  const [draft, setDraft] = useState(routeDraft())
+  const [cursor, setCursor] = useState<Cursor>({ path: 'straight', distance: 32 })
   const [comparison, setComparison] = useState<Comparison>()
   const [prior, setPrior] = useState(false)
   const [acceptedRisk, setAcceptedRisk] = useState(false)
@@ -155,11 +168,40 @@ export function Support({ brand }: { brand: ReactNode }) {
   const inspector = useRef<HTMLDivElement>(null)
   const current = proposal && !original ? proposal : state
   const row = current?.rows[diameter]
+  const savedPath = state?.route ?? state?.routeReview
+  const report = tab === 'route' && diameter === 32 ? (trial?.result ?? savedPath) : null
+  const motion = useMemo(() => (report ? motionAt(report, cursor).motion : undefined), [report, cursor])
+  function clearTrial(r = savedPath) {
+    setTrial(undefined)
+    setDraft(routeDraft(r))
+    setCursor(r ? viewRoute(r) : { path: 'straight', distance: 32 })
+  }
+  function openRoute() {
+    if (busy || proposal || !state) return
+    setRestore(false)
+    setError('')
+    setNotice('')
+    setAnalysis(undefined)
+    setTab('route')
+    choose(32)
+    setSample(3)
+    clearComparison()
+    clearTrial()
+    inspector.current?.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    if (tab !== 'route' && trial) clearTrial()
+  }, [trial, tab])
   function resetDraft(r: Row) {
     setAngle(r.angle)
     setHeight(mm(r.height))
   }
   function choose(d: Diameter) {
+    if (tab === 'route' && d !== 32) {
+      if (busy) return
+      setTab('path')
+      clearTrial()
+    }
     setDiameter(d)
     setSelection(none)
     if (current) resetDraft(current.rows[d])
@@ -173,6 +215,7 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (epoch.current !== id) return
       crossCheck(next.rows, next.dev, next.instances)
       setState(next)
+      clearTrial(next.route ?? next.routeReview)
       clearComparison()
       setProposal(undefined)
       setAnalysis(undefined)
@@ -204,6 +247,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         if (epoch.current === id) setError('停止请求未能确认，请重新读取已采用版。')
       })
     setBusy('')
+    clearTrial()
     clearComparison()
     setProposal(undefined)
     setAnalysis(undefined)
@@ -269,7 +313,91 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (id === epoch.current) setBusy('')
     }
   }
+  async function calculateRoute(manual: boolean, condition?: string) {
+    if (!state || busy || proposal) return
+    const target = Number(condition ?? draft.clearance)
+    const valid = (x: number, max: number) => x >= 0.1 && x <= max && Number(x.toFixed(1)) === x
+    if (
+      !valid(target, 5) ||
+      (manual && (!valid(Number(draft.lift), 63.9) || !valid(Number(draft.offset), 24)))
+    ) {
+      setError('净空 0.1–5，首抬 0.1–63.9，让位 0.1–24 mm。请按 0.1 mm 递增。')
+      return
+    }
+    openRoute()
+    setCommand('')
+    setDraft(manual ? draft : { ...routeDraft(), clearance: String(target) })
+    const id = ++epoch.current
+    setBusy('study')
+    try {
+      const result = await request<Trial>('support/route', {
+        base: state.revision,
+        client,
+        epoch: id,
+        action: 'check',
+        clearance: target,
+        ...(manual ? { lift: Number(draft.lift), offset: Number(draft.offset) } : {}),
+      })
+      if (epoch.current !== id) return
+      if (
+        result.base !== state.revision ||
+        result.before !== state.boundary.basis ||
+        result.result.clearance !== target
+      )
+        throw Error('工位或净空目标已变，请刷新后重查。')
+      setTrial(result)
+      setCursor(viewRoute(result.result))
+      setDraft(routeDraft(result.result))
+    } catch (e) {
+      if (epoch.current === id) setError(textError(e))
+    } finally {
+      if (epoch.current === id) setBusy('')
+    }
+  }
+  async function acceptRoute() {
+    if (
+      !state ||
+      !trial ||
+      busy ||
+      tab !== 'route' ||
+      !trial.result.detour.ok ||
+      cursor.path !== 'detour'
+    )
+      return
+    setBusy('save')
+    const { clearance, lift, offset } = trial.result
+    const meta = { base: state.revision, client, epoch: ++epoch.current }
+    try {
+      const result = await request<{ candidate: string }>('support/route', {
+        ...meta,
+        action: 'prepare',
+        clearance,
+        lift,
+        offset,
+        proof: trial.proof,
+      })
+      await request('support/commit', {
+        ...meta,
+        candidate: result.candidate,
+        operation: crypto.randomUUID(),
+      })
+      await load('已采用绕让，检测头与两只座未变')
+    } catch (e) {
+      clearTrial()
+      setBusy('')
+      setError(textError(e) + ' 请重读采用版。')
+    }
+  }
   function send() {
+    const routeMatch =
+      /^(?:目标)?净空(\d+(?:\.\d+)?)(?:mm|毫米)(?:先查|只查|检查)(?:Ø|直径)?32取轴绕让$/i.exec(
+        command.replace(/[，。\s]/g, '')
+      )
+    if (routeMatch) {
+      void calculateRoute(false, routeMatch[1])
+      return
+    }
+    if (trial) clearTrial()
     const match = /^(?:先查|只查|检查)检测头([AB])版?(?:的)?影响$/i.exec(
       command.replace(/[，。\s]/g, '')
     )
@@ -402,16 +530,30 @@ export function Support({ brand }: { brand: ReactNode }) {
   const active = visible[diameter]
   const grid = checkSection(diameter, active.angle, analysis?.dev ?? current.dev, active.height)
   const edited = Number(dev) !== state.dev || locked !== state.locked
-  const hint = comparing
-    ? '比较中'
-    : proposal
-      ? '待采用'
-      : analysis
-        ? '只查结果'
-        : edited
-          ? '条件待复核'
-          : '已保存'
-  const tabNames = { study: '轴高复核', edit: '手动设计', path: '装卸检查', head: '边界件' }
+  const same =
+    state.route &&
+    trial &&
+    state.route.clearance === trial.result.clearance &&
+    state.route.lift === trial.result.lift &&
+    state.route.offset === trial.result.offset
+  const hint = trial
+    ? '只查路径'
+    : comparing
+      ? '比较中'
+      : proposal
+        ? '待采用'
+        : analysis
+          ? '只查结果'
+          : edited
+            ? '条件待复核'
+            : '已保存'
+  const tabNames = {
+    study: '轴高复核',
+    edit: '手动设计',
+    path: '装卸检查',
+    route: '取轴路径',
+    head: '边界件',
+  }
   const diff =
     analysis?.proposal && diameters.filter((d) => sum(analysis.proposal![d]) !== sum(state.rows[d]))
   const pending = !!proposal || busy === 'study'
@@ -425,7 +567,10 @@ export function Support({ brand }: { brand: ReactNode }) {
       className="shell seats"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
-          if (comparison && !saving) {
+          if (trial && !saving) {
+            clearTrial()
+            setNotice('已取消路径比较')
+          } else if (comparison && !saving) {
             clearComparison()
             setNotice('已取消边界比较')
           } else if (pending) cancel()
@@ -447,7 +592,7 @@ export function Support({ brand }: { brand: ReactNode }) {
         <b>换型支承座</b>
         <code>{version(state.revision)}</code>
         <span className="seat-state">
-          {!proposal && !analysis && !edited && !comparing && <CheckCheck size={16} />}
+          {!proposal && !analysis && !edited && !comparing && !trial && <CheckCheck size={16} />}
           {hint}
         </span>
         <div className="header-actions">
@@ -455,7 +600,7 @@ export function Support({ brand }: { brand: ReactNode }) {
             className="icon-btn"
             title="撤销上次采用"
             aria-label="撤销上次采用"
-            disabled={state.revision <= 1 || !!busy || pending || !!comparing}
+            disabled={state.revision <= 1 || !!busy || pending || !!comparing || !!trial}
             onClick={() => setRestore(!restore)}
           >
             <Undo2 size={18} />
@@ -561,9 +706,31 @@ export function Support({ brand }: { brand: ReactNode }) {
           onCpu={setCpu}
           installed={installed}
           onToggle={() => setInstalled(!installed)}
-          sample={tab === 'path' || tab === 'head' ? sample : null}
+          sample={tab === 'route' ? 3 : tab === 'path' || tab === 'head' ? sample : null}
+          motion={motion}
           obstacle={tab === 'path' && obstacle}
         >
+          {tab === 'route' && (
+            <div className="route-view">
+              {!report || cursor.path === 'straight'
+                ? '原路径'
+                : trial
+                  ? '未采用'
+                  : state.route
+                    ? '已采用方案'
+                    : '待重审'}{' '}
+              · Ø32{' '}
+              {motion
+                ? (cursor.path === 'straight' ? '直上' : '绕让') +
+                  ' · ΔY ' +
+                  Number(motion.position[0].toFixed(3)) +
+                  ' / ΔZ ' +
+                  Number(motion.position[1].toFixed(3)) +
+                  ' mm'
+                : '+32 mm'}
+              {motion?.blocked && <span className="route-touch"> · 触及折边</span>}
+            </div>
+          )}
           {tab === 'head' && (
             <div className="head-view">
               {comparing && !prior ? '未采用' : '当前'} · {headName(shownHead)} · +{pathRow.lift} mm
@@ -594,13 +761,16 @@ export function Support({ brand }: { brand: ReactNode }) {
                   maxLength={160}
                   disabled={saving}
                   placeholder={
-                    tab === 'head'
-                      ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
-                      : example
+                    tab === 'route'
+                      ? routeExample
+                      : tab === 'head'
+                        ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
+                        : example
                   }
                   onChange={(e) => {
                     if (pending) invalidate()
                     if (comparison) clearComparison()
+                    if (trial) clearTrial()
                     setCommand(e.target.value)
                   }}
                   onKeyDown={(e) => {
@@ -634,11 +804,15 @@ export function Support({ brand }: { brand: ReactNode }) {
                   <button
                     onClick={() =>
                       setCommand(
-                        tab === 'head'
-                          ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
-                          : analysis
-                            ? '按建议试改'
-                            : example
+                        tab === 'route'
+                          ? routeExample
+                          : tab === 'head'
+                            ? '先查检测头 ' +
+                              (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
+                              ' 版影响'
+                            : analysis
+                              ? '按建议试改'
+                              : example
                       )
                     }
                   >
@@ -659,12 +833,20 @@ export function Support({ brand }: { brand: ReactNode }) {
         </SupportView>
         <div className="seat-panel">
           <div className="seat-tabs">
-            {(['study', 'edit', 'path', 'head'] as const).map((t) => (
+            {(['study', 'edit', 'path', 'route', 'head'] as const).map((t) => (
               <button
                 key={t}
                 aria-pressed={tab === t}
-                disabled={saving || (t === 'head' && pending) || (tab === 'head' && !!busy)}
+                disabled={
+                  saving ||
+                  ((t === 'head' || t === 'route') && pending) ||
+                  ((tab === 'head' || tab === 'route') && !!busy)
+                }
                 onClick={() => {
+                  if (t === 'route') {
+                    if (tab !== 'route') openRoute()
+                    return
+                  }
                   if (t !== 'head' && comparison) {
                     clearComparison()
                     setNotice('已退出边界比较')
@@ -680,7 +862,21 @@ export function Support({ brand }: { brand: ReactNode }) {
           {risk.length > 0 && (
             <div className="head-warning">
               <CircleAlert size={15} />
-              {current === state ? '采用版' : '候选'} · {risk.map((d) => 'Ø' + d).join('、')} 装卸受阻
+              {current.route ? (
+                '已用绕让 · Ø32 直上受阻'
+              ) : current.routeRetired ? (
+                '旧路径停用 · Ø32 直上受阻'
+              ) : (
+                <>
+                  {current === state ? '采用版' : '候选'} · {risk.map((d) => 'Ø' + d).join('、')}{' '}
+                  装卸受阻
+                </>
+              )}
+              {tab !== 'route' && !comparing && (
+                <button className="route-go" onClick={openRoute} disabled={pending || saving}>
+                  {current.route ? '查看路径' : '试算绕让'}
+                </button>
+              )}
             </div>
           )}
           <div className="seat-inspector" ref={inspector}>
@@ -711,7 +907,26 @@ export function Support({ brand }: { brand: ReactNode }) {
                 </div>
               </section>
             )}
-            {tab === 'head' ? (
+            {tab === 'route' ? (
+              <RoutePanel
+                available={state.boundary.pin.revision === 'B'}
+                selectB={() => compareHead('B')}
+                draft={draft}
+                edit={(v) => {
+                  clearTrial()
+                  setDraft(v)
+                  setNotice('')
+                  setError('')
+                }}
+                calculate={calculateRoute}
+                report={report}
+                trial={!!trial}
+                retired={state.routeRetired}
+                cursor={cursor}
+                move={setCursor}
+                busy={!!busy}
+              />
+            ) : tab === 'head' ? (
               <BoundaryPanel
                 current={state.boundary}
                 comparison={comparing}
@@ -946,7 +1161,10 @@ export function Support({ brand }: { brand: ReactNode }) {
               <>
                 <section>
                   <h3>
-                    轴件取出 <small>沿总装 +Z</small>
+                    轴件取出{' '}
+                    <small>
+                      {current.route && diameter === 32 ? '原直上 · 非采用路径' : '沿总装 +Z'}
+                    </small>
                   </h3>
                   <div className="seat-row">
                     <label>
@@ -1035,6 +1253,27 @@ export function Support({ brand }: { brand: ReactNode }) {
               </details>
             </section>
           </div>
+          {trial && tab === 'route' && (
+            <div className="seat-accept">
+              <button
+                className="secondary"
+                disabled={saving}
+                onClick={() => {
+                  clearTrial()
+                  setNotice('已取消，工位未变')
+                }}
+              >
+                取消试算
+              </button>
+              <button
+                className="primary"
+                disabled={!!busy || !trial.result.detour.ok || cursor.path === 'straight' || !!same}
+                onClick={acceptRoute}
+              >
+                {same ? '已采用该路径' : '采用绕让'}
+              </button>
+            </div>
+          )}
           {comparing && (
             <div className="seat-accept head-apply">
               {comparing.boundary.blocked && (

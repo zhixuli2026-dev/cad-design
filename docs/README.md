@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.4 取轴路径](ROUTE.md) · [CHG-0028 保留量测接口](changes/CHG-0028.md) · [EV-0041 分段扫掠](evidence/EV-0041.md) · [工程包](evidence/data/v04/route-v04.zip) · [方案比较表](evidence/data/v04/compare.csv)
+
 [V0.3 接手 STEP 检测头](BOUNDARY.md) · [CHG-0027 边界修订](changes/CHG-0027.md) · [EV-0040 差集与中途干涉](evidence/EV-0040.md) · [演练包](evidence/data/v03/boundary-v03.zip)
 
 [V0.2 从工艺变化到支承座](SUPPORT.md) · [CHG-0026 换型设计](changes/CHG-0026.md) · [EV-0039 三维复核](evidence/EV-0039.md)
