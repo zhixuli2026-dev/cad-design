@@ -30,6 +30,7 @@ import {
   checked,
   service,
 } from './ReviewPanel'
+import { SightInfo } from './Sight'
 import { TravelInfo } from './Travel'
 import { PairInfo, fixedColor, identity, include, marker } from './Neighbor'
 import { DeviationInfo } from './Deviation'
@@ -607,6 +608,16 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {opened.adjustment?.sight && opened.adjustment.request.sight && (
+                        <details className="dv-past ms-past">
+                          <summary>测量功能 · {opened.adjustment.request.sight.source}</summary>
+                          <SightInfo
+                            value={opened.adjustment.sight}
+                            spec={opened.adjustment.request.sight}
+                          />
+                        </details>
+                      )}
+                      {opened.adjustment && !opened.adjustment.sight && <p>该评估未核查测量功能。</p>}
                       {opened.adjustment?.travel && opened.adjustment.request.travel && (
                         <details className="dv-past tr-past">
                           <summary>

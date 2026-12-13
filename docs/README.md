@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.18 移位后的测量功能](SIGHT.md) · [CHG-0042 验收范围](changes/CHG-0042.md) · [EV-0055 实测](evidence/EV-0055.md) · [遮挡位置](evidence/data/v018/sight-screen.png) · [39 个位置](evidence/data/v018/positions.csv)
+
 [V0.17 现场直移](TRAVEL.md) · [CHG-0041 验收范围](changes/CHG-0041.md) · [EV-0054 实测](evidence/EV-0054.md) · [行程反例](evidence/data/v017/travel-blocked.png) · [35 个位置](evidence/data/v017/positions.csv)
 
 [V0.16 单轴安装偏差](DEVIATION.md) · [CHG-0040 验收范围](changes/CHG-0040.md) · [EV-0053 实测](evidence/EV-0053.md) · [补查建议](evidence/data/v016/deviation-probe.png) · [49 个位置](evidence/data/v016/positions.csv)

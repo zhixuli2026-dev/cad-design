@@ -1,0 +1,35 @@
+.ms-result .incoming-inline {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ms-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.ms-tabs button {
+  background: white;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid #c8d8e8;
+  border-radius: 5px;
+  color: #334960;
+}
+.ms-tabs button[aria-pressed='true'] {
+  color: #144787;
+  border-color: #7aaefa;
+  background: #edf5ff;
+}
+.ms-tabs button:hover {
+  border-color: #2164ac;
+}
+.adj .ms-result .incoming-inline h3 {
+  margin-bottom: 0;
+}
+.adj .ms-edit .adj-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.adj .ms-edit select {
+  width: 100%;
+}

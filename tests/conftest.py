@@ -27,6 +27,7 @@ def native_dependency(request):
         "test_neighbors",
         "test_deviation",
         "test_travel",
+        "test_sight",
     }:
         find_cli()
 

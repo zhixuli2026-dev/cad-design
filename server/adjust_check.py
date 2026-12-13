@@ -57,7 +57,7 @@ def evaluate_offsets(job):
         from .deviation_check import constraints, verify
 
         obstacles = constraints(job, fixed)
-    if "travel" in plan:
+    if "travel" in plan or "sight" in plan:
         from .travel_check import static_bodies, traverse
 
         bodies = static_bodies(job, fixed)
@@ -91,6 +91,10 @@ def evaluate_offsets(job):
             trip = traverse(plan["travel"], bodies, origin, rows[0] if rows else row, row)
             row["travel"] = trip
             row["eligible"] = row["terminal"] and trip["status"] == "pass"
+        if "sight" in plan:
+            from .sight_check import inspect_sight
+
+            row["sight"] = inspect_sight(job, row, part, bodies)
         rows.append(row)
     result = {"basis": digest(encoded(job)), "options": rows}
     if fixed:

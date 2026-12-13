@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.17.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.18.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v017")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v018")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -780,6 +780,34 @@ def test_linux_cold_reopen(tmp_path):
                 "neighbor-0",
             }
             assert solution["options"][2]["deviation"] == check_interval
+            sight = {
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "z": "3",
+                "axis": "+Y",
+                "yLow": "-2",
+                "yHigh": "2",
+                "near": "3",
+                "far": "7",
+                "source": "检测方案 Q08",
+                "confirmed": True,
+            }
+            request = {**request, "sight": sight}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["mechanicalRecommended"] == solution["recommended"] == 2
+            ray = solution["options"][2]["sight"]
+            assert ray["status"] == "pass" and ray["proof"] == "nested" and len(ray["samples"]) == 3
+            assert ray["direction"] == [-1, 0, 0]
+            assert all(
+                {b["id"] for b in p["channels"]}
+                == {"head", "neighbor-0", "site-seat", "site-base", "site-guide", "site-pin"}
+                for p in ray["samples"]
+            )
+            assert ray["samples"][0]["origin"] == pytest.approx([20.75, 0, 63])
+            assert ray["samples"][2]["distance"] - ray["samples"][1]["distance"] == pytest.approx(
+                0.2
+            )
             keep = {
                 "request": request,
                 "receipt": solution["receipt"],
@@ -835,3 +863,5 @@ def test_linux_cold_reopen(tmp_path):
             assert prior["item"]["adjustment"]["deviation"] == check_interval
             assert prior["item"]["adjustment"]["travel"] == move
             assert prior["item"]["adjustment"]["request"]["travel"] == travel
+            assert prior["item"]["adjustment"]["request"]["sight"] == sight
+            assert prior["item"]["adjustment"]["sight"] == ray

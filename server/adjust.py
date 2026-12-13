@@ -68,6 +68,40 @@ class Travel(BaseModel):
         }
 
 
+class Sight(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    target: Literal["seated-od"]
+    x: str = Field(min_length=1, max_length=13)
+    y: str = Field(min_length=1, max_length=13)
+    z: str = Field(min_length=1, max_length=13)
+    axis: Literal["+X", "-X", "+Y", "-Y", "+Z", "-Z"]
+    yLow: str = Field(min_length=1, max_length=13)
+    yHigh: str = Field(min_length=1, max_length=13)
+    near: str = Field(min_length=1, max_length=12)
+    far: str = Field(min_length=1, max_length=12)
+    source: str = Field(min_length=1, max_length=64)
+    confirmed: bool = Field(strict=True)
+
+    def geometry(self):
+        if not self.confirmed:
+            raise ValueError("请确认检测头局部发出点、方向、落座目标与工作距离依据")
+        reviews.Save.label(self.source)
+        coords = (self.x, self.y, self.z, self.yLow, self.yHigh)
+        if not all(re.fullmatch(r"[+-]?" + NUMBER, v) for v in coords):
+            raise ValueError("测量坐标须为十进制毫米数，整数最多三位，小数最多七位")
+        if not -36 <= Decimal(self.yLow) < Decimal(self.yHigh) <= 36:
+            raise ValueError("落座轴件有效带须在总装 Y −36 至 36 mm 内，下限须小于上限")
+        if number(self.near) >= number(self.far):
+            raise ValueError("工作距离下限须小于上限")
+        return {
+            "axis": self.axis,
+            "target": self.target,
+            "local": list(map(float, coords[:3])),
+            "band": list(map(float, coords[3:])),
+            "window": [float(self.near), float(self.far)],
+        }
+
+
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     comparison: reviews.Comparison
@@ -84,6 +118,7 @@ class Request(BaseModel):
 
     deviation: Deviation | None = None
     travel: Travel | None = None
+    sight: Sight | None = None
 
     def payload(self):
         # Optional extensions must not change the hashes of existing studies.
@@ -94,6 +129,8 @@ class Request(BaseModel):
             exclude.add("deviation")
         if self.travel is None:
             exclude.add("travel")
+        if self.sight is None:
+            exclude.add("sight")
         return self.model_dump(mode="json", exclude=exclude)
 
 
@@ -197,6 +234,10 @@ def calculate(support, req, *, historical=False):
         plan["deviation"] = req.deviation.interval(req.direction, req.limit)
     if req.travel:
         plan["travel"] = req.travel.motion(req.direction)
+    if req.sight:
+        if station["diameter"] != 32:
+            raise ValueError("当前测量模型仅支持落座 Ø32 轴件")
+        plan["sight"] = req.sight.geometry()
     result = inspect_part(
         Placement.model_validate(placement), raw, seat, station, adjustment=plan, fixed=files
     )
@@ -282,12 +323,52 @@ def calculate(support, req, *, historical=False):
             ):
                 raise Conflict("直移核查未完成，不能推荐")
         result["terminalRecommended"] = next((i for i, r in enumerate(rows) if r["terminal"]), None)
+    if req.sight:
+        result["mechanicalRecommended"] = next(
+            (i for i, r in enumerate(rows) if r["eligible"]), None
+        )
+        keys = {"head", "site-seat", "site-base"}
+        if station["stop"]:
+            keys.update({"site-guide", "site-pin"})
+        if items:
+            keys.add("neighbor-0")
+        offsets = [0.0]
+        if req.deviation:
+            offsets.extend(
+                v for v in (float(req.deviation.low), float(req.deviation.high)) if v != 0
+            )
+        for row in rows:
+            sight = row.get("sight", {})
+            samples = sight.get("samples", [])
+            state = sight.get("status")
+            if (
+                state not in {"pass", "fail", "review"}
+                or [s.get("at") for s in samples] != offsets
+                or sight.get("selected") not in range(len(samples))
+                or (
+                    state == "pass"
+                    and (
+                        sight.get("proof") != ("nested" if req.deviation else "nominal")
+                        or any(
+                            s.get("status") != "pass"
+                            or s.get("margin", 0) <= 1e-6
+                            or len(s.get("channels", [])) != len(keys)
+                            or {b.get("id") for b in s["channels"] if b.get("status") == "clear"}
+                            != keys
+                            for s in samples
+                        )
+                    )
+                )
+            ):
+                raise Conflict("测量通道未完整复核，不能推荐")
+            row["mechanical"] = row["eligible"]
+            row["eligible"] = row["mechanical"] and state == "pass"
     # Moves are ordered by distance from the current mounting position.
     choice = next((i for i, r in enumerate(rows) if r["eligible"]), None)
     # A rigid translation can close a positive clearance deficit by at most
     # the length of that translation. This is a probe, never a validated row.
     refinement = None
-    if choice and req.manual is None and not req.deviation and not req.travel:
+    if choice and req.manual is None and not req.deviation and not req.travel and not req.sight:
         prior = rows[choice - 1]
         deficit = target - prior["minimum"]
         probe = round(prior["offset"] + deficit, 7)
@@ -326,6 +407,8 @@ def restore(support, trace, placement, proof):
         or row["pose"] != placement.model_dump()
         or row["proof"] != proof
         or row.get("neighbors") != trace.get("pairs")
+        or row.get("sight") != trace.get("sight")
+        or result.get("mechanicalRecommended") != trace.get("mechanicalRecommended")
         or row.get("travel") != trace.get("travel")
         or result.get("terminalRecommended") != trace.get("terminalRecommended")
         or row.get("deviation") != trace.get("deviation")
@@ -354,6 +437,8 @@ def keep(support, req):
     chosen = result["options"][req.selected]
     if req.request.travel and chosen["travel"]["status"] != "pass":
         raise ValueError("现场直移未通过，不能按直移方案另存")
+    if req.request.sight and chosen["sight"]["status"] != "pass":
+        raise ValueError("测量几何未通过，不能按当前条件另存")
     if not chosen["eligible"]:
         raise ValueError("安装、取轴、邻件或偏差条件不满足，不能作为避让方案另存")
     meta = reviews.Save(
@@ -405,6 +490,12 @@ def keep(support, req):
             summary["travel"] = {
                 k: v for k, v in option["travel"].items() if k not in {"checks", "witness"}
             }
+    if req.request.sight:
+        trace["sight"] = chosen["sight"]
+        trace["mechanicalRecommended"] = result["mechanicalRecommended"]
+        for option, summary in zip(result["options"], trace["options"], strict=True):
+            summary["mechanical"] = option["mechanical"]
+            summary["sight"] = {k: v for k, v in option["sight"].items() if k != "samples"}
     return reviews.save(
         support, Placement.model_validate(chosen["pose"]), raw, meta, adjustment=trace
     )

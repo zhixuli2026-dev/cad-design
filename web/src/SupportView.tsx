@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide-react'
+import { SightPath } from './Sight'
+import type { Shot } from './Sight'
 import { CADScene } from './scene'
 import type { ContextBody, Pose, ComparisonLayers } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
@@ -70,6 +72,7 @@ export function SupportView({
     hardware?: StopPose['r'] | null
     released: boolean
     conflict: string
+    shot?: Shot
     probeLabel?: string
     layers?: ComparisonLayers
     reveal: boolean
@@ -324,7 +327,8 @@ export function SupportView({
           <path d={pose.reveal} stroke="#5b257d" strokeWidth={1.6} strokeDasharray="5 2" />
         </svg>
       )}
-      {pose?.probe && (
+      {pose?.probe && incoming?.shot && <SightPath points={pose.probe} shot={incoming.shot} />}
+      {pose?.probe && (pose.probe.length === 8 || pose.probe.length === 2) && !incoming?.shot && (
         <svg
           className="route-trace"
           aria-label={pose.probe.length === 2 ? (incoming?.probeLabel ?? '邻件最近点') : '两件交叠范围'}

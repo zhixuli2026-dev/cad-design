@@ -4,6 +4,8 @@
 
 本表按验收条款索引。一项需求可以对应多个规格，一条验收条款可由多个用例共同验证。实施与验证状态分别维护。点击列标题可以打开对应定义。文档中的编号可直接搜索。
 
+**V0.18 移位后测量核查**　[CHG-0042](changes/CHG-0042.md) 与 [EV-0055](evidence/EV-0055.md) 覆盖局部测量点及方向、落座目标、工作距离、遮挡、共线偏差区间、补查、保存与重开。只核对 Ø32 外圆的一条中心线。尚未确认实际测量能力与精度。
+
 **V0.17 检测头现场直移**　[CHG-0041](changes/CHG-0041.md) 与 [EV-0054](evidence/EV-0054.md) 验证轴件落座工序、连续行程界、实测受阻位置、终态与偏差判断、补查和保存重放。限一个静止工序及总装单轴直线平移。未查重装路径、驱动、运动误差和测量功能。
 
 **V0.16 新件安装偏差**　[CHG-0040](changes/CHG-0040.md) 与 [EV-0053](evidence/EV-0053.md) 涵盖基准与方向声明、许可含义、平移距离下界、反例、未决区间、补查与三维回看。仅验证一项同轴平移偏差。未覆盖自动识别图纸基准、公差栈、多件误差相关性或实机装配过程。
@@ -48,16 +50,16 @@
 
 | [需求](product/PRD-0001.md) | [验收条款](specs/SPEC-0020.md) | 关键行为 | [用例](validation/TEST-0021.md) | 实施 | 产品验收 |
 |---|---|---|---|---|---|
-| REQ-0036 | AC-0020-01 | 视口和可读性 | TC-0021-01 | 部分实现 | [部分验证](evidence/EV-0038.md)，两档视口与显示回退，另验[试放 CPU 视图](evidence/EV-0048.md)和[差区 CPU 窄屏](evidence/EV-0050.md)、[偏差位姿与最近点遮挡](evidence/EV-0053.md)、[直移反例与窄屏遮挡](evidence/EV-0054.md) |
-| REQ-0036 | AC-0020-02 | 范围和硬点 | TC-0021-02 | 部分实现 | [一层实例与面编号](evidence/EV-0038.md)、[受保护的检测头和座](evidence/EV-0040.md)、[保留销径和座](evidence/EV-0044.md)、[单个授权总装方向](evidence/EV-0051.md)及[独立固定实例与同件异位](evidence/EV-0052.md)、[公称与实际许可](evidence/EV-0053.md)、[静止工序与在场件](evidence/EV-0054.md)部分验证，全实例路径待查 |
-| REQ-0036 | AC-0020-03 | 比较和举证 | TC-0021-03 | 部分实现 | [支架与截面](evidence/EV-0038.md)、[换型座](evidence/EV-0039.md)及[检测头同位姿比较](evidence/EV-0040.md)、[取轴两路径](evidence/EV-0041.md)和[同一高度的公称与最不利态](evidence/EV-0042.md)、[固定和退销](evidence/EV-0043.md)、[切换候选与限制位置](evidence/EV-0044.md)、[三维原动作改前改后](evidence/EV-0045.md)、[行程与折边反例](evidence/EV-0047.md)及[总装矩阵与干涉复现](evidence/EV-0048.md)、[安装位置与工位变化](evidence/EV-0049.md)及[同位增减料与装卸](evidence/EV-0050.md)、[受限避让与补查](evidence/EV-0051.md)、[原建议失效与两件定位](evidence/EV-0052.md)、[单轴偏差区间与补点](evidence/EV-0053.md)、[行程干涉和终态分别举证](evidence/EV-0054.md)部分验证，换座仍为四点 |
+| REQ-0036 | AC-0020-01 | 视口和可读性 | TC-0021-01 | 部分实现 | [部分验证](evidence/EV-0038.md)，两档视口与显示回退，另验[试放 CPU 视图](evidence/EV-0048.md)和[差区 CPU 窄屏](evidence/EV-0050.md)、[偏差位姿与最近点遮挡](evidence/EV-0053.md)、[直移反例与窄屏遮挡](evidence/EV-0054.md)、[局部方向与遮挡定位](evidence/EV-0055.md) |
+| REQ-0036 | AC-0020-02 | 范围和硬点 | TC-0021-02 | 部分实现 | [一层实例与面编号](evidence/EV-0038.md)、[受保护的检测头和座](evidence/EV-0040.md)、[保留销径和座](evidence/EV-0044.md)、[单个授权总装方向](evidence/EV-0051.md)及[独立固定实例与同件异位](evidence/EV-0052.md)、[公称与实际许可](evidence/EV-0053.md)、[静止工序与在场件](evidence/EV-0054.md)、[测量来源与目标带](evidence/EV-0055.md)部分验证，全实例路径待查 |
+| REQ-0036 | AC-0020-03 | 比较和举证 | TC-0021-03 | 部分实现 | [支架与截面](evidence/EV-0038.md)、[换型座](evidence/EV-0039.md)及[检测头同位姿比较](evidence/EV-0040.md)、[取轴两路径](evidence/EV-0041.md)和[同一高度的公称与最不利态](evidence/EV-0042.md)、[固定和退销](evidence/EV-0043.md)、[切换候选与限制位置](evidence/EV-0044.md)、[三维原动作改前改后](evidence/EV-0045.md)、[行程与折边反例](evidence/EV-0047.md)及[总装矩阵与干涉复现](evidence/EV-0048.md)、[安装位置与工位变化](evidence/EV-0049.md)及[同位增减料与装卸](evidence/EV-0050.md)、[受限避让与补查](evidence/EV-0051.md)、[原建议失效与两件定位](evidence/EV-0052.md)、[单轴偏差区间与补点](evidence/EV-0053.md)、[行程干涉和终态分别举证](evidence/EV-0054.md)、[测量偏差端点与区间](evidence/EV-0055.md)部分验证，换座仍为四点 |
 | REQ-0036 | AC-0020-04 | 中断和手改 | TC-0021-04 | 部分实现 | [支架与截面](evidence/EV-0038.md)及[换型座](evidence/EV-0039.md)部分验证，取消后的过期采用被拒，另验[跨会话保留座高手改](evidence/EV-0046.md)及[停止追问后忽略迟到结果](evidence/EV-0047.md)、[取消试放再换件](evidence/EV-0048.md)与[取消打开后保留本次评估](evidence/EV-0049.md) |
 | REQ-0037 | AC-0020-05 | 工具最小范围 | TC-0021-05 | 部分实现 | [部分验证](evidence/EV-0038.md)，只读查询与受限输出 |
 | REQ-0037 | AC-0020-06 | 模型和数据边界 | TC-0021-06 | 部分实现 | [部分验证](evidence/EV-0038.md)，回环与出站输入限制，另验[单件限量与独立进程](evidence/EV-0048.md) |
 | REQ-0037 | AC-0020-07 | 中止和重开 | TC-0021-07 | 部分实现 | [部分验证](evidence/EV-0038.md)，工作台中止与服务重启，另验[待补任务换容器接手](evidence/EV-0046.md)和[重开后补来源](evidence/EV-0047.md)、[历史复算与另存](evidence/EV-0049.md) |
 | REQ-0037 | AC-0020-08 | 运行时对照 | TC-0021-08 | 未实现 | 未验证 |
-| REQ-0038 | AC-0020-09 | 平台与隔离 | TC-0021-09 | 部分实现 | [部分验证](evidence/EV-0038.md)，单机工程与两种显示，另验[Windows 与 Linux 试放](evidence/EV-0048.md)和[换容器后取回指定原件](evidence/EV-0049.md)、[跨工位两件对照](evidence/EV-0050.md)及[试移重开](evidence/EV-0051.md)、[换容器重算固定件](evidence/EV-0052.md)及[带偏差重开](evidence/EV-0053.md)、[换容器复现含定位销的直移](evidence/EV-0054.md) |
-| REQ-0038 | AC-0020-10 | 并发与重放 | TC-0021-10 | 部分实现 | [部分验证](evidence/EV-0038.md)，同基线竞争与丢包，另验[任务串写、双页过期和重放](evidence/EV-0046.md)、[评估并发重试与失效版本](evidence/EV-0049.md)、[已存试移与过期新请求](evidence/EV-0051.md)、[固定件版本缺失与旧工位拒绝](evidence/EV-0052.md)、[偏差来源更改与回执失效](evidence/EV-0053.md)、[直移条件变更与旧操作重放](evidence/EV-0054.md) |
+| REQ-0038 | AC-0020-09 | 平台与隔离 | TC-0021-09 | 部分实现 | [部分验证](evidence/EV-0038.md)，单机工程与两种显示，另验[Windows 与 Linux 试放](evidence/EV-0048.md)和[换容器后取回指定原件](evidence/EV-0049.md)、[跨工位两件对照](evidence/EV-0050.md)及[试移重开](evidence/EV-0051.md)、[换容器重算固定件](evidence/EV-0052.md)及[带偏差重开](evidence/EV-0053.md)、[换容器复现含定位销的直移](evidence/EV-0054.md)、[换容器复算原工位测量通道](evidence/EV-0055.md) |
+| REQ-0038 | AC-0020-10 | 并发与重放 | TC-0021-10 | 部分实现 | [部分验证](evidence/EV-0038.md)，同基线竞争与丢包，另验[任务串写、双页过期和重放](evidence/EV-0046.md)、[评估并发重试与失效版本](evidence/EV-0049.md)、[已存试移与过期新请求](evidence/EV-0051.md)、[固定件版本缺失与旧工位拒绝](evidence/EV-0052.md)、[偏差来源更改与回执失效](evidence/EV-0053.md)、[直移条件变更与旧操作重放](evidence/EV-0054.md)、[测量条件与回执绑定](evidence/EV-0055.md) |
 | REQ-0038 | AC-0020-11 | 不可变文件 | TC-0021-11 | 部分实现 | [部分验证](evidence/EV-0038.md)，指定版本与缺失对象 |
 | REQ-0038 | AC-0020-12 | 恢复与交接 | TC-0021-12 | 部分实现 | [部分验证](evidence/EV-0038.md)，原件与工作区重开，另验[已采用任务版次与复算](evidence/EV-0046.md) |
 

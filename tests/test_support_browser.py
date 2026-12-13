@@ -2057,3 +2057,200 @@ def test_travel_start(workbench, saved_pair):
     expect(page.locator(".incoming-view")).to_contain_text("原点 (25, 0, 60)")
     assert page.request.get(root).json() == original
     assert page.request.get(archive).json() == records
+
+
+def prepare_sight(workbench, saved_pair):
+    import httpx
+
+    page, base, _, btn, snap, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        c = saved_pair(api, "tab", "H 途中挡块", x=45, z=88)
+        shield = saved_pair(api, "tab", "C 遮挡片", x=19, z=60)
+        records = api.get(archive).json()
+
+    def inputs(cpu=False, screen=False, signed=False):
+        page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
+        page.locator("#cmp-before").select_option(a["ref"]["id"])
+        page.locator("#cmp-after").select_option(b["ref"]["id"])
+        page.get_by_role("checkbox").check()
+        btn("比对实体与装卸").click()
+        btn("试算新件避让").click()
+        run = btn("生成并验证位置")
+        expect(run).to_be_disabled()
+        page.get_by_label("设计委托").fill("取轴至少留 1 mm")
+        page.get_by_label("目标来源").fill("取轴委托 T01")
+        page.get_by_label("总装方向").select_option("+X")
+        page.get_by_label("上限 mm").fill("3" if screen else "6")
+        page.get_by_label("步距 mm").fill("6")
+        page.get_by_label("调整许可来源").fill("布置许可 M03")
+        expect(run).to_be_disabled()
+        btn("加入固定邻件").click()
+        listing = page.locator(".nb-edit select")
+        listing.select_option((shield if screen else c)["ref"]["id"])
+        page.get_by_label("两件净空 mm").fill("1", timeout=45000)
+        source = page.get_by_label("邻件净空来源")
+        source.fill("邻件边界 K03")
+        page.locator(".nb-edit input[type=checkbox]").check()
+        if signed:
+            btn("校核安装偏差").click()
+            page.get_by_label("安装基准").fill("安装面 A")
+            page.get_by_role("combobox", name="偏差正向").select_option("+X")
+            page.get_by_label("下偏差 mm").fill("-0.2")
+            page.get_by_label("上偏差 mm").fill("+0.2")
+            page.get_by_label("偏差来源").fill("装配规范 P04")
+            page.get_by_label("调整许可约束").select_option("actual")
+            page.locator(".dv-edit input[type=checkbox]").check()
+        if not screen:
+            enable_travel(page, btn, run)
+        btn("核查测量功能").click()
+        for name, value in (
+            ("局部 X", "0"),
+            ("局部 Y", "6"),
+            ("局部 Z", "3"),
+            ("目标带总装 Y 下限", "-2"),
+            ("目标带总装 Y 上限", "2"),
+            ("工作距离下限", "3"),
+            ("工作距离上限", "7"),
+            ("测量依据", "检测方案 Q08"),
+        ):
+            page.get_by_label(name, exact=True).fill(value)
+        confirm = page.locator(".ms-edit input[type=checkbox]")
+        expect(confirm).to_be_disabled()
+        page.get_by_role("combobox", name="局部方向", exact=True).select_option("+Y")
+        page.get_by_role("combobox", name="测量目标", exact=True).select_option("seated-od")
+        confirm.check()
+        agree = page.locator(".adj-fields:not(.nb-edit):not(.dv-edit) input[type=checkbox]")
+        agree.check()
+        page.get_by_label("测量依据").fill("检测方案 Q09")
+        expect(confirm).not_to_be_checked()
+        expect(agree).not_to_be_checked()
+        expect(run).to_be_disabled()
+        page.get_by_label("测量依据").fill("检测方案 Q08")
+        confirm.check()
+        agree.check()
+        if not cpu and not screen and not signed:
+            snap("sight-input")
+        with page.expect_response("**/incoming/adjust", timeout=60000) as event:
+            run.click()
+        data = event.value.json()
+        data.pop("neighborMeshes")
+        expect(page.locator(".ms-result")).to_be_visible(timeout=60000)
+        expect(page.locator('svg[aria-label="测量中心线与目标带"] polygon')).to_have_count(2)
+        return data
+
+    return inputs, root, archive, original, records
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_sight_journey(workbench, saved_pair):
+    page, _, shots, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_sight(workbench, saved_pair)
+
+    def downloaded(name, raw):
+        with page.expect_download() as event:
+            btn("导出试算").click()
+        path = shots / ("sight-" + name + ".json")
+        event.value.save_as(path)
+        doc = json.loads(path.read_bytes())
+        assert doc["format"] == "cad-design/adjustment-5" and raw == doc["plan"]
+        assert "mesh" not in path.read_text(encoding="utf-8").lower()
+        (shots / ("sight-" + name + "-plan.json")).write_text(
+            json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+
+    lost = inputs()
+    expect(page.locator(".adj-answer")).to_contain_text("测量条件未通过")
+    expect(page.locator(".tr-result")).to_contain_text("全程通过")
+    expect(page.locator(".ms-result")).to_contain_text("9.2833097 mm")
+    expect(page.locator(".incoming-view")).to_contain_text("工作距离超限")
+    expect(btn("另存当前评估")).to_have_count(0)
+    assert lost["mechanicalRecommended"] == 1 and lost["recommended"] is None
+    snap("sight-lost")
+    downloaded("lost", lost)
+    page.locator(".adj-table .adj-row").first.click()
+    expect(page.locator(".ms-result")).to_contain_text("3.2833097 mm")
+    expect(btn("另存当前评估")).to_have_count(0)
+    snap("sight-origin")
+    with page.expect_response("**/incoming/adjust", timeout=60000) as proposal:
+        btn("补查 3 mm").click()
+    probe = proposal.value.json()
+    probe.pop("neighborMeshes")
+    expect(page.locator(".adj-answer")).to_contain_text("移动 3 mm", timeout=60000)
+    expect(page.locator(".ms-result")).to_contain_text("测量几何通过")
+    expect(page.locator(".ms-result")).to_contain_text("6.2833097 mm")
+    expect(btn("另存当前评估")).to_be_enabled()
+    page.locator(".ms-result summary").click()
+    expect(page.locator(".ms-result")).to_contain_text("外圆交点 (15.7166903, 0, 63)")
+    snap("sight-probe")
+    downloaded("probe", probe)
+    btn("查看行程点").click()
+    expect(page.locator('svg[aria-label="测量中心线与目标带"]')).to_have_count(0)
+    btn("查看测量线").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (28, 0, 60)")
+    page.get_by_label("补查位移 mm").fill("4")
+    expect(btn("导出试算")).to_be_disabled()
+    expect(btn("另存当前评估")).to_have_count(0)
+    page.get_by_label("补查位移 mm").fill("3")
+    btn("修改条件").click()
+    expect(page.locator(".ms-edit input[type=checkbox]")).not_to_be_checked()
+    expect(btn("生成并验证位置")).to_be_disabled()
+    blocked = inputs(screen=True)
+    assert blocked["options"][1]["mechanical"] and blocked["recommended"] is None
+    expect(page.locator(".ms-result")).to_contain_text("固定邻件遮挡")
+    expect(page.locator('[aria-label="遮挡点"]')).to_be_visible()
+    expect(btn("另存当前评估")).to_have_count(0)
+    downloaded("screen", blocked)
+    snap("sight-screen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    inputs(cpu=True)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    cap = page.locator(".incoming-view").bounding_box()
+    for selector in ("rect", "circle"):
+        marker = page.locator('svg[aria-label="测量中心线与目标带"] ' + selector).bounding_box()
+        assert marker and cap["y"] + cap["height"] < marker["y"]
+    snap("sight-cpu")
+    assert page.request.get(root).json() == original
+    assert page.request.get(archive).json() == records
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_sight_signed(workbench, saved_pair):
+    page, base, _, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_sight(workbench, saved_pair)
+    inputs(signed=True)
+    page.get_by_label("补查位移 mm").fill("3")
+    btn("重新试算").click()
+    expect(page.locator(".adj-answer")).to_contain_text("移动 3 mm", timeout=60000)
+    expect(page.locator(".ms-result")).to_contain_text("整个区间通过")
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (28.2, 0, 60)")
+    btn("-0.2 mm").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (27.8, 0, 60)")
+    expect(page.locator(".ms-result")).to_contain_text("6.0833097 mm")
+    snap("sight-signed")
+    assert page.request.get(archive).json() == records
+    btn("另存当前评估").click()
+    page.get_by_label("评估名称").fill("B 测量点 Q08")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=60000)
+    item = page.request.get(archive).json()["items"][0]
+    assert item["placement"]["x"] == 28
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 测量点 Q08").click()
+    page.locator(".ms-past > summary").click(timeout=60000)
+    expect(page.locator(".ms-past")).to_contain_text("整个区间通过")
+    expect(page.locator(".ms-past")).to_contain_text("检测方案 Q08")
+    expect(page.locator(".ms-past")).to_contain_text("6.4833097 mm")
+    snap("sight-reopen")
+    assert page.request.get(root).json() == original
+    assert len(page.request.get(archive).json()["items"]) == 5

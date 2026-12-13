@@ -1,8 +1,8 @@
-# V0.17 开发、隔离运行与恢复
+# V0.18 开发、隔离运行与恢复
 
-修订 r17 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r18 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0054.md) · [受控范围](changes/CHG-0041.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0055.md) · [受控范围](changes/CHG-0042.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v017 .
+docker build -t cad-design-workbench:v018 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮增加带偏差、定位销和邻件的直移重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在带偏差、定位销和邻件的直移记录上增加测量通道重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v017
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v018
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +263,43 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.18　检测头工作位置的测量可达性
+
+[试用与反例](SIGHT.md) · [请求与另存](../server/adjust.py) · [几何](../server/sight_check.py) · [交互](../web/src/Sight.tsx) · [补查](../web/src/rangeTrial.ts) · [离线复核](../scripts/check_sight.py) · [证据](evidence/EV-0055.md)
+
+#### 约束随新件走，目标随工位走
+
+沿用 `POST /api/projects/support/incoming/adjust`，完整示例见[试算下载](evidence/data/v018/sight-probe.json)的 plan.request。可选字段 sight 示例为
+
+```json
+{
+  "sight": {
+    "target": "seated-od",
+    "x": "0", "y": "6", "z": "3", "axis": "+Y",
+    "yLow": "-2", "yHigh": "2", "near": "3", "far": "7",
+    "source": "检测方案 Q08", "confirmed": true
+  }
+}
+```
+
+- 仅支持当前工位的落座 Ø32 外圆。x、y、z 是新件局部发出点，axis 是带符号的局部 X、Y 或 Z 轴。总装位姿变换点，旋转部分单独变换方向，保持单位长度。按 OCCT 实体分类核验发出点在新件表面，容差 0.0000001 mm。位置必须由工程师指定，界面没有从 STEP 猜测功能。
+- yLow、yHigh 是总装轴向带，−36 ≤ yLow < yHigh ≤ 36。坐标和带限是十进制字符串，可带正负号，整数最多三位，小数最多七位。工作距离沿正射线计，0 < near < far ≤ 100，单位 mm，同样保留至多七位小数。source 依评估标签规则为非空、最长 64 字，confirmed 仅接受布尔真。拒绝额外字段。缺省和 null 沿旧范围求解，规范请求中不带 sight。
+- 同次试算的行程 travel 只对公称直移查干涉及净空。测量只在候选位置、轴件落座、定位销在位时核查。偏差 deviation 的有向总装轴与测量轴各自独立。位置偏差同时平移发出点与检测头，目标不动。未声明偏差仅能给出公称结论。
+
+#### 从正向命中到通道判定
+
+1. 设出发点相对轴心在 XZ 平面的向量为 q，单位射线在该平面的投影为 u。令 a = u·u、b = q·u、c = q·q − 256。检查起点、平行、背向、判别式和边缘，前向最近根用 t = c / (−b + √(b² − ac))。只查近侧圆柱面。命中总装 Y 超出实体端面则失败。缺少可靠交点时样本的 end 仅用于按 far 画方向，不能读作命中点。擦切、端面边缘和与发出点难以区分的交点待复核。
+2. 用 [static_bodies](../server/travel_check.py) 枚举支承座、基座、已安装的导向座和定位销、声明的固定邻件，另查检测头自身。目标轴已解析处理，旧件和退回销不占位。限定 [0,t] 查入口内外和线面相交，取所有对象中距起点最近的阻挡。对自身忽略 0.0000001 mm 内的发出面交点，另在 0.0001 mm 处检查内外，从此处起独立查线段距离。该小段不承诺识别任意微细结构。若无交点仍要检查线段与实体的最短距离。计算失败不输出合格结果。
+3. 工作距离和 Y 带分别检查上下界。通道被挡优先报告对象、沿线距离及阻挡点。带外或量程外取最严重的一项及差值。最小余量或无相交净空在 0.000001 mm 保留量以内时待复核。数值保留量只服务受控算例，不代表仪器精度。
+4. 公称及非零偏差端点分别取样。已知失败优先于待复核，均通过时取最小余量。无偏差记 nominal。只在三个安装角分别为 90° 的整数倍且偏差轴与射线同向或反向时，允许用 nested 证明区间。此时命中点不变，距离随偏差线性变化，所有较短线段在工位系和随动的检测头系内都被最长线段包含。任一端失效可以直接否决。其他方向即使三个位置都通过，仍记 review / unproven。未证明不推荐。
+
+#### 结果、呈现与复算
+
+- 每个 options 行保留终态 issues、偏差、可选直移 travel、加入测量前的 mechanical 和合并后的 eligible。mechanicalRecommended 是只看已声明机械条件的首个通过下标。recommended 是合并后首个通过下标，无解为 null。若未启用测量，沿用原数据结构。启用后，服务同时核对样本位置、证明类型、余量和所有通道的身份及状态。未通过或待复核均不能另存合格位置。
+- sight.status 给出 pass、fail、review，reason、proof、direction、reserve 和 selected 标明原因、证明范围、总装方向、保留量及重点样本。samples 中 at 是有向偏差，shift 是总装平移向量，origin、end 为总装坐标，distance 是到近侧交点的距离。channels 给出分对象结果，block 为首个遮挡。按适用情况保存 margin、deficit 或 boundary。三维图使用同一份坐标投影，不把屏幕上重叠的图形当成干涉依据。
+- 未填手动值且无推荐时，若相邻前点可测但机械不通过、后点机械通过但过近或过远，提示试算两者中点。七位小数舍入后仍须严格位于两点之间。按钮只写入 manual 并请求整组重算，不自动放宽条件。查看测量和查看行程分离，修改委托后旧结果不得继续提交。
+- 下载带测量试算为 `cad-design/adjustment-5`，不含显示网格。另存沿用 `/incoming/adjust/save`，绑定请求、原工位、比对、各位置证据与回执。所选非零公称位置保存完整测量报告，其他位置为不含 samples 的摘要。相同操作可幂等重放。按历史工位重开时复算，未加邻件、偏差和直移也要核查测量。不将历史结果自动应用于现行工位。无表迁移。回退到 591fffb 前保留操作、工位及对象版本，旧客户端不能解释本轮测量约束。
 
 ### V0.17　现场直移与终态判断
 
