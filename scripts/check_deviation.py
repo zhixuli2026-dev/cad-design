@@ -52,7 +52,11 @@ def distance(key, x, issue, block):
     # at a sample height. Here x denotes actual B/A origin in assembly axes.
     if key == "neighbor-0":
         center = 19 if block == "C" else 47
-        return max(0, abs(x - center) - 7)
+        body = max(0, abs(x - center) - 7)
+        # When B has passed the tab, its low projecting ear can be
+        # nearer than the main block despite 3 mm of vertical clearance.
+        ear = math.hypot(max(0, x - 9.5 - (center + 1), center - 1 - (x - 6)), 3)
+        return min(body, ear)
     if key == "leg-0":
         return max(0, x - (22 if issue == "A" else 25.5))
     if key.startswith("sample-") or key == "site-shaft":

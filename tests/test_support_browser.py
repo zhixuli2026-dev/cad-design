@@ -1885,3 +1885,175 @@ def test_deviation_probe(workbench, saved_pair):
     assert plan["recommended"] == 5 and plan["options"][5]["deviation"]["physical"] == [2.05, 2.45]
     assert page.request.get(root).json() == original
     assert page.request.get(archive).json() == records
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_travel_journey(workbench, saved_pair):
+    import httpx
+
+    page, base, shots, btn, snap, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        c = saved_pair(api, "tab", "H 途中挡块", x=45, z=88)
+        records = api.get(archive).json()
+
+    def inputs(cpu=False):
+        page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
+        page.locator("#cmp-before").select_option(a["ref"]["id"])
+        page.locator("#cmp-after").select_option(b["ref"]["id"])
+        page.get_by_role("checkbox").check()
+        btn("比对实体与装卸").click()
+        btn("试算新件避让").click()
+        run = btn("生成并验证位置")
+        expect(run).to_be_disabled()
+        page.get_by_label("设计委托").fill("取轴至少留 1 mm")
+        page.get_by_label("目标来源").fill("取轴委托 T01")
+        page.get_by_label("总装方向").select_option("+X")
+        page.get_by_label("上限 mm").fill("40")
+        page.get_by_label("步距 mm").fill("40")
+        page.get_by_label("调整许可来源").fill("布置许可 M03")
+        expect(run).to_be_disabled()
+        btn("加入固定邻件").click()
+        listing = page.locator(".nb-edit select")
+        listing.select_option(c["ref"]["id"])
+        page.get_by_label("两件净空 mm").fill("1", timeout=45000)
+        source = page.get_by_label("邻件净空来源")
+        source.fill("邻件边界 K03")
+        page.locator(".nb-edit input[type=checkbox]").check()
+        enable_travel(page, btn, run)
+        if not cpu:
+            snap("travel-input")
+        run.click()
+        expect(page.locator(".adj-answer")).to_contain_text(
+            "终态可用，尚无可直移方案", timeout=60000
+        )
+        expect(page.locator(".tr-result")).to_contain_text("途中干涉")
+        expect(page.locator(".tr-result")).to_contain_text("交叠 48 mm³")
+        expect(page.locator(".incoming-view")).to_contain_text("原点 (45, 0, 60)")
+        expect(page.locator('svg[aria-label="两件交叠范围"]')).to_be_visible()
+        expect(btn("另存当前评估")).to_have_count(0)
+        expect(btn("补查 6 mm")).to_be_enabled()
+
+    def download(name):
+        with page.expect_download() as event:
+            btn("导出试算").click()
+        target = shots / (name + ".json")
+        event.value.save_as(target)
+        doc = json.loads(target.read_bytes())
+        assert doc["format"] == "cad-design/adjustment-4"
+        assert "mesh" not in target.read_text(encoding="utf-8").lower()
+        return doc["plan"]
+
+    inputs()
+    snap("travel-blocked")
+    cross = download("travel-cross")
+    assert cross["terminalRecommended"] == 1 and cross["recommended"] is None
+    assert cross["options"][1]["travel"]["at"] == 20
+    btn("回到终态").click()
+    expect(page.locator(".incoming-view")).to_contain_text("新件原点 (65, 0, 60)")
+    expect(page.locator('svg[aria-label="两件交叠范围"]')).to_have_count(0)
+    snap("travel-terminal")
+    btn("查看行程点").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (45, 0, 60)")
+    with page.expect_response("**/incoming/adjust", timeout=60000) as received:
+        btn("补查 6 mm").click()
+    raw = received.value.json()
+    raw.pop("neighborMeshes")
+    expect(page.locator(".adj-answer")).to_contain_text("移动 6 mm", timeout=60000)
+    expect(page.locator(".tr-result")).to_contain_text("全程通过")
+    expect(btn("另存当前评估")).to_be_enabled()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (31, 0, 60)")
+    assert raw == download("travel-probe")
+    assert raw["options"][2]["travel"] == cross["options"][1]["travel"]
+    assert raw["request"]["manual"] == "6" and raw["recommended"] == 1
+    snap("travel-solution")
+    page.get_by_label("补查位移 mm").fill("5")
+    expect(btn("另存当前评估")).to_have_count(0)
+    expect(btn("导出试算")).to_be_disabled()
+    page.get_by_label("补查位移 mm").fill("6")
+    btn("查看行程点").click()
+    expect(page.locator(".incoming-view")).to_contain_text("落座轴件")
+    expect(page.locator('svg[aria-label="落座轴件最近点"] circle')).to_have_count(2)
+    snap("travel-check")
+    assert page.request.get(archive).json() == records
+    btn("另存当前评估").click()
+    page.get_by_label("评估名称").fill("B 现场调节")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=60000)
+    btn("修改条件").click()
+    expect(page.locator(".tr-edit input[type=checkbox]")).not_to_be_checked()
+    expect(btn("生成并验证位置")).to_be_disabled()
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 现场调节").click()
+    page.locator(".tr-past > summary").click(timeout=60000)
+    expect(page.locator(".tr-past")).to_contain_text("全程通过")
+    expect(page.locator(".tr-past")).to_contain_text("调节工序 S06")
+    expect(page.locator(".tr-past")).to_contain_text("4 项过程依据")
+    snap("travel-reopen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    inputs(True)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    cap = page.locator(".incoming-view").bounding_box()
+    for corner in page.locator('svg[aria-label="两件交叠范围"] line').all():
+        assert cap["y"] + cap["height"] < corner.bounding_box()["y"]
+    snap("travel-cpu")
+    assert page.request.get(root).json() == original
+    assert len(page.request.get(archive).json()["items"]) == 4
+
+
+def enable_travel(page, btn, run):
+    btn("核查现场直移").click()
+    confirm = page.locator(".tr-edit input[type=checkbox]")
+    page.get_by_label("过程净空 mm").fill("1")
+    page.get_by_label("工序来源").fill("调节工序 S06")
+    expect(confirm).to_be_disabled()
+    page.get_by_label("调节工序").select_option("seated")
+    expect(page.locator(".incoming-view")).to_contain_text("工序预览 · 落座轴件")
+    expect(page.locator(".incoming-view")).not_to_contain_text("轴移 Y")
+    confirm.check()
+    agree = page.locator(".adj-fields:not(.nb-edit):not(.dv-edit) input[type=checkbox]")
+    agree.check()
+    expect(run).to_be_enabled()
+    page.get_by_label("工序来源").fill("调节工序 S07")
+    expect(confirm).not_to_be_checked()
+    expect(agree).not_to_be_checked()
+    expect(run).to_be_disabled()
+    page.get_by_label("工序来源").fill("调节工序 S06")
+    confirm.check()
+    agree.check()
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_travel_start(workbench, saved_pair):
+    page, _, _, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_deviation(workbench, saved_pair)
+    run, _ = inputs()
+    enable_travel(page, btn, run)
+    run.click()
+    expect(page.locator(".adj-answer")).to_contain_text("已查", timeout=60000)
+    page.get_by_label("补查位移 mm").fill("2.25")
+    with page.expect_response("**/incoming/adjust", timeout=60000) as response:
+        btn("重新试算").click()
+    assert response.value.json()["terminalRecommended"] == 5
+    expect(page.locator(".tr-result")).to_contain_text("起点干涉", timeout=60000)
+    expect(page.locator(".tr-result")).to_contain_text("装入路径仍未核查")
+    expect(page.locator(".dv-panel:not(:has(.tr-result))")).to_contain_text("区间通过")
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (25, 0, 60)")
+    expect(btn("另存当前评估")).to_have_count(0)
+    snap("travel-start")
+    btn("查看偏差位姿").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (27.05, 0, 60)")
+    btn("查看行程点").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (25, 0, 60)")
+    assert page.request.get(root).json() == original
+    assert page.request.get(archive).json() == records

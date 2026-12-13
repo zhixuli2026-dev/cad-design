@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.16.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.17.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v016")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v017")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -759,6 +759,27 @@ def test_linux_cold_reopen(tmp_path):
             assert check_interval["status"] == "pass" and len(check_interval["checks"]) == 16
             assert solution["options"][3]["deviation"]["status"] == "outside"
             assert baseline["receipt"] != solution["receipt"]
+            travel = {
+                "stage": "seated",
+                "source": "调节工序 S06",
+                "clearance": "1",
+                "confirmed": True,
+            }
+            request = {**request, "travel": travel}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["terminalRecommended"] == solution["recommended"] == 2
+            move = solution["options"][2]["travel"]
+            assert move["status"] == "pass" and move["distance"] == 1.75
+            assert move["id"] == "neighbor-0" and move["lower"] == pytest.approx(1.249999)
+            assert {c["id"] for c in move["checks"]} == {
+                "site-seat",
+                "site-base",
+                "site-shaft",
+                "site-guide",
+                "site-pin",
+                "neighbor-0",
+            }
+            assert solution["options"][2]["deviation"] == check_interval
             keep = {
                 "request": request,
                 "receipt": solution["receipt"],
@@ -812,3 +833,5 @@ def test_linux_cold_reopen(tmp_path):
             assert prior["item"]["adjustment"]["neighbors"][0]["item"]["ref"] == neighbor["ref"]
             assert prior["item"]["adjustment"]["receipt"] == solution["receipt"]
             assert prior["item"]["adjustment"]["deviation"] == check_interval
+            assert prior["item"]["adjustment"]["travel"] == move
+            assert prior["item"]["adjustment"]["request"]["travel"] == travel

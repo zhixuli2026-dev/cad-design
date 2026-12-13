@@ -15,7 +15,7 @@ def assess(job, pose, path):
     gaps = {}
     for name, check in report["installed"].items():
         gap = check.pop("exactGap")
-        if "deviation" in job["adjustment"]:
+        if "deviation" in job["adjustment"] or "travel" in job["adjustment"]:
             gaps["site-" + name] = gap
         if check["status"] != "separate":
             issues.append("site-" + name)
@@ -57,6 +57,10 @@ def evaluate_offsets(job):
         from .deviation_check import constraints, verify
 
         obstacles = constraints(job, fixed)
+    if "travel" in plan:
+        from .travel_check import static_bodies, traverse
+
+        bodies = static_bodies(job, fixed)
     rows = []
     for move in plan["moves"]:
         part, _, evaluation = assess(job, move["pose"], Path("part.step"))
@@ -80,6 +84,13 @@ def evaluate_offsets(job):
             result = verify(job, row, part, obstacles)
             row["deviation"] = result
             row["eligible"] = row["nominal"] and result["status"] == "pass"
+        if "travel" in plan:
+            if not rows:
+                origin = part
+            row["terminal"] = row["eligible"]
+            trip = traverse(plan["travel"], bodies, origin, rows[0] if rows else row, row)
+            row["travel"] = trip
+            row["eligible"] = row["terminal"] and trip["status"] == "pass"
         rows.append(row)
     result = {"basis": digest(encoded(job)), "options": rows}
     if fixed:

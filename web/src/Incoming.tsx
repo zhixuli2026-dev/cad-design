@@ -30,6 +30,7 @@ import {
   checked,
   service,
 } from './ReviewPanel'
+import { TravelInfo } from './Travel'
 import { PairInfo, fixedColor, identity, include, marker } from './Neighbor'
 import { DeviationInfo } from './Deviation'
 import type { Item, Historical, Previous } from './ReviewPanel'
@@ -606,6 +607,22 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {opened.adjustment?.travel && opened.adjustment.request.travel && (
+                        <details className="dv-past tr-past">
+                          <summary>
+                            现场直移 · {opened.adjustment.request.direction} {opened.adjustment.offset}{' '}
+                            mm · {opened.adjustment.request.travel.source}
+                          </summary>
+                          <TravelInfo
+                            trip={opened.adjustment.travel}
+                            spec={opened.adjustment.request.travel}
+                            terminal={true}
+                          />
+                        </details>
+                      )}
+                      {opened.adjustment && !opened.adjustment.travel && (
+                        <p>该评估未核查现场直移和预置装入路径。</p>
+                      )}
                       {opened.adjustment?.deviation && opened.adjustment.request.deviation && (
                         <details className="dv-past">
                           <summary>安装偏差 · {opened.adjustment.request.deviation.source}</summary>

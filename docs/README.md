@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.17 现场直移](TRAVEL.md) · [CHG-0041 验收范围](changes/CHG-0041.md) · [EV-0054 实测](evidence/EV-0054.md) · [行程反例](evidence/data/v017/travel-blocked.png) · [35 个位置](evidence/data/v017/positions.csv)
+
 [V0.16 单轴安装偏差](DEVIATION.md) · [CHG-0040 验收范围](changes/CHG-0040.md) · [EV-0053 实测](evidence/EV-0053.md) · [补查建议](evidence/data/v016/deviation-probe.png) · [49 个位置](evidence/data/v016/positions.csv)
 
 [V0.15 新件与固定邻件](NEIGHBORS.md) · [CHG-0039 实例与约束](changes/CHG-0039.md) · [EV-0052 实测](evidence/EV-0052.md) · [三维定位](evidence/data/v015/neighbor-result.png) · [40 个位置](evidence/data/v015/positions.csv)

@@ -50,6 +50,24 @@ class Deviation(BaseModel):
         return {**self.model_dump(), "direction": direction, "limit": limit}
 
 
+class Travel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    stage: Literal["seated"]
+    source: str = Field(min_length=1, max_length=64)
+    clearance: str = Field(min_length=1, max_length=12)
+    confirmed: bool = Field(strict=True)
+
+    def motion(self, direction):
+        if not self.confirmed:
+            raise ValueError("请核实调节工序、在场件和直移净空")
+        reviews.Save.label(self.source)
+        return {
+            "stage": self.stage,
+            "direction": direction,
+            "required": float(number(self.clearance)),
+        }
+
+
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     comparison: reviews.Comparison
@@ -65,6 +83,7 @@ class Request(BaseModel):
     neighbors: list[Neighbor] = Field(default_factory=list, max_length=1)
 
     deviation: Deviation | None = None
+    travel: Travel | None = None
 
     def payload(self):
         # Optional extensions must not change the hashes of existing studies.
@@ -73,6 +92,8 @@ class Request(BaseModel):
             exclude.add("neighbors")
         if self.deviation is None:
             exclude.add("deviation")
+        if self.travel is None:
+            exclude.add("travel")
         return self.model_dump(mode="json", exclude=exclude)
 
 
@@ -174,6 +195,8 @@ def calculate(support, req, *, historical=False):
         plan["neighbors"] = specs
     if req.deviation:
         plan["deviation"] = req.deviation.interval(req.direction, req.limit)
+    if req.travel:
+        plan["travel"] = req.travel.motion(req.direction)
     result = inspect_part(
         Placement.model_validate(placement), raw, seat, station, adjustment=plan, fixed=files
     )
@@ -211,17 +234,60 @@ def calculate(support, req, *, historical=False):
             check = row.get("deviation", {})
             if (
                 check.get("status") not in {"pass", "fail", "review", "outside", "skipped"}
-                or row["eligible"] is not (row.get("nominal") is True and check["status"] == "pass")
+                or row.get("terminal", row["eligible"])
+                is not (row.get("nominal") is True and check["status"] == "pass")
                 or row["nominal"] is not (not row["issues"])
             ):
                 raise Conflict("安装偏差复核未完成，不能推荐")
         result["nominalRecommended"] = next((i for i, r in enumerate(rows) if r["nominal"]), None)
+    if req.travel:
+        ids = {"site-base", "site-seat", "site-shaft"}
+        if station["stop"]:
+            ids.update({"site-guide", "site-pin"})
+        if items:
+            ids.add("neighbor-0")
+        for i, row in enumerate(rows):
+            trip = row.get("travel", {})
+            checks = trip.get("checks", [])
+            state = trip.get("status")
+            terminal = not row["issues"] and (
+                not req.deviation or row["deviation"]["status"] == "pass"
+            )
+            if (
+                trip.get("distance") != row["offset"]
+                or row.get("terminal") is not terminal
+                or row["eligible"] is not (terminal and state == "pass")
+                or (not i and state != "stationary")
+                or (
+                    i
+                    and (
+                        state not in {"pass", "fail", "review"}
+                        or trip.get("stage") != req.travel.stage
+                        or trip.get("required") != plan["travel"]["required"]
+                        or len(checks) != len(ids)
+                        or {c.get("id") for c in checks} != ids
+                        or trip.get("id") not in ids
+                        or not trip.get("witness")
+                        or (
+                            state == "pass"
+                            and not all(
+                                c.get("status") == "pass"
+                                and c.get("spans")
+                                and c.get("lower", -1) >= trip["required"]
+                                for c in checks
+                            )
+                        )
+                    )
+                )
+            ):
+                raise Conflict("直移核查未完成，不能推荐")
+        result["terminalRecommended"] = next((i for i, r in enumerate(rows) if r["terminal"]), None)
     # Moves are ordered by distance from the current mounting position.
     choice = next((i for i, r in enumerate(rows) if r["eligible"]), None)
     # A rigid translation can close a positive clearance deficit by at most
     # the length of that translation. This is a probe, never a validated row.
     refinement = None
-    if choice and req.manual is None and not req.deviation:
+    if choice and req.manual is None and not req.deviation and not req.travel:
         prior = rows[choice - 1]
         deficit = target - prior["minimum"]
         probe = round(prior["offset"] + deficit, 7)
@@ -260,6 +326,8 @@ def restore(support, trace, placement, proof):
         or row["pose"] != placement.model_dump()
         or row["proof"] != proof
         or row.get("neighbors") != trace.get("pairs")
+        or row.get("travel") != trace.get("travel")
+        or result.get("terminalRecommended") != trace.get("terminalRecommended")
         or row.get("deviation") != trace.get("deviation")
         or result.get("nominalRecommended") != trace.get("nominalRecommended")
     ):
@@ -284,6 +352,8 @@ def keep(support, req):
     if result["receipt"] != req.receipt or req.selected >= len(result["options"]):
         raise Conflict("试算依据已改变，请重新计算后选择")
     chosen = result["options"][req.selected]
+    if req.request.travel and chosen["travel"]["status"] != "pass":
+        raise ValueError("现场直移未通过，不能按直移方案另存")
     if not chosen["eligible"]:
         raise ValueError("安装、取轴、邻件或偏差条件不满足，不能作为避让方案另存")
     meta = reviews.Save(
@@ -326,6 +396,14 @@ def keep(support, req):
         for option, summary in zip(result["options"], trace["options"], strict=True):
             summary["deviation"] = {
                 k: v for k, v in option["deviation"].items() if k not in {"checks", "witness"}
+            }
+    if req.request.travel:
+        trace["travel"] = chosen["travel"]
+        trace["terminalRecommended"] = result["terminalRecommended"]
+        for option, summary in zip(result["options"], trace["options"], strict=True):
+            summary["terminal"] = option["terminal"]
+            summary["travel"] = {
+                k: v for k, v in option["travel"].items() if k not in {"checks", "witness"}
             }
     return reviews.save(
         support, Placement.model_validate(chosen["pose"]), raw, meta, adjustment=trace

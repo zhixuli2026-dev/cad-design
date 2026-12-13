@@ -70,6 +70,7 @@ export function SupportView({
     hardware?: StopPose['r'] | null
     released: boolean
     conflict: string
+    probeLabel?: string
     layers?: ComparisonLayers
     reveal: boolean
   }
@@ -326,7 +327,7 @@ export function SupportView({
       {pose?.probe && (
         <svg
           className="route-trace"
-          aria-label={pose.probe.length === 2 ? '邻件最近点' : '两件交叠范围'}
+          aria-label={pose.probe.length === 2 ? (incoming?.probeLabel ?? '邻件最近点') : '两件交叠范围'}
           fill="none"
         >
           {pose.probe.map(([x, y], i, pts) => (

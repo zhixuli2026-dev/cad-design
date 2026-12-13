@@ -23,6 +23,9 @@ import type { Contact, Guard, FixedPart, NeighborDraft } from './Neighbor'
 import { DeviationFields, DeviationInfo, summary, fmt } from './Deviation'
 import type { RangeResult, Deviation } from './Deviation'
 import { trialBetween } from './trialBetween'
+import { TravelFields, TravelInfo, transitLabel } from './Travel'
+import type { Travel, Result as TravelResult } from './Travel'
+import { travelProbe } from './travelProbe'
 import './adjustment.css'
 
 const endpoint = '/api/projects/support/incoming/adjust'
@@ -46,6 +49,8 @@ type Row = {
   static?: Relation | null
 }
 type Proposal = {
+  travel?: TravelResult
+  terminal?: boolean
   nominal?: boolean
   deviation?: RangeResult
   neighbors?: Contact[]
@@ -61,6 +66,7 @@ type Proposal = {
   gaps: Record<string, number>
 }
 type Plan = {
+  terminalRecommended?: number | null
   nominalRecommended?: number | null
   neighbors?: FixedPart[]
   neighborMeshes?: MeshData[]
@@ -72,6 +78,7 @@ type Plan = {
   options: Proposal[]
   request: {
     neighbors?: Guard[]
+    travel?: Travel
     deviation?: Deviation
     basis: string
     direction: string
@@ -121,6 +128,8 @@ function obstacle(r: Proposal, fixed?: FixedPart) {
   return obstacles(r, fixed).find((q) => q.id === id)!
 }
 function explanation(r: Proposal, fixed?: FixedPart) {
+  if (r.travel && r.terminal)
+    return r.travel.status === 'stationary' ? '原位满足终态' : transitLabel(r.travel)
   if (r.nominal && r.deviation) return summary(r.deviation)
   const q = obstacle(r, fixed)
   if (!r.eligible) {
@@ -144,11 +153,13 @@ function explanation(r: Proposal, fixed?: FixedPart) {
 }
 function download(plan: Plan, pair: RecordPair) {
   const data = {
-    format: plan.request.deviation
-      ? 'cad-design/adjustment-3'
-      : plan.neighbors
-        ? 'cad-design/adjustment-2'
-        : 'cad-design/adjustment-1',
+    format: plan.request.travel
+      ? 'cad-design/adjustment-4'
+      : plan.request.deviation
+        ? 'cad-design/adjustment-3'
+        : plan.neighbors
+          ? 'cad-design/adjustment-2'
+          : 'cad-design/adjustment-1',
     before: pair.before,
     after: pair.after,
     plan,
@@ -180,6 +191,7 @@ const blank = { instruction: '', source: '', direction: '', step: '', limit: '',
 type Inputs = typeof blank
 function Assignment({
   picker,
+  processFields,
   ready,
   form,
   set,
@@ -191,6 +203,7 @@ function Assignment({
   manual,
 }: {
   picker: ReactNode
+  processFields: ReactNode
   ready: boolean
   form: Inputs
   set: (f: Inputs) => void
@@ -253,6 +266,9 @@ function Assignment({
         <small>
           从原位逐步试到上限，最多 6 个非零位置。{manual && '另查手动位置 ' + manual + ' mm。'}
         </small>
+      </section>
+      {processFields}
+      <section className="adj-fields">
         <label className="cmp-confirm">
           <input
             type="checkbox"
@@ -302,7 +318,15 @@ export function Adjustment({
     const prev = after.adjustment?.request.deviation
     return prev ? { ...prev, confirmed: false } : undefined
   })
+  const [travel, setTravel] = useState<Travel | undefined>(() => {
+    const prev = after.adjustment?.request.travel
+    return prev ? { ...prev, confirmed: false } : undefined
+  })
+  function resetTravel() {
+    setTravel((prev) => (prev ? { ...prev, confirmed: false } : undefined))
+  }
   const ready =
+    (!travel || travel.confirmed) &&
     (!neighbor || !!(neighbor.confirmed && neighbor.mesh && neighbor.item)) &&
     (!deviation || (deviation.confirmed && form.direction[1] === deviation.axis[1]))
   const [approved, approve] = useState(false)
@@ -336,19 +360,28 @@ export function Adjustment({
       rows.find((q) => q.r.status === 'contact') ??
       rows[0])
   const nominal = plan?.nominalRecommended != null ? plan.options[plan.nominalRecommended] : undefined
-  const suggestion = trialBetween(plan)
+  const suggestion = !travel || plan?.terminalRecommended === null ? trialBetween(plan) : undefined
+  const trial =
+    travel && plan ? travelProbe(plan.options, plan.request.manual, plan.recommended) : undefined
+  const terminal = plan?.terminalRecommended != null ? plan.options[plan.terminalRecommended] : undefined
+  const trip = selected?.travel?.status === 'stationary' ? undefined : selected?.travel
+  const tracing = key === 'travel' && !!trip
   const range = selected?.deviation
   const inspecting = key === 'deviation' && !!range?.shift
-  const activeKey = inspecting ? range.id : key
+  const preview = tracing || inspecting
+  const seating = !plan && travel?.stage === 'seated'
+  const activeKey = seating ? 'site-shaft' : tracing ? trip.id : inspecting ? range.id : key
   const row = rows.find((q) => q.id === activeKey) ?? worst
   const id = inspecting ? range.id! : (row.actual ?? row.id)
   const motion = !id.startsWith('site-') && !id.startsWith('neighbor-') && id !== 'permission'
-  const blocked = inspecting
-    ? !!range.witness && range.witness.status !== 'separate'
-    : (row.static ?? row.r).status !== 'separate' && row.static !== null
+  const blocked = tracing
+    ? trip.witness.status !== 'separate'
+    : inspecting
+      ? !!range.witness && range.witness.status !== 'separate'
+      : (row.static ?? row.r).status !== 'separate' && row.static !== null
   const base = after.placement
   const nominalPose = selected?.pose ?? base
-  const delta = inspecting ? range.shift! : [0, 0, 0]
+  const delta = tracing ? trip.shift : inspecting ? range.shift! : [0, 0, 0]
   const pose = { x: nominalPose.x + delta[0], y: nominalPose.y + delta[1], z: nominalPose.z + delta[2] }
   const reviewPoint = inspecting ? (range.witness?.sample?.point ?? row.point) : row.point
   const shift: XYZ = [pose.x - base.x, pose.y - base.y, pose.z - base.z]
@@ -362,7 +395,7 @@ export function Adjustment({
   const moving = !!selected?.offset
   const distance = moving ? form.direction + ' ' + mm(selected.offset) : '新件原位'
   const seeThrough = local && !!fixedMesh && !!pair && wire
-  const showOutline = moving && outline && !seeThrough && !inspecting
+  const showOutline = moving && outline && !seeThrough && !preview
   const changed = plan && manual.trim() !== (plan.request.manual ?? '')
   function cancel() {
     controller.current?.abort()
@@ -378,6 +411,12 @@ export function Adjustment({
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [busy])
+  function inspectTravel(t: NonNullable<typeof trip>) {
+    const localView = t.id === 'neighbor-0'
+    locate('travel')
+    focus(localView)
+    showWire(localView && t.witness.status === 'interference')
+  }
   function choose(i: number) {
     select(i)
     showWire(false)
@@ -389,6 +428,7 @@ export function Adjustment({
   }
   function edit() {
     setPlan(undefined)
+    resetTravel()
     adjustDeviation((prev) => (prev ? { ...prev, confirmed: false } : undefined))
     updateNeighbor((n) => (n ? { ...n, confirmed: false } : undefined))
     choose(0)
@@ -416,6 +456,7 @@ export function Adjustment({
         },
         basis: result.basis,
         authorized: approved,
+        ...(travel ? { travel } : {}),
         ...(deviation ? { deviation } : {}),
         ...(neighbor?.item
           ? {
@@ -435,10 +476,19 @@ export function Adjustment({
       if (ctl.signal.aborted || controller.current !== ctl) return
       if (
         data.request.basis !== result.basis ||
+        !!travel !== !!data.request.travel ||
+        (travel &&
+          (data.request.travel?.stage !== travel.stage ||
+            data.request.travel.source !== travel.source.trim() ||
+            data.request.travel.clearance !== travel.clearance.trim() ||
+            data.options.some(
+              (r) => !r.travel || r.eligible !== (r.terminal && r.travel.status === 'pass')
+            ))) ||
         !!deviation !== !!data.request.deviation ||
         (deviation &&
           data.options.some(
-            (r) => !r.deviation || r.eligible !== (r.nominal && r.deviation.status === 'pass')
+            (r) =>
+              !r.deviation || (r.terminal ?? r.eligible) !== (r.nominal && r.deviation.status === 'pass')
           )) ||
         data.neighbors?.[0].item.ref.seal !== neighbor?.item?.ref.seal ||
         (neighbor &&
@@ -448,7 +498,14 @@ export function Adjustment({
       )
         throw Error('比对依据变化，请重新比对。')
       setPlan(data)
-      choose(data.recommended ?? data.nominalRecommended ?? data.options.length - 1)
+      const i =
+        data.recommended ??
+        data.terminalRecommended ??
+        data.nominalRecommended ??
+        data.options.length - 1
+      choose(i)
+      const initial = data.options[i].travel
+      if (initial && initial.status === 'fail') inspectTravel(initial)
       panel.current?.scrollTo(0, 0)
     } catch (e) {
       if (!ctl.signal.aborted) fail(e instanceof Error ? e.message : '试算未完成')
@@ -524,6 +581,7 @@ export function Adjustment({
             mesh: current.mesh,
             bounds,
             hardware: state.stop,
+            probeLabel: preview && id !== 'neighbor-0' ? row.name + '最近点' : undefined,
             released: motion || id === 'site-retracted',
             conflict: blocked ? id : '',
             reveal: false,
@@ -536,11 +594,13 @@ export function Adjustment({
                     ]),
                 ...(fixedMesh ? [{ mesh: fixedMesh, color: fixedColor }] : []),
               ],
-              probe: inspecting
-                ? marker(range.witness)
-                : local || row.id === 'neighbor-0'
-                  ? marker(pair)
-                  : undefined,
+              probe: tracing
+                ? marker(trip.witness)
+                : inspecting
+                  ? marker(range.witness)
+                  : local || row.id === 'neighbor-0'
+                    ? marker(pair)
+                    : undefined,
               outlines: showOutline || seeThrough ? [current.mesh] : [],
               outlineShift: seeThrough ? shift : undefined,
               local,
@@ -552,11 +612,16 @@ export function Adjustment({
               : undefined
           }
         >
-          <div className={inspecting ? 'incoming-view dv-view' : 'incoming-view'}>
+          <div className={preview ? 'incoming-view dv-view' : 'incoming-view'}>
             <strong>
-              {inspecting ? '公称 ' : ''}
+              {tracing ? '目标 ' : inspecting ? '公称 ' : ''}
               {distance} · {local ? '局部' : '工位'}
             </strong>
+            {tracing && (
+              <span className={'dv-caption ' + (trip.status === 'pass' ? 'dv-ok' : '')}>
+                行程 {fmt(trip.at)} mm · {row.name} · {transitLabel(trip)}
+              </span>
+            )}
             {inspecting && (
               <span className={'dv-caption ' + (range.status === 'pass' ? 'dv-ok' : '')}>
                 安装偏差 {deviation?.axis} {fmt(range.at!)} mm · {summary(range)}
@@ -565,6 +630,7 @@ export function Adjustment({
             <span className="dv-origin">
               新件原点 ({[pose.x, pose.y, pose.z].map(fmt).join(', ')}) mm
             </span>
+            {tracing && <span>行程实测 · {metric(trip.witness, trip.gap)}</span>}
             {inspecting && range.witness && (
               <span>
                 {range.id?.startsWith('leg-') ? '取轴扫掠' : '偏差位姿'} ·{' '}
@@ -579,7 +645,7 @@ export function Adjustment({
               </span>
             )}
             {fixedMesh && <span className="nb-caption">金色固定 · {neighbor?.item?.title}</span>}
-            {!inspecting && local && pair && (
+            {!preview && local && pair && (
               <span>
                 两件{pair.zone ? '交叠范围 · ' : '最近点 · '}
                 {metric(pair, pair.exactGap)}
@@ -587,9 +653,10 @@ export function Adjustment({
             )}
             {seeThrough && <span>紫色虚线 · 新件当前位置</span>}
             {showOutline && <span>紫色虚线 · 原位轮廓</span>}
-            {!inspecting && !local && (
+            {!preview && !local && (
               <>
                 <span>
+                  {seating ? '工序预览 · ' : ''}
                   {row.name}
                   {motion && ' · 轴移 Y ' + row.point[0] + '，Z ' + mm(row.point[1])}
                 </span>
@@ -606,7 +673,11 @@ export function Adjustment({
               <button aria-pressed={!local} onClick={() => focus(false)}>
                 工位
               </button>
-              <button aria-pressed={local} onClick={() => focus(true)}>
+              <button
+                disabled={(tracing && trip.id !== 'neighbor-0') || seating}
+                aria-pressed={local}
+                onClick={() => focus(true)}
+              >
                 局部
               </button>
             </div>
@@ -617,7 +688,7 @@ export function Adjustment({
                 </button>
               </div>
             )}
-            {moving && !seeThrough && !inspecting && (
+            {moving && !seeThrough && !preview && (
               <div className="cmp-switch">
                 <button aria-pressed={outline} onClick={() => reveal(!outline)}>
                   原位轮廓
@@ -661,6 +732,21 @@ export function Adjustment({
           {!plan || !selected ? (
             <Assignment
               ready={ready}
+              processFields={
+                <TravelFields
+                  value={travel}
+                  change={(v) => {
+                    if (v?.stage === 'seated') focus(false)
+                    setTravel(v)
+                    approve(false)
+                    fail('')
+                  }}
+                  busy={busy}
+                  neighbor={neighbor?.item?.title}
+                  direction={form.direction}
+                  stop={!!current.station.stop}
+                />
+              }
               picker={
                 <>
                   <NeighborPicker
@@ -668,6 +754,7 @@ export function Adjustment({
                     value={neighbor}
                     busy={busy}
                     onChange={(v) => {
+                      resetTravel()
                       updateNeighbor(v)
                       approve(false)
                       fail('')
@@ -693,6 +780,7 @@ export function Adjustment({
                   f.permission !== form.permission
                 )
                   adjustDeviation((prev) => (prev ? { ...prev, confirmed: false } : undefined))
+                resetTravel()
                 update(f)
                 approve(false)
                 fail('')
@@ -709,31 +797,69 @@ export function Adjustment({
               <section className={'adj-answer ' + (winner ? '' : 'adj-none')} role="status">
                 <h3>
                   {winner ? <Check size={17} /> : <CircleAlert size={16} />}
-                  {winner
-                    ? winner.offset
-                      ? '建议沿 ' + form.direction + ' 移动 ' + mm(winner.offset)
-                      : '建议保留原位'
-                    : plan.options.some((r) => r.deviation?.status === 'review')
-                      ? '暂无可推荐位置，仍有区间待复核'
-                      : '已查位置均未达标'}
+                  {winner && travel && terminal?.offset === 0
+                    ? '原位可用，另有直移方案'
+                    : winner
+                      ? winner.offset
+                        ? '建议沿 ' + form.direction + ' 移动 ' + mm(winner.offset)
+                        : '建议保留原位'
+                      : travel && terminal
+                        ? '终态可用，尚无可直移方案'
+                        : plan.options.some(
+                              (r) => r.deviation?.status === 'review' || r.travel?.status === 'review'
+                            )
+                          ? '暂无可推荐位置，仍有区间待复核'
+                          : '已查位置均未达标'}
                 </h3>
                 <p>
                   {winner
                     ? '已查 ' +
                       plan.options.length +
                       ' 个位置，' +
-                      (winner.offset ? '其中这个位置达标且移动最少。' : '原位已满足安装和取轴要求。') +
+                      (travel
+                        ? '已查合格行程中最短为 ' + mm(winner.offset) + '。'
+                        : winner.offset
+                          ? '其中这个位置达标且移动最少。'
+                          : '原位已满足安装和取轴要求。') +
                       (deviation ? '公称取轴最小净空 ' : '取轴全程最小净空 ') +
                       mm(winner.minimum) +
                       '。' +
                       (winner.minimum === plan.target ? '刚好达到下限，未留偏差余量。' : '')
-                    : fixed?.issues.length
-                      ? '固定邻件自身已与工位要求冲突。只移动新件无法解决，请先复核邻件位姿和取轴条件。'
-                      : '已查 ' +
-                        plan.options.length +
-                        ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
+                    : terminal && travel
+                      ? terminal.travel?.status === 'fail' && terminal.travel.where === 'start'
+                        ? '起点已受阻。只改目标位置无法解决。'
+                        : '终态和行程分别核查，当前没有同时通过的非零位置。'
+                      : fixed?.issues.length
+                        ? '固定邻件自身已与工位要求冲突。只移动新件无法解决，请先复核邻件位姿和取轴条件。'
+                        : '已查 ' +
+                          plan.options.length +
+                          ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
                 </p>
-                {nominal && !nominal.eligible && nominal.deviation && (
+                {terminal && !terminal.eligible && (
+                  <p>
+                    {terminal.offset
+                      ? mm(terminal.offset) + ' 处的终态通过。请单独核对直移条件。'
+                      : '原位满足终态要求，无需为满足终态而调节。'}
+                  </p>
+                )}
+                {trial && !changed && (
+                  <p className="adj-probe">
+                    去往 {mm(trial.target)} 时，{mm(trial.at)} 处受阻。起点对该件有 {mm(trial.spare)}{' '}
+                    余量，可先试一半。
+                    <button
+                      className="incoming-text"
+                      disabled={busy || saving}
+                      onClick={() => {
+                        const value = trial.distance.toFixed(7).replace(/0+$/, '').replace(/\.$/, '')
+                        typeOffset(value)
+                        void run(value)
+                      }}
+                    >
+                      补查 {mm(trial.distance)}
+                    </button>
+                  </p>
+                )}
+                {nominal && !(nominal.terminal ?? nominal.eligible) && nominal.deviation && (
                   <button
                     className="incoming-text dv-link"
                     disabled={busy || saving}
@@ -747,7 +873,7 @@ export function Adjustment({
                   </button>
                 )}
                 {!deviation && <p>未校核安装偏差，仅供公称复核。</p>}
-                {fixed && single && !(single.nominal ?? single.eligible) && (
+                {fixed && single && !(single.nominal ?? single.terminal ?? single.eligible) && (
                   <p>
                     单件原建议 {mm(single.offset)} 已排除，{explanation(single, fixed)}。
                   </p>
@@ -757,6 +883,7 @@ export function Adjustment({
                 )}
                 {suggestion && !changed && (
                   <p className="adj-probe">
+                    {travel ? '只补查终态可行性，仍需核对行程。' : ''}
                     {mm(suggestion.from)} 处还差 {fmt(suggestion.short)} mm。按实际位置许可，公称上限为{' '}
                     {fmt(suggestion.ceiling)} mm。中间还有位置未验证。
                     <button
@@ -792,6 +919,23 @@ export function Adjustment({
                   </p>
                 )}
               </section>
+              {trip && travel && (
+                <section className="dv-panel">
+                  <TravelInfo
+                    trip={trip}
+                    spec={travel}
+                    terminal={!!selected.terminal}
+                    active={tracing}
+                    toggle={() => {
+                      if (tracing) {
+                        locate('')
+                        focus(false)
+                        showWire(false)
+                      } else inspectTravel(trip)
+                    }}
+                  />
+                </section>
+              )}
               {range && deviation && (
                 <section className="dv-panel">
                   <DeviationInfo
@@ -811,7 +955,7 @@ export function Adjustment({
                   <div className="incoming-inline">
                     <h3>
                       <LockKeyhole size={14} />
-                      {range ? '公称 · ' : ''}
+                      {travel ? '终态 · ' : range ? '公称 · ' : ''}
                       {fixed.item.title}
                     </h3>
                     <button
@@ -867,9 +1011,11 @@ export function Adjustment({
                         ? '推荐'
                         : r.eligible
                           ? '可选'
-                          : r.deviation?.status === 'review'
-                            ? '待复核'
-                            : '未通过'}
+                          : r.travel?.status === 'stationary'
+                            ? '起点'
+                            : r.deviation?.status === 'review' || r.travel?.status === 'review'
+                              ? '待复核'
+                              : '未通过'}
                     </small>
                   </button>
                 ))}
@@ -911,13 +1057,15 @@ export function Adjustment({
                 <h3>
                   当前查看 · {distance}
                   <small>
-                    {selected.eligible
-                      ? range
-                        ? '区间通过'
-                        : '满足公称条件'
-                      : range?.status === 'review'
-                        ? '待复核'
-                        : '未通过'}
+                    {selected.travel?.status === 'stationary'
+                      ? '直移起点'
+                      : selected.eligible
+                        ? range
+                          ? '区间通过'
+                          : '满足公称条件'
+                        : range?.status === 'review' || trip?.status === 'review'
+                          ? '待复核'
+                          : '未通过'}
                   </small>
                 </h3>
                 <p>
@@ -952,6 +1100,7 @@ export function Adjustment({
                       </label>
                       <p>
                         保留新件公称位置、原件、来源、许可条件{range ? '、安装偏差依据' : ''}
+                        {travel ? '、直移工序与行程证据' : ''}
                         {fixed ? '、固定邻件依据' : ''}和所选位置。关联「
                         {after.title}」，不改工位。
                       </p>
@@ -989,13 +1138,13 @@ export function Adjustment({
           {plan && selected && (
             <section className="adj-checks">
               <h3>
-                {range ? '公称位置 · ' : ''}逐项复核<small>点选回到三维</small>
+                {trip ? '终态公称 · ' : range ? '公称位置 · ' : ''}逐项复核<small>点选回到三维</small>
               </h3>
               {rows.map((q) => (
                 <button
                   key={q.id}
                   className="adj-row"
-                  aria-pressed={!inspecting && row.id === q.id}
+                  aria-pressed={!preview && row.id === q.id}
                   onClick={() => {
                     locate(q.id)
                     focus(false)
@@ -1020,7 +1169,10 @@ export function Adjustment({
             </section>
           )}
           <p className="incoming-note">
-            仅核查离散安装位置。取轴路径按连续段复核，未验证新件移位过程。试移会改变测量位置，请复核测量功能、夹爪、安装与公差。
+            {travel
+              ? '只核查已声明的静止工序和直线行程。运动误差、预置装入路径未验。'
+              : '仅核查离散安装位置。取轴路径按连续段复核，未验证新件移位过程。'}
+            试移会改变测量位置，请复核测量功能、夹爪、安装与公差。
           </p>
         </aside>
       </main>
