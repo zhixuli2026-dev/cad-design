@@ -155,7 +155,7 @@ def measure(shape, target: float) -> dict:
     }
 
 
-def display_mesh(shape, *, classify=None) -> dict:
+def display_mesh(shape, *, classify=None, require_mount=True) -> dict:
     """Keep triangles grouped by actual boundary for exact face selection in the client."""
     mesher = BRepMesh_IncrementalMesh(shape, 0.035, False, 0.16, False)
     if not mesher.IsDone():
@@ -194,7 +194,7 @@ def display_mesh(shape, *, classify=None) -> dict:
                 j, l = l, j
             cells.extend([i - 1, j - 1, l - 1])
         faces.append({"id": index, "role": label, "positions": corners, "indices": cells})
-    if sum(f["role"] == "mount" for f in faces) != 1:
+    if require_mount and sum(f["role"] == "mount" for f in faces) != 1:
         raise ValueError("无法唯一识别安装面")
     for native in parts(shape, TopAbs_EDGE):
         curve = BRepAdaptor_Curve(TopoDS.Edge(native))

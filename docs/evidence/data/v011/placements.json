@@ -1,0 +1,947 @@
+[
+  {
+    "file": "bridge.step",
+    "pose": {
+      "x": 25,
+      "y": 0,
+      "z": 60,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90
+    },
+    "report": {
+      "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "bytes": 33280,
+      "unit": "mm",
+      "solids": 1,
+      "faces": 12,
+      "size": [
+        12.0,
+        15.5,
+        32.0
+      ],
+      "volume": 4428.380551,
+      "localBounds": [
+        -6.0,
+        -6.0,
+        0.0,
+        6.0,
+        9.5,
+        32.0
+      ],
+      "bounds": [
+        15.5,
+        -6.0,
+        60.0,
+        31.0,
+        6.0,
+        92.0
+      ],
+      "matrix": [
+        0.0,
+        -1.0,
+        0.0,
+        25.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        60.0
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "installed": {
+        "seat": {
+          "gap": 9.930577,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "base": {
+          "gap": 30.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "shaft": {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 3.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        }
+      },
+      "samples": [
+        {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 3.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            1
+          ],
+          "gap": 3.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            16
+          ],
+          "gap": 1.006366,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            32
+          ],
+          "gap": 1.008337,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            48
+          ],
+          "gap": 8.841026,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            64
+          ],
+          "gap": 21.217646,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "gap": 0.0,
+          "volume": 8.0,
+          "status": "interference",
+          "boxOverlap": true,
+          "witness": {
+            "point": [
+              0,
+              23.997607
+            ],
+            "gap": 0.0,
+            "volume": 7.833236,
+            "status": "interference",
+            "boxOverlap": true
+          },
+          "meets": false
+        }
+      ],
+      "axisChain": "unverified"
+    }
+  },
+  {
+    "file": "bridge.step",
+    "pose": {
+      "x": 25.5,
+      "y": 0,
+      "z": 60,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90
+    },
+    "report": {
+      "basis": "5817156c6806eb2727ad8f9d7079f059f4be15b4cf1fb36966fdefd42fc4e2de",
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "bytes": 33280,
+      "unit": "mm",
+      "solids": 1,
+      "faces": 12,
+      "size": [
+        12.0,
+        15.5,
+        32.0
+      ],
+      "volume": 4428.380551,
+      "localBounds": [
+        -6.0,
+        -6.0,
+        0.0,
+        6.0,
+        9.5,
+        32.0
+      ],
+      "bounds": [
+        16.0,
+        -6.0,
+        60.0,
+        31.5,
+        6.0,
+        92.0
+      ],
+      "matrix": [
+        0.0,
+        -1.0,
+        0.0,
+        25.5,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        60.0
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "installed": {
+        "seat": {
+          "gap": 10.043225,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "base": {
+          "gap": 30.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "shaft": {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 3.5,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        }
+      },
+      "samples": [
+        {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 3.5,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            1
+          ],
+          "gap": 3.5,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            16
+          ],
+          "gap": 1.46329,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            32
+          ],
+          "gap": 1.465209,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            48
+          ],
+          "gap": 9.225515,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            64
+          ],
+          "gap": 21.475368,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "witness": {
+            "point": [
+              0,
+              24.997607
+            ],
+            "gap": 0.0,
+            "volume": 0.0,
+            "status": "contact",
+            "boxOverlap": true
+          },
+          "meets": false
+        }
+      ],
+      "axisChain": "unverified"
+    }
+  },
+  {
+    "file": "bridge.step",
+    "pose": {
+      "x": 27,
+      "y": 0,
+      "z": 60,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90
+    },
+    "report": {
+      "basis": "3683739278c03ad31a340797e700cb01b282f59154f9cd17c191e8c4ae189397",
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "bytes": 33280,
+      "unit": "mm",
+      "solids": 1,
+      "faces": 12,
+      "size": [
+        12.0,
+        15.5,
+        32.0
+      ],
+      "volume": 4428.380551,
+      "localBounds": [
+        -6.0,
+        -6.0,
+        0.0,
+        6.0,
+        9.5,
+        32.0
+      ],
+      "bounds": [
+        17.5,
+        -6.0,
+        60.0,
+        33.0,
+        6.0,
+        92.0
+      ],
+      "matrix": [
+        0.0,
+        -1.0,
+        0.0,
+        27.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        60.0
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "installed": {
+        "seat": {
+          "gap": 10.517432,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "base": {
+          "gap": 30.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "shaft": {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 5.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      },
+      "samples": [
+        {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 5.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            1
+          ],
+          "gap": 5.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            16
+          ],
+          "gap": 2.847188,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            32
+          ],
+          "gap": 2.848966,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            48
+          ],
+          "gap": 10.402208,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            64
+          ],
+          "gap": 22.277319,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "gap": 1.5,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              24.997607
+            ],
+            "gap": 1.5,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "axisChain": "unverified"
+    }
+  },
+  {
+    "file": "sleeve.step",
+    "pose": {
+      "x": 22,
+      "y": 0,
+      "z": 55,
+      "rx": 0,
+      "ry": 0,
+      "rz": 0
+    },
+    "report": {
+      "basis": "b49919d0f21e538501b676d7657bb9e48f6b25aa9731eab28d94f0f0cfe308de",
+      "base": 1,
+      "sha256": "a130a107ae8b06cd17da48ec999873d0e923d8c897eb8cf8a01000e00bf2dd71",
+      "bytes": 9288,
+      "unit": "mm",
+      "solids": 1,
+      "faces": 4,
+      "size": [
+        12.0,
+        12.0,
+        20.0
+      ],
+      "volume": 2010.619298,
+      "localBounds": [
+        -6.0,
+        -6.0,
+        0.0,
+        6.0,
+        6.0,
+        20.0
+      ],
+      "bounds": [
+        16.0,
+        -6.0,
+        55.0,
+        28.0,
+        6.0,
+        75.0
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        22.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        55.0
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "installed": {
+        "seat": {
+          "gap": 4.727094,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "base": {
+          "gap": 25.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        "shaft": {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true
+        }
+      },
+      "samples": [
+        {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            1
+          ],
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            16
+          ],
+          "gap": 0.031369,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": true
+        },
+        {
+          "point": [
+            0,
+            32
+          ],
+          "gap": 7.346978,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            48
+          ],
+          "gap": 20.676395,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            64
+          ],
+          "gap": 35.548371,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "witness": {
+            "point": [
+              0,
+              0
+            ],
+            "gap": 0.0,
+            "volume": 0.0,
+            "status": "contact",
+            "boxOverlap": true
+          },
+          "meets": false
+        }
+      ],
+      "axisChain": "unverified"
+    }
+  },
+  {
+    "file": "sleeve.step",
+    "pose": {
+      "x": 0,
+      "y": 0,
+      "z": 24,
+      "rx": 90,
+      "ry": 0,
+      "rz": 0
+    },
+    "report": {
+      "basis": "e75d53a7f3d3bb12f22ed2ad4eb520c35c915b335c00f555ef830bb76002bfa9",
+      "base": 1,
+      "sha256": "a130a107ae8b06cd17da48ec999873d0e923d8c897eb8cf8a01000e00bf2dd71",
+      "bytes": 9288,
+      "unit": "mm",
+      "solids": 1,
+      "faces": 4,
+      "size": [
+        12.0,
+        12.0,
+        20.0
+      ],
+      "volume": 2010.619298,
+      "localBounds": [
+        -6.0,
+        -6.0,
+        0.0,
+        6.0,
+        6.0,
+        20.0
+      ],
+      "bounds": [
+        -6.0,
+        -20.0,
+        18.0,
+        6.0,
+        0.0,
+        30.0
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        24.0
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "installed": {
+        "seat": {
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true
+        },
+        "base": {
+          "gap": 0.0,
+          "volume": 1762.820732,
+          "status": "interference",
+          "boxOverlap": true
+        },
+        "shaft": {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 14.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      },
+      "samples": [
+        {
+          "point": [
+            0,
+            0
+          ],
+          "gap": 14.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            1
+          ],
+          "gap": 15.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            16
+          ],
+          "gap": 30.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            32
+          ],
+          "gap": 46.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            48
+          ],
+          "gap": 62.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        },
+        {
+          "point": [
+            0,
+            64
+          ],
+          "gap": 78.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "gap": 14.002393,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              0
+            ],
+            "gap": 14.002393,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "axisChain": "unverified"
+    }
+  }
+]

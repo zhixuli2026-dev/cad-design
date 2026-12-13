@@ -34,6 +34,7 @@ export type Pose = {
   center: Point
   neighbor?: Point[]
   trajectory?: Point[]
+  reveal?: string
   thickness: Point
   bore: Point
   axes: Point[]
@@ -137,6 +138,7 @@ export class CADScene {
   private support = false
   private neighbor?: Vector3[]
   private trajectory?: Vector3[]
+  private reveal?: Vector3[][]
   private keyLight = new DirectionalLight(0xfffcf4, 3.4)
   private fillLight = new DirectionalLight(0xd7ebff, 2.45)
   private extent = 92
@@ -228,6 +230,7 @@ export class CADScene {
     this.schedule()
   }
   private clear() {
+    this.reveal = undefined
     this.clearOutline()
     for (const item of this.ground) {
       this.scene.remove(item)
@@ -296,7 +299,8 @@ export class CADScene {
     slot: Slot,
     foot?: number,
     headColor?: number,
-    component?: 'stopGuide' | 'stopPin'
+    component?: 'stopGuide' | 'stopPin',
+    highlight = false
   ) {
     for (const face of data.faces) {
       const g = new BufferGeometry()
@@ -319,7 +323,7 @@ export class CADScene {
         slot,
         face: component ?? (headColor ? 'head' : face.role),
         index: face.id,
-        headColor,
+        headColor: highlight ? 0xeb7451 : headColor,
       }
       this.scene.add(mesh)
       this.meshes.push(mesh)
@@ -338,7 +342,13 @@ export class CADScene {
     translation: XYZ,
     bodies: ContextBody[],
     range: 'part' | 'installed' | 'travel',
-    head?: { mesh: MeshData; blocked: boolean },
+    head?: {
+      mesh: MeshData
+      blocked: boolean
+      bounds?: number[]
+      seatBlocked?: boolean
+      reveal?: boolean
+    },
     trajectory?: XYZ[],
     stop?: { mesh: MeshData; origin: XYZ; color: number; component: 'stopPin' | 'stopGuide' }[]
   ) {
@@ -352,9 +362,27 @@ export class CADScene {
     this.dual = false
     const z = { part: 43, installed: 57, travel: 80 }[range]
     this.extent = { part: 80, installed: 128, travel: 163 }[range]
+    if (head?.bounds) {
+      const box = head.bounds
+      const radii = [0, 1, 2].map((i) => {
+        const center = i === 2 ? z : 0
+        return Math.max(Math.abs(box[i] - center), Math.abs(box[i + 3] - center))
+      })
+      this.extent = Math.max(this.extent, 2.15 * Math.hypot(...radii))
+    }
     const center = new Vector3(0, 0, -z)
     this.trajectory = trajectory?.map((p) => new Vector3(...p).add(center))
-    this.addPart(mesh, new Vector3(...translation).add(center), 'single')
+    if (head?.reveal)
+      this.reveal = head.mesh.edges.map((edge) => edge.map((p) => new Vector3(...p).add(center)))
+    this.addPart(
+      mesh,
+      new Vector3(...translation).add(center),
+      'single',
+      undefined,
+      undefined,
+      undefined,
+      head?.seatBlocked
+    )
     if (head) this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
     for (const piece of stop ?? []) {
       this.addPart(
@@ -605,10 +633,12 @@ export class CADScene {
     cam.right = (w / 2 - p.pan[0]) / scale
     cam.top = (h / 2 + p.pan[1] - this.lift) / scale
     cam.bottom = (-h / 2 + p.pan[1] - this.lift) / scale
+    const radius = Math.max(300, this.extent)
+    cam.far = Math.max(2000, radius * 3)
     cam.position.set(
-      Math.cos(a) * Math.cos(b) * 300,
-      Math.sin(a) * Math.cos(b) * (this.support ? -300 : 300),
-      -Math.sin(b) * (this.support ? -300 : 300)
+      Math.cos(a) * Math.cos(b) * radius,
+      Math.sin(a) * Math.cos(b) * (this.support ? -radius : radius),
+      -Math.sin(b) * (this.support ? -radius : radius)
     )
     cam.up.set(0, 0, this.support ? 1 : -1)
     cam.lookAt(0, 0, 0)
@@ -638,6 +668,19 @@ export class CADScene {
       axes,
       neighbor: this.neighbor?.map((point) => screen(point.clone())),
       trajectory: this.trajectory?.map((point) => screen(point.clone())),
+      reveal: this.reveal
+        ?.map(
+          (edge) =>
+            'M' +
+            edge
+              .map((p) =>
+                screen(p.clone())
+                  .map((n) => n.toFixed(1))
+                  .join(',')
+              )
+              .join('L')
+        )
+        .join(''),
       cpu: !this.renderer,
       thickness: screen(new Vector3(40, -42, -t / 2).add(base)),
       bore: screen(new Vector3(25, -11, -t).add(base)),

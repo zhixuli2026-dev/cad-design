@@ -7,7 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
-from . import axial, brief, dialogue, stop, tasks
+from . import axial, brief, dialogue, incoming, stop, tasks
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -466,6 +466,27 @@ class Supports(Projects):
         )
         candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
         return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
+    def inspect_incoming(self, placement, raw):
+        with self.connect() as db:
+            self._head(db, PROJECT, placement.base)
+            manifest = self._revision(db, PROJECT, placement.base)
+        state = self._load_revision(PROJECT, manifest)
+        active = state["route"]
+        station = {
+            "diameter": 32,
+            "shaftZ": state["instances"]["32"]["report"]["study"]["shaftZ"],
+            "original": state["boundary"]["pin"]["revision"],
+            "adopted": active is not None,
+            "points": active["detour"]["points"] if active else [[0, 0], [0, 64]],
+            "target": active["clearance"] if active else None,
+            "stop": state["stop"]["spec"] if state["stop"] else None,
+        }
+        seat = self.store.get(PROJECT, manifest["parts"]["32"], "design.step")
+        report = incoming.inspect_part(placement, raw, seat, station)
+        with self.connect() as db:
+            self._head(db, PROJECT, placement.base)
+        return report
 
     def compare_boundary(self, req):
         with self.connect() as db:

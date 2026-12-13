@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from contextlib import contextmanager
+from hashlib import sha256
 from io import BytesIO
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -70,12 +73,34 @@ def service(settings, image):
             docker("stop", "-t", "5", cid)
 
 
+def try_placement(api, revision, x=25):
+    raw = (Path(__file__).resolve().parents[1] / "docs/evidence/data/v011/bridge.step").read_bytes()
+    placement = {
+        "base": revision,
+        "sha256": sha256(raw).hexdigest(),
+        "x": x,
+        "y": 0,
+        "z": 60,
+        "rx": 0,
+        "ry": 0,
+        "rz": 90,
+    }
+    return api.post(
+        "/api/projects/support/incoming",
+        content=raw,
+        headers={
+            "Content-Type": "application/octet-stream",
+            "X-Cad-Placement": json.dumps(placement),
+        },
+    )
+
+
 @pytest.mark.skipif(
     os.environ.get("CAD_LINUX_TEST") != "1",
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v010")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v011")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -116,6 +141,13 @@ def test_linux_cold_reopen(tmp_path):
             seat_path = "/api/projects/support"
             initial = api.get(seat_path).raise_for_status().json()
             assert initial["revision"] == 1 and initial["rows"]["20"]["ok"]
+            placed = try_placement(api, 1).raise_for_status().json()
+            assert len(placed["samples"]) == 6 and all(
+                row["status"] == "separate" for row in placed["samples"]
+            )
+            assert placed["segments"][0]["volume"] == 8
+            assert placed["segments"][0]["witness"]["status"] == "interference"
+            assert api.get(seat_path).raise_for_status().json() == initial
             req = {"client": editor, "base": 1, "epoch": 1, "dev": 0.032, "locked": True}
             check_only = (
                 api.post(seat_path + "/study", json={**req, "instruction": "先查影响"})
@@ -574,6 +606,15 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=adopted).raise_for_status().json()["replayed"]
             )
             current = api.get(seat_path).raise_for_status().json()
+            assert try_placement(api, 1).status_code == 409
+            ext = try_placement(api, 10, x=27).raise_for_status().json()
+            assert ext["axisChain"] == "unverified"
+            assert ext["station"]["adopted"] and ext["station"]["target"] == 1
+            assert ext["station"]["points"] == current["route"]["detour"]["points"]
+            assert len(ext["segments"]) == 4 and len(ext["samples"]) == 5
+            assert all(seg["meets"] for seg in ext["segments"])
+            assert {"guide", "pin", "retracted"} <= ext["installed"].keys()
+            assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
             assert (

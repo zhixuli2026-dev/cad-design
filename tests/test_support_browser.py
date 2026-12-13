@@ -1028,3 +1028,123 @@ def test_dialogue_journey(workbench):
     btn("确认恢复").click()
     checkrev(5)
     assert page.request.get(endpoint).json()["brief"] is None
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_incoming_journey(workbench):
+    page, base, shots, btn, snap, checkrev = workbench
+    source = Path(__file__).resolve().parents[1] / "docs/evidence/data/v011"
+    endpoint = base + "/api/projects/support"
+    page.goto(base + "/?support=1")
+    checkrev(1)
+    initial = page.request.get(endpoint).json()
+    tasks = page.request.get(endpoint + "/tasks").json()
+    link = page.get_by_role("link", name="STEP 评估")
+    expect(link).to_be_visible()
+    expect(link).to_have_attribute("target", "_blank")
+    url = base + "/" + link.get_attribute("href")
+    page.goto(url)
+    picker = page.get_by_label("外来 STEP")
+    summary = page.locator(".incoming-summary")
+    view = page.locator(".incoming-view")
+    picker.set_input_files(source / "bridge.step")
+    btn("套用 H01 位姿").click()
+    btn("检查装卸").click()
+    expect(summary).to_contain_text("取轴干涉")
+    expect(summary).to_contain_text("6 个离散点均分离")
+    expect(view).to_contain_text("复现点 · 干涉")
+    expect(page.locator('.incoming-row[aria-pressed="true"]')).to_contain_text("8 mm³")
+    snap("incoming-sweep")
+    revealed = page.get_by_label("外来件全部棱边投影")
+    btn("透显棱边").click()
+    expect(revealed).to_be_visible()
+    first = revealed.locator("path").first.get_attribute("d")
+    page.locator(".model-view").press("ArrowRight")
+    expect(revealed.locator("path").first).not_to_have_attribute("d", first)
+    btn("透显棱边").click()
+    expect(revealed).to_have_count(0)
+    with page.expect_download() as event:
+        btn("导出复核记录").click()
+    record = shots / "incoming-report.json"
+    event.value.save_as(record)
+    report = json.loads(record.read_text(encoding="utf-8"))
+    assert report["base"] == 1 and report["axisChain"] == "unverified"
+    assert report["placement"]["rz"] == 90 and report["segments"][0]["volume"] == 8
+    assert not any(k in report for k in ("file", "mesh", "path", "name"))
+    btn("原工位").click()
+    expect(view).to_contain_text("原工位 · V01")
+    btn("外来件").click()
+    page.locator(".incoming-row").filter(has_text="Z +16").click()
+    expect(view).to_contain_text("离散点")
+    expect(view).to_contain_text("分离")
+    page.locator(".incoming-meta summary").click()
+    expect(page.locator(".incoming-matrix span")).to_have_count(12)
+    page.locator(".incoming-meta").scroll_into_view_if_needed()
+    snap("incoming-transform")
+    for x, status in (("25.5", "存在接触"), ("27", "公称分离")):
+        btn("修改位姿").click()
+        expect(summary).to_have_count(0)
+        page.get_by_label("平移X").fill(x)
+        btn("检查装卸").click()
+        expect(summary).to_contain_text(status)
+    expect(view).to_contain_text("1.5 mm")
+    snap("incoming-gap")
+    page.goto(url + "&cpu")
+    picker.set_input_files(source / "sleeve.step")
+    page.get_by_label("平移X").fill("22")
+    page.get_by_label("平移Z").fill("55")
+    btn("检查装卸").click()
+    expect(summary).to_contain_text("存在接触")
+    expect(view).to_contain_text("轴件落座")
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    snap("incoming-cpu")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    snap("incoming-narrow")
+    btn("修改位姿").click()
+    btn("共用总装坐标").click()
+    page.get_by_label("平移Z").fill("24")
+    page.get_by_label("绕X").fill("90")
+    btn("检查装卸").click()
+    expect(summary).to_contain_text("安装干涉")
+    expect(view).to_contain_text("基座")
+    expect(revealed).to_be_visible()
+    snap("incoming-base")
+    btn("原工位").click()
+    expect(revealed).to_have_count(0)
+    picker.set_input_files(
+        {"name": "broken.step", "mimeType": "application/octet-stream", "buffer": b"bad"}
+    )
+    btn("检查装卸").click()
+    expect(page.get_by_role("alert")).to_contain_text("STEP")
+    expect(summary).to_have_count(0)
+    delayed = []
+
+    def hold(route):
+        delayed.append((route, route.fetch(timeout=40000)))
+
+    page.route("**/support/incoming", hold, times=1)
+    picker.set_input_files(source / "bridge.step")
+    btn("套用 H01 位姿").click()
+    btn("检查装卸").click()
+    for _ in range(100):
+        if delayed:
+            break
+        page.wait_for_timeout(100)
+    route, response = delayed[0]
+    assert response.ok
+    btn("取消复核").click()
+    picker.set_input_files(source / "sleeve.step")
+    route.fulfill(response=response)
+    page.wait_for_timeout(250)
+    expect(summary).to_have_count(0)
+    expect(page.locator(".incoming-file")).to_contain_text("sleeve.step")
+    expect(btn("检查装卸")).to_be_enabled()
+    assert page.request.get(endpoint).json() == initial
+    assert page.request.get(endpoint + "/tasks").json() == tasks
+    page.goto(base + "/?support=1&cpu")
+    expect(link).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    snap("incoming-entry")

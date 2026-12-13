@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.11 在总装中试放外来 STEP。** [打开评估页](http://127.0.0.1:7310/?support=1&incoming=1) · [试放操作](docs/INCOMING.md) · [合成检测头](docs/evidence/data/v011/bridge.step) · [三维复现](docs/evidence/data/v011/incoming-sweep.png) · [独立复算](docs/evidence/data/v011/checks.csv)。选择受信毫米制单实体，按总装轴输入位置和旋转，再查安装与取轴。在初始 Ø32 工位套用 H01 位姿，六个点均分离，整段直升却有 8 mm³ 干涉。可改位姿复查、切回原工位和下载记录。仅临时评估，原工位及任务不变。
+
 **V0.10 在模型上追问任务。** [进入联合页](http://127.0.0.1:7310/?support=1&brief=1) · [接手并试改](docs/DIALOGUE.md) · [看行程反例](docs/evidence/data/v010/talk-probe.png) · [已采用样件](docs/evidence/data/v010/talk-v010.zip)。接手 Ø32 任务后，问「还差谁的条件」，给出偏差和依据，再试「退销别动，上限收紧到 84.7 呢」。工作台复算，能在三维上看少让一步会损失多少间隙。当前仅支持本地受控短句。保存、采用仍由工程师确认。
 
 **V0.9 保存和接手设计任务。** [进入联合页](http://127.0.0.1:7310/?support=1&brief=1) · [跟做两份委托](docs/TASKS.md) · [查看实测](docs/evidence/EV-0046.md) · [已采用样件](docs/evidence/data/v09/task-v09.zip)。控制组先给了让位偏差，机械和量测的条件还没到。可以把各项委托分别保存到项目，重开后补条件、看模型并重算。只在明确采用后形成工程修订。工位改版时先看差异，保留手改和旧任务。当前仅限 Ø32 合成工位。
@@ -30,7 +32,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0047.md) · [变更与回退](docs/changes/CHG-0034.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0048.md) · [变更与回退](docs/changes/CHG-0035.md)
 
 ## 从性能目标推到支承几何
 

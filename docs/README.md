@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.11 试放外来 STEP](INCOMING.md) · [CHG-0035 变更](changes/CHG-0035.md) · [EV-0048 实测](evidence/EV-0048.md) · [原件](evidence/data/v011/bridge.step) · [五组位姿复算](evidence/data/v011/checks.csv)
+
 [V0.10 任务追问与纠正](DIALOGUE.md) · [CHG-0034 多轮试改](changes/CHG-0034.md) · [EV-0047 实测](evidence/EV-0047.md) · [工位样件](evidence/data/v010/talk-v010.zip) · [反例复算](evidence/data/v010/decisions.csv)
 
 [V0.9 跨会话设计任务](TASKS.md) · [CHG-0033 接手与手改](changes/CHG-0033.md) · [EV-0046 实测](evidence/EV-0046.md) · [样件](evidence/data/v09/task-v09.zip) · [独立复算](evidence/data/v09/decisions.csv)

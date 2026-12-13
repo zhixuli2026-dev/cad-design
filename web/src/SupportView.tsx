@@ -46,6 +46,7 @@ export function SupportView({
   motion,
   axial,
   axialTarget,
+  incoming,
   stop,
   seated,
   children,
@@ -63,6 +64,14 @@ export function SupportView({
   motion?: Motion
   axial?: AxialPose
   axialTarget?: number
+  incoming?: {
+    mesh: MeshData
+    bounds: number[]
+    hardware?: StopPose['r'] | null
+    released: boolean
+    conflict: string
+    reveal: boolean
+  }
   stop?: StopPose
   seated?: boolean
   children: ReactNode
@@ -100,16 +109,18 @@ export function SupportView({
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
-    const collision = seated
-      ? false
-      : axial
-        ? axial.gap <= 0
-        : trajectory
-          ? false
-          : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
+    const collision = incoming
+      ? incoming.conflict === 'site-shaft'
+      : seated
+        ? false
+        : axial
+          ? axial.gap <= 0
+          : trajectory
+            ? false
+            : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
-      add(base, 0x91a3b8)
+      add(base, incoming?.conflict === 'site-base' ? 0xeb7451 : 0x91a3b8)
       const row = study.samples[sample ?? 0]
       const z = stop ? study.shaftZ + stop.dz : axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,
@@ -133,7 +144,15 @@ export function SupportView({
       context,
       sample !== null ? 'travel' : installed ? 'installed' : 'part',
       sample !== null || installed
-        ? { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
+        ? incoming
+          ? {
+              mesh: incoming.mesh,
+              bounds: incoming.bounds,
+              blocked: !!incoming.conflict,
+              seatBlocked: incoming.conflict === 'site-seat',
+              reveal: incoming.reveal,
+            }
+          : { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
         : undefined,
       stop && stop.dz <= 10
         ? [
@@ -149,22 +168,41 @@ export function SupportView({
             [...trajectory, trajectory[0]].map(
               ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
             ),
-      stop
+      incoming?.hardware
         ? [
             {
               component: 'stopGuide',
-              mesh: stop.r.meshes.guide,
-              origin: stop.r.parts.guide.translation,
-              color: stop.r.mount.ok ? 0x4b938c : 0xd65b41,
+              mesh: incoming.hardware.meshes.guide,
+              origin: incoming.hardware.parts.guide.translation,
+              color: incoming.conflict === 'site-guide' ? 0xeb7451 : 0x4b938c,
             },
             {
               component: 'stopPin',
-              mesh: stop.r.meshes.pin,
-              origin: [0, stop.r.contactY + stop.slide, stop.r.axis],
-              color: stop.risk ? 0xce4e29 : 0x2a6b79,
+              mesh: incoming.hardware.meshes.pin,
+              origin: [
+                0,
+                incoming.hardware.contactY + (incoming.released ? incoming.hardware.spec.stroke : 0),
+                incoming.hardware.axis,
+              ],
+              color: ['site-pin', 'site-retracted'].includes(incoming.conflict) ? 0xeb7451 : 0x2a6b79,
             },
           ]
-        : undefined
+        : stop
+          ? [
+              {
+                component: 'stopGuide',
+                mesh: stop.r.meshes.guide,
+                origin: stop.r.parts.guide.translation,
+                color: stop.r.mount.ok ? 0x4b938c : 0xd65b41,
+              },
+              {
+                component: 'stopPin',
+                mesh: stop.r.meshes.pin,
+                origin: [0, stop.r.contactY + stop.slide, stop.r.axis],
+                color: stop.risk ? 0xce4e29 : 0x2a6b79,
+              },
+            ]
+          : undefined
     )
   }, [
     part,
@@ -176,6 +214,7 @@ export function SupportView({
     trajectory,
     axial,
     seated,
+    incoming,
     stop?.r,
     stop?.dy,
     stop?.dz,
@@ -184,7 +223,7 @@ export function SupportView({
   ])
   useLayoutEffect(() => {
     if (motion) scene.current?.moveShaft(motion.position[0], motion.position[1], motion.blocked)
-  }, [motion, part, boundary, installed, sample, obstacle, delta])
+  }, [motion, part, boundary, installed, sample, obstacle, delta, incoming])
   useLayoutEffect(() => scene.current?.setSelection(selection), [selection])
   useLayoutEffect(() => {
     if (scene.current) scene.current.panMode = pan
@@ -275,6 +314,12 @@ export function SupportView({
           value={axial.gap}
           danger={axialTarget != null && axial.gap < axialTarget}
         />
+      )}
+      {incoming?.reveal && pose?.reveal && (
+        <svg className="route-trace" aria-label="外来件全部棱边投影" fill="none" strokeLinejoin="round">
+          <path d={pose.reveal} stroke="white" strokeWidth={3} opacity={0.87} />
+          <path d={pose.reveal} stroke="#5b257d" strokeWidth={1.6} strokeDasharray="5 2" />
+        </svg>
       )}
       {motion && pose?.trajectory && (
         <svg className="route-trace" aria-label="取轴端面中心轨迹">

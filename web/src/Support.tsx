@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { TaskDiscussion } from './TaskDiscussion'
 import type { Reply } from './TaskDiscussion'
+import { Incoming } from './Incoming'
 import { DesignTasks } from './DesignTasks'
 import type { TaskRef, Saved } from './DesignTasks'
 import { BriefPanel, briefExample, useBrief } from './BriefPanel'
@@ -947,6 +948,8 @@ export function Support({ brand }: { brand: ReactNode }) {
         )}
       </div>
     )
+  if (new URLSearchParams(location.search).has('incoming'))
+    return <Incoming brand={brand} state={state} suffix={suffix} />
   const part = current.instances[diameter]
   const { study: path } = part.report
   const pathRow = path.samples[sample]
@@ -1058,6 +1061,15 @@ export function Support({ brand }: { brand: ReactNode }) {
           {hint}
         </span>
         <div className="header-actions">
+          <a
+            className="incoming-link"
+            href={'?support=1&incoming=1' + suffix}
+            target="_blank"
+            rel="noopener"
+            title="在新页面试放外来 STEP，不改已采用版"
+          >
+            STEP 评估
+          </a>
           <button
             className="icon-btn"
             title="撤销上次采用"

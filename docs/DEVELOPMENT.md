@@ -1,8 +1,8 @@
-# V0.10 开发、隔离运行与恢复
+# V0.11 开发、隔离运行与恢复
 
-修订 r10 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r11 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0047.md) · [受控范围](changes/CHG-0034.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0048.md) · [受控范围](changes/CHG-0035.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v010 .
+docker build -t cad-design-workbench:v011 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮还验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮还核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v010
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v011
 ```
 
 ## 5　回归与离线交接
@@ -264,6 +264,20 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
 
+### V0.11　受信单件 STEP 只读评估
+
+在已保存工位打开 [STEP 评估](INCOMING.md)。使用回环地址或 HTTPS，浏览器用 Web Crypto 计算原件摘要。未启用受信客户端身份、跨项目隔离或公网文件处理。仅在已授权单用户环境使用。
+
+- `POST /api/projects/support/incoming` 接收 `application/octet-stream` 原件。需明确 Content-Length，1 至 2097152 字节，禁压缩。沿用 `X-Cad-Intent: local-workbench` 和同源限制。该头仅表达页面意图。另传最多 640 字符的 `X-Cad-Placement` JSON，包含正整数 base、64 位小写十六进制 sha256、有限数 x、y、z（mm）、rx、ry、rz（度）。拒绝额外字段和路径。例见 [API 测试](../tests/test_incoming.py)。
+- [接口](../server/api.py) 分块检查实际长度。[工位](../server/support.py) 在读取前和返回前分别核验当前版，使用该版的专属支承座 STEP、落座轴高、止挡规格、已采用路线和目标。计算期间不持有数据库行锁。版本已变返回 409。尺寸或传输超限 413，编码不符 415，位姿、几何和计算问题 422。发生失败不产生候选、操作或工位版本。
+- [进程控制](../server/incoming.py) 每个 Web 进程只允许一个原生试查。独立临时目录，固定文件名，参数用 JSON，解释器 -I -B，不继承工程服务环境。输入任务用排序紧凑 JSON，SHA-256 绑定位姿、原件摘要、座体摘要及工位条件。子进程复查输入，父进程核验返回的 basis。没有签名或外部身份。输出上限 8 MiB，超时 24 秒。取消丢弃页面结果，服务器限时收尾。
+- [子进程](../server/incoming_worker.py) 在导入内核前设置限制。Windows Job Object 限本进程 1 GiB、单进程。Linux 限地址空间 1 GiB、CPU 软限 20 秒硬限 21 秒、单文件 8 MiB，关闭 core。两端均为同一服务账号，临时目录正常退出时清理。未验证恶意文件隔离、强杀后的残留、网络隔离或多实例总配额。Linux 运行需可写临时空间和建立子进程的权限。
+- [几何检查](../server/incoming_check.py) 先筛文本、显式单位、记录和实体声明，再读 OCCT 模型与 FileUnits，检查单根、单实体、拓扑、空间范围和体积。按 `Rz Ry Rx` 作用于列向量，最后加总装平移，矩阵以 3 × 4 行优先返回。实际实体计算使用内核精度。显示网格只供选取和观察。
+- `installed` 给安装对，`samples` 给节点，`segments` 逐段返回间隙、交叠、是否符合本段公称要求及可空的静态复现点 witness。交叠大于 10⁻⁶ mm³ 判干涉，其余距离不超过 10⁻⁶ mm 判接触。separate 且有目标时以未舍入距离和目标比较。boxOverlap 仅为提示。axisChain 恒为 unverified。临界间隙不能从显示值反推结论。
+- [评估页面](../web/src/Incoming.tsx) 只在当前请求仍有效时呈现结果。JSON 下载格式 `cad-design/incoming-1` 保留输入位姿及除 mesh 外的几何报告，不含原文件。HTTP 结果与下载记录都不得作为工位提交输入。
+
+用 `python -m scripts.check_incoming` 离线验证仓库留样。要复跑合成输入生成，可在空路径运行 `python -m scripts.make_incoming .runtime/new-step`，生成器不覆盖现有文件。复算固定到留样的精确摘要，不同内核版本导出的字节可能不同。用新输入核对时应重新确认独立尺寸与来源。浏览器和 API 回归会分别将 incoming-report.json 和 placements.json 写入 CAD_SCREENSHOTS 目录，配上原件后可指定该目录复算。
+
 ### V0.10　按已核对的试算追问
 
 [接口](../server/api.py)增加 `POST /api/projects/support/dialogue`。仅适用于接手中的 Ø32 联合任务，使用与比较相同的本地请求头。一次请求限定一个问题或一项试改。请求无 action、operation 或提交选项，不会写入项目、任务或对象存储。服务不保存对话。
@@ -300,6 +314,8 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 交接格式 `cad-design/0.9-support` 每个时点记录 task 或 null。采用时 brief 中的关联和清单必须一致。复核工具兼容 0.2 至 0.8。附加的 [check_task](../scripts/check_task.py) 只复算这项已知输入的可信演练，使用 Python 标准库。它核验任务摘要、条件和选择，再由三项极限重算候选。用 `--output` 写全新 CSV。参见[实测](evidence/EV-0046.md)。
 
 ## 6　回退与数据恢复边界
+
+V0.11 没有新表、桶或持久记录。退出试查页即可放弃临时复核，下载件由工程师按项目要求保管。服务回退使用 90532ae 的配套前后端，保留工程目录和对象版本。
 
 V0.10 沿用 V0.9 表结构和 `cad-design/0.9-support` 格式。撤回临时试改只改页面状态。已保存条件需要重新试改并续存。已采用时由当前服务恢复上一工程修订。回看 97b9097 用独立副本及配套前后端，保留现有项目和对象版本。
 

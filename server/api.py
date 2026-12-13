@@ -15,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .allowances import Changes, Replacement
@@ -22,6 +23,7 @@ from .bracket import normalized_thickness
 from .brief import Conditions
 from .dialogue import Pending
 from .engine import EngineError
+from .incoming import MAX_BYTES, Placement
 from .intent import agent_available, interpret
 from .projects import PROJECTS, Conflict, Projects
 from .storage import ObjectUnavailable, Settings
@@ -180,7 +182,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.10.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.11.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -253,6 +255,32 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.post("/api/projects/support/incoming")
+    async def inspect_incoming(request: Request):
+        # No filename or local path crosses the API. Bound the body before native parsing.
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "请选择一份 STEP 原件")
+        if request.headers.get("content-encoding", "identity") != "identity":
+            raise HTTPException(415, "请提供未压缩的 STEP 原件")
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
+            raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
+        data = request.headers.get("x-cad-placement", "")
+        if not data or len(data) > 640:
+            raise HTTPException(422, "需指定工位基版、摘要和位姿")
+        try:
+            placement = Placement.model_validate_json(data)
+        except ValueError as exc:
+            raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
+        buf = bytearray()
+        async for chunk in request.stream():
+            if len(buf) + len(chunk) > int(length):
+                raise HTTPException(413, "文件大小与声明不符")
+            buf.extend(chunk)
+        if len(buf) != int(length):
+            raise HTTPException(422, "STEP 未传输完整")
+        return await run_in_threadpool(supports.inspect_incoming, placement, bytes(buf))
 
     @app.get("/api/projects/support/tasks")
     def task_list():

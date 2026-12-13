@@ -1,0 +1,6 @@
+file,x_mm,rx_deg,rz_deg,volume_mm3,installed_base,installed_shaft,min_sample_gap_mm,sweep,gap_mm,swept_mm3,witness_lift_mm,static_mm3
+bridge.step,25,0,90,4428.380551,separate,separate,1.006366,interference,0.0,8.0,23.997607,7.833236
+bridge.step,25.5,0,90,4428.380551,separate,separate,1.46329,contact,0.0,0.0,24.997607,0.0
+bridge.step,27,0,90,4428.380551,separate,separate,2.847188,separate,1.5,0.0,24.997607,0.0
+sleeve.step,22,0,0,2010.619298,separate,contact,0.0,contact,0.0,0.0,0,0.0
+sleeve.step,0,90,0,2010.619298,interference,separate,14.002393,separate,14.002393,0.0,0,0.0
