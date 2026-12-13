@@ -31,6 +31,7 @@ import {
   service,
 } from './ReviewPanel'
 import { PairInfo, fixedColor, identity, include, marker } from './Neighbor'
+import { DeviationInfo } from './Deviation'
 import type { Item, Historical, Previous } from './ReviewPanel'
 import './incoming.css'
 
@@ -605,6 +606,16 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {opened.adjustment?.deviation && opened.adjustment.request.deviation && (
+                        <details className="dv-past">
+                          <summary>安装偏差 · {opened.adjustment.request.deviation.source}</summary>
+                          <DeviationInfo
+                            result={opened.adjustment.deviation}
+                            spec={opened.adjustment.request.deviation}
+                          />
+                          <p>图中为原公称安装点。现版单件复查未带入安装偏差。</p>
+                        </details>
+                      )}
                       {fixed && pair && (
                         <details className="nb-past">
                           <summary>固定邻件 · {fixed.item.title}</summary>

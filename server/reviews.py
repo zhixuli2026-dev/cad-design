@@ -183,7 +183,7 @@ def reopen(support, identity):
         raise Conflict("重算结果与原记录不同，不能复现。请单独核对原件和工位")
     fixed = {}
     trace = entry["request"].get("adjustment")
-    if trace and trace.get("neighbors"):
+    if trace and (trace.get("neighbors") or trace.get("deviation")):
         from .adjust import restore
 
         fixed["neighborMeshes"] = restore(support, trace, placement, proof(report))

@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.15.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.16.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v015")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v016")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -740,6 +740,25 @@ def test_linux_cold_reopen(tmp_path):
             assert solution["neighbors"][0]["item"]["ref"] == neighbor["ref"]
             assert solution["neighbors"][0]["report"]["sha256"] == old_trial["placement"]["sha256"]
             assert solution["neighborMeshes"][0]["faces"]
+            # Move the nominal point within the original license, without
+            # relaxing the clearance at the immutable right-hand instance.
+            baseline = solution
+            dev = {
+                "datum": "安装面 A",
+                "axis": "+X",
+                "low": "-0.1",
+                "high": "+0.1",
+                "scope": "actual",
+                "source": "装配 P04",
+                "confirmed": True,
+            }
+            request = {**request, "deviation": dev, "manual": "1.75"}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["recommended"] == 2 and solution["options"][2]["offset"] == 1.75
+            check_interval = solution["options"][2]["deviation"]
+            assert check_interval["status"] == "pass" and len(check_interval["checks"]) == 16
+            assert solution["options"][3]["deviation"]["status"] == "outside"
+            assert baseline["receipt"] != solution["receipt"]
             keep = {
                 "request": request,
                 "receipt": solution["receipt"],
@@ -749,7 +768,7 @@ def test_linux_cold_reopen(tmp_path):
                 "confirmed": True,
             }
             adjusted = api.post(solve_url + "/save", json=keep).raise_for_status().json()["item"]
-            assert adjusted["parent"] == old_trial["ref"] and adjusted["placement"]["x"] == 27
+            assert adjusted["parent"] == old_trial["ref"] and adjusted["placement"]["x"] == 26.75
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -792,3 +811,4 @@ def test_linux_cold_reopen(tmp_path):
             assert prior["neighborMeshes"][0]["edges"]
             assert prior["item"]["adjustment"]["neighbors"][0]["item"]["ref"] == neighbor["ref"]
             assert prior["item"]["adjustment"]["receipt"] == solution["receipt"]
+            assert prior["item"]["adjustment"]["deviation"] == check_interval

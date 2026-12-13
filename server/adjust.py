@@ -28,6 +28,28 @@ class Neighbor(BaseModel):
     confirmed: bool = Field(strict=True)
 
 
+class Deviation(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    datum: str = Field(min_length=1, max_length=64)
+    source: str = Field(min_length=1, max_length=64)
+    axis: Literal["+X", "-X", "+Y", "-Y", "+Z", "-Z"]
+    low: str = Field(min_length=1, max_length=13)
+    high: str = Field(min_length=1, max_length=13)
+    scope: Literal["actual", "nominal"]
+    confirmed: bool = Field(strict=True)
+
+    def interval(self, direction, limit):
+        if not self.confirmed or direction[1] != self.axis[1]:
+            raise ValueError("请确认安装偏差依据，偏差正向须与试移同轴")
+        for name in (self.datum, self.source):
+            reviews.Save.label(name)
+        if not all(re.fullmatch(r"[+-]?" + NUMBER, x) for x in (self.low, self.high)):
+            raise ValueError("上下偏差须用带符号的毫米数，最多七位小数")
+        if not -100 <= Decimal(self.low) < Decimal(self.high) <= 100:
+            raise ValueError("下偏差须小于上偏差，限 ±100 mm")
+        return {**self.model_dump(), "direction": direction, "limit": limit}
+
+
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     comparison: reviews.Comparison
@@ -42,9 +64,16 @@ class Request(BaseModel):
     manual: str | None = Field(default=None, max_length=12)
     neighbors: list[Neighbor] = Field(default_factory=list, max_length=1)
 
+    deviation: Deviation | None = None
+
     def payload(self):
-        # Preserve the exact request hash of a V0.14 study.
-        return self.model_dump(mode="json", exclude=set() if self.neighbors else {"neighbors"})
+        # Optional extensions must not change the hashes of existing studies.
+        exclude = set()
+        if not self.neighbors:
+            exclude.add("neighbors")
+        if self.deviation is None:
+            exclude.add("deviation")
+        return self.model_dump(mode="json", exclude=exclude)
 
 
 class Keep(BaseModel):
@@ -143,6 +172,8 @@ def calculate(support, req, *, historical=False):
     plan = {"moves": moves, "target": target, "requestHash": digest(encoded(request))}
     if specs:
         plan["neighbors"] = specs
+    if req.deviation:
+        plan["deviation"] = req.deviation.interval(req.direction, req.limit)
     result = inspect_part(
         Placement.model_validate(placement), raw, seat, station, adjustment=plan, fixed=files
     )
@@ -175,12 +206,22 @@ def calculate(support, req, *, historical=False):
         for row, move in zip(rows, moves, strict=True)
     ):
         raise Conflict("试算位置或复核依据不符")
+    if req.deviation:
+        for row in rows:
+            check = row.get("deviation", {})
+            if (
+                check.get("status") not in {"pass", "fail", "review", "outside", "skipped"}
+                or row["eligible"] is not (row.get("nominal") is True and check["status"] == "pass")
+                or row["nominal"] is not (not row["issues"])
+            ):
+                raise Conflict("安装偏差复核未完成，不能推荐")
+        result["nominalRecommended"] = next((i for i, r in enumerate(rows) if r["nominal"]), None)
     # Moves are ordered by distance from the current mounting position.
     choice = next((i for i, r in enumerate(rows) if r["eligible"]), None)
     # A rigid translation can close a positive clearance deficit by at most
     # the length of that translation. This is a probe, never a validated row.
     refinement = None
-    if choice and req.manual is None:
+    if choice and req.manual is None and not req.deviation:
         prior = rows[choice - 1]
         deficit = target - prior["minimum"]
         probe = round(prior["offset"] + deficit, 7)
@@ -212,16 +253,18 @@ def restore(support, trace, placement, proof):
     # Historical reads use their own immutable station even after an undo.
     result, _, _ = calculate(support, Request.model_validate(trace["request"]), historical=True)
     if result["receipt"] != trace["receipt"] or trace["selected"] >= len(result["options"]):
-        raise Conflict("带邻件的原试算无法复现")
+        raise Conflict("原试算无法复现，请核对工位和评估依据")
     row = result["options"][trace["selected"]]
     if (
         not row["eligible"]
         or row["pose"] != placement.model_dump()
         or row["proof"] != proof
-        or row["neighbors"] != trace["pairs"]
+        or row.get("neighbors") != trace.get("pairs")
+        or row.get("deviation") != trace.get("deviation")
+        or result.get("nominalRecommended") != trace.get("nominalRecommended")
     ):
-        raise Conflict("邻件校核与原选择不符")
-    return result["neighborMeshes"]
+        raise Conflict("安装校核与原选择不符")
+    return result.get("neighborMeshes", [])
 
 
 def keep(support, req):
@@ -242,7 +285,7 @@ def keep(support, req):
         raise Conflict("试算依据已改变，请重新计算后选择")
     chosen = result["options"][req.selected]
     if not chosen["eligible"]:
-        raise ValueError("安装、取轴或邻件条件不满足，不能作为避让方案另存")
+        raise ValueError("安装、取轴、邻件或偏差条件不满足，不能作为避让方案另存")
     meta = reviews.Save(
         operation=req.operation,
         title=title,
@@ -277,6 +320,13 @@ def keep(support, req):
         trace["withoutNeighbors"] = result["withoutNeighbors"]
         for option, summary in zip(result["options"], trace["options"], strict=True):
             summary["neighbors"] = option["neighbors"]
+    if req.request.deviation:
+        trace["deviation"] = chosen["deviation"]
+        trace["nominalRecommended"] = result["nominalRecommended"]
+        for option, summary in zip(result["options"], trace["options"], strict=True):
+            summary["deviation"] = {
+                k: v for k, v in option["deviation"].items() if k not in {"checks", "witness"}
+            }
     return reviews.save(
         support, Placement.model_validate(chosen["pose"]), raw, meta, adjustment=trace
     )

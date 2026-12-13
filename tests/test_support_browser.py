@@ -1722,3 +1722,166 @@ def test_fixed_veto(workbench, saved_pair):
     expect(page.locator(".incoming-view")).not_to_contain_text("新件当前位置")
     assert page.request.get(root).json() == original
     assert page.request.get(archive).json() == records
+
+
+def prepare_deviation(workbench, saved_pair):
+    import httpx
+
+    page, base, _, btn, _, _ = workbench
+    root = base + "/api/projects/support"
+    archive = root + "/incoming/reviews"
+    with httpx.Client(base_url=base, timeout=90, trust_env=False) as api:
+        original = api.get(root).raise_for_status().json()
+        a = saved_pair(api, "outer", "A 外侧薄耳")
+        b = saved_pair(api, "bridge", "B 内侧薄耳")
+        c = saved_pair(api, "tab", "C 固定挡块", x=19, z=88)
+        records = api.get(archive).json()
+
+    def inputs(cpu=False):
+        page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
+        page.locator("#cmp-before").select_option(a["ref"]["id"])
+        page.locator("#cmp-after").select_option(b["ref"]["id"])
+        page.get_by_role("checkbox").check()
+        btn("比对实体与装卸").click()
+        btn("试算新件避让").click()
+        run = btn("生成并验证位置")
+        expect(run).to_be_disabled()
+        page.get_by_label("设计委托").fill("取轴至少留 1 mm")
+        page.get_by_label("目标来源").fill("取轴委托 T01")
+        page.get_by_label("总装方向").select_option("+X")
+        page.get_by_label("上限 mm").fill("2.5")
+        page.get_by_label("步距 mm").fill("0.5")
+        page.get_by_label("调整许可来源").fill("布置许可 M02")
+        expect(run).to_be_disabled()
+        btn("加入固定邻件").click()
+        listing = page.locator(".nb-edit select")
+        listing.select_option(c["ref"]["id"])
+        page.get_by_label("两件净空 mm").fill("1", timeout=45000)
+        source = page.get_by_label("邻件净空来源")
+        source.fill("邻件边界 K03")
+        page.locator(".nb-edit input[type=checkbox]").check()
+        btn("校核安装偏差").click()
+        page.get_by_label("安装基准").fill("安装面 A")
+        page.get_by_role("combobox", name="偏差正向").select_option("+X")
+        page.get_by_label("下偏差 mm").fill("-0.2")
+        page.get_by_label("上偏差 mm").fill("+0.2")
+        page.get_by_label("偏差来源").fill("装配规范 P04")
+        confirm = page.locator(".dv-edit input[type=checkbox]")
+        expect(confirm).to_be_disabled()
+        page.get_by_label("调整许可约束").select_option("actual")
+        confirm.check()
+        return run, confirm
+
+    return inputs, root, archive, original, records
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_deviation_journey(workbench, saved_pair):
+    page, base, shots, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_deviation(workbench, saved_pair)
+
+    def begin(cpu=False):
+        run, confirm = inputs(cpu)
+        page.get_by_label("调整许可约束").select_option("nominal")
+        expect(confirm).not_to_be_checked()
+        confirm.check()
+        page.locator(".adj-fields:not(.nb-edit):not(.dv-edit) input[type=checkbox]").check()
+        if not cpu:
+            snap("deviation-input")
+        run.click()
+        expect(page.locator(".adj-answer")).to_contain_text("移动 2.5 mm", timeout=60000)
+        expect(page.locator(".dv-result")).to_contain_text("区间通过")
+        expect(page.locator(".dv-result")).to_contain_text("下界 1.299999 mm")
+        page.locator(".dv-link").click()
+        expect(page.locator(".dv-result")).to_contain_text("缺 0.2 mm")
+        expect(page.locator(".incoming-view")).to_contain_text("新件原点 (26.8, 0, 60)")
+        expect(page.locator('svg[aria-label="邻件最近点"] circle')).to_have_count(2)
+        expect(btn("另存当前评估")).to_have_count(0)
+
+    begin()
+    snap("deviation-fail")
+    btn("回到公称").click()
+    expect(page.locator(".incoming-view")).to_contain_text("新件原点 (27, 0, 60)")
+    page.locator(".adj-table .adj-row").last.click()
+    btn("查看偏差位姿").click()
+    expect(page.locator(".incoming-view")).to_contain_text("新件原点 (27.3, 0, 60)")
+    snap("deviation-result")
+    with page.expect_download() as event:
+        btn("导出试算").click()
+    target = shots / "deviation-export.json"
+    event.value.save_as(target)
+    record = json.loads(target.read_bytes())
+    assert record["format"] == "cad-design/adjustment-3"
+    assert record["plan"]["request"]["deviation"]["low"] == "-0.2"
+    assert "mesh" not in target.read_text(encoding="utf-8").lower()
+    assert page.request.get(archive).json() == records
+    btn("另存当前评估").click()
+    page.get_by_label("评估名称").fill("B 保留安装余量")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=60000)
+    btn("修改条件").click()
+    expect(page.locator(".dv-edit input[type=checkbox]")).not_to_be_checked()
+    btn("只查公称值").click()
+    expect(btn("生成并验证位置")).to_be_disabled()
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 保留安装余量").click()
+    page.locator(".dv-past > summary").click(timeout=60000)
+    expect(page.locator(".dv-past")).to_contain_text("下界 1.299999 mm")
+    expect(page.locator(".dv-past")).to_contain_text("装配规范 P04")
+    snap("deviation-reopen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    begin(True)
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    caption = page.locator(".incoming-view").bounding_box()
+    dots = page.locator('svg[aria-label="邻件最近点"] circle')
+    for dot in dots.all():
+        assert caption["y"] + caption["height"] < dot.bounding_box()["y"]
+    snap("deviation-cpu")
+    assert page.request.get(root).json() == original
+    assert len(page.request.get(archive).json()["items"]) == 4
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_deviation_probe(workbench, saved_pair):
+    page, _, shots, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_deviation(workbench, saved_pair)
+    run, _ = inputs()
+    page.locator(".adj-fields:not(.nb-edit):not(.dv-edit) input[type=checkbox]").check()
+    run.click()
+    answer = page.locator(".adj-answer")
+    expect(answer).to_contain_text("已查位置均未达标", timeout=60000)
+    expect(answer).to_contain_text("公称上限为 2.3 mm")
+    expect(btn("另存当前评估")).to_have_count(0)
+    page.locator(".adj-table .adj-row").last.click()
+    expect(page.locator(".dv-result")).to_contain_text("实际位置越界 0.2 mm")
+    snap("deviation-probe")
+    with page.expect_response("**/incoming/adjust", timeout=60000) as received:
+        btn("补查 2.25 mm").click()
+    raw = received.value.json()
+    raw.pop("neighborMeshes")
+    expect(answer).to_contain_text("移动 2.25 mm", timeout=60000)
+    expect(page.get_by_label("补查位移 mm")).to_have_value("2.25")
+    expect(page.locator(".dv-result")).to_contain_text("下界 1.049999 mm")
+    btn("查看偏差位姿").click()
+    expect(page.locator(".incoming-view")).to_contain_text("新件原点 (27.05, 0, 60)")
+    expect(btn("另存当前评估")).to_be_enabled()
+    snap("deviation-verified")
+    with page.expect_download() as event:
+        btn("导出试算").click()
+    path = shots / "deviation-probe.json"
+    event.value.save_as(path)
+    plan = json.loads(path.read_bytes())["plan"]
+    assert raw == plan
+    (shots / "deviation-probe-plan.json").write_text(
+        json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    assert plan["request"]["manual"] == "2.25" and plan["request"]["deviation"]["scope"] == "actual"
+    assert plan["recommended"] == 5 and plan["options"][5]["deviation"]["physical"] == [2.05, 2.45]
+    assert page.request.get(root).json() == original
+    assert page.request.get(archive).json() == records

@@ -39,7 +39,7 @@ export const fixedColor = 0xd69a46
 export function include(a: number[], b?: number[]) {
   return !b ? a : a.map((v, i) => (i < 3 ? Math.min(v, b[i]) : Math.max(v, b[i])))
 }
-export function marker(pair?: Contact): XYZ[] | undefined {
+export function marker(pair?: Pick<Contact, 'zone' | 'closest'>): XYZ[] | undefined {
   if (!pair?.zone) return pair?.closest
   const b = pair.zone
   return Array.from(

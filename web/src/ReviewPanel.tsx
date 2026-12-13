@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileBox, Save } from 'lucide-react'
 import { version } from './model'
+import type { Deviation, RangeResult } from './Deviation'
 import type { Contact, Preflight, Guard } from './Neighbor'
 import type { MeshData, Relation } from './model'
 import type { Report, State } from './Incoming'
@@ -29,11 +30,14 @@ export type Item = {
   placement: Placement
   parent: Reference | null
   adjustment?: {
+    deviation?: RangeResult
+    nominalRecommended?: number | null
     neighbors?: Preflight[]
     pairs?: Contact[]
     withoutNeighbors?: number | null
     request: {
       neighbors?: Guard[]
+      deviation?: Deviation
       source: string
       permission: string
       direction: string

@@ -1,8 +1,8 @@
-# V0.15 开发、隔离运行与恢复
+# V0.16 开发、隔离运行与恢复
 
-修订 r15 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r16 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0052.md) · [受控范围](changes/CHG-0039.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0053.md) · [受控范围](changes/CHG-0040.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,7 +95,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v015 .
+docker build -t cad-design-workbench:v016 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v015
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v016
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +263,49 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.16　按一项安装偏差复核候选
+
+[试用步骤](DEVIATION.md) · [请求与回执](../server/adjust.py) · [区间算法](../server/deviation_check.py) · [结果展示](../web/src/Deviation.tsx) · [补查提示](../web/src/trialBetween.ts) · [独立复算](evidence/EV-0053.md)
+
+#### 坐标、许可与输入
+
+沿用下节的 `POST /api/projects/support/incoming/adjust`。在 V0.14 或 V0.15 请求上可增加一个 deviation 对象。省略或传 null 时恢复原来的公称试算，排除该字段后生成原请求摘要。没有偏差资料不会产生全区间通过标记。可执行数据见[导出](evidence/data/v016/deviation-export.json)中的 plan.request。
+
+```json
+{
+  "deviation": {
+    "datum": "安装面 A",
+    "axis": "+X",
+    "low": "-0.2",
+    "high": "+0.2",
+    "source": "装配规范 P04",
+    "scope": "actual",
+    "confirmed": true
+  }
+}
+```
+
+- datum 是操作者声明的定位基准，source 是偏差出处。均为经过评估标签校验的非空可打印文本，最长 64 字。名称不绑定某个 B-rep 面，也不读取实际规范。confirmed 必须是布尔 true，独立于安装调整授权和固定件确认。其他字段禁止传入。前端修改偏差、调整方向、上限或许可来源后需重新核对。
+- low 与 high 是含端点的十进制毫米字符串。允许 ASCII 正负号，限 ±100 mm、七位小数，low 必须小于 high，可同侧。axis 是偏差正向，取 ±X、±Y、±Z 并与试移 direction 同轴，允许反向。方向均按总装轴解释。零件局部旋转不改变此约定。
+- 令新件原点为 P，试移单位向量为 u，偏差正向为 v，公称位移为 d，偏差为 e。实际原点为 P + d·u + e·v。相对原位沿 u 的偏移是 d + (u·v)e。用 Decimal 比较低、高端实际偏移与许可。反向时两端的先后对调。置入内核时保留原件姿态，仅平移总装中的新件实体。工位坐标限制仍为 ±1000 mm。
+- scope 必选。nominal 只限制 d，工程师须确认允许实际位置越过公称窗口。actual 同时要求整个实际偏移范围位于 [0, limit]。越界返回超出量和对应偏差点，不做该候选的区间几何计算。超出工位支持的坐标范围则拒绝整次计算。模型侧不修改上游许可。
+
+#### 验证顺序和可复查的下界
+
+1. 先按 V0.15 核对固定件自身和每个公称位置。公称不合格的候选记 skipped，保留原有 issues。即使零偏差不在所填区间内，也要求公称点合格。对其余候选，先核许可，再核两件关系、每个连续取轴段、各安装对象和离散节点。没有固定件时只核工位关系。固定件没有附加误差。
+2. 设 g(t) 为新件在偏差 t 时至某个固定集合的最短距离。平移中每一点的位移均为 |e−t|，由三角不等式得 g(e) ≥ g(t) − |e−t|。对取轴使用整段扫掠实体作固定集合，也覆盖该段中间位置。对偏差子区间 [a,b]，保守下界为 max(0, g(t) − max(|a−t|, |b−t|) − ε)。锚点 t 可为区间外的公称 0。取已测锚点中最紧的界。实现中将半径朝大数方向推进一格浮点，下界朝小数方向推进一格。
+3. ε 取 10⁻⁶ mm，用于本轮受控样件的计算保留量。接触距离阈值另为 10⁻⁶ mm。下界须严格大于接触阈值，且至少等于适用的净空目标。安装对象仅要求分离，取轴段和节点采用任务下限，固定件采用两件下限。界的可信度依赖输入 STEP 精度和内核距离质量。ε 尚未在复杂供应商件上标定，不能把它作为普遍内核误差上界或制造公差。
+4. 下界不足时依次查该子区间两端和中点，仍不足则广度优先二分。缓存已测位置。投影和网格不进入判断。每个候选所有对象共用 12 次附加实体探测预算，公称测量和限制位置复核另计。每次检查 OCCT 原始距离、接触和公共体积。出现具体反例即否决该对象。没有完整覆盖且无反例时记 review。工作进程仍限 24 秒，异常或超时不提供部分推荐。
+5. 完成后优先显示有反例的对象，其次是未决对象，均通过时按下界减所需净空的最小值定位。通过的限制对象重新测两个端点，显示其中较紧的点。它可能不同于使区间下界成立的锚点。取轴段额外寻找静态复现点。没有静态复现时，仅显示带说明的示意位置。
+
+#### 响应、补查和重开
+
+- nominalRecommended 为公称首选下标，recommended 为全部条件下实际可选的首个下标。没有则为 null。若有固定件，withoutNeighbors 仍只回答不带固定件的公称问题。各行 nominal 和 issues 描述公称判断。带偏差时必须同时核对 eligible 与 deviation.status，后者仅 pass 可用。fail 有反例，review 需复核，outside 为许可越界，skipped 为公称已失败。原 minimum 表示公称取轴净空。
+- deviation.physical 给出沿试移方向的实际位移范围。shift 是查看复核点时在公称位姿上叠加的总装平移向量。at 按偏差正向填写。witness 记录复核点的实体关系，gap 为实测距离，lower 是证明下界。deficit 是该处的净空不足或越界量。不能用干涉处的净空不足替代消除穿透需要的移动量。checks 记录逐对象结果，其中每个 spans 元组按子区间左端、右端、锚点、锚点原始距离、保守下界排列。review 仅给出尚未验证的子区间示例。
+- 当 actual 范围内没有可推荐位置，前一候选存在分离但距离不足的实际反例，后一候选超过许可上限时，界面可建议补查。对于同一偏差，正向再平移至少要达到距离缺口才有机会通过。把该必要位移加到前一候选，以上限减掉后一候选的越界量对应的公称上界为另一端，试探中点。仅保留严格处于内部、满足七位小数且距必要下限大于计算保留量的点。手动值已有输入时不重复提示。点击后以 manual 提交，服务完整重算。页面无权据此改写判定。
+- 浏览器带偏差下载格式为 `cad-design/adjustment-3`。回执绑定原比较、偏差条件、固定件、全部结果和原始距离，排除显示网格。使用原 /save 入口，校验操作键、回执、工位和合格行。保存公称位姿、选中行完整区间记录、其他行摘要和各层建议。即使无固定件，带偏差评估也按历史工位重算全组。旧单件、带邻件和带偏差评估可同时存在。变更外部规范必须由操作者重新申明，系统无法感知规范库的静默更新。
+- 无需迁移数据库。恢复时先保全原评估、工位和私有对象版本。代码回退到 e601a79 对应的前后端时，旧界面无法显示偏差结论，不能拿旧版本重新放行此类记录。新建评估与采用工程仍然分离。
 
 ### V0.15　把一件独立的 STEP 边界带进试算
 

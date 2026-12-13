@@ -14,6 +14,9 @@ def assess(job, pose, path):
     issues = []
     gaps = {}
     for name, check in report["installed"].items():
+        gap = check.pop("exactGap")
+        if "deviation" in job["adjustment"]:
+            gaps["site-" + name] = gap
         if check["status"] != "separate":
             issues.append("site-" + name)
     for group, prefix in (("segments", "leg-"), ("samples", "sample-")):
@@ -50,6 +53,10 @@ def evaluate_offsets(job):
         fixed.append(solid)
         meshes.append(mesh)
         preflight.append({**check, "id": spec["id"], "clearance": spec["clearance"]})
+    if "deviation" in plan:
+        from .deviation_check import constraints, verify
+
+        obstacles = constraints(job, fixed)
     rows = []
     for move in plan["moves"]:
         part, _, evaluation = assess(job, move["pose"], Path("part.step"))
@@ -67,7 +74,13 @@ def evaluate_offsets(job):
                 if not passed:
                     issues.append(f"neighbor-{i}")
             evaluation["neighbors"] = pairs
-        rows.append({**move, **evaluation, "eligible": not issues})
+        row = {**move, **evaluation, "eligible": not issues}
+        if "deviation" in plan:
+            row["nominal"] = row["eligible"]
+            result = verify(job, row, part, obstacles)
+            row["deviation"] = result
+            row["eligible"] = row["nominal"] and result["status"] == "pass"
+        rows.append(row)
     result = {"basis": digest(encoded(job)), "options": rows}
     if fixed:
         result.update(neighbors=preflight, neighborMeshes=meshes)

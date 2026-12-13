@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.16 单轴安装偏差](DEVIATION.md) · [CHG-0040 验收范围](changes/CHG-0040.md) · [EV-0053 实测](evidence/EV-0053.md) · [补查建议](evidence/data/v016/deviation-probe.png) · [49 个位置](evidence/data/v016/positions.csv)
+
 [V0.15 新件与固定邻件](NEIGHBORS.md) · [CHG-0039 实例与约束](changes/CHG-0039.md) · [EV-0052 实测](evidence/EV-0052.md) · [三维定位](evidence/data/v015/neighbor-result.png) · [40 个位置](evidence/data/v015/positions.csv)
 
 [V0.14 新件避让](ADJUSTMENT.md) · [CHG-0038 授权范围](changes/CHG-0038.md) · [EV-0051 实测](evidence/EV-0051.md) · [原位叠加](evidence/data/v014/adjust-local.png) · [23 个位置](evidence/data/v014/positions.csv)

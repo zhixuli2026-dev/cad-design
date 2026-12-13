@@ -222,7 +222,7 @@ def measure(job, path, *, exact=False):
     require(volume > 1e-6 and math.isfinite(volume), "外来件体积无效")
     z = state["shaftZ"]
     fixtures = hardware(seat_file, state)
-    installed = {k: relation(shape, part) for k, shape in fixtures.items()}
+    installed = {k: relation(shape, part, exact=exact) for k, shape in fixtures.items()}
     installed["shaft"]["point"] = [0, 0]
     points = state["points"]
     checks = points if state["adopted"] else [[0, h] for h in LIFTS]

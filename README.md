@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.16 安装偏差与位置补查。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做示例](docs/DEVIATION.md) · [原方案失效](docs/evidence/data/v016/deviation-fail.png) · [补点后通过](docs/evidence/data/v016/deviation-verified.png) · [49 个位置](docs/evidence/data/v016/positions.csv)。检测头试移 2 mm 时公称间隙达标，装偏 −0.2 mm 后只剩 0.8 mm。实际位置不能越过 2.5 mm 时，助手建议补查 2.25 mm。点击后重算，得到有余量的位置。只验证一项轴向安装偏差。依据不足时保留待复核状态。
+
 **V0.15 让固定邻件参与避让。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [用三个样件跟做](docs/NEIGHBORS.md) · [三维定位](docs/evidence/data/v015/neighbor-result.png) · [邻件自身挡轴](docs/evidence/data/v015/neighbor-veto.png) · [八组复算](docs/evidence/data/v015/positions.csv)。将另一条评估固定在总装中。检测头沿 +X 移 1.5 mm 虽可取轴，离挡块却只有 0.5 mm。两处都要留 1 mm 时，五个位置中仅 +2 mm 满足公称条件。可单独另存后按原工位复算。尚未核查检测头移位全过程与公差余量。
 
 **V0.14 试算新件避让。** [进入比对](http://127.0.0.1:7310/?support=1&compare=1) · [跟做示例](docs/ADJUSTMENT.md) · [初选与补查](docs/evidence/data/v014/adjust-auto.png) · [局部叠加](docs/evidence/data/v014/adjust-local.png) · [23 个位置](docs/evidence/data/v014/positions.csv)。确认新件可沿某一总装轴试移后，输入「取轴至少留 1 mm」和工程依据。助手复核各位置的安装与取轴，提示应补查的位移。可手改、另选并单独保存评估。仅按公称几何判断，测量功能和尺寸链仍需复核。
@@ -40,7 +42,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0052.md) · [变更与回退](docs/changes/CHG-0039.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0053.md) · [变更与回退](docs/changes/CHG-0040.md)
 
 ## 从性能目标推到支承几何
 
