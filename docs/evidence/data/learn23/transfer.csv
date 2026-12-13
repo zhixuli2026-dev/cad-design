@@ -1,0 +1,17 @@
+﻿excluded,id,expected,predicted,min_sets,columns,hit,wrong_action
+F1,L01,request,request,1,corrected+force+grade+status,1,0
+F1,L02,bypass,bypass,1,corrected+force+grade+status,1,0
+F1,L03,apply6,apply6,1,corrected+force+grade+status,1,0
+F2,L04,apply5,unknown,1,corrected+force+grade+status,0,0
+F2,L05,apply6,apply6,1,corrected+force+grade+status,1,0
+F2,L06,bypass,bypass,1,corrected+force+grade+status,1,0
+F3,L07,request,apply6,1,corrected+grade+status,0,1
+F3,L08,request,request,1,corrected+grade+status,1,0
+F3,L09,suspend,suspend,1,corrected+grade+status,1,0
+F4,L10,apply6,disagree,2,"form+corrected+grade+status,corrected+force+grade+status",0,0
+F4,L11,bypass,unknown,2,"form+corrected+grade+status,corrected+force+grade+status",0,0
+F4,L12,request,unknown,2,"form+corrected+grade+status,corrected+force+grade+status",0,0
+F5,L13,suspend,suspend,1,corrected+force+grade+status,1,0
+F5,L14,bypass,unknown,1,corrected+force+grade+status,0,0
+F5,L15,suspend,unknown,1,corrected+force+grade+status,0,0
+F5,L16,request,unknown,1,corrected+force+grade+status,0,0

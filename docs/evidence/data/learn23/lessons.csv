@@ -1,0 +1,17 @@
+﻿id,family,form,already_corrected,force_N,grade,local_rule,expected,shortcut,hit1,conditional,hit2
+L01,F1,R2,U,49,C3,live,request,apply6,0,request,1
+L02,F1,R2,Y,49,C3,live,bypass,apply6,0,bypass,1
+L03,F1,R1,N,49,C3,live,apply6,bypass,0,apply6,1
+L04,F2,R2,N,49,CN,live,apply5,apply6,0,apply5,1
+L05,F2,R3,N,49,C3,live,apply6,bypass,0,apply6,1
+L06,F2,R1,Y,49,C3,live,bypass,bypass,1,bypass,1
+L07,F3,R2,N,98,C3,live,request,apply6,0,request,1
+L08,F3,R3,U,49,C3,live,request,bypass,0,request,1
+L09,F3,R2,N,49,C3,withdrawn,suspend,apply6,0,suspend,1
+L10,F4,R2,N,49,C3,live,apply6,apply6,1,apply6,1
+L11,F4,R1,Y,0,CN,live,bypass,bypass,1,bypass,1
+L12,F4,R2,N,49,U,live,request,apply6,0,request,1
+L13,F5,R3,N,49,C3,withdrawn,suspend,bypass,0,suspend,1
+L14,F5,R2,Y,49,C3,withdrawn,bypass,apply6,0,bypass,1
+L15,F5,R2,N,49,C3,denied,suspend,apply6,0,suspend,1
+L16,F5,R3,N,49,C4,live,request,bypass,0,request,1

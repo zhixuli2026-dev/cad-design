@@ -1,0 +1,8 @@
+case,runtime,version,request,profile,offered_count,offered_tools,fixture_result_in_next_request
+D1,D,0.2.2rc2,/anthropic/v1/messages,sdk-minimal,3,bash|read_image|working_directory,not-run
+D2,D,0.2.2rc2,/anthropic/v1/messages,no-native,0,,not-run
+D3,D,0.2.2rc2,/anthropic/v1/messages,fixture,4,list_mcp_resource_templates|list_mcp_resources|mcp__cad__inspect|read_mcp_resource,not-run
+D4,D,0.2.2rc2,/anthropic/v1/messages,fixture-without-resources,1,mcp__cad__inspect,observed
+O1,O,2.5.1,/v1/chat/completions,run,12,edit|glob|grep|question|read|shell|skill|subagent|webfetch|websearch|write|execute,not-run
+O2,O,2.5.1,/v1/chat/completions,deny,0,,not-run
+O3,O,2.5.1,/v1/chat/completions,fixture-explicit-allow,1,cad_inspect,observed

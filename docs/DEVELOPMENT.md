@@ -1,0 +1,156 @@
+# V0.3 开发、隔离运行与恢复
+
+修订 r3 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0040.md) · [受控范围](changes/CHG-0027.md) · [长期契约](contracts/CON-0012.md)
+
+## 1　Windows 开发机
+
+以下命令从仓库根目录执行。目标为 Windows x64、PowerShell、Python 3.11、uv、Node.js 24、npm 与可运行 Linux 容器的 Docker Desktop。需要已获准使用的本地 MinIO 服务端程序和独立 Docker 卷的可用空间。开发入口会启动自己的服务，只监听本机回环地址。应用不要求在本机另装 PostgreSQL 服务或其他 CAD 软件。
+
+```powershell
+uv sync --frozen --extra agent --python 3.11
+npm --prefix web ci --no-fund --no-audit
+npm --prefix web run build
+docker image inspect postgres:16-alpine --format '{{.Id}}'
+```
+
+若本机没有该公开镜像，执行 `docker pull postgres:16-alpine`。启动脚本使用 `--pull never`。依赖安装与获取外部发行包需要网络。开发的维度与工位演练在依赖已备妥时均可离线完成。
+
+首次使用时，按下列方式之一配置 [SolidCraft 0.62.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.62.0)。[安装脚本](../scripts/solidcraft.py)只提取对应的 CLI 文件并核对发行压缩包的 SHA-256，发现目标文件存在时会停止。已准备好的工作区可直接跳过下载。
+
+```powershell
+.\.venv\Scripts\python.exe scripts/solidcraft.py --platform windows-x64 --dest .runtime/bin
+```
+
+也可通过 `--archive` 指定已下载的相同压缩包。已有程序时设置当前进程的 `CAD_SOLIDCRAFT_CLI` 指向可信可执行文件。开发入口按显式变量、仓库私有目录、PATH 顺序查找程序，并在重建前检查版本。MinIO 按 `CAD_MINIO_BIN`、PATH、`C:\minio\minio.exe` 查找。设置变量只需在当前 PowerShell 会话进行。不要在仓库配置中写密钥。
+
+```powershell
+.\.venv\Scripts\python.exe dev.py --open
+```
+
+服务默认在 [127.0.0.1:7310](http://127.0.0.1:7310/) 提供构建好的网页与同源 API。另一个窗口可用 `.\.venv\Scripts\python.exe dev.py --stop` 请求正常退出。自选端口时启动和停止都加相同的 `--port` 值。启动、停止快捷入口分别是 [Start-CAD.cmd](../Start-CAD.cmd) 和 [Stop-CAD.cmd](../Stop-CAD.cmd)。如果需要前端热更新，保留工程服务运行，执行 `npm --prefix web run dev` 并打开 Vite 在本机输出的地址。后端代码变更需要停止并重启工程服务。
+
+### 程序与数据位置
+
+| 位置 | 内容 | 处理原则 |
+|---|---|---|
+| `.runtime/bin`、`.runtime/linux-bin` | 两个平台独立的 SolidCraft 程序 | 不入库。换版本前重新验证参数、孔、坐标系与原件兼容 |
+| `.venv`、`web/node_modules`、`web/dist` | 本机依赖和页面构建结果 | 可按锁文件重新生成 |
+| `.data/local.json` | 独立工程标识和随机凭据 | 不打印、不上传。限制本机目录访问，备份需加密 |
+| `.data/objects` | 专属 MinIO 存储和对象历史 | 只能由本工作区的一个 MinIO 写入进程使用。不得替换为原业务目录 |
+| Docker 卷 `cad-design-<工作区随机标识>` | PostgreSQL 16 数据和修订记录 | 启动器校验卷归属。专属库中用非超级用户访问 |
+| `.data/launcher.lock` 和服务标记 | 本机独占启动、同一会话的停止请求 | 崩溃时由操作系统释放独占锁。切勿同时开两个程序指向同一存储 |
+
+首次启动创建全新卷和私有存储。后续启动只匹配该工作区标识。启动器若被中断，会核对存活的本工作区容器名称、标记、卷、镜像和回环端口，核验通过后可重新连接。停机时只关闭本进程新建的容器。重新连接到先前保留的容器时，停止网页服务后该 PostgreSQL 容器可能继续运行。不要批量清理 Docker 容器、卷或 MinIO 目录。
+
+## 2　一次操作如何落到工程
+
+1. [工作台](../web/src/main.tsx)从后端取得已采用修订。三维视口使用实际边界面的三角化结果，点选时把实例、定义版本、面类别和该版网格的面编号一起传回。树选择则按对象类别解析。面编号仅在对应版本有效。
+2. [API](../server/api.py)校验基线、实例、定义及面编号。[指令解释](../server/intent.py)把请求分成量测查询、拆出检查或板厚试算。查询不写候选。手改表单始终以安装面为基准。选到其他面后发送改厚请求会被拒绝。
+3. [重建器](../server/engine.py)只打开应用自身生成并核对的原件。每次用独立临时目录和新的 CLI 进程读取父版、修改驱动、另存原件，再重新读取并导出 STEP 与特征历史。CAD 子进程不传数据库、模型或对象存储凭据。
+4. [独立量测](../server/inspection.py)从 STEP 重新读取实体和面。要求单实体有效、外包尺寸及安装面保持、厚度符合目标、孔位孔径及贯通符合、体积符合解析参考值。另查原件含实际驱动和贯穿切除。任一检查失败即不交付候选。显示网格不参与以上判定。
+5. [版本化对象](../server/storage.py)先入专属桶。清单逐项保留对象版本号、字节数及 SHA-256，读回后才可写候选。版本缺失或摘要错误会阻止读取或采用。禁止以同名最新对象代替旧版。
+6. [工程服务](../server/projects.py)用 [PostgreSQL 表](../server/schema.sql)保存唯一现行修订、编辑代次、候选和操作回执。重计算与 S3 读写均置于提交锁之外。采用时锁定工程行，重查基线、代次、候选与清单，在一个事务内追加修订、更新现行指针和保存回执。同操作同载荷只推进一次。不同载荷复用编号会冲突。
+7. 取消和手改会提高当前编辑器的代次。前端丢弃迟到响应，服务端拒绝过期采用。已写入但作废的候选对象暂时保留。过期限制不能代替垃圾回收。此版没有自动回收器、租户授权、灾难恢复或生产级审计。
+
+### 本地 HTTP 接口
+
+路径前缀为 `/api/projects`。下表的支架工程标识为 `bracket` 与 `pair`。`support` 使用独立的试算与交接接口。写请求需 JSON 和 `X-Cad-Intent: local-workbench`。该头配合同源浏览器限制使用，不能认证操作者。单独的 `GET /api/health` 只表明服务启动，判定实际可用还要读取工程。
+
+| 方法与相对路径 | 主要输入 | 输出与副作用 |
+|---|---|---|
+| GET `/{project}` | 工程身份 | 已采用修订、实例、位姿、报告、网格、历史、模型开关。不会返回存储凭据 |
+| POST `/{project}/preview` | client、epoch、base、instance、definition、face，可选 face_index。instruction 与 thickness 二选一 | inspect 与 withdrawal 只读。preview 返回候选编号及独立复核的实例 |
+| POST `/{project}/interrupt` | client 与更高的 epoch | 旧请求失效。已采用修订不动 |
+| POST `/{project}/commit` | client、epoch、base、operation，candidate 与 restore 二选一 | 采用或恢复，返回修订号与是否重放 |
+| GET `/pair/withdrawal/{revision}` | 当前装配修订 | [拆出检查](../server/assembly.py)，返回两个定义编号与五个位置的最短距离及公共体积 |
+| GET `/{project}/files/{revision}/{instance}/{filename}` | 原件 design.sc 或交换件 design.step | 下载一个所选修订实例 |
+| GET `/{project}/handoff/{revision}` | 所选修订 | [交接包](../server/handoff.py)，含所有实例的已采用快照和 V01，省略服务端存储标识、密钥和聊天 |
+
+[换型支承座](../server/support.py)采用同一套基线比较、试算代次和提交去重。GET `/support` 首次创建两件单独的定义，后续读当前已采用版。POST `/support/study` 需要 client、epoch、base、dev 与 locked，再选 instruction 或 action。check 只读。preview 计算合格组合。manual 需要 manual.diameter、angle、height，仅重建所选配置。安装位置与合成工位由服务端管理。读写流程及请求范围见[操作说明](SUPPORT.md)。
+
+GET `/support` 的 catalog 是发布目录，boundary 是当前工位对已采用边界的几何检查。新建用 A，原清单没有 boundary 则仍指向 BOX。两份 STEP 位于 [server/heads](../server/heads)，随代码按摘要冻结。部署时保留旧版原件。缺文件、字节、坐标或单位不符即停止加载，不尝试替换。
+
+POST `/support/boundary` 接收 client、epoch、base、revision（A 或 B）、sha256 与 action。`check` 在计算前后核对基线，返回 before、delta、boundary 和 proof，不存候选。`prepare` 须传回 proof，有接触或干涉时还须 `accept_blocked=true`。服务端复算后保存候选，需另行提交。取消或换代后旧候选不可提交。proof 绑定基线、前后几何检查与差集，只用于识别过期结果。操作见[边界件](BOUNDARY.md)，反例见[接口与服务测试](../tests/test_boundary.py)。
+
+POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{revision}` 沿用上述代次、提交及下载语义。复用原表，支承的双配置、工艺和定义存在清单内，支架专用的 thicknesses 留空。原有存储前缀维持不变。不要通过替换对象最新版本来采用模型。
+
+主要响应状态为 409 基线或对象冲突、422 超出能力或校核不通过、503 依赖存储待恢复。遇到 409 先核对当前采用版。遇到响应丢失要以同一操作编号重试。切勿把模型输出直接拼成脚本、路径、SQL 或可授权的正式修订。
+
+## 3　模型模式和资料范围
+
+默认显示「本地指令」。该模式做受控语义匹配，支持中文查询和明确的绝对板厚修改。工位截面使用 [RULE-0006](rules/RULE-0006.md)，拆出使用五次实体关系计算。没有启用通用推理或项目经验自学习。
+
+可选链路安装 `agent` 依赖。只有获得外发及费用授权后，才由服务端安全注入 `CAD_ENABLE_DEEPSEEK=1` 与新的 `DEEPSEEK_API_KEY`，并由操作者在网页中主动勾选。用户曾贴入聊天的令牌不应继续沿用。禁止将真实令牌写入仓库、构建参数、浏览器变量、交接包和示例命令。
+
+[Harness 适配器](../server/harness_task.py)使用临时工作目录和独立 HOME，固定 `sdk-minimal` 及有限输出。官方服务的适配根路径为 `https://api.deepseek.com/anthropic`，由运行时附加 `/v1/messages`。外发范围限受支持词汇与一个含单位的板厚目标。受限文字、额外编号及其他信息会被拒绝。模型只能建议目标值，本地再次核对后才运行确定性重建。查询与手改不调用模型。回环测试不能证明所有未来版本的工具清单、计费、保密性或模型质量。生产启用前需要覆盖服务端出站限制、身份、终止和配额。
+## 4　Linux 镜像与本机复核
+
+镜像目标为 Linux amd64 单进程。先在本机校验平台内核，构建上下文只包含白名单中的代码、依赖清单、许可及该程序。[Dockerfile](../Dockerfile) 对解包的 Linux 可执行文件再次核对 SHA-256。运行用户为 65534。镜像不包含开发数据库、对象、凭据或工程师机器上的绝对路径。
+
+```powershell
+.\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
+docker build -t cad-design-workbench:v03 .
+$env:CAD_LINUX_TEST = '1'
+.\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
+```
+
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、跨容器重开及 Windows 端重算 Linux 工程包。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+
+### 服务启动契约
+
+用单独的空 PostgreSQL 库、专属非超级用户和已启用版本化的私有 S3 桶。库用户需有相应 schema 的 USAGE 与 CREATE 及对本应用表的读写权。服务只需读取桶版本状态，在专属前缀写对象并按版本读取。无须授予用户旧库、旧桶或全局管理权限。首次启动会建表并生成两个支架工程，换型工程在首次打开时创建。切勿指向现有业务库或生产桶。
+
+| 服务端环境项 | 含义 |
+|---|---|
+| `CAD_PG_DSN` | 专属 PostgreSQL 连接，生产前应验证 TLS 及服务端身份 |
+| `CAD_S3_URL`、`CAD_S3_BUCKET` | S3 兼容端点及启用版本化的独立桶。采用 path-style 与签名 v4 |
+| `CAD_S3_KEY`、`CAD_S3_SECRET` | 仅在运行时从密钥系统注入 |
+| `CAD_S3_REGION` | 按服务提供方配置，默认 us-east-1 |
+| `CAD_HOSTS` | 可选的额外可信主机名列表，以逗号分隔。不能替代身份认证 |
+
+只在已准备以上隔离资源并通过当前进程环境安全注入变量后，才可在 Linux 主机上进行以下本地试验。默认关闭模型。将 7310 限定到主机回环。Windows 访问另一台主机时请通过获准的内网安全通道转发至本地。没有身份与权限系统之前禁止公网发布或混合多人的受限项目。
+
+```bash
+docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
+  --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
+  -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v03
+```
+
+## 5　回归与离线交接
+
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
+npm --prefix web run format:check
+npm --prefix web test
+npm --prefix web run build
+.\.venv\Scripts\ruff.exe format --check tests scripts server dev.py
+.\.venv\Scripts\ruff.exe check tests scripts server dev.py
+$env:CAD_BROWSER_TEST = '1'
+$env:CAD_SCREENSHOTS = '.runtime/qa'
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_linux.py
+.\.venv\Scripts\python.exe -m scripts.verify_handoff .runtime/qa/bracket-v02-handoff.zip --expect 8
+.\.venv\Scripts\python.exe -m scripts.reopen_sample --trusted-package .runtime/qa/bracket-v02-handoff.zip --output .runtime/recheck.csv
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/support-v02.zip --rebuild
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/boundary-v03.zip --rebuild
+```
+
+浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。
+
+- [离线核对](../scripts/verify_handoff.py)验证受信任的单件或双件交接包，按清单读字节，复核 SHA-256、版本关系、装配位置、报告及 STEP 几何。双件目标按左、右顺序指定，例如 `--expect 6 9`。不会运行包内原生模型。哈希只能证明内部一致性，尚无签名。
+- [再编辑复核](../scripts/reopen_sample.py)只接受本地可信来源的 8 mm 单件演练包，实际加载 .sc 并创建独立分支，另造两条旧切深反例。输出路径必须为新文件，以免覆盖证据。不能用不明外来文件替代原件。
+- [四种视口检查](../scripts/check_viewport.py)需要本机 7310 正在运行。执行 `.\.venv\Scripts\python.exe -m scripts.check_viewport --output .runtime/views.json`，输出用新路径。此命令仅打开支架并读取量测，模拟无 WebGL 和 WebGL 上下文丢失，未测试实际无显卡机器或生产大装配帧率。
+
+浏览器回归中 support-v02.zip 是保留原文件名的换座检查点，按当前程序格式导出。旧格式兼容用 [V0.2 留样](evidence/data/v02/support-v02.zip) 测试。作独立核对时可直接改用 [V0.3 留样](evidence/data/v03/boundary-v03.zip)。运行 `python -m scripts.make_heads .runtime/heads-recheck` 可在空目录重制发布件，按 [登记值](../server/boundary.py) 比较字节。不同导出器可能生成不同字节，勿自动更新摘要或覆盖旧原件。
+
+## 6　回退与数据恢复边界
+
+V0.3 沿用原表，新增修订清单字段。V0.2 不识别这些字段，不要让旧服务打开已经采用 STEP 的工位。业务撤销使用本版的历史恢复。版本降级须在隔离的旧数据副本进行。
+
+本轮没有升级旧工程或改变已有业务服务。停止当前开发服务即可退出试验。回看旧研究基线请另取干净副本，保留所有开工前的未提交文件。不要直接重置工作区。前端构建目录需与后端实现匹配。
+
+- 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
+- 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
+- 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。

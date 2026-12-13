@@ -1,0 +1,18 @@
+# Local dependencies, models, workspaces and secrets
+.env
+.env.*
+!.env.example
+.runtime/
+.data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log

@@ -1,0 +1,274 @@
+"""One assembly datum and two exclusive configurations in the same accepted revision."""
+
+from __future__ import annotations
+
+import re
+from threading import Lock
+
+from psycopg.types.json import Jsonb
+
+from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
+from .engine import digest, encoded
+from .projects import Conflict, Projects
+from .seat import build_seat
+from .seat_check import ORIGIN
+from .section import BASE, analyze, drivers, limits
+
+PROJECT = "support"
+initializing = Lock()
+
+
+def interpret(instruction, dev, locked):
+    """A constrained local language. No geometry or model output enters these commands."""
+    text = re.sub(r"[，。？！、,!?\s]", "", instruction).lower()
+    match = re.fullmatch(
+        r"(?:工艺部门把)?(?:装入后的)?(?:工艺|交线|装入)?偏差(?:改为|改到|为|到)?±?(0\.\d{1,3})(?:mm|毫米)?(?:先|只)?(?:查|检查|看|分析)(?:哪里受影响|影响范围|影响|一下)(?:别改模型|不要改模型|不改模型)?",
+        text,
+    )
+    if match:
+        return "check", float(match[1]), locked
+    if text in {
+        "只查影响",
+        "先查影响",
+        "检查影响",
+        "查一下影响",
+        "查看影响范围",
+        "先查哪里受影响别改模型",
+    }:
+        return "check", dev, locked
+    if text in {"锁定共角先查影响", "锁定共角查影响", "保持共角先查影响"}:
+        return "check", dev, True
+    if text in {"允许分角先查影响", "允许分角查影响"}:
+        return "check", dev, False
+    if text in {"试改支承座", "试算换型方案", "生成候选", "按建议试改", "试改受影响的支承座"}:
+        return "preview", dev, locked
+    if text in {"只改大件", "只试改大件", "只试改大件到120°", "仅改大件到120°", "只改大件到120°"}:
+        return "large120" if "120" in text else "large", dev, locked
+    raise ValueError(
+        "未识别范围。可说「偏差改为 ±0.032 mm，先查影响」或「按建议试改」。安装面、工件与检测头受保护。"
+    )
+
+
+def confirmed(spec, dev, locked):
+    if set(spec) != set(BASE) or locked and spec["20"]["angle"] != spec["32"]["angle"]:
+        raise ValueError("已锁定共角，不能采用不同夹角")
+    rows = {k: limits(int(k), s["angle"], s["height"], dev) for k, s in spec.items()}
+    for k, row in rows.items():
+        if not row["ok"]:
+            raise ValueError(f"Ø{k} {row['reason']}，不能采用。请检查交线高和夹角")
+    return rows
+
+
+class Supports(Projects):
+    def ensure(self):
+        with initializing:
+            with self.connect() as db:
+                if db.execute("SELECT head FROM cad_projects WHERE id=%s", (PROJECT,)).fetchone():
+                    return
+            parts = {k: self.store.save(PROJECT, build_seat(int(k), **s)) for k, s in BASE.items()}
+            manifest = {
+                "parts": parts,
+                "dev": 0.030,
+                "locked": False,
+                "spec": BASE,
+                "boundary": release("A"),
+            }
+            self._load_revision(PROJECT, manifest)
+            with self.connect() as db:
+                if db.execute(
+                    "INSERT INTO cad_projects VALUES (%s,1) ON CONFLICT DO NOTHING RETURNING head",
+                    (PROJECT,),
+                ).fetchone():
+                    db.execute(
+                        """INSERT INTO cad_revisions (project,revision,label,manifest,thicknesses)
+                                  VALUES (%s,1,%s,%s,%s)""",
+                        (PROJECT, "初始共角 110°", Jsonb(manifest), Jsonb({})),
+                    )
+
+    @staticmethod
+    def _thicknesses(parts):
+        # This revision has no bracket dimensions. Drivers live in manifest.spec.
+        return {}
+
+    def _load_revision(self, project, manifest):
+        if project != PROJECT or set(manifest["parts"]) != set(BASE):
+            raise Conflict("换型配置不完整")
+        rows = confirmed(manifest["spec"], manifest["dev"], manifest["locked"])
+        instances = {}
+        for k, data in manifest["parts"].items():
+            part = self.store.load(project, data)
+            r = part["report"]
+            if (
+                r["diameter"] != int(k)
+                or r["height"] != rows[k]["height"]
+                or r["angle"] != rows[k]["angle"]
+                or tuple(r["translation"]) != ORIGIN
+            ):
+                raise Conflict("实测面与本次修订要求不一致，请复核")
+            instances[k] = {**part, "translation": ORIGIN}
+        pin = manifest.get("boundary", LEGACY)
+        items = {
+            k: {
+                "id": p["id"],
+                "step": self.store.get(project, manifest["parts"][k], "design.step"),
+                "shaftZ": p["report"]["study"]["shaftZ"],
+            }
+            for k, p in instances.items()
+        }
+        boundary = assess(pin, read_release(pin), items)
+        # The original component report is immutable. Expose only the live head
+        # study in the assembly response, never the historic V0.2 box clearances.
+        for k, part in instances.items():
+            study = part["report"]["study"]
+            study["envelopes"].pop("head", None)
+            for entry in (*study["samples"], *study["changeover"]):
+                entry.pop("head", None)
+            part["report"]["checks"].pop("head", None)
+        return {
+            "boundary": boundary,
+            "instances": instances,
+            "dev": manifest["dev"],
+            "locked": manifest["locked"],
+            "rows": rows,
+        }
+
+    def current(self):
+        self.ensure()
+        with self.connect() as db:
+            rev = db.execute("SELECT head FROM cad_projects WHERE id=%s", (PROJECT,)).fetchone()[
+                "head"
+            ]
+            manifest = self._revision(db, PROJECT, rev)
+            history = db.execute(
+                """SELECT revision,label,created_at FROM cad_revisions
+             WHERE project=%s AND revision<=%s ORDER BY revision DESC""",
+                (PROJECT, rev),
+            ).fetchall()
+        return dict(
+            revision=rev,
+            history=history,
+            catalog=[release(r) for r in HASHES],
+            **self._load_revision(PROJECT, manifest),
+        )
+
+    def compare_boundary(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        target = release(req.revision)
+        if req.sha256 != target["sha256"]:
+            raise Conflict("指定的检测头与登记原件不同，请刷新发布记录")
+        if current.get("boundary") == target:
+            raise ValueError("该检测头已经采用")
+        previous = self._load_revision(PROJECT, current)["boundary"]
+        revised = {**current, "boundary": target}
+        result = self._load_revision(PROJECT, revised)["boundary"]
+        old = previous["pin"]
+        delta = difference(
+            old["revision"], target["revision"], read_release(old), read_release(target)
+        )
+        proof = digest(encoded([req.base, evidence(previous), evidence(result), delta]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {
+                "base": req.base,
+                "proof": proof,
+                "before": previous["basis"],
+                "delta": delta,
+                "boundary": result,
+            }
+        if req.proof != proof:
+            raise Conflict("检测头或支承座依据已改变，请重新检查")
+        if result["blocked"] and not req.accept_blocked:
+            raise ValueError("存在干涉或接触，需明确保留为受阻边界，不能放行装卸")
+        revised["headReview"] = {
+            "from": old,
+            "delta": delta,
+            "base": req.base,
+            "proof": proof,
+            "checked": result["basis"],
+            "blocked": result["blocked"],
+        }
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        label = f"检测头 {req.revision} · " + (
+            "装卸受阻" if result["blocked"] else "离散位姿已复核"
+        )
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
+    def evaluate(self, req):
+        dev, locked = req.dev, req.locked
+        if req.instruction is not None:
+            action, dev, locked = interpret(req.instruction, dev, locked)
+        else:
+            action = req.action
+        if action not in ("check", "preview", "manual", "large", "large120"):
+            raise ValueError("请选择只查、试改或手改")
+        if (action == "manual") != (req.manual is not None) or (
+            req.action and req.instruction is not None
+        ):
+            raise ValueError("每次只能提交一项委托")
+        if round(dev, 3) != dev:
+            raise ValueError("偏差精度为 0.001 mm")
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            manifest = self._revision(db, PROJECT, req.base)
+            if action != "check":
+                self._claim(db, PROJECT, req.client, req.epoch)
+        self._load_revision(PROJECT, manifest)
+        spec = manifest["spec"]
+        study = analyze(spec, dev, locked)
+        if action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"action": "check", "base": req.base, "analysis": study}
+        if action == "manual":
+            k = str(req.manual.diameter)
+            target = {**spec, k: {"height": req.manual.height, "angle": req.manual.angle}}
+        else:
+            if not study["proposal"]:
+                raise ValueError("四个夹角中没有满足当前条件的组合。请复核工艺能力或调整设计条件")
+            target = drivers(study["proposal"])
+            if action.startswith("large") and (
+                target["20"] != spec["20"]
+                or (action == "large120" and target["32"]["angle"] != 120)
+            ):
+                raise ValueError("所提方案与指定范围不一致，未生成候选")
+        confirmed(target, dev, locked)
+        changed = [k for k in spec if target[k] != spec[k]]
+        if not changed and dev == manifest["dev"] and locked == manifest["locked"]:
+            raise ValueError("当前版本已符合这项委托，无需重复采用")
+        parts = manifest["parts"].copy()
+        for k in changed:
+            parts[k] = self.store.save(PROJECT, build_seat(int(k), **target[k]))
+        revised = {**manifest, "parts": parts, "dev": dev, "locked": locked, "spec": target}
+        loaded = self._load_revision(PROJECT, revised)
+        scope = "、".join(f"Ø{k} {target[k]['angle']}°" for k in changed) or "仅更新条件"
+        label = f"{scope} · ±{dev:.3f} mm" + (" · 锁定共角" if locked else "")
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return dict(
+            action="preview",
+            candidate=candidate,
+            base=req.base,
+            epoch=req.epoch,
+            label=label,
+            analysis=study,
+            changed=changed,
+            **loaded,
+        )
+
+    def export(self, revision):
+        from .support_delivery import package
+
+        with self.connect() as db:
+            versions = {
+                "baseline": self._revision(db, PROJECT, 1),
+                "current": self._revision(db, PROJECT, revision),
+            }
+        heads = {
+            stage: self._load_revision(PROJECT, v)["boundary"] for stage, v in versions.items()
+        }
+        return package(self.store, revision, versions, heads)

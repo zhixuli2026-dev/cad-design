@@ -1,0 +1,4 @@
+reopened_thickness_parameter_mm,commands,valid,solids,z_at_12_m10,z_at_25_m30,z_at_35_m50,z_hole_y_m15_each_5,z_hole_y_m45_each_5,r4_height_y_m15,r4_height_y_m45,step_sha256
+6,7,True,1,-6.0/0.0,-6.0/0.0,-6.0/0.0,no-hit,no-hit,6.0,6.0,6ab661485a51cb70560f2c016c67d1a31a80d5926ba2a0978566a2a322b2732e
+8,7,True,1,-6.0/0.0,-6.0/0.0,-6.0/0.0,no-hit,no-hit,6.0,6.0,bafa4a3db78af1e8cefa84fce58c36b173f7def77195375e26220b587c7cead3
+4,7,True,1,-6.0/0.0,-6.0/0.0,-6.0/0.0,-6.0/-4.0,-6.0/-4.0,4.0,4.0,ddcd2e8983b48f0388309dbc78bedf19932566ab9c26acb50f42a9d998d335a2

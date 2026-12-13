@@ -1,0 +1,17 @@
+﻿task,arm,k,retrieved,hits,needed,by_role,extra,total_distinct
+Q03,words,3,3,2,8,B01 B11 B04 B05 B08 B06,6,9
+Q03,words,5,5,3,8,B01 B11 B04 B05 B08,5,10
+Q03,words,8,6,3,8,B01 B11 B04 B05 B08,5,11
+Q03,words,12,6,3,8,B01 B11 B04 B05 B08,5,11
+Q03,context,3,3,2,8,B01 B11 B04 B05 B08 B06,6,9
+Q03,context,5,5,4,8,B01 B04 B05 B08,4,9
+Q03,context,8,8,5,8,B01 B04 B05,3,11
+Q03,context,12,12,7,8,B05,1,13
+Q06,words,3,0,0,7,B07 B01 B03 B05 B08 B06 B09,7,7
+Q06,words,5,0,0,7,B07 B01 B03 B05 B08 B06 B09,7,7
+Q06,words,8,0,0,7,B07 B01 B03 B05 B08 B06 B09,7,7
+Q06,words,12,0,0,7,B07 B01 B03 B05 B08 B06 B09,7,7
+Q06,context,3,3,3,7,B01 B03 B05 B08,4,7
+Q06,context,5,5,4,7,B01 B03 B05,3,8
+Q06,context,8,8,5,7,B03 B05,2,10
+Q06,context,12,12,6,7,B05,1,13
