@@ -1,0 +1,7 @@
+﻿absent_mechanism,source,trigger_visible,low,high,apparent_match,audit_add,after_low,after_high,after_match
+measurement,B04,1,4.045,14.74,1,B04,-1.955,8.74,0
+measurement,B04,0,4.045,14.74,1,none,4.045,14.74,1
+press,B05,1,8.845,14.34,1,B05,-1.955,8.74,0
+press,B05,0,8.845,14.34,1,none,8.845,14.34,1
+thermal,B06,1,6.2,13.4,1,B06,-1.955,8.74,0
+thermal,B06,0,6.2,13.4,1,none,6.2,13.4,1

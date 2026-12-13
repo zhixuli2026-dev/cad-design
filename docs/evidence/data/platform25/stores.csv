@@ -1,0 +1,10 @@
+﻿case,action,observed
+S1,stage_two_objects_revision_unchanged,0
+S2,two_pg_clients_same_parent,applied+stale
+S3,retry_same_id_payload,replay
+S4,same_id_changed_payload,key-conflict
+S5,wrong_content_digest,bad-hash
+S6,removed_object_before_submit,missing
+S7,pinned_version_matches_original,True
+S8,latest_matches_original,False
+S9,final_project_rev_and_committed_events,1+1

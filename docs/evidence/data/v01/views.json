@@ -1,0 +1,70 @@
+[
+  {
+    "case": "webgl2",
+    "browser": "Chromium 147.0.7727.15",
+    "viewport": [
+      1366,
+      768,
+      1
+    ],
+    "drawingPixels": [
+      1032,
+      688
+    ],
+    "display": "WebGL 2",
+    "rotateReset": true,
+    "selectAndQueryMount": true,
+    "pageErrors": 0
+  },
+  {
+    "case": "cpu",
+    "browser": "Chromium 147.0.7727.15",
+    "viewport": [
+      1366,
+      768,
+      1
+    ],
+    "drawingPixels": [
+      1032,
+      688
+    ],
+    "display": "CPU 显示",
+    "rotateReset": true,
+    "selectAndQueryMount": true,
+    "pageErrors": 0
+  },
+  {
+    "case": "no-context",
+    "browser": "Chromium 147.0.7727.15",
+    "viewport": [
+      1366,
+      768,
+      1
+    ],
+    "drawingPixels": [
+      1032,
+      688
+    ],
+    "display": "CPU 显示",
+    "rotateReset": true,
+    "selectAndQueryMount": true,
+    "pageErrors": 0
+  },
+  {
+    "case": "context-lost",
+    "browser": "Chromium 147.0.7727.15",
+    "viewport": [
+      1366,
+      768,
+      1
+    ],
+    "drawingPixels": [
+      1032,
+      688
+    ],
+    "display": "CPU 显示",
+    "rotateReset": true,
+    "selectAndQueryMount": true,
+    "pageErrors": 0
+  }
+]

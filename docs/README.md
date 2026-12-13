@@ -1,8 +1,47 @@
 # CAD Design 文档中心
 
-2026-12-13 文档基线 v0.22 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-13 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
+
+## 当前任务与复核
+
+[V0.1 使用手册](WORKBENCH.md) · [开发、隔离运行与恢复](DEVELOPMENT.md) · [CHG-0025 首轮研发](changes/CHG-0025.md) · [EV-0038 实测与范围](evidence/EV-0038.md) · [当前状态](STATUS.md)
+
+[持续推进与首轮交付](STATUS.md) · [工位委托](validation/data/blueprint24/brief.md) · [EV-0037 支架重开复测](evidence/EV-0037.md) · [独立几何量测](evidence/data/readback/readback.csv)。此处补充 v0.25 之后的工作记录，未更改既有验收口径。
+
+## 工作台与平台选型
+
+当前 38 项需求、227 组验收与用例。下方分组保留原始快照的范围。
+
+| 评审问题 | 依据 |
+|---|---|
+| 新增约束和技术取舍 | [平台评审稿](../reports/CAD-Design-Platform-v0.25.pdf) · [CHG-0024](changes/CHG-0024.md) · [ADR-0017](decisions/ADR-0017.md) |
+| 工作台接管、工具权限和工程发布 | [SPEC-0020](specs/SPEC-0020.md) · [CON-0012](contracts/CON-0012.md) · [TEST-0021](validation/TEST-0021.md) |
+| DeepSeek Harness 与 OpenCode 对照 | [EV-0035](evidence/EV-0035.md) · [工具清单](evidence/data/platform25/tools.csv) |
+| Windows 现有服务与存储观察 | [EV-0036](evidence/EV-0036.md) · [数据记录](evidence/data/platform25/stores.csv) |
+
+## 第一次接手项目，从总体设计开始
+
+[蓝图 V1.1](product/BLUEPRINT.md)与[V1.0 总体评审稿](../reports/CAD-Design-Blueprint-V1.0.pdf)将既有专题组织成一项完整任务，未发布软件。
+
+| 想知道什么 | 去哪里查 |
+|---|---|
+| 本轮固定什么，哪些可以更换 | [CHG-0023](changes/CHG-0023.md) · [ADR-0016](decisions/ADR-0016.md) · [ARCH-0001](architecture/ARCH-0001.md) |
+| 23 个版本改变了什么，哪些风险还在 | [EV-0034](evidence/EV-0034.md) · [原 35 项需求索引](evidence/data/blueprint24/req-index.csv) |
+| 第一轮先做哪些验证 | [TEST-0020](validation/TEST-0020.md) · [主任务](validation/data/blueprint24/brief.md) · [原 215 个用例分组](evidence/data/blueprint24/test-index.csv) |
+
+## AI 如何发现设计中漏掉的知识
+
+[评审稿](../reports/CAD-Design-Knowledge-Use-v0.23.pdf)讨论同型号换批、工况变化和经验误用。变更记录见 [CHG-0022](changes/CHG-0022.md)。
+
+| 入口 | 记录 |
+|---|---|
+| 在三维工作台上查证、提出不同意见和改案 | [SPEC-0019](specs/SPEC-0019.md) · [RULE-0011](rules/RULE-0011.md) |
+| 从目标与实际过程交叉核对，处理冲突和撤回 | [ADR-0015](decisions/ADR-0015.md) · [CON-0011](contracts/CON-0011.md) |
+| 资料定位、轴承工况与共同可行窗口 | [EV-0031](evidence/EV-0031.md) · [EV-0032](evidence/EV-0032.md) |
+| 检索、遗漏、反例与经验迁移 | [EV-0033](evidence/EV-0033.md) |
+| 独立验证 | [TEST-0019](validation/TEST-0019.md) · [公开练习](validation/data/learn23/brief.md) |
 
 ## AI 如何判断现有设计能否实现目的
 

@@ -1,0 +1,13 @@
+﻿operation,slot,source_role_or_child
+service,target,goal
+service,installed,@residual
+service,heat-law,thermal
+service,ring-temperature,A
+residual,before-mount,@initial
+residual,interface-law,fit
+residual,fit-input,shaft
+initial,model,model
+raw,value,new
+raw,conversion,correction
+old,value,old
+grade,bounds,range

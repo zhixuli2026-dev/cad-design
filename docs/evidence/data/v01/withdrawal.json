@@ -1,0 +1,152 @@
+{
+  "low": [
+    -10,
+    -74.5,
+    -48
+  ],
+  "high": [
+    20,
+    -59.5,
+    -42
+  ],
+  "samples": [
+    {
+      "travel": 0,
+      "left": {
+        "gap": 14.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "obstacle": {
+        "gap": 12.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "pin": {
+        "gap": 1.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": true
+      }
+    },
+    {
+      "travel": 12,
+      "left": {
+        "gap": 14.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "obstacle": {
+        "gap": 0.0,
+        "volume": 0.0,
+        "status": "contact",
+        "boxOverlap": true
+      },
+      "pin": {
+        "gap": 1.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": true
+      }
+    },
+    {
+      "travel": 30,
+      "left": {
+        "gap": 14.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "obstacle": {
+        "gap": 0.0,
+        "volume": 540.0,
+        "status": "interference",
+        "boxOverlap": true
+      },
+      "pin": {
+        "gap": 10.049876,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      }
+    },
+    {
+      "travel": 48,
+      "left": {
+        "gap": 22.803509,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "obstacle": {
+        "gap": 0.0,
+        "volume": 0.0,
+        "status": "contact",
+        "boxOverlap": true
+      },
+      "pin": {
+        "gap": 28.017851,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      }
+    },
+    {
+      "travel": 64,
+      "left": {
+        "gap": 36.769553,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "obstacle": {
+        "gap": 16.0,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      },
+      "pin": {
+        "gap": 44.011362,
+        "volume": 0.0,
+        "status": "separate",
+        "boxOverlap": false
+      }
+    }
+  ],
+  "pin": {
+    "low": [
+      22.0,
+      -55.0,
+      -20.0
+    ],
+    "high": [
+      28.0,
+      -49.0,
+      5.0
+    ]
+  },
+  "revision": 1,
+  "definitions": {
+    "left": "ecd180bb619d42ada9b91ee407f238d9",
+    "right": "ecd180bb619d42ada9b91ee407f238d9"
+  },
+  "placements": {
+    "left": [
+      0,
+      37,
+      0
+    ],
+    "right": [
+      0,
+      -37,
+      0
+    ]
+  },
+  "steps": {
+    "left": "765a2b9c3d8951464dd8f3575d485301c981a59ce982323e2bf8b095ea5323aa",
+    "right": "765a2b9c3d8951464dd8f3575d485301c981a59ce982323e2bf8b095ea5323aa"
+  }
+}

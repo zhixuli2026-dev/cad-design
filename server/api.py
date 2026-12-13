@@ -1,0 +1,217 @@
+"""Local HTTP boundary. Single operator on loopback. No user-supplied file paths."""
+
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from .bracket import normalized_thickness
+from .engine import EngineError
+from .intent import agent_available, interpret
+from .projects import PROJECTS, Conflict, Projects
+from .storage import ObjectUnavailable, Settings
+
+Project = Literal["bracket", "pair"]
+Instance = Literal["single", "left", "right"]
+File = Literal["design.sc", "design.step"]
+UI = Path(__file__).resolve().parents[1] / "web" / "dist"
+
+
+class Edit(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    client: UUID
+    epoch: int = Field(gt=0, lt=2**53, strict=True)
+
+
+class Preview(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    instance: Instance
+    face: Literal["part", "mount", "sole", "hole1", "hole2", "fillet", "back", "surface"]
+    face_index: int | None = Field(default=None, ge=0, strict=True)
+    definition: str = Field(pattern="^[a-f0-9]{32}$")
+    thickness: float | None = Field(default=None, strict=True)
+    instruction: str | None = Field(default=None, max_length=200)
+    use_model: bool = Field(default=False, strict=True)
+
+
+class Commit(Edit):
+    operation: UUID
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    candidate: UUID | None = None
+    restore: int | None = Field(default=None, gt=0, lt=2**31, strict=True)
+
+
+def create_app(settings: Settings | None = None, *, directory: Path = UI):
+    projects = Projects(settings or Settings.from_env())
+
+    @asynccontextmanager
+    async def lifespan(app):
+        projects.initialize()
+        yield
+
+    app = FastAPI(
+        title="CAD Design", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+    )
+    app.state.projects = projects
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=[
+            "localhost",
+            "127.0.0.1",
+            "testserver",
+            *filter(None, os.getenv("CAD_HOSTS", "").split(",")),
+        ],
+    )
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        if (
+            request.url.path.startswith("/api/")
+            and request.method not in {"HEAD", "GET"}
+            and request.headers.get("x-cad-intent") != "local-workbench"
+        ):
+            return JSONResponse({"detail": "只接受工作台发起的操作"}, status_code=403)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(request, exc):
+        return JSONResponse({"detail": "请核对选中的安装面、尺寸和工程版本"}, status_code=422)
+
+    async def failure(request, exc):
+        if isinstance(exc, (Conflict, ValueError, EngineError)):
+            msg = (
+                str(exc)
+                if isinstance(exc, (Conflict, EngineError)) or type(exc) is ValueError
+                else "输入或模型数据无效"
+            )
+            return JSONResponse(
+                {"detail": msg}, status_code=409 if isinstance(exc, Conflict) else 422
+            )
+        reason = (
+            str(exc)
+            if isinstance(exc, ObjectUnavailable)
+            else "工程存储暂不可用，请重新核对当前版本"
+        )
+        return JSONResponse({"detail": reason}, status_code=503)
+
+    for typ in (
+        ValueError,
+        Conflict,
+        EngineError,
+        ObjectUnavailable,
+        psycopg.Error,
+        ClientError,
+        BotoCoreError,
+    ):
+        app.add_exception_handler(typ, failure)
+
+    @app.get("/api/health")
+    def health():
+        return {"service": "cad-design", "version": app.version}
+
+    @app.get("/api/projects/pair/withdrawal/{revision}")
+    def withdrawal(revision: int):
+        if not 0 < revision < 2**31:
+            raise HTTPException(404, "没有此装配修订")
+        return projects.withdrawal(revision)
+
+    @app.get("/api/projects/{project}")
+    def state(project: Project):
+        return {**projects.state(project), "deepseek": agent_available()}
+
+    @app.post("/api/projects/{project}/preview")
+    def preview(project: Project, req: Preview):
+        if req.instance not in PROJECTS[project]:
+            raise ValueError("当前装配中无此实例")
+        current = projects.state(project)
+        parent = current["instances"][req.instance]
+        if current["revision"] != req.base or parent["id"] != req.definition:
+            raise Conflict("选择对应的模型已更新，请重新载入")
+        if req.face != "part":
+            hits = [
+                surface
+                for surface in parent["mesh"]["faces"]
+                if surface["role"] == req.face
+                and (req.face_index is None or surface["id"] == req.face_index)
+            ]
+            if not hits:
+                raise Conflict("所选面与当前模型不符，请重新选择")
+        elif req.face_index is not None:
+            raise Conflict("整件选择不能引用局部面编号")
+        if (req.instruction is None) == (req.thickness is None):
+            raise ValueError("请使用文字或参数中的一种方式试算")
+        if req.instruction is not None:
+            plan = interpret(
+                req.instruction,
+                req.instance,
+                parent["report"]["requested"],
+                use_model=req.use_model,
+                editable=req.face in {"part", "mount"},
+            )
+            if plan["action"] == "inspect":
+                return {**plan, "report": parent["report"], "base": req.base}
+            if plan["action"] == "withdrawal":
+                return {**plan, "study": projects.withdrawal(req.base), "base": req.base}
+            target = plan["mm"]
+            source = plan["source"]
+        else:
+            if req.face != "mount":
+                raise ValueError("手动试算需要以固定的安装面为基准")
+            target = normalized_thickness(req.thickness)
+            source = "manual"
+        result = projects.preview(project, req.base, req.instance, target, req.client, req.epoch)
+        return {**result, "action": "preview", "source": source}
+
+    @app.post("/api/projects/{project}/interrupt", status_code=204)
+    def interrupt(project: Project, req: Edit):
+        projects.interrupt(project, req.client, req.epoch)
+        return Response(status_code=204)
+
+    @app.post("/api/projects/{project}/commit")
+    def commit(project: Project, req: Commit):
+        return projects.commit(project, **req.model_dump())
+
+    @app.get("/api/projects/{project}/files/{revision}/{instance}/{filename}")
+    def download(project: Project, revision: int, instance: Instance, filename: File):
+        if instance not in PROJECTS[project] or not 0 < revision < 2**31:
+            raise HTTPException(404, "未找到该实例或修订")
+        data = projects.download(project, revision, instance, filename)
+        name = f"{project}-{instance}-v{revision:02}." + filename.split(".")[1]
+        return Response(
+            data,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    @app.get("/api/projects/{project}/handoff/{revision}")
+    def handoff(project: Project, revision: int):
+        if not 0 < revision < 2**31:
+            raise HTTPException(404, "没有此工程修订")
+        name = f"{project}-v{revision:02}-handoff.zip"
+        return Response(
+            projects.handoff(project, revision),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    if directory.is_dir():
+        app.mount("/", StaticFiles(directory=directory, html=True), name="workbench")
+
+    return app

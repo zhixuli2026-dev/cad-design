@@ -4,6 +4,18 @@
 
 这里保存各阶段交付的原始报告。早期方案反映当时的判断，当前决定与实现进度见[项目状态](../docs/STATUS.md)。报告版本号和文档快照版本号各自沿用原始编号。
 
+## 工作台与平台方案
+
+[工作台、Agent 选型与工程存储 v0.25](CAD-Design-Platform-v0.25.pdf) · [蓝图 V1.1](../docs/product/BLUEPRINT.md) · [取舍与重审条件](../docs/decisions/ADR-0017.md) · [新增验证](../docs/validation/TEST-0021.md)。本次增补更新平台建议。历史 PDF 保留当时内容。
+
+## 产品总体设计
+
+[CAD Design 产品总体设计蓝图 V1.0](CAD-Design-Blueprint-V1.0.pdf) · [详细设计](../docs/product/BLUEPRINT.md) · [历史审计](../docs/evidence/EV-0034.md) · [首轮原型验证](../docs/validation/TEST-0020.md)。文档快照 v0.24。蓝图为拟议设计，尚无对应的软件版本。
+
+## 设计中的工程知识
+
+[AI 怎么知道还漏查了什么 v0.23](CAD-Design-Knowledge-Use-v0.23.pdf) · [来源](../docs/evidence/EV-0031.md) · [轴承换批](../docs/evidence/EV-0032.md) · [检索与经验反例](../docs/evidence/EV-0033.md) · [产品规格](../docs/specs/SPEC-0019.md) · [验证计划](../docs/validation/TEST-0019.md)。研究包含公开原表核对、区间试算与人工语料对照。未测试真实 Agent 和实物。
+
 ## 自主机械设计推理
 
 [AI 什么时候应该推翻自己的方案 v0.22](CAD-Design-Reasoning-v0.22.pdf) · [研究依据](../docs/evidence/EV-0028.md) · [检具与误差预算](../docs/evidence/EV-0029.md) · [反例与改案](../docs/evidence/EV-0030.md) · [产品规格](../docs/specs/SPEC-0018.md) · [评测设计](../docs/validation/TEST-0018.md)。研究包含文献核对、合成试验和验证设计。未测真实 AI 或检具。

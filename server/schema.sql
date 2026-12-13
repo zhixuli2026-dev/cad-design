@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS cad_projects (
+    id text PRIMARY KEY,
+    head integer NOT NULL CHECK (head >= 1)
+);
+CREATE TABLE IF NOT EXISTS cad_revisions (
+    project text NOT NULL REFERENCES cad_projects,
+    revision integer NOT NULL,
+    label text NOT NULL,
+    manifest jsonb NOT NULL,
+    thicknesses jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project,revision)
+);
+CREATE TABLE IF NOT EXISTS cad_editors (
+    project text NOT NULL REFERENCES cad_projects,
+    client uuid NOT NULL,
+    epoch bigint NOT NULL,
+    PRIMARY KEY (project,client)
+);
+CREATE TABLE IF NOT EXISTS cad_previews (
+    id uuid PRIMARY KEY,
+    project text NOT NULL,
+    client uuid NOT NULL,
+    epoch bigint NOT NULL,
+    base integer NOT NULL,
+    label text NOT NULL,
+    manifest jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (project,client,epoch),
+    FOREIGN KEY (project,base) REFERENCES cad_revisions(project,revision),
+    FOREIGN KEY (project,client) REFERENCES cad_editors(project,client)
+);
+CREATE TABLE IF NOT EXISTS cad_operations (
+    project text NOT NULL,
+    operation uuid NOT NULL,
+    client uuid NOT NULL,
+    payload_hash text NOT NULL,
+    revision integer NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project,operation),
+    UNIQUE (project,revision),
+    FOREIGN KEY (project,revision) REFERENCES cad_revisions(project,revision)
+);
