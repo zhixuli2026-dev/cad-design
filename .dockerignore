@@ -29,3 +29,6 @@ third_party/solidcraft/**
 !.runtime/linux-bin/solidcraft-cli
 !server/heads/
 !server/heads/*.step
+!server/lessons/
+!server/lessons/*.json
+!server/lessons/*.step

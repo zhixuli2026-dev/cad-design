@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import allowances, axial, stop
+from . import allowances, axial, stop, tasks
 from .boundary import release
 from .engine import digest, encoded
 from .route import plan, recipe
@@ -312,10 +312,13 @@ def summary(report):
     return {**report, "rows": compact}
 
 
-def decision(report, choice):
+def decision(report, choice, task=None):
     if not any(row["id"] == choice and row["ok"] for row in report["rows"]):
         raise ValueError("当前方案条件不全或违反限制，不能采用")
-    data = {**summary(report), "choice": choice}
+    info = summary(report)
+    if task is not None and not tasks.matches(info, task):
+        raise ValueError("采用内容与保存任务不符，请先保存最新试算")
+    data = {**info, "choice": choice, **({"task": task} if task is not None else {})}
     return {**data, "digest": digest(encoded(data))}
 
 
@@ -325,7 +328,7 @@ def recover(saved, scope, items, route, chain, concept):
     if not route or not chain or not concept:
         raise ValueError("联合方案缺少已采用的路径、端面条件或止挡")
     report = compare(scope, items, saved["context"])
-    rebuilt = decision(report, saved["choice"])
+    rebuilt = decision(report, saved["choice"], saved.get("task"))
     chosen = next(r for r in report["rows"] if r["id"] == saved["choice"])
     if rebuilt != saved or result_values(chosen) != result_values(
         {"route": route, "chain": chain, "stop": concept}

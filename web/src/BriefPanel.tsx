@@ -7,6 +7,8 @@ import type { Axial, Input } from './AxialPanel'
 import type { StopReport } from './StopPanel'
 import { AllowanceEditor, Effects, origin, changesFor } from './AllowanceEditor'
 import type { Amendment, Changes, CompareView, Edits, Impact } from './AllowanceEditor'
+import type { TaskRef, Saved } from './DesignTasks'
+import type { Exchange, Reply } from './TaskDiscussion'
 import './brief.css'
 
 export const briefExample = '别改两只座和检测头，Ø32 端面定位，净空至少 1 mm，尽量少走，先给我比较'
@@ -45,6 +47,7 @@ type Metrics = {
 }
 type Row = Metrics & { route: Route; chain: Axial | null; stop: StopReport | null }
 export type Decision = {
+  task?: TaskRef
   impact?: Impact
   choice: Name
   best: Name
@@ -52,6 +55,8 @@ export type Decision = {
   rows: (Metrics & { travel: number; route: { offset: number; lift: number } })[]
 }
 export type BriefTrial = {
+  task?: TaskRef
+  synced?: boolean
   base: number
   proof: string
   result: {
@@ -93,6 +98,16 @@ const label = (row: { id: Name }, cond: Conditions) =>
     : names[row.id]
 export function useBrief() {
   const [trial, setTrial] = useState<BriefTrial>()
+  const [task, setTask] = useState<TaskRef>()
+  const [turns, setTurns] = useState<Exchange[]>([])
+  const [backup, setBackup] = useState<{ trial: BriefTrial; choice: Name }>()
+  const [inspecting, inspect] = useState(false)
+  const probe = inspecting ? turns.at(-1)?.probe : undefined
+  function forget() {
+    inspect(false)
+    setTurns([])
+    setBackup(undefined)
+  }
   const [draft, setDraft] = useState(draftFor())
   const [dirty, setDirty] = useState(false)
   const [selected, select] = useState<Name>('nominal')
@@ -100,6 +115,7 @@ export function useBrief() {
   const [ack, setAck] = useState(false)
   const [compare, setCompare] = useState<CompareView>()
   function show(mode?: CompareView) {
+    inspect(false)
     setAck(false)
     setCompare(mode)
     setView('fold')
@@ -107,6 +123,8 @@ export function useBrief() {
   const report = trial?.result
   const current = report?.rows.find((r) => r.id === selected)
   function reset() {
+    forget()
+    setTask(undefined)
     setTrial(undefined)
     setCompare(undefined)
     setDirty(false)
@@ -116,24 +134,54 @@ export function useBrief() {
   }
   function edit(value: Partial<typeof draft>) {
     setCompare(undefined)
+    forget()
     setDraft((d) => ({ ...d, ...value }))
     setTrial(undefined)
     setDirty(true)
     setAck(false)
   }
-  function receive(t: BriefTrial) {
+  function receive(t: BriefTrial, focus?: Name) {
+    setCompare(undefined)
+    forget()
+    setTask(t.task)
     setTrial(t)
-    setDraft((d) => ({
-      ...draftFor(t.result.context.requirements),
-      edits: t.result.context.amendment ? d.edits : {},
-    }))
+    const edits: Edits = {}
+    for (const item of t.result.context.amendment?.changes.links ?? []) {
+      edits[item.key] =
+        'withdraw' in item
+          ? { withdraw: true, low: '', high: '', owner: '', reference: '' }
+          : {
+              withdraw: false,
+              low: String(item.low),
+              high: String(item.high),
+              owner: item.owner,
+              reference: item.reference,
+            }
+    }
+    setDraft({ ...draftFor(t.result.context.requirements), edits })
     setDirty(false)
     setAck(false)
-    const first = t.result.rows.find((r) => r.id === t.result.best) ?? t.result.rows[0]
+    const first = t.result.rows.find((r) => r.id === (focus ?? t.result.best)) ?? t.result.rows[0]
     select(first.id)
     setView(first.chain?.worst ? 'fold' : 'path')
   }
+  function respond(text: string, reply: Reply) {
+    if (!trial || !current) return
+    const { kind, message, details, pending } = reply
+    const entry: Exchange = { text, kind, message, details, pending, probe: reply.probe }
+    inspect(false)
+    if (reply.kind === 'trial') {
+      receive(reply.trial, reply.focus)
+      setBackup({ trial, choice: current.id })
+      entry.delta = reply.delta
+      entry.carried = reply.carried
+    }
+    setTurns([...turns.slice(-4), entry])
+    setAck(false)
+  }
   function pick(r: Row) {
+    inspect(false)
+    if (r.id !== selected) setTurns([])
     select(r.id)
     setCompare(undefined)
     setAck(false)
@@ -141,6 +189,7 @@ export function useBrief() {
       setView(r.chain?.worst ? 'fold' : 'path')
   }
   const pose =
+    probe?.pose ??
     (compare && report?.impact?.original?.[compare]) ??
     (current && view === 'fold' ? current.chain?.worst : undefined)
   const pin =
@@ -166,6 +215,22 @@ export function useBrief() {
       : undefined
   return {
     trial,
+    task,
+    turns,
+    respond,
+    probe,
+    toggleProbe: () => {
+      show()
+      inspect(!inspecting)
+    },
+    undoTurn: backup ? () => receive(backup.trial, backup.choice) : undefined,
+    dismissTurn: () => setTurns([]),
+    stored: (data: Saved) => {
+      forget()
+      setTask(data.ref)
+      setAck(false)
+      setTrial((t) => (t ? { ...t, proof: data.proof, task: data.ref, synced: true } : undefined))
+    },
     dirty,
     report,
     current,
@@ -173,6 +238,7 @@ export function useBrief() {
     compare,
     show,
     setView: (v: View) => {
+      inspect(false)
       setCompare(undefined)
       setView(v)
     },
@@ -247,7 +313,9 @@ export function BriefPanel({
         <p>
           保护检测头 B、两只座及安装位置。
           {pending
-            ? '试改未保存，沿用未改项。'
+            ? study.trial?.synced
+              ? '分项已存入任务，尚未采用。'
+              : '试改未保存，沿用未改项。'
             : known
               ? '沿用当前端面偏差。'
               : draft.sample
@@ -262,6 +330,11 @@ export function BriefPanel({
               {label({ id: prior.best }, prior.context.requirements)}。净空目标{' '}
               {prior.context.requirements.clearance} mm。
             </p>
+            {prior.task && (
+              <p className="adopted-task">
+                任务 · {prior.task.title} · 第 {prior.task.version} 版
+              </p>
+            )}
             {prior.rows.map((r) => (
               <div key={r.id}>
                 <span>{label(r, prior.context.requirements)}</span>

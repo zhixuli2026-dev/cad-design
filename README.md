@@ -4,6 +4,36 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.23 从一条委托开始改型**　[打开设计练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/PRACTICE.md) · [定位冲突](docs/evidence/data/v023/practice-conflict.png) · [手调并复验](docs/evidence/data/v023/practice-result.png) · [原生件和 STEP](docs/evidence/data/v023/practice-web.zip)。空白工位也可以开始。保留两个测点与下方 30 mm 硬边界，找出原工具装入时的 2 mm 冲突，比较换工具、改孔距对余隙和转角的影响。只在合成工位内试算，有限中文委托，不接触正式工程数据。工具、工艺、承载及计量适用性待核。
+
+**V0.22 底脚贴得住，工具能进去吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [连接练习](docs/JOINT.md) · [装入受阻](docs/evidence/data/v022/joint-block.png) · [孔组与轴肩](docs/evidence/data/v022/joint-fastener.png) · [两件源件与三份 STEP](docs/evidence/data/v022/joint-web.zip)。原件上装空间还差 2.20 mm。在许可范围内加宽安装件并从下方装入，复核原支承带、孔位偏差、轴肩、防转上界和整段工具进给。同版可重开继续改孔距。限已声明的几何条件，实际螺纹、定位保持和预紧性能仍需验证。
+
+**V0.21 装完还能保住测量位置吗？** [进入 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/CHAIN.md) · [原件失效](docs/evidence/data/v021/chain-fail.png) · [改型核查](docs/evidence/data/v021/chain-pass.png) · [两件可编辑样包](docs/evidence/data/v021/chain-v021.zip)。固定检测头和邻件，沿总装 X 复核四项偏差。只改底脚时上下限相差 0.65 mm。经明确许可加长基座并调整板厚和内伸后，三项边界在最坏情况下均留出 0.1 mm。仅限受控几何与中文委托，真实制造、紧固和性能仍待验证。
+
+**V0.20 不挪检测头，安装件怎么改？** [进入 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/CARRIER.md) · [底脚干涉](docs/evidence/data/v020/carrier-hit.png) · [核对测量线](docs/evidence/data/v020/carrier-ray.png) · [可编辑样包](docs/evidence/data/v020/carrier-v020.zip)。从带测量依据的已存位置派生 L 形件。内伸从 6 改到 3 mm 后，支承座从交叠 192 mm³ 变为净空 1 mm。板厚、内伸量可再改，支持原生件、STEP 和同项目重开。限指定样件的公称几何，连接与性能仍待设计。
+
+**V0.19 多个测点能共用一个位置吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/INSPECTION.md) · [同位冲突](docs/evidence/data/v019/inspection-disjoint.png) · [补查](docs/evidence/data/v019/inspection-probe.png) · [分工](docs/evidence/data/v019/inspection-split.png)。两项任务分别在 +2 和 +4 mm 可测，补查 +3 mm 后可同位完成。允许独立布置时可比较两处方案，未定归属只给建议。两处采用同一参考工位的几何条件。
+
+**V0.18 检测头移位后还能测到吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/SIGHT.md) · [超量程](docs/evidence/data/v018/sight-lost.png) · [补查](docs/evidence/data/v018/sight-probe.png) · [遮挡](docs/evidence/data/v018/sight-screen.png) · [39 个位置](docs/evidence/data/v018/positions.csv)。直移 6 mm 时工件能取出，测距却超出上限 2.28331 mm。试移 3 mm 后，装卸、调节和测量中心线都通过。仅检查落座 Ø32 轴件的一条理想测量线。
+
+**V0.17 检测头现场直移。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/TRAVEL.md) · [三维反例](docs/evidence/data/v017/travel-blocked.png) · [补查结果](docs/evidence/data/v017/travel-solution.png) · [35 个位置](docs/evidence/data/v017/positions.csv)。移动 40 mm 后能取轴，但调到 20 mm 时碰到挡块。助手提出 6 mm，点击后重新核查全程及终态。只验证轴件落座、其他在场件静止时的一条直线调节路径。
+
+**V0.16 安装偏差与位置补查。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做示例](docs/DEVIATION.md) · [原方案失效](docs/evidence/data/v016/deviation-fail.png) · [补点后通过](docs/evidence/data/v016/deviation-verified.png) · [49 个位置](docs/evidence/data/v016/positions.csv)。检测头试移 2 mm 时公称间隙达标，装偏 −0.2 mm 后只剩 0.8 mm。实际位置不能越过 2.5 mm 时，助手建议补查 2.25 mm。点击后重算，得到有余量的位置。只验证一项轴向安装偏差。依据不足时保留待复核状态。
+
+**V0.15 让固定邻件参与避让。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [用三个样件跟做](docs/NEIGHBORS.md) · [三维定位](docs/evidence/data/v015/neighbor-result.png) · [邻件自身挡轴](docs/evidence/data/v015/neighbor-veto.png) · [八组复算](docs/evidence/data/v015/positions.csv)。将另一条评估固定在总装中。检测头沿 +X 移 1.5 mm 虽可取轴，离挡块却只有 0.5 mm。两处都要留 1 mm 时，五个位置中仅 +2 mm 满足公称条件。可单独另存后按原工位复算。尚未核查检测头移位全过程与公差余量。
+
+**V0.14 试算新件避让。** [进入比对](http://127.0.0.1:7310/?support=1&compare=1) · [跟做示例](docs/ADJUSTMENT.md) · [初选与补查](docs/evidence/data/v014/adjust-auto.png) · [局部叠加](docs/evidence/data/v014/adjust-local.png) · [23 个位置](docs/evidence/data/v014/positions.csv)。确认新件可沿某一总装轴试移后，输入「取轴至少留 1 mm」和工程依据。助手复核各位置的安装与取轴，提示应补查的位移。可手改、另选并单独保存评估。仅按公称几何判断，测量功能和尺寸链仍需复核。
+
+**V0.13 找到挡住取轴的改动。** [比对两份 STEP 评估](http://127.0.0.1:7310/?support=1&compare=1) · [跟做样例](docs/COMPARISON.md) · [三维增减料](docs/evidence/data/v013/compare-regions.png) · [查看干涉位置](docs/evidence/data/v013/compare-sweep.png) · [七组复算](docs/evidence/data/v013/changes.csv)。两版检测头体积相等，安装间隙同为 3 mm。把 56 mm³ 的薄耳移到内侧后，取轴六个节点都分离，整段却有 8 mm³ 交叠。核对局部基准后，用同一位置和当前工位复算两版。仅限受信毫米制单实体和已有 Ø32 工位，保留原设计。
+
+**V0.12 保存试放，跨会话复核。** [进入工作台](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做三种变化](docs/REVIEWS.md) · [右移 2 mm](docs/evidence/data/v012/review-move.png) · [旧件放到新工位](docs/evidence/data/v012/review-rebase.png) · [离线复算表](docs/evidence/data/v012/changes.csv)。检查外来 STEP 后可明确保存原件、来源、位姿和工位依据。重开按原工位复算，在现版复查后另存，分别看原件、位姿、座体和路径的变化。已采用工程不受影响。
+
+**V0.11 在总装中试放外来 STEP。** [打开评估页](http://127.0.0.1:7310/?support=1&incoming=1) · [试放操作](docs/INCOMING.md) · [合成检测头](docs/evidence/data/v011/bridge.step) · [三维复现](docs/evidence/data/v011/incoming-sweep.png) · [独立复算](docs/evidence/data/v011/checks.csv)。选择受信毫米制单实体，按总装轴输入位置和旋转，再查安装与取轴。在初始 Ø32 工位套用 H01 位姿，六个点均分离，整段直升却有 8 mm³ 干涉。可改位姿复查、切回原工位和下载记录。仅临时评估，原工位及任务不变。
+
+**V0.10 在模型上追问任务。** [进入联合页](http://127.0.0.1:7310/?support=1&brief=1) · [接手并试改](docs/DIALOGUE.md) · [看行程反例](docs/evidence/data/v010/talk-probe.png) · [已采用样件](docs/evidence/data/v010/talk-v010.zip)。接手 Ø32 任务后，问「还差谁的条件」，给出偏差和依据，再试「退销别动，上限收紧到 84.7 呢」。工作台复算，能在三维上看少让一步会损失多少间隙。当前仅支持本地受控短句。保存、采用仍由工程师确认。
+
+**V0.9 保存和接手设计任务。** [进入联合页](http://127.0.0.1:7310/?support=1&brief=1) · [跟做两份委托](docs/TASKS.md) · [查看实测](docs/evidence/EV-0046.md) · [已采用样件](docs/evidence/data/v09/task-v09.zip)。控制组先给了让位偏差，机械和量测的条件还没到。可以把各项委托分别保存到项目，重开后补条件、看模型并重算。只在明确采用后形成工程修订。工位改版时先看差异，保留手改和旧任务。当前仅限 Ø32 合成工位。
+
 **V0.8 评估上游条件改版。** [进入联合页](http://127.0.0.1:7310/?support=1&brief=1) · [分项录入与改版](docs/ALLOWANCES.md) · [可复算工位](docs/evidence/data/v08/allowance-v08.zip)。采用检测头 B 后，在「偏差与来源」试改控制组的实际让位精度。对照同一原动作的改前、改后间隙，再看仅改 0.1 mm 让位的方案。支持未知、撤回来源和整组撤销。仅使用合成边界，依据由工程师录入。
 
 **V0.7 从净空目标比较取轴方案。** [打开联合试算](http://127.0.0.1:7310/?support=1&brief=1) · [跟做与反例](docs/BRIEF.md) · [可复算交接包](docs/evidence/data/v07/brief-v07.zip)。先核对并接收检测头 B。输入“Ø32 端面定位，净空至少 1 mm，尽量少走，先给我比较”。核对缺项，主动选择演练偏差后查看三维、端面极限和退销条件。可以锁定动作、改偏好，最终只采用一次。本轮仅支持合成工位与受控中文。
@@ -26,7 +56,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0045.md) · [变更与回退](docs/changes/CHG-0032.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0060.md) · [变更与回退](docs/changes/CHG-0047.md)
 
 ## 从性能目标推到支承几何
 

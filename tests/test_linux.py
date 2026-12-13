@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from contextlib import contextmanager
+from hashlib import sha256
 from io import BytesIO
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -59,6 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.23.0"
             yield api
     finally:
         if (
@@ -70,12 +74,36 @@ def service(settings, image):
             docker("stop", "-t", "5", cid)
 
 
+def try_placement(api, revision, x=25, meta=None, outer=False):
+    file = "v013/outer.step" if outer else "v011/bridge.step"
+    raw = (Path(__file__).resolve().parents[1] / "docs/evidence/data" / file).read_bytes()
+    placement = {
+        "base": revision,
+        "sha256": sha256(raw).hexdigest(),
+        "x": x,
+        "y": 0,
+        "z": 60,
+        "rx": 0,
+        "ry": 0,
+        "rz": 90,
+    }
+    return api.post(
+        "/api/projects/support/incoming" + ("/reviews" if meta else ""),
+        content=raw,
+        headers={
+            "Content-Type": "application/octet-stream",
+            "X-Cad-Placement": json.dumps(placement),
+            **({"X-Cad-Review": json.dumps(meta)} if meta else {}),
+        },
+    )
+
+
 @pytest.mark.skipif(
     os.environ.get("CAD_LINUX_TEST") != "1",
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v08")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v023")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -116,6 +144,25 @@ def test_linux_cold_reopen(tmp_path):
             seat_path = "/api/projects/support"
             initial = api.get(seat_path).raise_for_status().json()
             assert initial["revision"] == 1 and initial["rows"]["20"]["ok"]
+            archive = seat_path + "/incoming/reviews"
+            quick = try_placement(api, 1).raise_for_status()
+            placed = quick.json()
+            assert not api.get(archive).raise_for_status().json()["items"]
+            meta_first = {
+                "operation": str(uuid4()),
+                "title": "初始位姿",
+                "source": "量测组",
+                "issue": "H01-A",
+                "proof": quick.headers["X-Cad-Report"],
+            }
+            old_trial = try_placement(api, 1, meta=meta_first).raise_for_status().json()["item"]
+            assert old_trial["verdict"] == "取轴干涉"
+            assert len(placed["samples"]) == 6 and all(
+                row["status"] == "separate" for row in placed["samples"]
+            )
+            assert placed["segments"][0]["volume"] == 8
+            assert placed["segments"][0]["witness"]["status"] == "interference"
+            assert api.get(seat_path).raise_for_status().json() == initial
             req = {"client": editor, "base": 1, "epoch": 1, "dev": 0.032, "locked": True}
             check_only = (
                 api.post(seat_path + "/study", json={**req, "instruction": "先查影响"})
@@ -465,3 +512,568 @@ def test_linux_cold_reopen(tmp_path):
             check(api.get(path).raise_for_status().json(), 6)
             restored = api.get(path + "/files/3/single/design.sc").raise_for_status().content
             assert original == restored
+            tasks_url = seat_path + "/tasks"
+            initial = {
+                "base": 9,
+                "client": editor,
+                "epoch": 10,
+                "conditions": {"clearance": 1, "maximum": 85, "stroke": 2, "preference": "short"},
+                "changes": patch,
+            }
+            pending = (
+                api.post(brief_url, json={**initial, "action": "check"}).raise_for_status().json()
+            )
+            to_keep = {
+                **initial,
+                "title": "主线取轴",
+                "operation": str(uuid4()),
+                "proof": pending["proof"],
+            }
+            first = api.post(tasks_url, json=to_keep).raise_for_status().json()
+            assert len(first["missing"]) == 2
+            assert api.get(seat_path).raise_for_status().json() == restored_seat
+
+        # Another session opens an incomplete task and supplies the remaining terms.
+        with service(settings, image) as api:
+            assert api.post(tasks_url, json=to_keep).raise_for_status().json()["replayed"]
+            data = api.get(tasks_url).raise_for_status().json()
+            assert data["revision"] == 9 and len(data["tasks"]) == 1
+            task = data["tasks"][0]
+            assert task["ref"] == first["ref"] and task["changes"] == patch
+            fresh = {
+                "base": 9,
+                "client": str(uuid4()),
+                "epoch": 1,
+                "conditions": task["conditions"],
+                "changes": task["changes"],
+                "task": task["ref"],
+            }
+            reread = (
+                api.post(brief_url, json={**fresh, "action": "check"}).raise_for_status().json()
+            )
+            assert reread["synced"] and reread["result"]["best"] is None
+            turn_url = seat_path + "/dialogue"
+            turn = {**fresh, "proof": reread["proof"], "choice": "nominal"}
+
+            def ask(text):
+                return api.post(turn_url, json={**turn, "text": text}).raise_for_status().json()
+
+            assert "量测组" in ask("还差谁的条件")["message"]
+            pending_source = ask("折边 -0.2 至 +0.1 mm")
+            turn["pending"] = pending_source["pending"]
+            for text in (
+                "量测组 H01-B",
+                "机械组 MT-02 端面定位 -0.1 至 +0.2 mm",
+                "退销别动，上限收紧到 84.7 呢",
+                "更正，上限改回 85 mm",
+            ):
+                response = ask(text)
+                assert response["kind"] == "trial"
+                trial = response["trial"]
+                ctx = trial["result"]["context"]
+                assert ctx["requirements"]["stroke"] == 2
+                fresh.update(conditions=ctx["requirements"], changes=ctx["amendment"]["changes"])
+                turn = {**fresh, "proof": trial["proof"], "choice": response["focus"]}
+                if ctx["requirements"]["maximum"] == 84.7:
+                    assert trial["result"]["best"] is None
+                    why = ask("为什么不能用")
+                    assert "超出 0.1 mm" in why["message"]
+                    assert why["probe"]["pose"]["gap"] == 0.95
+            assert not trial["synced"] and trial["result"]["best"] == "short"
+            assert api.get(tasks_url).raise_for_status().json() == data
+            assert api.get(seat_path).raise_for_status().json() == restored_seat
+            assert (
+                api.post(turn_url, json={**turn, "text": "保存", "action": "keep"}).status_code
+                == 422
+            )
+            keep = {
+                **fresh,
+                "operation": str(uuid4()),
+                "title": "主线取轴",
+                "proof": trial["proof"],
+            }
+            saved = api.post(tasks_url, json=keep).raise_for_status().json()
+            assert not saved["missing"] and saved["ref"]["version"] == 2
+            assert api.post(turn_url, json={**turn, "text": "依据是什么"}).status_code == 409
+            assert api.post(brief_url, json={**fresh, "action": "check"}).status_code == 409
+            prepare = {
+                **fresh,
+                "task": saved["ref"],
+                "proof": saved["proof"],
+                "action": "prepare",
+                "concept_only": True,
+                "choice": "short",
+            }
+            candidate = api.post(brief_url, json=prepare).raise_for_status().json()
+            adopted = {
+                "base": 9,
+                "client": fresh["client"],
+                "epoch": 1,
+                "operation": str(uuid4()),
+                "candidate": candidate["candidate"],
+            }
+            assert (
+                api.post(seat_path + "/commit", json=adopted).raise_for_status().json()["revision"]
+                == 10
+            )
+        with service(settings, image) as api:
+            assert (
+                api.post(seat_path + "/commit", json=adopted).raise_for_status().json()["replayed"]
+            )
+            current = api.get(seat_path).raise_for_status().json()
+            assert try_placement(api, 1).status_code == 409
+            assert api.get(archive).raise_for_status().json()["items"] == [old_trial]
+            archived = api.get(archive + "/" + old_trial["ref"]["id"]).raise_for_status().json()
+            assert archived["head"] == 10 and archived["state"]["revision"] == 1
+            assert archived["state"]["stop"] is None and archived["report"] == placed
+            assert try_placement(api, 1, meta=meta_first).raise_for_status().json()["replayed"]
+            checked_ext = try_placement(api, 10, x=27).raise_for_status()
+            ext = checked_ext.json()
+            meta_retry = {
+                **meta_first,
+                "operation": str(uuid4()),
+                "title": "新路线",
+                "parent": old_trial["ref"],
+                "proof": checked_ext.headers["X-Cad-Report"],
+            }
+            updated = (
+                try_placement(api, 10, x=27, meta=meta_retry).raise_for_status().json()["item"]
+            )
+            assert updated["parent"] == old_trial["ref"]
+            assert ext["axisChain"] == "unverified"
+            assert ext["station"]["adopted"] and ext["station"]["target"] == 1
+            assert ext["station"]["points"] == current["route"]["detour"]["points"]
+            assert len(ext["segments"]) == 4 and len(ext["samples"]) == 5
+            assert all(seg["meets"] for seg in ext["segments"])
+            assert {"guide", "pin", "retracted"} <= ext["installed"].keys()
+            assert api.get(seat_path).raise_for_status().json() == current
+            exterior = try_placement(api, 10, x=27, outer=True).raise_for_status()
+            outer_meta = {
+                **meta_first,
+                "operation": str(uuid4()),
+                "title": "外侧薄耳",
+                "issue": "H01-OUT",
+                "proof": exterior.headers["X-Cad-Report"],
+            }
+            outer = (
+                try_placement(api, 10, x=27, outer=True, meta=outer_meta)
+                .raise_for_status()
+                .json()["item"]
+            )
+            compare_url = seat_path + "/incoming/compare"
+            compare_args = {
+                "base": 10,
+                "sameDatum": True,
+                "before": outer["ref"],
+                "after": old_trial["ref"],
+                "reference": "after",
+            }
+            compared = api.post(compare_url, json=compare_args).raise_for_status().json()
+            diff = compared["result"]
+            assert compared["state"]["revision"] == 10
+            assert diff["added"] == diff["removed"] == 56
+            assert diff["plus"][0]["overlap"] == {"leg-2": 8}
+            assert (
+                len(diff["positions"]) == 4
+                and diff["positions"][2]["after"]["status"] == "interference"
+            )
+            assert diff["before"]["station"]["target"] == 1 and diff["after"]["station"]["stop"]
+            solve_url = seat_path + "/incoming/adjust"
+            request = {
+                "comparison": compare_args,
+                "basis": diff["basis"],
+                "instruction": "取轴净空至少 1 mm",
+                "source": "工位目标",
+                "permission": "布置 M02",
+                "authorized": True,
+                "direction": "+X",
+                "limit": "2",
+                "step": "1",
+            }
+            assert api.post(solve_url, json={**request, "instruction": "0.9 mm"}).status_code == 422
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["recommended"] == 2
+            assert solution["refinement"] == {"from": 1, "deficit": 0.5, "offset": 1.5}
+            zero, short, right = solution["options"]
+            assert "leg-2" in zero["issues"] and "leg-2" in short["issues"]
+            assert right["eligible"] and len(right["report"]["segments"]) == 4
+            assert len(right["report"]["installed"]) == 6 and right["minimum"] == 1.5
+            fixed = try_placement(api, 10, x=43.5).raise_for_status()
+            neighbor = (
+                try_placement(
+                    api,
+                    10,
+                    x=43.5,
+                    meta={
+                        **meta_first,
+                        "operation": str(uuid4()),
+                        "title": "固定邻件",
+                        "issue": "H01-D",
+                        "proof": fixed.headers["X-Cad-Report"],
+                    },
+                )
+                .raise_for_status()
+                .json()["item"]
+            )
+            guard = {
+                "ref": neighbor["ref"],
+                "clearance": "1",
+                "source": "安装边界 K03",
+                "confirmed": True,
+            }
+            # Same bytes on an earlier station are insufficient for a fixed reference.
+            old_guard = {**guard, "ref": old_trial["ref"]}
+            args = {**compare_args, "after": updated["ref"]}
+            comparison = api.post(compare_url, json=args).raise_for_status().json()
+            outdated = {
+                **request,
+                "comparison": args,
+                "basis": comparison["result"]["basis"],
+                "neighbors": [old_guard],
+            }
+            stale = api.post(solve_url, json=outdated)
+            assert stale.status_code == 409 and "固定邻件" in stale.json()["detail"]
+            request = {**request, "neighbors": [guard]}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["recommended"] == solution["withoutNeighbors"] == 2
+            assert solution["options"][2]["neighbors"][0]["gap"] == 1
+            assert solution["neighbors"][0]["item"]["ref"] == neighbor["ref"]
+            assert solution["neighbors"][0]["report"]["sha256"] == old_trial["placement"]["sha256"]
+            assert solution["neighborMeshes"][0]["faces"]
+            # Move the nominal point within the original license, without
+            # relaxing the clearance at the immutable right-hand instance.
+            baseline = solution
+            dev = {
+                "datum": "安装面 A",
+                "axis": "+X",
+                "low": "-0.1",
+                "high": "+0.1",
+                "scope": "actual",
+                "source": "装配 P04",
+                "confirmed": True,
+            }
+            request = {**request, "deviation": dev, "manual": "1.75"}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["recommended"] == 2 and solution["options"][2]["offset"] == 1.75
+            check_interval = solution["options"][2]["deviation"]
+            assert check_interval["status"] == "pass" and len(check_interval["checks"]) == 16
+            assert solution["options"][3]["deviation"]["status"] == "outside"
+            assert baseline["receipt"] != solution["receipt"]
+            travel = {
+                "stage": "seated",
+                "source": "调节工序 S06",
+                "clearance": "1",
+                "confirmed": True,
+            }
+            request = {**request, "travel": travel}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["terminalRecommended"] == solution["recommended"] == 2
+            move = solution["options"][2]["travel"]
+            assert move["status"] == "pass" and move["distance"] == 1.75
+            assert move["id"] == "neighbor-0" and move["lower"] == pytest.approx(1.249999)
+            assert {c["id"] for c in move["checks"]} == {
+                "site-seat",
+                "site-base",
+                "site-shaft",
+                "site-guide",
+                "site-pin",
+                "neighbor-0",
+            }
+            assert solution["options"][2]["deviation"] == check_interval
+            sight = {
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "z": "3",
+                "axis": "+Y",
+                "yLow": "-2",
+                "yHigh": "2",
+                "near": "3",
+                "far": "7",
+                "source": "检测方案 Q08",
+                "confirmed": True,
+            }
+            request = {**request, "sight": sight}
+            solution = api.post(solve_url, json=request).raise_for_status().json()
+            assert solution["mechanicalRecommended"] == solution["recommended"] == 2
+            ray = solution["options"][2]["sight"]
+            assert ray["status"] == "pass" and ray["proof"] == "nested" and len(ray["samples"]) == 3
+            assert ray["direction"] == [-1, 0, 0]
+            assert all(
+                {b["id"] for b in p["channels"]}
+                == {"head", "neighbor-0", "site-seat", "site-base", "site-guide", "site-pin"}
+                for p in ray["samples"]
+            )
+            assert ray["samples"][0]["origin"] == pytest.approx([20.75, 0, 63])
+            assert ray["samples"][2]["distance"] - ray["samples"][1]["distance"] == pytest.approx(
+                0.2
+            )
+            keep = {
+                "request": request,
+                "receipt": solution["receipt"],
+                "selected": 2,
+                "operation": str(uuid4()),
+                "title": "B 试移",
+                "confirmed": True,
+            }
+            adjusted = api.post(solve_url + "/save", json=keep).raise_for_status().json()["item"]
+            assert adjusted["parent"] == old_trial["ref"] and adjusted["placement"]["x"] == 26.75
+            combined = {k: v for k, v in request.items() if k != "sight"}
+            combined["inspection"] = {
+                "mode": "same",
+                "source": "分工纪要 M12",
+                "confirmed": True,
+                "tasks": [
+                    {"code": "P01", "revision": "R1", "owner": "A", "sight": sight},
+                    {
+                        "code": "P02",
+                        "revision": "R2",
+                        "owner": "either",
+                        "sight": {
+                            **sight,
+                            "x": "2",
+                            "yLow": "1",
+                            "yHigh": "3",
+                            "source": "检测方案 Q09",
+                        },
+                    },
+                ],
+            }
+            batch = api.post(solve_url, json=combined).raise_for_status().json()
+            assert batch["recommended"] == 2
+            assert batch["coverage"]["layouts"] == [
+                {"station": "A", "index": 2, "codes": ["P01", "P02"]}
+            ]
+            rays = batch["options"][2]["readings"]
+            assert rays[0] == {"code": "P01", **ray}
+            assert rays[1]["samples"][0]["origin"] == pytest.approx([20.75, 2, 63])
+            assert rays[1]["proof"] == "nested" and all(
+                len(s["channels"]) == 6 for s in rays[1]["samples"]
+            )
+            group_op = {
+                **keep,
+                "operation": str(uuid4()),
+                "title": "两点共用",
+                "request": combined,
+                "receipt": batch["receipt"],
+            }
+            grouped = api.post(solve_url + "/save", json=group_op).raise_for_status().json()["item"]
+            mount_url = seat_path + "/incoming/carrier"
+            req = {
+                "review": grouped["ref"],
+                "station": "A",
+                "headSource": "检测头接口 H12",
+                "baseSource": "支架布置 F03",
+                "interface": "rear-x-5",
+                "pad": "base-top-30",
+                "joint": "face-pad",
+                "outside": "40",
+                "bearing": "5",
+                "wall": "6",
+                "toe": "1.75",
+                "confirmed": True,
+            }
+            blocked = api.post(mount_url, json=req).raise_for_status().json()
+            assert not blocked["nominal"] and blocked["geometry"]["issues"] == ["neighbor"]
+            assert blocked["geometry"]["contacts"]["neighbor"]["volume"] == 215.456307
+            narrow = api.post(mount_url, json={**req, "wall": "4"}).raise_for_status().json()
+            assert narrow["geometry"]["contacts"]["neighbor"]["gap"] == 0.75
+            assert not narrow["nominal"] and narrow["suggestion"] is None
+            # A distinct layout E with a different immutable reference. Layout D stays blocked.
+            alt = try_placement(api, 10, x=46).raise_for_status()
+            e = (
+                try_placement(
+                    api,
+                    10,
+                    x=46,
+                    meta={
+                        **meta_first,
+                        "operation": str(uuid4()),
+                        "title": "布置 E 固定邻件",
+                        "issue": "H01-E",
+                        "proof": alt.headers["X-Cad-Report"],
+                    },
+                )
+                .raise_for_status()
+                .json()["item"]
+            )
+            alt_request = {
+                **combined,
+                "neighbors": [{**guard, "ref": e["ref"], "source": "布置 E 边界 K04"}],
+            }
+            other = api.post(solve_url, json=alt_request).raise_for_status().json()
+            keep_e = {
+                **group_op,
+                "operation": str(uuid4()),
+                "title": "布置 E 双测点",
+                "request": alt_request,
+                "receipt": other["receipt"],
+            }
+            layout_e = api.post(solve_url + "/save", json=keep_e).raise_for_status().json()["item"]
+            spec = {**req, "review": layout_e["ref"], "baseSource": "布置 E 基座 F04"}
+            candidate = api.post(mount_url, json=spec).raise_for_status().json()
+            geom = candidate["geometry"]
+            assert candidate["nominal"] and candidate["pose"]["base"] == 10 and not geom["issues"]
+            assert geom["contacts"]["neighbor"]["gap"] == 1.25
+            assert len(geom["segments"]) == 4 and all(leg["meets"] for leg in geom["segments"])
+            assert [r["code"] for r in geom["rays"]] == ["P01", "P02"]
+            handoff = {"request": spec, "receipt": candidate["receipt"]}
+            packed = api.post(mount_url + "/export", json=handoff).raise_for_status().content
+            # V10 +X with an upstream assembly tolerance, two duties and a fixed neighbor.
+            from test_chain import terms
+
+            chain = seat_path + "/incoming/chain"
+            basis = terms(handoff)
+
+            def chain_request(inputs):
+                preview = (
+                    api.post(chain + "/preview", json={"basis": inputs, "x": 26.75})
+                    .raise_for_status()
+                    .json()
+                )
+                return {
+                    "basis": inputs,
+                    "choice": "proposal",
+                    "preview": preview["digest"],
+                    "confirmed": True,
+                }
+
+            assert (
+                api.post(chain, json=chain_request({**basis, "mount": "0.05"})).status_code == 422
+            )
+            design = chain_request(basis)
+            check_chain = api.post(chain, json=design).raise_for_status().json()
+            assert check_chain["state"] == "pass", (check_chain["failed"], check_chain["unproven"])
+            proposal = check_chain["plan"]["proposal"]
+            assert (proposal["wall"], proposal["toe"], proposal["extra"]) == (6, 1.45, 0.65)
+            proof = check_chain["proof"]
+            assert proof["cases"][1]["seat"]["gap"] == 1.1 and proof["cases"][2]["width"] == 5.1
+            assert all(proof["certificates"][f"carrier-leg-{i}"]["safe"] for i in range(4))
+            assert proof["certificates"]["carrier-neighbor"]["lower"] == 1.1
+            delivery = {"request": design, "receipt": check_chain["receipt"]}
+            chain_zip = api.post(chain + "/export", json=delivery).raise_for_status().content
+            from test_joint import basis as joint_basis
+
+            joint = seat_path + "/incoming/joint"
+            definition = joint_basis(delivery)
+            outline = (
+                api.post(joint + "/preview", json={"basis": definition, "x": 26.75})
+                .raise_for_status()
+                .json()
+            )
+            assert outline["top"]["deficit"] == 3.45 and not outline["blocked"]
+            drill = {"basis": definition, "preview": outline["digest"], "confirmed": True}
+            joined = api.post(joint, json=drill).raise_for_status().json()
+            assert joined["state"] == "pass", (joined["failed"], joined["unproven"])
+            assert joined["layout"]["axis"] == 34 and joined["proof"]["protected"] == 85.6
+            checks = joined["proof"]["certificates"]
+            for feature in ("carrier", "driver0", "driver1"):
+                assert all(checks[f"{feature}-leg-{n}"]["safe"] for n in range(4))
+            assert [r["code"] for r in joined["proof"]["rays"]] == ["P01", "P02"]
+            joint_export = {"request": drill, "receipt": joined["receipt"]}
+            bundle = api.post(joint + "/export", json=joint_export).raise_for_status().content
+            # Practice has its own immutable inputs, unrelated to this V10 project.
+            lesson = api.get("/api/practice").raise_for_status().json()
+            ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
+            plan = api.post("/api/practice/plan", json=ask).raise_for_status().json()
+            assert plan["suggested"]["pitch"] == 21
+            trial = {
+                **ask,
+                "preview": plan["preview"],
+                "confirmed": True,
+                "pitch": 21,
+                "driver": 13,
+            }
+            assert api.post("/api/practice/check", json={**trial, "depth": 36}).status_code == 422
+            exercise = api.post("/api/practice/check", json=trial).raise_for_status().json()
+            assert exercise["state"] == "pass" and exercise["archive"]
+            assert exercise["saved"] == 560.05 and exercise["layout"]["room"] == 1
+            assert api.get(seat_path).raise_for_status().json() == current
+            assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
+            assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
+            assert (
+                verify(BytesIO(api.get(seat_path + "/handoff/10").raise_for_status().content))[-1][
+                    3
+                ]
+                == 41.52
+            )
+            undo = {
+                "client": fresh["client"],
+                "epoch": 2,
+                "operation": str(uuid4()),
+                "base": 10,
+                "restore": 9,
+            }
+            assert (
+                api.post(seat_path + "/commit", json=undo).raise_for_status().json()["revision"]
+                == 11
+            )
+            card = api.get(tasks_url).raise_for_status().json()["tasks"][0]
+            assert not card["active"] and card["lastUsed"] == 10 and not card["delta"]
+        with service(settings, image) as api:
+            reopened = api.get(archive + "/" + updated["ref"]["id"]).raise_for_status().json()
+            assert reopened["head"] == 11 and reopened["state"]["revision"] == 10
+            assert reopened["report"] == ext and reopened["state"]["stop"] == current["stop"]
+            assert reopened["comparison"]["item"] == old_trial
+            assert len(reopened["comparison"]["report"]["segments"]) == 1
+            assert len(reopened["report"]["segments"]) == 4
+            assert api.get(seat_path).json()["revision"] == 11
+            assert api.post(compare_url, json=compare_args).status_code == 409
+            assert api.post(solve_url, json=request).status_code == 409
+            assert (
+                api.post(solve_url + "/save", json={**keep, "operation": str(uuid4())}).status_code
+                == 409
+            )
+            assert api.post(solve_url + "/save", json=keep).raise_for_status().json()["replayed"]
+            prior = api.get(archive + "/" + adjusted["ref"]["id"]).raise_for_status().json()
+            assert prior["head"] == 11 and prior["item"] == adjusted
+            assert prior["neighborMeshes"][0]["edges"]
+            assert prior["item"]["adjustment"]["neighbors"][0]["item"]["ref"] == neighbor["ref"]
+            assert prior["item"]["adjustment"]["receipt"] == solution["receipt"]
+            assert prior["item"]["adjustment"]["deviation"] == check_interval
+            assert prior["item"]["adjustment"]["travel"] == move
+            assert prior["item"]["adjustment"]["request"]["travel"] == travel
+            assert prior["item"]["adjustment"]["request"]["sight"] == sight
+            assert prior["item"]["adjustment"]["sight"] == ray
+            assert api.post(mount_url, json=spec).status_code == 409
+            assert api.post(mount_url + "/export", json=handoff).status_code == 409
+            again = api.post(mount_url + "/reopen", content=packed).raise_for_status().json()
+            assert again == {**candidate, "head": 11}
+            assert api.post(chain, json=design).status_code == 409
+            assert api.post(chain + "/export", json=delivery).status_code == 409
+            reread = api.post(chain + "/reopen", content=chain_zip).raise_for_status().json()
+            assert reread == {**check_chain, "head": 11}
+            assert api.post(joint, json=drill).status_code == 409
+            assert api.post(joint + "/export", json=joint_export).status_code == 409
+            assert api.post(joint + "/reopen", content=chain_zip).status_code == 409
+            assert api.post(chain + "/reopen", content=bundle).status_code == 409
+            history = api.post(joint + "/reopen", content=bundle).raise_for_status().json()
+            assert history == {**joined, "head": 11}
+            replay = (
+                api.post("/api/practice/check", json={**trial, "expected": exercise["receipt"]})
+                .raise_for_status()
+                .json()
+            )
+            assert replay["state"] == "pass" and replay["proof"] == exercise["proof"]
+            assert replay["chain"] == exercise["chain"] and replay["receipt"] == exercise["receipt"]
+            assert api.post(chain + "/reopen", content=packed).status_code == 409
+            assert api.get(seat_path).json()["revision"] == 11
+            assert api.post(solve_url, json=combined).status_code == 409
+            assert (
+                api.post(
+                    solve_url + "/save", json={**group_op, "operation": str(uuid4())}
+                ).status_code
+                == 409
+            )
+            assert (
+                api.post(solve_url + "/save", json=group_op).raise_for_status().json()["replayed"]
+            )
+            past = api.get(archive + "/" + grouped["ref"]["id"]).raise_for_status().json()
+            assert (
+                past["head"] == 11 and past["state"]["revision"] == 10 and past["item"] == grouped
+            )
+            record = past["item"]["adjustment"]["inspection"]
+            assert (
+                record["coverage"] == batch["coverage"]
+                and record["positions"][0]["readings"] == rays
+            )

@@ -7,7 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
-from . import axial, brief, stop
+from . import axial, brief, dialogue, incoming, stop, tasks
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -191,18 +191,25 @@ class Supports(Projects):
             **self._load_revision(PROJECT, manifest),
         )
 
-    def compare_brief(self, req):
-        if (req.instruction is None) == (req.conditions is None):
-            raise ValueError("请提交一条完整委托或一组已核对条件")
-        if req.instruction is not None and req.action != "check":
-            raise ValueError("自然语言只允许试算，采用前请核对条件")
-        cond = (
-            brief.interpret(req.instruction)
-            if req.instruction is not None
-            else brief.validate(req.conditions.model_dump())
-        )
+    def task_list(self):
+        self.ensure()
+        with self.connect() as db:
+            head = db.execute(
+                "SELECT head FROM cad_projects WHERE id=%s FOR SHARE", (PROJECT,)
+            ).fetchone()["head"]
+            return tasks.list_tasks(db, PROJECT, head, self._revision(db, PROJECT, head))
+
+    @staticmethod
+    def _candidate(db, project, base, client, epoch, candidate):
+        row = Projects._candidate(db, project, base, client, epoch, candidate)
+        task = row["manifest"].get("brief", {}).get("task")
+        tasks.require_latest(db, project, base, task)
+        return row
+
+    def _brief_scope(self, req, ref):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
+            tasks.require_latest(db, PROJECT, req.base, ref)
             current = self._revision(db, PROJECT, req.base)
         state = self._load_revision(PROJECT, current)
         items = {
@@ -219,18 +226,107 @@ class Supports(Projects):
             state["dev"],
             state["locked"],
         )
+        return current, state, items, scope
+
+    def discuss(self, req):
+        """Read and recompute only. Writes stay behind keep_task and commit."""
+        ref = req.task.model_dump(mode="json")
+        _, state, items, scope = self._brief_scope(req, ref)
+        cond = brief.validate(req.conditions.model_dump())
+        changes = req.changes.model_dump() if req.changes else None
+
+        def solve():
+            return brief.compare(scope, items, brief.context(state, req.base, cond, changes))
+
+        original = solve()
+        baseline = brief.summary(original)
+        if tasks.proof(baseline, ref) != req.proof:
+            raise Conflict("当前试算与追问依据不同，请重新比较方案")
+        reply = dialogue.interpret(req, original)
+        if "delta" in reply:
+            if "maximum" in reply:
+                cond = {**cond, "maximum": reply["maximum"]}
+            else:
+                changes = reply["patch"]
+            try:
+                updated = solve()
+            except ValueError as e:
+                reply = dialogue.clarify(str(e))
+            else:
+                summary = brief.summary(updated)
+                selected = dialogue.focus(updated)
+                message, details = dialogue.explain(updated, selected)
+                reply = dialogue.response(
+                    message,
+                    *details,
+                    kind="trial",
+                    delta=reply["delta"],
+                    carried=dialogue.locks(cond) + "。其余条件沿用。",
+                    focus=selected["id"],
+                    trial={
+                        "base": req.base,
+                        "proof": tasks.proof(summary, ref),
+                        "task": ref,
+                        "synced": tasks.matches(summary, ref),
+                        "result": updated,
+                    },
+                )
+        if reply["kind"] == "trial":
+            reply["probe"] = dialogue.within_limit(scope, updated, selected)
+        elif reply.pop("explain", False):
+            chosen = next(r for r in original["rows"] if r["id"] == req.choice)
+            reply["probe"] = dialogue.within_limit(scope, original, chosen)
+            if chosen["ok"] and not tasks.matches(baseline, ref):
+                reply["details"].append("条件有改动。请先保存任务新版，再确认是否采用。")
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            tasks.require_latest(db, PROJECT, req.base, ref)
+        return {**reply, "epoch": req.epoch, "base": req.base, "task": ref, "proof": req.proof}
+
+    def keep_task(self, req):
+        with self.connect() as db:
+            replay = tasks.replay(db, PROJECT, req)
+        if replay:
+            return {**replay, "proof": tasks.bind(replay["calculation"], replay["ref"])}
+        return self.compare_brief(req)
+
+    def compare_brief(self, req):
+        ref = req.task.model_dump(mode="json") if req.task else None
+        instruction = getattr(req, "instruction", None)
+        if (instruction is None) == (req.conditions is None):
+            raise ValueError("请提交一条完整委托或一组已核对条件")
+        if instruction is not None and req.action != "check":
+            raise ValueError("自然语言只允许试算，采用前请核对条件")
+        cond = (
+            brief.interpret(instruction)
+            if instruction is not None
+            else brief.validate(req.conditions.model_dump())
+        )
+        current, state, items, scope = self._brief_scope(req, ref)
         changes = req.changes.model_dump() if req.changes else None
         report = brief.compare(scope, items, brief.context(state, req.base, cond, changes))
-        proof = digest(encoded(brief.summary(report)))
+        summary = brief.summary(report)
+        proof = tasks.proof(summary, ref)
         if req.action == "check":
             with self.connect() as db:
                 self._head(db, PROJECT, req.base)
-            return {"proof": proof, "base": req.base, "result": report}
+                tasks.require_latest(db, PROJECT, req.base, ref)
+            return {
+                "proof": proof,
+                "base": req.base,
+                "result": report,
+                **({"task": ref, "synced": tasks.matches(summary, ref)} if ref else {}),
+            }
         if req.proof != proof:
             raise Conflict("联合方案或采用版已变化，请在当前工位重新比较")
+        if req.action == "keep":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+                saved = tasks.append(db, PROJECT, req, summary, ref)
+            return {**saved, "proof": tasks.bind(saved["calculation"], saved["ref"])}
         if not req.concept_only:
             raise ValueError("请确认当前选择只作为联合预案")
-        record = brief.decision(report, req.choice)
+        record = brief.decision(report, req.choice, ref)
         row = next(r for r in report["rows"] if r["id"] == req.choice)
         path = recipe(row["route"])
         chain = axial.stored(row["chain"])
@@ -247,7 +343,9 @@ class Supports(Projects):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
             self._claim(db, PROJECT, req.client, req.epoch)
-        label = f"Ø32 联合预案 · 让位 {path['offset']:g} · 退销 {row['stroke']:g} mm"
+        label = (
+            ref["title"] + " · " if ref else ""
+        ) + f"Ø32 联合预案 · 让位 {path['offset']:g} · 退销 {row['stroke']:g} mm"
         candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
         return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
 
@@ -368,6 +466,46 @@ class Supports(Projects):
         )
         candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
         return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
+    def inspect_incoming(self, placement, raw):
+        report, _ = self.incoming_at(placement, raw, historical=False)
+        return report
+
+    def incoming_resources(self, base, *, historical):
+        with self.connect() as db:
+            if not historical:
+                self._head(db, PROJECT, base)
+            manifest = self._revision(db, PROJECT, base)
+        state = self._load_revision(PROJECT, manifest)
+        active = state["route"]
+        station = {
+            "diameter": 32,
+            "shaftZ": state["instances"]["32"]["report"]["study"]["shaftZ"],
+            "original": state["boundary"]["pin"]["revision"],
+            "adopted": active is not None,
+            "points": active["detour"]["points"] if active else [[0, 0], [0, 64]],
+            "target": active["clearance"] if active else None,
+            "stop": state["stop"]["spec"] if state["stop"] else None,
+        }
+        seat = self.store.get(PROJECT, manifest["parts"]["32"], "design.step")
+        return (
+            seat,
+            station,
+            {
+                "revision": base,
+                "boundary": state["boundary"],
+                "instances": {"32": state["instances"]["32"]},
+                "stop": state["stop"],
+            },
+        )
+
+    def incoming_at(self, placement, raw, *, historical):
+        seat, station, state = self.incoming_resources(placement.base, historical=historical)
+        report = incoming.inspect_part(placement, raw, seat, station)
+        if not historical:
+            with self.connect() as db:
+                self._head(db, PROJECT, placement.base)
+        return report, state
 
     def compare_boundary(self, req):
         with self.connect() as db:

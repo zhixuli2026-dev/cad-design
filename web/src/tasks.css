@@ -1,0 +1,99 @@
+.design-tasks {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+.task-head,
+.task-line,
+.task-save form,
+.task-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.task-toggle {
+  font: inherit;
+  font-weight: 550;
+  padding: 5px 0;
+}
+.task-head span,
+.task-line span,
+.design-tasks p {
+  color: #425675;
+}
+.task-line b {
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+}
+.task-line span {
+  flex: none;
+}
+.task-line + .task-line {
+  margin-top: 7px;
+}
+.task-item {
+  border-top: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.task-item:last-child {
+  padding-bottom: 2px;
+}
+.design-tasks p {
+  margin: 5px 0;
+  line-height: 1.55;
+}
+.design-tasks summary,
+.design-tasks button {
+  cursor: pointer;
+  font-size: 12px;
+  color: #0b50ad;
+}
+.design-tasks summary {
+  padding: 4px 0;
+}
+.design-tasks button {
+  min-height: 27px;
+}
+.task-item .task-open {
+  margin-top: 5px;
+}
+.design-tasks .task-open,
+.design-tasks button[type='submit'] {
+  border: 1px solid #adbfda;
+  border-radius: 6px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  background: white;
+}
+.design-tasks .task-open:hover,
+.design-tasks button[type='submit']:hover {
+  border-color: #1452a9;
+  background: #eef4ff;
+}
+.task-save input {
+  border: 1px solid #acbfd6;
+  padding: 7px 9px;
+  background: white;
+  border-radius: 6px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+}
+.task-save input::placeholder {
+  color: #4f6381;
+}
+.design-tasks :is(input, button, summary):focus-visible {
+  outline: 2px solid #1568c8;
+  outline-offset: 1px;
+}
+.adopted-task {
+  color: #184f95;
+  overflow-wrap: anywhere;
+}

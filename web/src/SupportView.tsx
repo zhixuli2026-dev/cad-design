@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Box, Eye, EyeOff, Hand, Minus, Plus, RotateCcw, ScanLine } from 'lucide-react'
+import { SightPath } from './Sight'
+import type { Shot } from './Sight'
 import { CADScene } from './scene'
-import type { ContextBody, Pose } from './scene'
+import type { ContextBody, Pose, ComparisonLayers } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
 import { adjustFold } from './AxialPanel'
 import type { AxialPose } from './AxialPanel'
@@ -45,6 +47,8 @@ export function SupportView({
   obstacle,
   motion,
   axial,
+  axialTarget,
+  incoming,
   stop,
   seated,
   children,
@@ -61,6 +65,19 @@ export function SupportView({
   obstacle: boolean
   motion?: Motion
   axial?: AxialPose
+  axialTarget?: number
+  incoming?: {
+    mesh: MeshData
+    bounds: number[]
+    hardware?: StopPose['r'] | null
+    released: boolean
+    conflict: string
+    shot?: Shot
+    replacementBase?: boolean
+    probeLabel?: string
+    layers?: ComparisonLayers
+    reveal: boolean
+  }
   stop?: StopPose
   seated?: boolean
   children: ReactNode
@@ -98,16 +115,18 @@ export function SupportView({
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
-    const collision = seated
-      ? false
-      : axial
-        ? axial.gap <= 0
-        : trajectory
-          ? false
-          : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
+    const collision = incoming
+      ? incoming.conflict === 'site-shaft'
+      : seated
+        ? false
+        : axial
+          ? axial.gap <= 0
+          : trajectory
+            ? false
+            : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
-      add(base, 0x91a3b8)
+      if (!incoming?.replacementBase) add(base, incoming?.conflict === 'site-base' ? 0xeb7451 : 0x91a3b8)
       const row = study.samples[sample ?? 0]
       const z = stop ? study.shaftZ + stop.dz : axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,
@@ -131,7 +150,16 @@ export function SupportView({
       context,
       sample !== null ? 'travel' : installed ? 'installed' : 'part',
       sample !== null || installed
-        ? { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
+        ? incoming
+          ? {
+              mesh: incoming.mesh,
+              bounds: incoming.bounds,
+              blocked: !!incoming.conflict,
+              seatBlocked: incoming.conflict === 'site-seat',
+              reveal: incoming.reveal && !incoming.layers,
+              layers: incoming.layers,
+            }
+          : { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
         : undefined,
       stop && stop.dz <= 10
         ? [
@@ -147,22 +175,41 @@ export function SupportView({
             [...trajectory, trajectory[0]].map(
               ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
             ),
-      stop
+      incoming?.hardware
         ? [
             {
               component: 'stopGuide',
-              mesh: stop.r.meshes.guide,
-              origin: stop.r.parts.guide.translation,
-              color: stop.r.mount.ok ? 0x4b938c : 0xd65b41,
+              mesh: incoming.hardware.meshes.guide,
+              origin: incoming.hardware.parts.guide.translation,
+              color: incoming.conflict === 'site-guide' ? 0xeb7451 : 0x4b938c,
             },
             {
               component: 'stopPin',
-              mesh: stop.r.meshes.pin,
-              origin: [0, stop.r.contactY + stop.slide, stop.r.axis],
-              color: stop.risk ? 0xce4e29 : 0x2a6b79,
+              mesh: incoming.hardware.meshes.pin,
+              origin: [
+                0,
+                incoming.hardware.contactY + (incoming.released ? incoming.hardware.spec.stroke : 0),
+                incoming.hardware.axis,
+              ],
+              color: ['site-pin', 'site-retracted'].includes(incoming.conflict) ? 0xeb7451 : 0x2a6b79,
             },
           ]
-        : undefined
+        : stop
+          ? [
+              {
+                component: 'stopGuide',
+                mesh: stop.r.meshes.guide,
+                origin: stop.r.parts.guide.translation,
+                color: stop.r.mount.ok ? 0x4b938c : 0xd65b41,
+              },
+              {
+                component: 'stopPin',
+                mesh: stop.r.meshes.pin,
+                origin: [0, stop.r.contactY + stop.slide, stop.r.axis],
+                color: stop.risk ? 0xce4e29 : 0x2a6b79,
+              },
+            ]
+          : undefined
     )
   }, [
     part,
@@ -174,6 +221,7 @@ export function SupportView({
     trajectory,
     axial,
     seated,
+    incoming,
     stop?.r,
     stop?.dy,
     stop?.dz,
@@ -182,7 +230,7 @@ export function SupportView({
   ])
   useLayoutEffect(() => {
     if (motion) scene.current?.moveShaft(motion.position[0], motion.position[1], motion.blocked)
-  }, [motion, part, boundary, installed, sample, obstacle, delta])
+  }, [motion, part, boundary, installed, sample, obstacle, delta, incoming])
   useLayoutEffect(() => scene.current?.setSelection(selection), [selection])
   useLayoutEffect(() => {
     if (scene.current) scene.current.panMode = pan
@@ -267,7 +315,37 @@ export function SupportView({
         />
       )}
       {axial && pose?.trajectory?.length === 2 && (
-        <AxialDimension a={pose.trajectory[0]} b={pose.trajectory[1]} value={axial.gap} />
+        <AxialDimension
+          a={pose.trajectory[0]}
+          b={pose.trajectory[1]}
+          value={axial.gap}
+          danger={axialTarget != null && axial.gap < axialTarget}
+        />
+      )}
+      {(incoming?.reveal || !!incoming?.layers?.outlines.length) && pose?.reveal && (
+        <svg className="route-trace" aria-label="外来件全部棱边投影" fill="none" strokeLinejoin="round">
+          <path d={pose.reveal} stroke="white" strokeWidth={3} opacity={0.87} />
+          <path d={pose.reveal} stroke="#5b257d" strokeWidth={1.6} strokeDasharray="5 2" />
+        </svg>
+      )}
+      {pose?.probe && incoming?.shot && <SightPath points={pose.probe} shot={incoming.shot} />}
+      {pose?.probe && (pose.probe.length === 8 || pose.probe.length === 2) && !incoming?.shot && (
+        <svg
+          className="route-trace"
+          aria-label={pose.probe.length === 2 ? (incoming?.probeLabel ?? '邻件最近点') : '两件交叠范围'}
+          fill="none"
+        >
+          {pose.probe.map(([x, y], i, pts) => (
+            <g key={i} stroke="#9e3151" strokeWidth={2}>
+              {(pts.length === 2 ? [1] : [1, 2, 4])
+                .filter((b) => !(i & b))
+                .map((b) => (
+                  <line key={b} x1={x} y1={y} x2={pts[i | b][0]} y2={pts[i | b][1]} />
+                ))}
+              {pts.length === 2 && <circle cx={x} cy={y} r={4} fill="white" />}
+            </g>
+          ))}
+        </svg>
       )}
       {motion && pose?.trajectory && (
         <svg className="route-trace" aria-label="取轴端面中心轨迹">
@@ -343,14 +421,14 @@ function AxialDimension({
       <text
         x={x}
         y={y + 4}
-        fill={(nose ? danger : value <= 0) ? '#a63812' : '#163f80'}
+        fill={danger || (!nose && value <= 0) ? '#a63812' : '#163f80'}
         textAnchor="middle"
       >
         {nose && value === 0
           ? danger && rubbing
             ? '端面滑擦'
             : '端面靠紧'
-          : 'ΔY ' + Number(value.toFixed(4)) + ' mm'}
+          : (!nose && danger ? '不足 · ' : '') + 'ΔY ' + Number(value.toFixed(4)) + ' mm'}
       </text>
     </svg>
   )

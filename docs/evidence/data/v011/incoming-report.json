@@ -1,0 +1,187 @@
+{
+  "format": "cad-design/incoming-1",
+  "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+  "base": 1,
+  "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+  "bytes": 33280,
+  "unit": "mm",
+  "solids": 1,
+  "faces": 12,
+  "size": [
+    12,
+    15.5,
+    32
+  ],
+  "volume": 4428.380551,
+  "localBounds": [
+    -6,
+    -6,
+    0,
+    6,
+    9.5,
+    32
+  ],
+  "bounds": [
+    15.5,
+    -6,
+    60,
+    31,
+    6,
+    92
+  ],
+  "matrix": [
+    0,
+    -1,
+    0,
+    25,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    60
+  ],
+  "station": {
+    "adopted": false,
+    "diameter": 32,
+    "original": "A",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        64
+      ]
+    ],
+    "shaftZ": 60.002393420183296,
+    "stop": null,
+    "target": null
+  },
+  "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+  "installed": {
+    "seat": {
+      "gap": 9.930577,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    "base": {
+      "gap": 30,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    "shaft": {
+      "point": [
+        0,
+        0
+      ],
+      "gap": 3,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": true
+    }
+  },
+  "samples": [
+    {
+      "point": [
+        0,
+        0
+      ],
+      "gap": 3,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": true
+    },
+    {
+      "point": [
+        0,
+        1
+      ],
+      "gap": 3,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": true
+    },
+    {
+      "point": [
+        0,
+        16
+      ],
+      "gap": 1.006366,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": true
+    },
+    {
+      "point": [
+        0,
+        32
+      ],
+      "gap": 1.008337,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": true
+    },
+    {
+      "point": [
+        0,
+        48
+      ],
+      "gap": 8.841026,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    },
+    {
+      "point": [
+        0,
+        64
+      ],
+      "gap": 21.217646,
+      "volume": 0,
+      "status": "separate",
+      "boxOverlap": false
+    }
+  ],
+  "segments": [
+    {
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        64
+      ],
+      "gap": 0,
+      "volume": 8,
+      "status": "interference",
+      "boxOverlap": true,
+      "witness": {
+        "point": [
+          0,
+          23.997607
+        ],
+        "gap": 0,
+        "volume": 7.833236,
+        "status": "interference",
+        "boxOverlap": true
+      },
+      "meets": false
+    }
+  ],
+  "axisChain": "unverified",
+  "placement": {
+    "x": 25,
+    "y": 0,
+    "z": 60,
+    "rx": 0,
+    "ry": 0,
+    "rz": 90
+  }
+}

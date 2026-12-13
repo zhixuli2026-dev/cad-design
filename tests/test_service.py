@@ -1,47 +1,12 @@
-import time
 from concurrent.futures import ThreadPoolExecutor
-from threading import Thread
 from uuid import uuid4
 
-import httpx
 import pytest
-import uvicorn
 
-from dev import isolated, unused_port
-from server.api import create_app
 from server.projects import Projects, dimensions
 from server.storage import ObjectStore
 
 PATH = "/api/projects/"
-HEADERS = {"X-Cad-Intent": "local-workbench"}
-
-
-@pytest.fixture(scope="module")
-def isolated_settings(tmp_path_factory):
-    with isolated(tmp_path_factory.mktemp("database"), temporary=True) as settings:
-        yield settings
-
-
-@pytest.fixture(scope="module")
-def web(isolated_settings):
-    app = create_app(isolated_settings)
-    port = unused_port()
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = Thread(target=server.run, daemon=True)
-    thread.start()
-    try:
-        for _ in range(200):
-            if server.started or not thread.is_alive():
-                break
-            time.sleep(0.25)
-        assert server.started
-        with httpx.Client(
-            base_url=f"http://127.0.0.1:{port}", headers=HEADERS, timeout=90, trust_env=False
-        ) as client:
-            yield client
-    finally:
-        server.should_exit = True
-        thread.join(timeout=20)
 
 
 def context(state, instance, epoch=1):
@@ -121,7 +86,7 @@ def test_command_accept_replay_and_restore(web, isolated_settings):
 
 
 def test_selected_face_matches_revision_and_scope(web):
-    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.8.0"}
+    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.23.0"}
     path = PATH + "bracket"
     state = web.get(path).json()
     model = state["instances"]["single"]

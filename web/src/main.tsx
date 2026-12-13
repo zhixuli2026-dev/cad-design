@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
@@ -490,6 +490,16 @@ function Workbench({ initial, openProject }: { initial: State; openProject: (id:
           )}
         </span>
         <div className="header-actions">
+          <a
+            className="practice-link"
+            target="_blank"
+            rel="noopener"
+            href={'?practice=1&entry=1' + querySuffix + '#' + project}
+            title="新标签页打开独立的双测点设计练习"
+          >
+            <Layers3 size={16} />
+            设计练习
+          </a>
           <Tool
             title="撤销上次采用"
             disabled={state.revision <= 1 || !!trial || !!busy || !!retry}
@@ -1086,9 +1096,21 @@ function App() {
   return <Workbench key={project} initial={state} openProject={openProject} />
 }
 
+const Practice = lazy(() => import('./Practice'))
 const route = new URLSearchParams(location.search)
 createRoot(document.getElementById('root')!).render(
-  route.has('support') ? (
+  route.has('practice') ? (
+    <Suspense
+      fallback={
+        <div className="launch">
+          <Logo />
+          准备双测点练习…
+        </div>
+      }
+    >
+      <Practice brand={<Logo />} />
+    </Suspense>
+  ) : route.has('support') ? (
     <Support brand={<Logo />} />
   ) : route.has('station') ? (
     <Station brand={<Logo />} />

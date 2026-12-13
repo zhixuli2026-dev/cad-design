@@ -1,0 +1,34 @@
+.tr-result .tr-bar {
+  position: relative;
+  height: 3px;
+  background: #b3d7d1;
+  margin: 14px 6px 8px;
+  border-radius: 3px;
+  color: #00756c;
+}
+.tr-result .tr-bar.tr-bad {
+  background: #ead5c8;
+  color: #ac4b22;
+}
+.tr-bar i {
+  position: absolute;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+  width: 10px;
+  height: 10px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.tr-result .dv-check small {
+  font-size: 11px;
+  color: #475970;
+}
+.adj .tr-result .incoming-inline {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tr-result .incoming-inline h3 {
+  margin-bottom: 0;
+}

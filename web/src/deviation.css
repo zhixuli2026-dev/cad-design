@@ -1,0 +1,73 @@
+.dv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+}
+.dv-edit select,
+.dv-edit label,
+.dv-grid label {
+  min-width: 0;
+}
+.dv-edit h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.adj .dv-edit .cmp-confirm {
+  margin-bottom: 0;
+}
+.dv-result {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.dv-result summary,
+.dv-past summary {
+  font-size: 12px;
+  cursor: pointer;
+  color: #22528a;
+  margin-top: 6px;
+}
+.dv-result .dv-check {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adj .dv-result h3.adj-fail,
+.adj .dv-result p.adj-fail {
+  color: #973a20;
+}
+.adj .dv-result h3.adj-pass {
+  color: #006452;
+}
+.adj .dv-result .incoming-text {
+  white-space: nowrap;
+}
+.adj .dv-result .incoming-text[aria-pressed='true'] {
+  color: #8b371f;
+}
+.dv-past .dv-result {
+  margin: 8px 0;
+}
+.adj .dv-caption.dv-ok {
+  color: #006452;
+}
+.adj .dv-caption {
+  font-weight: 600;
+  color: #8b371f;
+}
+.adj .adj-answer .dv-link {
+  display: inline-flex;
+  margin-top: 6px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 740px) {
+  .adj .incoming-view.dv-view {
+    max-width: calc(100% - 24px);
+    padding: 6px 9px;
+  }
+  .adj .incoming-view.dv-view > :not(.dv-caption, .dv-origin) {
+    display: none;
+  }
+}

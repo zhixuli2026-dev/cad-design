@@ -1,10 +1,40 @@
 # CAD Design 文档中心
 
-2026-12-13 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.23 独立设计练习](PRACTICE.md) · [CHG-0047 验收](changes/CHG-0047.md) · [ADR-0019 来源与重开](decisions/ADR-0019.md) · [EV-0060 工位实测](evidence/EV-0060.md) · [装入冲突](evidence/data/v023/practice-conflict.png) · [手调包](evidence/data/v023/practice-web.zip) · [290 行复算](evidence/data/v023/choices.csv)
+
+[V0.22 基座连接](JOINT.md) · [CHG-0046 验收范围](changes/CHG-0046.md) · [EV-0059 实测](evidence/EV-0059.md) · [工具受阻](evidence/data/v022/joint-block.png) · [安装件、基座与紧固件](evidence/data/v022/joint-web.zip) · [348 行复算](evidence/data/v022/feed.csv)
+
+[V0.21 安装尺寸链与改型](CHAIN.md) · [CHG-0045 验收范围](changes/CHG-0045.md) · [EV-0058 实测](evidence/EV-0058.md) · [原件极限](evidence/data/v021/chain-fail.png) · [两件式交接](evidence/data/v021/chain-v021.zip) · [112 行复算](evidence/data/v021/corners.csv)
+
+[V0.20 检测头安装件](CARRIER.md) · [CHG-0044 验收范围](changes/CHG-0044.md) · [EV-0057 实测](evidence/EV-0057.md) · [三维核查](evidence/data/v020/carrier-ray.png) · [原生件和 STEP](evidence/data/v020/carrier-v020.zip) · [独立复算](evidence/data/v020/carrier.csv)
+
+[V0.19 多测点与工位分工](INSPECTION.md) · [CHG-0043 验收范围](changes/CHG-0043.md) · [EV-0056 实测](evidence/EV-0056.md) · [分工实测](evidence/data/v019/inspection-split.png) · [117 行复算](evidence/data/v019/positions.csv)
+
+[V0.18 移位后的测量功能](SIGHT.md) · [CHG-0042 验收范围](changes/CHG-0042.md) · [EV-0055 实测](evidence/EV-0055.md) · [遮挡位置](evidence/data/v018/sight-screen.png) · [39 个位置](evidence/data/v018/positions.csv)
+
+[V0.17 现场直移](TRAVEL.md) · [CHG-0041 验收范围](changes/CHG-0041.md) · [EV-0054 实测](evidence/EV-0054.md) · [行程反例](evidence/data/v017/travel-blocked.png) · [35 个位置](evidence/data/v017/positions.csv)
+
+[V0.16 单轴安装偏差](DEVIATION.md) · [CHG-0040 验收范围](changes/CHG-0040.md) · [EV-0053 实测](evidence/EV-0053.md) · [补查建议](evidence/data/v016/deviation-probe.png) · [49 个位置](evidence/data/v016/positions.csv)
+
+[V0.15 新件与固定邻件](NEIGHBORS.md) · [CHG-0039 实例与约束](changes/CHG-0039.md) · [EV-0052 实测](evidence/EV-0052.md) · [三维定位](evidence/data/v015/neighbor-result.png) · [40 个位置](evidence/data/v015/positions.csv)
+
+[V0.14 新件避让](ADJUSTMENT.md) · [CHG-0038 授权范围](changes/CHG-0038.md) · [EV-0051 实测](evidence/EV-0051.md) · [原位叠加](evidence/data/v014/adjust-local.png) · [23 个位置](evidence/data/v014/positions.csv)
+
+[V0.13 找到 STEP 改版区域](COMPARISON.md) · [CHG-0037 改版影响](changes/CHG-0037.md) · [EV-0050 实测](evidence/EV-0050.md) · [同位重放](evidence/data/v013/compare-sweep.png) · [复算表](evidence/data/v013/changes.csv)
+
+[V0.12 接手外来件评估](REVIEWS.md) · [CHG-0036 保存与另存](changes/CHG-0036.md) · [EV-0049 实测](evidence/EV-0049.md) · [四份记录](evidence/data/v012/review-history.json) · [变因复算](evidence/data/v012/changes.csv)
+
+[V0.11 试放外来 STEP](INCOMING.md) · [CHG-0035 变更](changes/CHG-0035.md) · [EV-0048 实测](evidence/EV-0048.md) · [原件](evidence/data/v011/bridge.step) · [五组位姿复算](evidence/data/v011/checks.csv)
+
+[V0.10 任务追问与纠正](DIALOGUE.md) · [CHG-0034 多轮试改](changes/CHG-0034.md) · [EV-0047 实测](evidence/EV-0047.md) · [工位样件](evidence/data/v010/talk-v010.zip) · [反例复算](evidence/data/v010/decisions.csv)
+
+[V0.9 跨会话设计任务](TASKS.md) · [CHG-0033 接手与手改](changes/CHG-0033.md) · [EV-0046 实测](evidence/EV-0046.md) · [样件](evidence/data/v09/task-v09.zip) · [独立复算](evidence/data/v09/decisions.csv)
 
 [V0.8 条件改版](ALLOWANCES.md) · [CHG-0032 原动作复核](changes/CHG-0032.md) · [EV-0045 改前改后](evidence/EV-0045.md) · [样件](evidence/data/v08/allowance-v08.zip) · [独立对照](evidence/data/v08/impacts.csv)
 
@@ -30,6 +60,8 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 合成练习来源与同源重开 | [ADR-0019](decisions/ADR-0019.md) · [CHG-0047](changes/CHG-0047.md) · [EV-0060](evidence/EV-0060.md) |
+| 安装件草案归属与历史包复核 | [ADR-0018](decisions/ADR-0018.md) · [CHG-0044](changes/CHG-0044.md) · [EV-0057](evidence/EV-0057.md) |
 | 新增约束和技术取舍 | [平台评审稿](../reports/CAD-Design-Platform-v0.25.pdf) · [CHG-0024](changes/CHG-0024.md) · [ADR-0017](decisions/ADR-0017.md) |
 | 工作台接管、工具权限和工程发布 | [SPEC-0020](specs/SPEC-0020.md) · [CON-0012](contracts/CON-0012.md) · [TEST-0021](validation/TEST-0021.md) |
 | DeepSeek Harness 与 OpenCode 对照 | [EV-0035](evidence/EV-0035.md) · [工具清单](evidence/data/platform25/tools.csv) |

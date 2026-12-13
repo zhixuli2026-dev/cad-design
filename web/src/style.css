@@ -1304,3 +1304,23 @@ footer i {
     transition: none !important;
   }
 }
+.practice-link {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 7px 10px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+.practice-link:hover {
+  background: var(--tint);
+}
+@media (max-width: 880px) {
+  .practice-link {
+    padding: 6px 4px;
+    margin-right: 0;
+    font-size: 12px;
+  }
+  .practice-link svg {
+    display: none;
+  }
+}

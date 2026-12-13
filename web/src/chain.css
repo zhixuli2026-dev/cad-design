@@ -1,0 +1,91 @@
+.chain .ch-editor textarea {
+  display: block;
+  resize: vertical;
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid #ccd7e4;
+  border-radius: 6px;
+  font: inherit;
+  width: 100%;
+  color: var(--ink);
+}
+.chain .ch-editor .cr-fields {
+  margin-top: 12px;
+  align-items: end;
+}
+.chain .ch-editor .cr-fields > small {
+  font-size: 11px;
+  align-self: center;
+}
+.chain .ch-editor .cr-fields label:nth-child(n + 6) input {
+  background: #fbfcfe;
+  color: var(--ink);
+}
+.chain .ch-intro h2 {
+  letter-spacing: 0.01em;
+}
+.chain .ch-size,
+.chain .ch-metrics,
+.chain .ch-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.chain .ch-size {
+  gap: 18px;
+  color: #465b73;
+}
+.chain .ch-size b {
+  font-size: 14px;
+  color: #143e76;
+  font-weight: 600;
+}
+.chain .ch-metrics {
+  background: #f2f6fb;
+  border-radius: 7px;
+  padding: 10px;
+  justify-content: space-between;
+}
+.chain .ch-metrics b {
+  display: block;
+  font-size: 17px;
+  font-weight: 580;
+  line-height: 1.4;
+}
+.chain .ch-metrics small {
+  font-size: 11px;
+}
+.chain .ch-actions button {
+  font-size: 13px;
+  min-height: 35px;
+  padding: 5px 10px;
+}
+.chain .ch-analysis h3:not(:first-child) {
+  margin-top: 14px;
+}
+.chain .ch-proof details,
+.chain .ch-analysis details {
+  margin-top: 6px;
+}
+.chain .cr-mark button {
+  padding: 5px 7px;
+}
+.chain .ch-analysis .ch-size {
+  margin-top: 5px;
+}
+.chain aside .incoming-text {
+  padding: 4px 0;
+}
+@media (min-width: 1050px) {
+  .chain .incoming-main {
+    grid-template-columns: minmax(0, 1fr) clamp(388px, 30vw, 460px);
+  }
+}
+@media (max-width: 740px) {
+  .chain .incoming-view span:last-child {
+    display: block;
+    font-size: 11px;
+  }
+}

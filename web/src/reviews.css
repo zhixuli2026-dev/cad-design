@@ -1,0 +1,123 @@
+.incoming aside .review-nav {
+  padding: 9px 20px;
+  min-height: 46px;
+  background: #fbfcfe;
+}
+.review-nav button,
+.review-nav .incoming-text {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+}
+.incoming .review-nav .secondary {
+  color: #144f9e;
+  border-color: #bacfea;
+  background: #fff;
+  font-size: 13px;
+}
+.incoming .review-list h2 {
+  justify-content: space-between;
+}
+.review-entry {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  text-align: left;
+  align-items: center;
+  padding: 13px 8px;
+  border-top: 1px solid var(--rule);
+  color: #374e69;
+  line-height: 1.5;
+}
+.review-entry:first-of-type {
+  margin-top: 14px;
+}
+.review-entry b {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.review-entry svg {
+  justify-self: end;
+  color: #345b87;
+}
+.review-entry small {
+  grid-column: 1/-1;
+}
+.review-entry:hover {
+  background: #f2f6fb;
+}
+.review-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 16px 0 8px;
+}
+.review-form input {
+  min-width: 0;
+  padding: 9px;
+  border-radius: 6px;
+  border: 1px solid #b6c4d7;
+  font-size: 14px;
+}
+.review-form input:focus {
+  outline: 2px solid #155ac9;
+  outline-offset: 1px;
+}
+.review-form .incoming-inline,
+.review-saved .incoming-inline {
+  margin-top: 14px;
+}
+.incoming aside .review-form button,
+.incoming aside .review-saved button {
+  min-height: 34px;
+  padding: 6px 13px;
+  font-size: 13px;
+}
+.incoming aside .review-saved,
+.incoming aside .review-from {
+  background: #f7faff;
+}
+.incoming aside .review-saved p.incoming-alert {
+  color: #93421c;
+  font-weight: 600;
+}
+.review-delta dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 18px;
+  margin: 10px 0;
+}
+.review-delta dt {
+  color: #4c627e;
+}
+.review-delta dd {
+  margin: 0;
+}
+.incoming .review-delta p.review-measure {
+  border-left: 2px solid #6394cf;
+  padding: 4px 8px;
+  background: #f1f6ff;
+  color: #154582;
+}
+.review-delta .incoming-inline button,
+.review-from .incoming-inline button {
+  flex: none;
+}
+.review-delta svg {
+  vertical-align: middle;
+}
+.review-saved a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 740px) {
+  .incoming aside .review-nav {
+    padding: 8px 16px;
+  }
+  .review-nav button {
+    min-height: 34px;
+  }
+}

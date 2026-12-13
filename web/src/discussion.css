@@ -1,0 +1,82 @@
+.task-discussion {
+  padding: 8px 16px 10px;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  color: #425675;
+  overflow-wrap: anywhere;
+}
+.task-discussion p {
+  margin: 3px 0;
+}
+.discuss-ask,
+.discuss-tools,
+.task-discussion button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+}
+.discuss-ask {
+  color: #1452a9;
+}
+.task-discussion button,
+.task-discussion summary {
+  font: inherit;
+  color: #0b50ad;
+  min-height: 28px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.task-discussion button {
+  gap: 5px;
+  text-align: left;
+}
+.task-discussion summary {
+  color: #425675;
+}
+.task-discussion :is(summary, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.task-discussion :is(summary, button):focus-visible {
+  outline: 2px solid #1568c8;
+  outline-offset: 2px;
+}
+.discuss-reply,
+.discuss-history {
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+.discuss-said {
+  color: #536986;
+}
+.discuss-main,
+.discuss-delta,
+.discuss-clarify {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 550;
+}
+.discuss-clarify {
+  color: #844005;
+}
+.discuss-delta {
+  color: #104fa3;
+}
+.discuss-tools details[open] {
+  flex-basis: 100%;
+}
+.discuss-counter {
+  padding: 5px 0;
+  border-block: 1px solid var(--rule);
+}
+.discuss-counter button {
+  font-weight: 550;
+}
+.discuss-counter button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -15,17 +15,22 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import adjust, carrier, chain, chain_plan, joint, joint_plan, practice, reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
+from .dialogue import Pending
 from .engine import EngineError
+from .incoming import MAX_BYTES, Placement
 from .intent import agent_available, interpret
 from .projects import PROJECTS, Conflict, Projects
 from .storage import ObjectUnavailable, Settings
 from .support import PROJECT as SUPPORT
 from .support import Supports
+from .tasks import TaskRef
 
 Project = Literal["bracket", "pair"]
 Instance = Literal["single", "left", "right"]
@@ -72,9 +77,32 @@ class BriefStudy(Edit):
     instruction: str | None = Field(default=None, max_length=180)
     conditions: Conditions | None = None
     changes: Changes | None = None
+    task: TaskRef | None = None
     proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
     choice: Literal["nominal", "short", "margin", "previous", "repair"] | None = None
     concept_only: bool = Field(default=False, strict=True)
+
+
+class BriefTurn(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    task: TaskRef
+    proof: str = Field(pattern="^[a-f0-9]{64}$")
+    choice: Literal["nominal", "short", "margin", "previous", "repair"]
+    conditions: Conditions
+    changes: Changes | None = None
+    text: str = Field(min_length=1, max_length=160)
+    pending: Pending | None = None
+
+
+class TaskSave(Edit):
+    action: Literal["keep"] = "keep"
+    operation: UUID
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    title: str = Field(min_length=1, max_length=48)
+    task: TaskRef | None = None
+    conditions: Conditions
+    changes: Changes | None = None
+    proof: str = Field(pattern="^[a-f0-9]{64}$")
 
 
 class StopInputs(BaseModel):
@@ -155,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.8.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.23.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -219,6 +247,18 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     def health():
         return {"service": "cad-design", "version": app.version}
 
+    @app.get("/api/practice")
+    def practice_start():
+        return practice.start()
+
+    @app.post("/api/practice/plan")
+    def practice_plan(form: practice.Ask):
+        return practice.plan(form)
+
+    @app.post("/api/practice/check")
+    def practice_check(form: practice.Check):
+        return practice.check(form)
+
     @app.get("/api/projects/pair/withdrawal/{revision}")
     def withdrawal(revision: int):
         if not 0 < revision < 2**31:
@@ -228,6 +268,164 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    async def incoming_body(request: Request):
+        # No filename or local path crosses the API. Bound the body before native parsing.
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "请选择一份 STEP 原件")
+        if request.headers.get("content-encoding", "identity") != "identity":
+            raise HTTPException(415, "请提供未压缩的 STEP 原件")
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
+            raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
+        data = request.headers.get("x-cad-placement", "")
+        if not data or len(data) > 640:
+            raise HTTPException(422, "需指定工位基版、摘要和位姿")
+        try:
+            placement = Placement.model_validate_json(data)
+        except ValueError as exc:
+            raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
+        buf = bytearray()
+        async for chunk in request.stream():
+            if len(buf) + len(chunk) > int(length):
+                raise HTTPException(413, "文件大小与声明不符")
+            buf.extend(chunk)
+        if len(buf) != int(length):
+            raise HTTPException(422, "STEP 未传输完整")
+        return placement, bytes(buf)
+
+    @app.post("/api/projects/support/incoming")
+    async def inspect_incoming(request: Request, response: Response):
+        placement, raw = await incoming_body(request)
+        result = await run_in_threadpool(supports.inspect_incoming, placement, raw)
+        response.headers["X-Cad-Report"] = reviews.proof(result)
+        return result
+
+    @app.post("/api/projects/support/incoming/compare")
+    def compare_reviews(req: reviews.Comparison):
+        return reviews.compare(supports, req)
+
+    @app.post("/api/projects/support/incoming/adjust")
+    def adjust_trials(req: adjust.Request):
+        return adjust.study(supports, req)
+
+    @app.post("/api/projects/support/incoming/adjust/save")
+    def save_adjustment(req: adjust.Keep):
+        return adjust.keep(supports, req)
+
+    @app.post("/api/projects/support/incoming/joint/preview")
+    def preview_joint(form: joint_plan.Preview):
+        return joint_plan.solve(form.basis, form.x)
+
+    @app.post("/api/projects/support/incoming/joint")
+    def study_joint(form: joint_plan.Verify):
+        return joint.study(supports, form)
+
+    @app.post("/api/projects/support/incoming/joint/export")
+    def export_joint(form: joint_plan.Export):
+        return Response(
+            joint.package(supports, form),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="mount-joint.zip"'},
+        )
+
+    @app.post("/api/projects/support/incoming/joint/reopen")
+    async def reopen_joint(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > carrier.LIMIT:
+                raise HTTPException(413, "连接包超过 2 MiB")
+            data.extend(chunk)
+        return await run_in_threadpool(joint.reopen, supports, bytes(data))
+
+    @app.post("/api/projects/support/incoming/chain/preview")
+    def preview_chain(form: chain_plan.Preview):
+        return chain_plan.solve(form.basis, form.x)
+
+    @app.post("/api/projects/support/incoming/chain")
+    def study_chain(form: chain_plan.Verify):
+        return chain.study(supports, form)
+
+    @app.post("/api/projects/support/incoming/chain/export")
+    def export_chain(form: chain_plan.Export):
+        return Response(
+            chain.package(supports, form),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="mount-chain.zip"'},
+        )
+
+    @app.post("/api/projects/support/incoming/chain/reopen")
+    async def reopen_chain(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > carrier.LIMIT:
+                raise HTTPException(413, "尺寸链包超过 2 MiB")
+            data.extend(chunk)
+        return await run_in_threadpool(chain.reopen, supports, bytes(data))
+
+    @app.post("/api/projects/support/incoming/carrier")
+    def carrier_study(req: carrier.Boundary):
+        return carrier.study(supports, req)
+
+    @app.post("/api/projects/support/incoming/carrier/export")
+    def export_carrier(req: carrier.Handoff):
+        return Response(
+            carrier.package(supports, req),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="carrier.zip"'},
+        )
+
+    @app.post("/api/projects/support/incoming/carrier/reopen")
+    async def reopen_carrier(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > carrier.LIMIT:
+                raise HTTPException(413, "安装件包超过 2 MiB")
+            data.extend(chunk)
+        return await run_in_threadpool(carrier.reopen, supports, bytes(data))
+
+    @app.get("/api/projects/support/incoming/reviews")
+    def list_reviews(before: UUID | None = None):
+        return reviews.catalog(supports, before)
+
+    @app.post("/api/projects/support/incoming/reviews")
+    async def save_review(request: Request):
+        data = request.headers.get("x-cad-review", "")
+        if not data or len(data) > 2048:
+            raise HTTPException(422, "需提供评估的名称、来源、版次及检查依据")
+        try:
+            meta = reviews.Save.model_validate_json(data)
+        except ValueError as exc:
+            raise HTTPException(
+                422, "请核对名称、来源、版次与评估依据，不要输入路径或密钥"
+            ) from exc
+        placement, raw = await incoming_body(request)
+        return await run_in_threadpool(reviews.save, supports, placement, raw, meta)
+
+    @app.get("/api/projects/support/incoming/reviews/{identity}")
+    def open_review(identity: UUID):
+        return reviews.reopen(supports, identity)
+
+    @app.get("/api/projects/support/incoming/reviews/{identity}/part.step")
+    def review_file(identity: UUID):
+        raw = reviews.download(supports, identity)
+        return Response(
+            raw,
+            media_type="application/octet-stream",
+            headers={"Content-Disposition": f'attachment; filename="review-{identity}.step"'},
+        )
+
+    @app.get("/api/projects/support/tasks")
+    def task_list():
+        return supports.task_list()
+
+    @app.post("/api/projects/support/tasks")
+    def keep_task(req: TaskSave):
+        return supports.keep_task(req)
+
+    @app.post("/api/projects/support/dialogue")
+    def discuss(req: BriefTurn):
+        return supports.discuss(req)
 
     @app.post("/api/projects/support/brief")
     def compare_brief(req: BriefStudy):

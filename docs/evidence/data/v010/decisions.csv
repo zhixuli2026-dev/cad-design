@@ -1,0 +1,7 @@
+turn,condition_count,limit_mm,focus,offset_mm,travel_mm,minimum_mm,passes
+3,2,85.0,incomplete,,,,False
+4,3,85.0,short,10.4,84.8,1.05,True
+5,3,84.7,short,10.4,84.8,1.05,False
+7,3,85.0,short,10.4,84.8,1.05,True
+11,3,85.0,short,10.4,84.8,1.05,True
+5,3,84.7,counterexample,10.3,84.6,0.95,False
