@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.7 取轴联合试算](BRIEF.md) · [CHG-0031 从一次委托比较](changes/CHG-0031.md) · [EV-0044 同版联算](evidence/EV-0044.md) · [样件](evidence/data/v07/brief-v07.zip) · [独立对照](evidence/data/v07/options.csv)
+
 [V0.6 端面止挡](STOP.md) · [CHG-0030 定位与释放](changes/CHG-0030.md) · [EV-0043 实体复核](evidence/EV-0043.md) · [样件](evidence/data/v06/stop-v06.zip) · [逐段解析对照](evidence/data/v06/motion.csv)
 
 [V0.5 轴向尺寸链](AXIAL.md) · [CHG-0029 定位基准与余量](changes/CHG-0029.md) · [EV-0042 极限状态](evidence/EV-0042.md) · [交接包](evidence/data/v05/axial-v05.zip) · [极限组合](evidence/data/v05/corners.csv) · [路径与定位对照](evidence/data/v05/compare.csv)

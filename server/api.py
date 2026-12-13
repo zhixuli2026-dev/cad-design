@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .bracket import normalized_thickness
+from .brief import Conditions
 from .engine import EngineError
 from .intent import agent_available, interpret
 from .projects import PROJECTS, Conflict, Projects
@@ -62,6 +63,16 @@ class Study(Edit):
     instruction: str | None = Field(default=None, max_length=160)
     action: Literal["check", "manual", "preview"] | None = None
     manual: SeatChange | None = None
+
+
+class BriefStudy(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    action: Literal["check", "prepare"]
+    instruction: str | None = Field(default=None, max_length=180)
+    conditions: Conditions | None = None
+    proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+    choice: Literal["nominal", "short", "margin", "previous"] | None = None
+    concept_only: bool = Field(default=False, strict=True)
 
 
 class StopInputs(BaseModel):
@@ -138,7 +149,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.6.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.7.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -211,6 +222,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.post("/api/projects/support/brief")
+    def compare_brief(req: BriefStudy):
+        return supports.compare_brief(req)
 
     @app.post("/api/projects/support/stop")
     def design_stop(req: StopStudy):

@@ -1,0 +1,4 @@
+option,retreat_mm,pin_mm,single_mm,route_min_mm,axial_min_mm,stop_min_mm,extra_mm,admissible,preferred,chosen
+nominal,9,1,82,1,0.25,,,False,False,False
+short,9.8,1,83.6,1.732051,1.05,1,0,True,True,False
+margin,10.3,2,84.6,1.732051,1.55,2,0.55,True,False,True
