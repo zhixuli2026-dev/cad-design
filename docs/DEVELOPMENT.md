@@ -1,8 +1,8 @@
-# V0.18 开发、隔离运行与恢复
+# V0.19 开发、隔离运行与恢复
 
-修订 r18 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r19 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0055.md) · [受控范围](changes/CHG-0042.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0056.md) · [受控范围](changes/CHG-0043.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v018 .
+docker build -t cad-design-workbench:v019 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在带偏差、定位销和邻件的直移记录上增加测量通道重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点及多测点分工重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v018
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v019
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +263,47 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.19　多测点与工位分工
+
+[工程师操作](INSPECTION.md) · [输入及重算](../server/adjust.py) · [几何循环](../server/adjust_check.py) · [分配计算](../server/coverage.py) · [工作台](../web/src/Inspection.tsx) · [回执检查与补查](../web/src/coverage.ts) · [独立复核](../scripts/check_inspection.py) · [实测](evidence/EV-0056.md)
+
+#### 单点声明与分工任务
+
+在 `POST /api/projects/support/incoming/adjust` 请求中增加可选 inspection，沿用邻件、偏差、许可、工序与 manual。inspection 和顶层 sight 同时非空时拒绝。可在调用方将已有的单点声明作为一项的 sight，例如
+
+```python
+one = {"code": "P01", "revision": "R1", "owner": "A", "sight": point}
+two = {
+    "code": "P02", "revision": "R2", "owner": "either",
+    "sight": {
+        **point, "x": "2", "yLow": "1", "yHigh": "3",
+        "near": "6", "far": "10", "source": "检测方案 Q09"
+    }
+}
+inspection = {
+    "mode": "same", "source": "分工纪要 M12",
+    "confirmed": True, "tasks": [one, two]
+}
+```
+
+point 完整字段见下方 V0.18，完整请求见[初查下载](evidence/data/v019/inspection-common.json)中的 plan.request。任务列表有序，2 至 4 项，编号唯一。code 为 1 至 20 个字符，首字符用大写拉丁字母或数字，其余可加点、连字符或下划线。revision 为 1 至 24 字的版次。任务依据在各自的 sight.source。分工来源 inspection.source 最长 64 字，按评估标签规则校验。两层 confirmed 都必须是布尔真。无确认、混填、未知字段或错误局部点均拒绝。数字、正向、带限和保留量沿用单点约定。
+
+mode 取 same 时所有检查须由一个工位的一个位置承担。split 表示允许最多两套独立布置，两处共用同一工位版本、几何、检测头姿态、候选、许可、偏差和在场件。owner 可取 A、B、either、pending。前两者固定。either 有明确分配权。pending 只参与假设计算。两份相同坐标的不同检测要求仍须逐项给证据。任务身份由编号区分，来源和版本的真实性须由工程师核实。服务不会判断两个不同编号是否来自同一条图纸要求。
+
+#### 判定与选择
+
+1. 每次仍最多六个非零自动位置、原位和一个手动位置。每个候选按同一实体检查公称安装、装卸、邻件、已声明偏差与直移。结果保留 mechanical 与 mechanicalRecommended。按任务顺序逐项查询 [V0.18 测量线](../server/sight_check.py)。每条 readings 记录有对应 code。服务核验任务齐全、端点、区间证明和通道。上限为 8×4×3 条射线样本，原几何进程时限不变。
+2. 对每项取机械和测量都通过的位置下标集。coverage.tasks 依次给 code、passed、review。机械待核且其他门槛无明确反例时列为待核。common 是各项通过集合的交集，暂不考虑工位分工。uncovered 列出没有通过位置的任务。pending 列出尚未授权的编号。下标从 0 开始，表示 options 的行号。不得用下标代替 mm。
+3. 在所有合法归属中枚举任务分配，最多 16 种。每个工位必须从自己承担的全部任务交集中选一个位置。候选按位移升序排列，各工位独立，故分别取首个共同位置可使合计位移最小。方案依次按使用工位数、十进制合计位移、任务顺序下的 A 与 B 字典序排序。两处选择相同坐标仍保留两份责任。这个偏好没有估算成本、工时和节拍。
+4. coverage.layouts 每项包含 station、index 和 codes。state 为 ready 才允许将方案内各位置标 eligible。recommended 是其中最小位置下标，只负责首次定位。整组职责必须看 layouts。pending 可显示建议，但不产生推荐或可另存位置。其余状态不返回可用布置。conflict 表示同位要求下已有相斥的固定归属。review 表示加入待核候选后才可能实现。uncovered 表示存在无合格位置的项。disjoint 表示单项有解但同位没有交集。capacity 表示独立布置按现有归属仍无解。按错误原因分别处理，不能自动改模式或转移固定任务。
+5. 仅当无手动点且 disjoint 时，界面寻找相邻两个机械通过位置。各测点须在两个位置都通过，或一处通过而另一处过近或过远。舍入到七位小数后中点仍须严格在区间内。点按只会加入 manual 并整组重算。不能从有限集合推断没有连续解。
+
+#### 查阅、保存与兼容
+
+- 浏览器对照回传任务字段、次序、各行证据、可用集合和分配一致性。每个单元格以行号和任务编号共同选择，进入该任务具体测量样本。可看某一布置不承担的任务在当地失败的原因。单元格表示测点结论，另存资格属于整组方案。修改输入、补点或分工后原方案不能直接保存。
+- 试算下载 `cad-design/adjustment-6`，不含显示网格。请求、职责顺序、工作条件和证据都被回执绑定。另存沿用 `/incoming/adjust/save`。须经确认，selected 为已选入方案的非零位置下标。所选公称位姿作为评估的主位置，adjustment.inspection 包含 coverage 和按位置下标升序去重的 positions，每个位置保留姿态、测量样本、核查摘要、适用的偏差、直移和邻件结果。其余试算位置保留各任务摘要。位置复用不合并任务。只写一个评估条目，不改变工位和任务列表。
+- 重开按原工位重算并核对回执、所选位姿和整组证据。幂等重放仍按原操作，现行工位不符时拒绝新提交。未声明 inspection 的请求从摘要中省略它，原单点和更早记录不扩充语义。无表结构迁移。保留工位、评估、操作及对象版本后可整体回退至 1430a15。旧代码不能复核本版分工。
 
 ### V0.18　检测头工作位置的测量可达性
 

@@ -26,7 +26,10 @@ import { trialBetween } from './trialBetween'
 import { TravelFields, TravelInfo, transitLabel } from './Travel'
 import type { Travel, Result as TravelResult } from './Travel'
 import { travelProbe } from './travelProbe'
-import { SightFields, SightInfo, sightLabel, sightPoints } from './Sight'
+import { matches, resetGroup } from './coverage'
+import type { Coverage, Result, Inspection } from './coverage'
+import { InspectionFields, CoveragePanel } from './Inspection'
+import { SightInfo, sightLabel, sightPoints } from './Sight'
 import type { Sight, Reading } from './Sight'
 import { rangeTrial } from './rangeTrial'
 import './adjustment.css'
@@ -52,6 +55,7 @@ type Row = {
   static?: Relation | null
 }
 type Proposal = {
+  readings?: Result[]
   mechanical?: boolean
   sight?: Reading
   travel?: TravelResult
@@ -71,6 +75,7 @@ type Proposal = {
   gaps: Record<string, number>
 }
 type Plan = {
+  coverage?: Coverage
   mechanicalRecommended?: number | null
   terminalRecommended?: number | null
   nominalRecommended?: number | null
@@ -84,6 +89,7 @@ type Plan = {
   options: Proposal[]
   request: {
     neighbors?: Guard[]
+    inspection?: Inspection
     sight?: Sight
     travel?: Travel
     deviation?: Deviation
@@ -135,6 +141,14 @@ function obstacle(r: Proposal, fixed?: FixedPart) {
   return obstacles(r, fixed).find((q) => q.id === id)!
 }
 function explanation(r: Proposal, fixed?: FixedPart) {
+  if (r.mechanical && r.readings)
+    return (
+      r.readings.filter((q) => q.status === 'pass').length +
+      ' / ' +
+      r.readings.length +
+      ' 项可测' +
+      (r.eligible ? ' · 选入分工' : '')
+    )
   if (r.mechanical && r.sight) return r.eligible ? '各项通过' : sightLabel(r.sight)
   if (r.travel && r.terminal)
     return r.travel.status === 'stationary' ? '原位满足终态' : transitLabel(r.travel)
@@ -161,15 +175,17 @@ function explanation(r: Proposal, fixed?: FixedPart) {
 }
 function download(plan: Plan, pair: RecordPair) {
   const data = {
-    format: plan.request.sight
-      ? 'cad-design/adjustment-5'
-      : plan.request.travel
-        ? 'cad-design/adjustment-4'
-        : plan.request.deviation
-          ? 'cad-design/adjustment-3'
-          : plan.neighbors
-            ? 'cad-design/adjustment-2'
-            : 'cad-design/adjustment-1',
+    format: plan.request.inspection
+      ? 'cad-design/adjustment-6'
+      : plan.request.sight
+        ? 'cad-design/adjustment-5'
+        : plan.request.travel
+          ? 'cad-design/adjustment-4'
+          : plan.request.deviation
+            ? 'cad-design/adjustment-3'
+            : plan.neighbors
+              ? 'cad-design/adjustment-2'
+              : 'cad-design/adjustment-1',
     before: pair.before,
     after: pair.after,
     plan,
@@ -339,10 +355,17 @@ export function Adjustment({
     const prior = after.adjustment?.request.sight
     return prior ? { ...prior, confirmed: false } : undefined
   })
+  const [inspection, setInspection] = useState<Inspection | undefined>(() => {
+    const prev = after.adjustment?.request.inspection
+    return prev ? resetGroup(prev) : undefined
+  })
+  const [duty, setDuty] = useState(0)
   function resetSight() {
+    setInspection((prev) => (prev ? resetGroup(prev) : undefined))
     setSight((prev) => (prev ? { ...prev, confirmed: false } : undefined))
   }
   const ready =
+    (!inspection || inspection.confirmed) &&
     (!sight || sight.confirmed) &&
     (!travel || travel.confirmed) &&
     (!neighbor || !!(neighbor.confirmed && neighbor.mesh && neighbor.item)) &&
@@ -383,7 +406,9 @@ export function Adjustment({
   const halfway =
     plan && sight ? rangeTrial(plan.options, plan.request.manual, plan.recommended) : undefined
   const suggestion =
-    !sight && (!travel || plan?.terminalRecommended === null) ? trialBetween(plan) : undefined
+    !inspection && !sight && (!travel || plan?.terminalRecommended === null)
+      ? trialBetween(plan)
+      : undefined
   const trial =
     travel && plan && !mechanical
       ? travelProbe(plan.options, plan.request.manual, plan.recommended)
@@ -393,11 +418,13 @@ export function Adjustment({
   const tracing = key === 'travel' && !!trip
   const range = selected?.deviation
   const inspecting = key === 'deviation' && !!range?.shift
-  const reading = selected?.sight
+  const activeTask = plan?.request.inspection?.tasks[duty]
+  const activeSight = activeTask?.sight ?? sight
+  const reading = selected?.readings?.[duty] ?? selected?.sight
   const shotIndex = key.startsWith('sight.') ? Number(key.slice(6)) : undefined
   const shot = shotIndex != null ? reading?.samples[shotIndex] : undefined
   const preview = !!shot || tracing || inspecting
-  const seating = !plan && (travel?.stage === 'seated' || sight?.target === 'seated-od')
+  const seating = !plan && (travel?.stage === 'seated' || !!inspection || sight?.target === 'seated-od')
   const activeKey = seating || shot ? 'site-shaft' : tracing ? trip.id : inspecting ? range.id : key
   const row = rows.find((q) => q.id === activeKey) ?? worst
   const id = inspecting ? range.id! : (row.actual ?? row.id)
@@ -452,10 +479,12 @@ export function Adjustment({
     showWire(false)
     locate(index == null ? '' : 'sight.' + index)
   }
-  function choose(i: number) {
+  function choose(i: number, j = duty) {
+    setDuty(j)
     select(i)
     showWire(false)
-    locate(plan?.options[i]?.sight ? 'sight.' + plan.options[i].sight!.selected : '')
+    const next = plan?.options[i]?.readings?.[j] ?? plan?.options[i]?.sight
+    locate(next ? 'sight.' + next.selected : '')
     ask(false)
     stored(undefined)
     fail('')
@@ -492,6 +521,7 @@ export function Adjustment({
         },
         basis: result.basis,
         authorized: approved,
+        ...(inspection ? { inspection } : {}),
         ...(sight ? { sight } : {}),
         ...(travel ? { travel } : {}),
         ...(deviation ? { deviation } : {}),
@@ -513,6 +543,16 @@ export function Adjustment({
       if (ctl.signal.aborted || controller.current !== ctl) return
       if (
         data.request.basis !== result.basis ||
+        !!inspection !== !!data.request.inspection ||
+        !!inspection !== !!data.coverage ||
+        (inspection &&
+          !matches(
+            inspection,
+            data.request.inspection,
+            data.coverage,
+            data.options,
+            data.recommended
+          )) ||
         !!sight !== !!data.request.sight ||
         (sight &&
           (Object.entries(sight).some(
@@ -555,10 +595,13 @@ export function Adjustment({
         data.terminalRecommended ??
         data.nominalRecommended ??
         data.options.length - 1
-      choose(i)
+      const open = data.options[i].readings?.findIndex((r) => r.status !== 'pass') ?? -1
+      const assigned = data.coverage?.layouts.find((l) => l.index === i)?.codes[0]
+      const j = assigned ? data.coverage!.tasks.findIndex((t) => t.code === assigned) : Math.max(0, open)
+      choose(i, j)
       const initial = data.options[i].travel
       if (initial && initial.status === 'fail') inspectTravel(initial)
-      else inspectShot(data.options[i].sight?.selected)
+      else inspectShot(data.options[i].readings?.[j]?.selected ?? data.options[i].sight?.selected)
       panel.current?.scrollTo(0, 0)
     } catch (e) {
       if (!ctl.signal.aborted) fail(e instanceof Error ? e.message : '试算未完成')
@@ -649,8 +692,8 @@ export function Adjustment({
                 ...(fixedMesh ? [{ mesh: fixedMesh, color: fixedColor }] : []),
               ],
               probe:
-                shot && sight
-                  ? sightPoints(shot, sight, report.station.shaftZ)
+                shot && activeSight
+                  ? sightPoints(shot, activeSight, report.station.shaftZ)
                   : tracing
                     ? marker(trip.witness)
                     : inspecting
@@ -677,6 +720,7 @@ export function Adjustment({
             {shot && (
               <>
                 <span className={'dv-caption ' + (shot.status === 'pass' ? 'dv-ok' : '')}>
+                  {activeTask && activeTask.code + ' · '}
                   {sightLabel(shot)}
                   {shot.distance != null ? ' · ' + mm(shot.distance) : ''}
                   {shot.at ? ' · 偏差 ' + fmt(shot.at) + ' mm' : ''}
@@ -816,12 +860,14 @@ export function Adjustment({
                     direction={form.direction}
                     stop={!!current.station.stop}
                   />
-                  <SightFields
+                  <InspectionFields
                     value={sight}
+                    group={inspection}
                     busy={busy}
-                    change={(v) => {
-                      if (v?.target) focus(false)
+                    update={(v, g) => {
+                      if (v?.target || g) focus(false)
                       setSight(v)
+                      setInspection(g)
                       approve(false)
                       fail('')
                     }}
@@ -878,172 +924,194 @@ export function Adjustment({
             />
           ) : (
             <>
-              <section className={'adj-answer ' + (winner ? '' : 'adj-none')} role="status">
-                <h3>
-                  {winner ? <Check size={17} /> : <CircleAlert size={16} />}
-                  {winner &&
-                  travel &&
-                  terminal?.offset === 0 &&
-                  (!sight || terminal.sight?.status === 'pass')
-                    ? '原位可用，另有直移方案'
-                    : winner
-                      ? winner.offset
-                        ? '建议沿 ' + form.direction + ' 移动 ' + mm(winner.offset)
-                        : '建议保留原位'
-                      : mechanical && sight
-                        ? '避让可行，测量条件未通过'
-                        : travel && terminal
-                          ? '终态可用，尚无可直移方案'
-                          : plan.options.some(
-                                (r) =>
-                                  r.deviation?.status === 'review' ||
-                                  r.travel?.status === 'review' ||
-                                  r.sight?.status === 'review'
-                              )
-                            ? '暂无可推荐位置，仍有区间待复核'
-                            : '已查位置均未达标'}
-                </h3>
-                <p>
-                  {winner
-                    ? '已查 ' +
-                      plan.options.length +
-                      ' 个位置，' +
-                      (travel
-                        ? '已查合格行程中最短为 ' + mm(winner.offset) + '。'
-                        : winner.offset
-                          ? '其中这个位置达标且移动最少。'
-                          : '原位已满足安装和取轴要求。') +
-                      (deviation ? '公称取轴最小净空 ' : '取轴全程最小净空 ') +
-                      mm(winner.minimum) +
-                      '。' +
-                      (winner.minimum === plan.target ? '刚好达到下限，未留偏差余量。' : '')
-                    : mechanical && sight
-                      ? mm(mechanical.offset) +
-                        ' 处装卸' +
-                        (travel ? '和直移' : '') +
-                        '通过，但' +
-                        sightLabel(mechanical.sight!) +
-                        '。'
-                      : terminal && travel
-                        ? terminal.travel?.status === 'fail' && terminal.travel.where === 'start'
-                          ? '起点已受阻。只改目标位置无法解决。'
-                          : '终态和行程分别核查，当前没有同时通过的非零位置。'
-                        : fixed?.issues.length
-                          ? '固定邻件自身已与工位要求冲突。只移动新件无法解决，请先复核邻件位姿和取轴条件。'
-                          : '已查 ' +
-                            plan.options.length +
-                            ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
-                </p>
-                {terminal && !(terminal.mechanical ?? terminal.eligible) && (
+              {plan.coverage && plan.request.inspection ? (
+                <CoveragePanel
+                  spec={plan.request.inspection}
+                  result={plan.coverage}
+                  active={active}
+                  task={duty}
+                  manual={plan.request.manual}
+                  disabled={!!changed || busy || saving}
+                  rows={plan.options}
+                  pick={choose}
+                  trial={(n) => {
+                    typeOffset(String(n))
+                    void run(String(n))
+                  }}
+                />
+              ) : (
+                <section className={'adj-answer ' + (winner ? '' : 'adj-none')} role="status">
+                  <h3>
+                    {winner ? <Check size={17} /> : <CircleAlert size={16} />}
+                    {winner &&
+                    travel &&
+                    terminal?.offset === 0 &&
+                    (!sight || terminal.sight?.status === 'pass')
+                      ? '原位可用，另有直移方案'
+                      : winner
+                        ? winner.offset
+                          ? '建议沿 ' + form.direction + ' 移动 ' + mm(winner.offset)
+                          : '建议保留原位'
+                        : mechanical && sight
+                          ? '避让可行，测量条件未通过'
+                          : travel && terminal
+                            ? '终态可用，尚无可直移方案'
+                            : plan.options.some(
+                                  (r) =>
+                                    r.deviation?.status === 'review' ||
+                                    r.travel?.status === 'review' ||
+                                    r.sight?.status === 'review'
+                                )
+                              ? '暂无可推荐位置，仍有区间待复核'
+                              : '已查位置均未达标'}
+                  </h3>
                   <p>
-                    {terminal.offset
-                      ? mm(terminal.offset) + ' 处的终态通过。请单独核对直移条件。'
-                      : '原位满足终态要求，无需为满足终态而调节。'}
+                    {winner
+                      ? '已查 ' +
+                        plan.options.length +
+                        ' 个位置，' +
+                        (travel
+                          ? '已查合格行程中最短为 ' + mm(winner.offset) + '。'
+                          : winner.offset
+                            ? '其中这个位置达标且移动最少。'
+                            : '原位已满足安装和取轴要求。') +
+                        (deviation ? '公称取轴最小净空 ' : '取轴全程最小净空 ') +
+                        mm(winner.minimum) +
+                        '。' +
+                        (winner.minimum === plan.target ? '刚好达到下限，未留偏差余量。' : '')
+                      : mechanical && sight
+                        ? mm(mechanical.offset) +
+                          ' 处装卸' +
+                          (travel ? '和直移' : '') +
+                          '通过，但' +
+                          sightLabel(mechanical.sight!) +
+                          '。'
+                        : terminal && travel
+                          ? terminal.travel?.status === 'fail' && terminal.travel.where === 'start'
+                            ? '起点已受阻。只改目标位置无法解决。'
+                            : '终态和行程分别核查，当前没有同时通过的非零位置。'
+                          : fixed?.issues.length
+                            ? '固定邻件自身已与工位要求冲突。只移动新件无法解决，请先复核邻件位姿和取轴条件。'
+                            : '已查 ' +
+                              plan.options.length +
+                              ' 个离散位置。可在许可范围内补点核查，或协调硬点。'}
                   </p>
-                )}
-                {!sight && <p>未核查测量功能。</p>}
-                {halfway && !changed && (
-                  <p className="adj-probe">
-                    {mm(halfway.low)} 处可测但避让未过。可在两处之间试算，保留原测量要求。
-                    <button
-                      className="incoming-text"
-                      disabled={busy || saving}
-                      onClick={() => {
-                        const value = halfway.offset.toFixed(7).replace(/0+$/, '').replace(/\.$/, '')
-                        typeOffset(value)
-                        void run(value)
-                      }}
-                    >
-                      补查 {mm(halfway.offset)}
-                    </button>
-                  </p>
-                )}
-                {trial && !changed && (
-                  <p className="adj-probe">
-                    去往 {mm(trial.target)} 时，{mm(trial.at)} 处受阻。起点对该件有 {mm(trial.spare)}{' '}
-                    余量，可先试一半。
-                    <button
-                      className="incoming-text"
-                      disabled={busy || saving}
-                      onClick={() => {
-                        const value = trial.distance.toFixed(7).replace(/0+$/, '').replace(/\.$/, '')
-                        typeOffset(value)
-                        void run(value)
-                      }}
-                    >
-                      补查 {mm(trial.distance)}
-                    </button>
-                  </p>
-                )}
-                {nominal &&
-                  !(nominal.terminal ?? nominal.mechanical ?? nominal.eligible) &&
-                  nominal.deviation && (
-                    <button
-                      className="incoming-text dv-link"
-                      disabled={busy || saving}
-                      onClick={() => {
-                        choose(plan.nominalRecommended!)
-                        locate('deviation')
-                        focus(nominal.deviation?.id === 'neighbor-0')
-                      }}
-                    >
-                      复核公称建议 {mm(nominal.offset)} · {summary(nominal.deviation)}
-                    </button>
-                  )}
-                {!deviation && <p>未校核安装偏差，仅供公称复核。</p>}
-                {fixed &&
-                  single &&
-                  !(single.nominal ?? single.terminal ?? single.mechanical ?? single.eligible) && (
+                  {terminal && !(terminal.mechanical ?? terminal.eligible) && (
                     <p>
-                      单件原建议 {mm(single.offset)} 已排除，{explanation(single, fixed)}。
+                      {terminal.offset
+                        ? mm(terminal.offset) + ' 处的终态通过。请单独核对直移条件。'
+                        : '原位满足终态要求，无需为满足终态而调节。'}
                     </p>
                   )}
-                {!range && pair?.passed && fixed && pair.exactGap === fixed.clearance && (
-                  <p>当前位置两件净空刚好达标，未留偏差余量。</p>
-                )}
-                {suggestion && !changed && (
-                  <p className="adj-probe">
-                    {travel ? '只补查终态可行性，仍需核对行程。' : ''}
-                    {mm(suggestion.from)} 处还差 {fmt(suggestion.short)} mm。按实际位置许可，公称上限为{' '}
-                    {fmt(suggestion.ceiling)} mm。中间还有位置未验证。
-                    <button
-                      className="incoming-text"
-                      disabled={busy || saving}
-                      onClick={() => {
-                        const value = fmt(suggestion.offset)
-                        typeOffset(value)
-                        void run(value)
-                      }}
-                    >
-                      补查 {mm(suggestion.offset)}
-                    </button>
-                  </p>
-                )}
-                {plan.refinement && !changed && (
-                  <p className="adj-probe">
-                    移动 {mm(plan.refinement.from)} 时净空还差 {mm(plan.refinement.deficit)}。
-                    <button
-                      className="incoming-text"
-                      disabled={busy || saving}
-                      onClick={() => {
-                        const extra = plan
-                          .refinement!.offset.toFixed(7)
-                          .replace(/0+$/, '')
-                          .replace(/\.$/, '')
-                        typeOffset(extra)
-                        void run(extra)
-                      }}
-                    >
-                      补查 {mm(plan.refinement.offset)}
-                    </button>
-                  </p>
-                )}
-              </section>
-              {reading && sight && (
+                  {!sight && <p>未核查测量功能。</p>}
+                  {halfway && !changed && (
+                    <p className="adj-probe">
+                      {mm(halfway.low)} 处可测但避让未过。可在两处之间试算，保留原测量要求。
+                      <button
+                        className="incoming-text"
+                        disabled={busy || saving}
+                        onClick={() => {
+                          const value = halfway.offset.toFixed(7).replace(/0+$/, '').replace(/\.$/, '')
+                          typeOffset(value)
+                          void run(value)
+                        }}
+                      >
+                        补查 {mm(halfway.offset)}
+                      </button>
+                    </p>
+                  )}
+                  {trial && !changed && (
+                    <p className="adj-probe">
+                      去往 {mm(trial.target)} 时，{mm(trial.at)} 处受阻。起点对该件有 {mm(trial.spare)}{' '}
+                      余量，可先试一半。
+                      <button
+                        className="incoming-text"
+                        disabled={busy || saving}
+                        onClick={() => {
+                          const value = trial.distance.toFixed(7).replace(/0+$/, '').replace(/\.$/, '')
+                          typeOffset(value)
+                          void run(value)
+                        }}
+                      >
+                        补查 {mm(trial.distance)}
+                      </button>
+                    </p>
+                  )}
+                  {nominal &&
+                    !(nominal.terminal ?? nominal.mechanical ?? nominal.eligible) &&
+                    nominal.deviation && (
+                      <button
+                        className="incoming-text dv-link"
+                        disabled={busy || saving}
+                        onClick={() => {
+                          choose(plan.nominalRecommended!)
+                          locate('deviation')
+                          focus(nominal.deviation?.id === 'neighbor-0')
+                        }}
+                      >
+                        复核公称建议 {mm(nominal.offset)} · {summary(nominal.deviation)}
+                      </button>
+                    )}
+                  {!deviation && <p>未校核安装偏差，仅供公称复核。</p>}
+                  {fixed &&
+                    single &&
+                    !(single.nominal ?? single.terminal ?? single.mechanical ?? single.eligible) && (
+                      <p>
+                        单件原建议 {mm(single.offset)} 已排除，{explanation(single, fixed)}。
+                      </p>
+                    )}
+                  {!range && pair?.passed && fixed && pair.exactGap === fixed.clearance && (
+                    <p>当前位置两件净空刚好达标，未留偏差余量。</p>
+                  )}
+                  {suggestion && !changed && (
+                    <p className="adj-probe">
+                      {travel ? '只补查终态可行性，仍需核对行程。' : ''}
+                      {mm(suggestion.from)} 处还差 {fmt(suggestion.short)} mm。按实际位置许可，公称上限为{' '}
+                      {fmt(suggestion.ceiling)} mm。中间还有位置未验证。
+                      <button
+                        className="incoming-text"
+                        disabled={busy || saving}
+                        onClick={() => {
+                          const value = fmt(suggestion.offset)
+                          typeOffset(value)
+                          void run(value)
+                        }}
+                      >
+                        补查 {mm(suggestion.offset)}
+                      </button>
+                    </p>
+                  )}
+                  {plan.refinement && !changed && (
+                    <p className="adj-probe">
+                      移动 {mm(plan.refinement.from)} 时净空还差 {mm(plan.refinement.deficit)}。
+                      <button
+                        className="incoming-text"
+                        disabled={busy || saving}
+                        onClick={() => {
+                          const extra = plan
+                            .refinement!.offset.toFixed(7)
+                            .replace(/0+$/, '')
+                            .replace(/\.$/, '')
+                          typeOffset(extra)
+                          void run(extra)
+                        }}
+                      >
+                        补查 {mm(plan.refinement.offset)}
+                      </button>
+                    </p>
+                  )}
+                </section>
+              )}
+              {reading && activeSight && (
                 <section className="dv-panel">
+                  {activeTask && (
+                    <p className="ip-label">
+                      {activeTask.code} · {activeTask.revision} · {distance}
+                    </p>
+                  )}
                   <SightInfo
                     value={reading}
-                    spec={sight}
+                    spec={activeSight}
                     active={!!shot}
                     index={shotIndex}
                     pick={inspectShot}
@@ -1138,17 +1206,21 @@ export function Adjustment({
                     <b>{r.offset || '原位'}</b>
                     <span className={r.eligible ? 'adj-pass' : 'adj-fail'}>{explanation(r, fixed)}</span>
                     <small>
-                      {plan.recommended === i
-                        ? '推荐'
-                        : r.eligible
-                          ? '可选'
-                          : r.travel?.status === 'stationary'
-                            ? '起点'
-                            : r.deviation?.status === 'review' ||
-                                r.travel?.status === 'review' ||
-                                r.sight?.status === 'review'
-                              ? '待复核'
-                              : '未通过'}
+                      {r.readings && r.mechanical
+                        ? r.eligible
+                          ? '选入分工'
+                          : '见分工'
+                        : plan.recommended === i
+                          ? '推荐'
+                          : r.eligible
+                            ? '可选'
+                            : r.travel?.status === 'stationary'
+                              ? '起点'
+                              : r.deviation?.status === 'review' ||
+                                  r.travel?.status === 'review' ||
+                                  r.sight?.status === 'review'
+                                ? '待复核'
+                                : '未通过'}
                     </small>
                   </button>
                 ))}
@@ -1190,17 +1262,21 @@ export function Adjustment({
                 <h3>
                   当前查看 · {distance}
                   <small>
-                    {selected.travel?.status === 'stationary'
-                      ? '直移起点'
-                      : selected.eligible
-                        ? range
-                          ? '区间通过'
-                          : '满足公称条件'
-                        : range?.status === 'review' ||
-                            trip?.status === 'review' ||
-                            reading?.status === 'review'
-                          ? '待复核'
-                          : '未通过'}
+                    {selected.readings && selected.mechanical
+                      ? selected.eligible
+                        ? '选入分工'
+                        : '见分工'
+                      : selected.travel?.status === 'stationary'
+                        ? '直移起点'
+                        : selected.eligible
+                          ? range
+                            ? '区间通过'
+                            : '满足公称条件'
+                          : range?.status === 'review' ||
+                              trip?.status === 'review' ||
+                              reading?.status === 'review'
+                            ? '待复核'
+                            : '未通过'}
                   </small>
                 </h3>
                 <p>
@@ -1237,8 +1313,22 @@ export function Adjustment({
                         保留新件公称位置、原件、来源、许可条件{range ? '、安装偏差依据' : ''}
                         {travel ? '、直移工序与行程证据' : ''}
                         {sight ? '、测量条件与命中证据' : ''}
+                        {inspection ? '、整组任务和独立工位证据' : ''}
                         {fixed ? '、固定邻件依据' : ''}和所选位置。关联「
                         {after.title}」，不改工位。
+                        {plan.coverage &&
+                          '本记录以当前公称位置为准。确认分工为 ' +
+                            plan.coverage.layouts
+                              .map(
+                                (l) =>
+                                  l.station +
+                                  ' 处 ' +
+                                  mm(plan.options[l.index].offset) +
+                                  ' ' +
+                                  l.codes.join('、')
+                              )
+                              .join('，') +
+                            '。'}
                       </p>
                       <div className="incoming-inline">
                         <button className="secondary" onClick={() => ask(false)} disabled={saving}>

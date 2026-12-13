@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.19 多个测点能共用一个位置吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/INSPECTION.md) · [同位冲突](docs/evidence/data/v019/inspection-disjoint.png) · [补查](docs/evidence/data/v019/inspection-probe.png) · [分工](docs/evidence/data/v019/inspection-split.png)。两项任务分别在 +2 和 +4 mm 可测，补查 +3 mm 后可同位完成。允许独立布置时可比较两处方案，未定归属只给建议。两处采用同一参考工位的几何条件。
+
 **V0.18 检测头移位后还能测到吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/SIGHT.md) · [超量程](docs/evidence/data/v018/sight-lost.png) · [补查](docs/evidence/data/v018/sight-probe.png) · [遮挡](docs/evidence/data/v018/sight-screen.png) · [39 个位置](docs/evidence/data/v018/positions.csv)。直移 6 mm 时工件能取出，测距却超出上限 2.28331 mm。试移 3 mm 后，装卸、调节和测量中心线都通过。仅检查落座 Ø32 轴件的一条理想测量线。
 
 **V0.17 检测头现场直移。** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/TRAVEL.md) · [三维反例](docs/evidence/data/v017/travel-blocked.png) · [补查结果](docs/evidence/data/v017/travel-solution.png) · [35 个位置](docs/evidence/data/v017/positions.csv)。移动 40 mm 后能取轴，但调到 20 mm 时碰到挡块。助手提出 6 mm，点击后重新核查全程及终态。只验证轴件落座、其他在场件静止时的一条直线调节路径。
@@ -46,7 +48,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0055.md) · [变更与回退](docs/changes/CHG-0042.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0056.md) · [变更与回退](docs/changes/CHG-0043.md)
 
 ## 从性能目标推到支承几何
 

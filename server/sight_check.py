@@ -137,9 +137,10 @@ def evaluate(spec, z, unit, origin, head, objects, at, shift):
     return {**row, "status": "pass", "reason": "hit", "margin": margins[key]}
 
 
-def inspect_sight(job, row, part, bodies):
+def inspect_sight(job, row, part, bodies, *, spec=None):
     plan = job["adjustment"]
-    spec = plan["sight"]
+    if spec is None:
+        spec = plan["sight"]
     objects = {k: b for k, b in bodies.items() if k != "site-shaft"}
     origin, ray, cardinal = launch(spec, row["pose"], part)
     dev = plan.get("deviation")

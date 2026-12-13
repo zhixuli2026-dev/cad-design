@@ -188,6 +188,7 @@ def reopen(support, identity):
         or trace.get("deviation")
         or trace.get("travel")
         or trace.get("sight")
+        or trace.get("inspection")
     ):
         from .adjust import restore
 

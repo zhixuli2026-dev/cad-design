@@ -111,11 +111,12 @@ def reading(label, row, task, guard):
             "installed offset",
         )
         x = 25 + (0 if lateral else row["offset"] + e) - float(spec["y"])
-        y = row["offset"] + e if lateral else 0
+        y = float(spec["x"]) + (row["offset"] + e if lateral else 0)
         point(sample["origin"], [x, y, 63])
         state = "fail"
         if dx != -1:
-            point(sample["end"], (x + dx * 7, y + dy * 7, 63))
+            reach = float(spec["far"])
+            point(sample["end"], (x + dx * reach, y + dy * reach, 63))
             check(not {"distance", "channels", "block"} & sample.keys(), "no forward entry")
             reason = label
         else:
@@ -205,7 +206,13 @@ def mechanical(row, task, issue, guard, offset):
     check(row["issues"] == issues, "installation and removal")
     end_ok = not issues
     if "deviation" in task:
-        expected = "skipped" if issues else "outside" if offset == 6 else "pass"
+        expected = (
+            "skipped"
+            if issues
+            else "outside"
+            if task["deviation"]["scope"] == "actual" and offset == float(task["limit"])
+            else "pass"
+        )
         dev = row["deviation"]
         check(row["nominal"] is end_ok and dev["status"] == expected, "installation tolerance")
         point([*dev["physical"], 0], (offset - 0.2, offset + 0.2, 0))
@@ -245,7 +252,7 @@ def mechanical(row, task, issue, guard, offset):
                 and dev["shift"] == ([0, -0.2, 0] if lateral else [-0.2, 0, 0]),
                 "critical condition",
             )
-            precise(dev["gap"], 3 if lateral else 2.3)
+            precise(dev["gap"], 3 if lateral else offset - 0.7)
         end_ok = expected == "pass"
     if "travel" in task:
         t = row["travel"]
@@ -272,6 +279,37 @@ def mechanical(row, task, issue, guard, offset):
             )
         check(t["lower"] == min(c["lower"] for c in t["checks"]), "motion bound")
     return end_ok
+
+
+def fixed_tab(p, guard, pair, ref, task, job):
+    if guard:
+        (fixed,) = p["neighbors"]
+        item = fixed["item"]
+        check(
+            fixed["id"] == item["ref"]["id"]
+            and fixed["id"] not in (pair["before"]["id"], pair["after"]["id"]),
+            "tab identity",
+        )
+        check(fixed["clearance"] == 1 and not fixed["issues"], "fixed preflight")
+        x, z = (45.0, 88.0) if guard == "H" else (19.0, 60.0)
+        placement = {**origin("B"), "x": x, "z": z, "sha256": FILES["tab"][1]}
+        check(
+            item["placement"] == placement
+            and item["issue"] == guard
+            and fixed["minimum"] == (28 if guard == "H" else 2),
+            "tab location",
+        )
+        report = fixed["report"]
+        check(
+            report["bounds"] == [x - 1, -3, z, x + 1, 3, z + 6]
+            and report["basis"] == fingerprint({**ref, "pose": placement})
+            and fixed["proof"] == item["proof"] == fingerprint(report),
+            "fixed tab proof",
+        )
+        task["neighbors"] = [
+            {"ref": item["ref"], "source": "邻件边界 K03", "confirmed": True, "clearance": "1"}
+        ]
+        job["neighbors"] = [{"pose": placement, "id": fixed["id"], "clearance": 1.0}]
 
 
 def study(p, label):
@@ -347,34 +385,7 @@ def study(p, label):
         }
         job["travel"] = {"stage": "seated", "required": 1.0, "direction": direction}
         check(p["terminalRecommended"] == int(not lateral), "terminal selection")
-    if guard:
-        (fixed,) = p["neighbors"]
-        item = fixed["item"]
-        check(
-            fixed["id"] == item["ref"]["id"]
-            and fixed["id"] not in (pair["before"]["id"], pair["after"]["id"]),
-            "tab identity",
-        )
-        check(fixed["clearance"] == 1 and not fixed["issues"], "fixed preflight")
-        x, z = (45.0, 88.0) if guard == "H" else (19.0, 60.0)
-        placement = {**origin("B"), "x": x, "z": z, "sha256": FILES["tab"][1]}
-        check(
-            item["placement"] == placement
-            and item["issue"] == guard
-            and fixed["minimum"] == (28 if guard == "H" else 2),
-            "tab location",
-        )
-        report = fixed["report"]
-        check(
-            report["bounds"] == [x - 1, -3, z, x + 1, 3, z + 6]
-            and report["basis"] == fingerprint({**ref, "pose": placement})
-            and fixed["proof"] == item["proof"] == fingerprint(report),
-            "fixed tab proof",
-        )
-        task["neighbors"] = [
-            {"ref": item["ref"], "source": "邻件边界 K03", "confirmed": True, "clearance": "1"}
-        ]
-        job["neighbors"] = [{"pose": placement, "id": fixed["id"], "clearance": 1.0}]
+    fixed_tab(p, guard, pair, ref, task, job)
     check(
         req == task and p["target"] == 1 and p["before"] == before and p["after"] == issue,
         "authorized inputs",

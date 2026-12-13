@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileBox, Save } from 'lucide-react'
 import { version } from './model'
+import type { Inspection, Stored } from './coverage'
 import type { Sight, Reading } from './Sight'
 import type { Travel, Trip } from './Travel'
 import type { Deviation, RangeResult } from './Deviation'
@@ -32,6 +33,7 @@ export type Item = {
   placement: Placement
   parent: Reference | null
   adjustment?: {
+    inspection?: Stored
     sight?: Reading
     travel?: Trip
     deviation?: RangeResult
@@ -41,6 +43,7 @@ export type Item = {
     withoutNeighbors?: number | null
     request: {
       neighbors?: Guard[]
+      inspection?: Inspection
       sight?: Sight
       travel?: Travel
       deviation?: Deviation

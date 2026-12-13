@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.18.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.19.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v018")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v019")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -818,6 +818,46 @@ def test_linux_cold_reopen(tmp_path):
             }
             adjusted = api.post(solve_url + "/save", json=keep).raise_for_status().json()["item"]
             assert adjusted["parent"] == old_trial["ref"] and adjusted["placement"]["x"] == 26.75
+            combined = {k: v for k, v in request.items() if k != "sight"}
+            combined["inspection"] = {
+                "mode": "same",
+                "source": "分工纪要 M12",
+                "confirmed": True,
+                "tasks": [
+                    {"code": "P01", "revision": "R1", "owner": "A", "sight": sight},
+                    {
+                        "code": "P02",
+                        "revision": "R2",
+                        "owner": "either",
+                        "sight": {
+                            **sight,
+                            "x": "2",
+                            "yLow": "1",
+                            "yHigh": "3",
+                            "source": "检测方案 Q09",
+                        },
+                    },
+                ],
+            }
+            batch = api.post(solve_url, json=combined).raise_for_status().json()
+            assert batch["recommended"] == 2
+            assert batch["coverage"]["layouts"] == [
+                {"station": "A", "index": 2, "codes": ["P01", "P02"]}
+            ]
+            rays = batch["options"][2]["readings"]
+            assert rays[0] == {"code": "P01", **ray}
+            assert rays[1]["samples"][0]["origin"] == pytest.approx([20.75, 2, 63])
+            assert rays[1]["proof"] == "nested" and all(
+                len(s["channels"]) == 6 for s in rays[1]["samples"]
+            )
+            group_op = {
+                **keep,
+                "operation": str(uuid4()),
+                "title": "两点共用",
+                "request": combined,
+                "receipt": batch["receipt"],
+            }
+            grouped = api.post(solve_url + "/save", json=group_op).raise_for_status().json()["item"]
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -865,3 +905,22 @@ def test_linux_cold_reopen(tmp_path):
             assert prior["item"]["adjustment"]["request"]["travel"] == travel
             assert prior["item"]["adjustment"]["request"]["sight"] == sight
             assert prior["item"]["adjustment"]["sight"] == ray
+            assert api.post(solve_url, json=combined).status_code == 409
+            assert (
+                api.post(
+                    solve_url + "/save", json={**group_op, "operation": str(uuid4())}
+                ).status_code
+                == 409
+            )
+            assert (
+                api.post(solve_url + "/save", json=group_op).raise_for_status().json()["replayed"]
+            )
+            past = api.get(archive + "/" + grouped["ref"]["id"]).raise_for_status().json()
+            assert (
+                past["head"] == 11 and past["state"]["revision"] == 10 and past["item"] == grouped
+            )
+            record = past["item"]["adjustment"]["inspection"]
+            assert (
+                record["coverage"] == batch["coverage"]
+                and record["positions"][0]["readings"] == rays
+            )

@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import reviews
+from .coverage import allocate, snapshot
 from .engine import digest, encoded
 from .incoming import Placement, inspect_part, request_data
 from .projects import Conflict
@@ -102,6 +103,33 @@ class Sight(BaseModel):
         }
 
 
+class Duty(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    code: str = Field(pattern=r"^[A-Z0-9][A-Z0-9._-]{0,19}$")
+    revision: str = Field(min_length=1, max_length=24)
+    owner: Literal["A", "B", "either", "pending"]
+    sight: Sight
+
+
+class Inspection(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    mode: Literal["same", "split"]
+    source: str = Field(min_length=1, max_length=64)
+    confirmed: bool = Field(strict=True)
+    tasks: list[Duty] = Field(min_length=2, max_length=4)
+
+    def geometry(self):
+        reviews.Save.label(self.source)
+        if not self.confirmed:
+            raise ValueError("请确认分工依据与独立布置范围")
+        if len({t.code for t in self.tasks}) != len(self.tasks):
+            raise ValueError("检测任务编号重复，请逐项核对")
+        for task in self.tasks:
+            reviews.Save.label(task.revision)
+            reviews.Save.label(task.code)
+        return [{"code": t.code, "sight": t.sight.geometry()} for t in self.tasks]
+
+
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     comparison: reviews.Comparison
@@ -119,6 +147,7 @@ class Request(BaseModel):
     deviation: Deviation | None = None
     travel: Travel | None = None
     sight: Sight | None = None
+    inspection: Inspection | None = None
 
     def payload(self):
         # Optional extensions must not change the hashes of existing studies.
@@ -131,6 +160,8 @@ class Request(BaseModel):
             exclude.add("travel")
         if self.sight is None:
             exclude.add("sight")
+        if self.inspection is None:
+            exclude.add("inspection")
         return self.model_dump(mode="json", exclude=exclude)
 
 
@@ -234,6 +265,12 @@ def calculate(support, req, *, historical=False):
         plan["deviation"] = req.deviation.interval(req.direction, req.limit)
     if req.travel:
         plan["travel"] = req.travel.motion(req.direction)
+    if req.inspection:
+        if req.sight:
+            raise ValueError("单点与多项任务不能同时声明")
+        if station["diameter"] != 32:
+            raise ValueError("当前测量模型仅支持落座 Ø32 轴件")
+        plan["inspection"] = req.inspection.geometry()
     if req.sight:
         if station["diameter"] != 32:
             raise ValueError("当前测量模型仅支持落座 Ø32 轴件")
@@ -323,7 +360,7 @@ def calculate(support, req, *, historical=False):
             ):
                 raise Conflict("直移核查未完成，不能推荐")
         result["terminalRecommended"] = next((i for i, r in enumerate(rows) if r["terminal"]), None)
-    if req.sight:
+    if req.sight or req.inspection:
         result["mechanicalRecommended"] = next(
             (i for i, r in enumerate(rows) if r["eligible"]), None
         )
@@ -337,8 +374,8 @@ def calculate(support, req, *, historical=False):
             offsets.extend(
                 v for v in (float(req.deviation.low), float(req.deviation.high)) if v != 0
             )
-        for row in rows:
-            sight = row.get("sight", {})
+
+        def validate_reading(sight):
             samples = sight.get("samples", [])
             state = sight.get("status")
             if (
@@ -361,14 +398,38 @@ def calculate(support, req, *, historical=False):
                 )
             ):
                 raise Conflict("测量通道未完整复核，不能推荐")
+
+        for row in rows:
             row["mechanical"] = row["eligible"]
-            row["eligible"] = row["mechanical"] and state == "pass"
+            if req.inspection:
+                readings = row.get("readings", [])
+                if [r.get("code") for r in readings] != [t.code for t in req.inspection.tasks]:
+                    raise Conflict("测量任务不完整，不能推荐")
+                for reading in readings:
+                    validate_reading(reading)
+            else:
+                validate_reading(row.get("sight", {}))
+                row["eligible"] = row["mechanical"] and row["sight"]["status"] == "pass"
+        if req.inspection:
+            coverage = allocate(req.inspection.tasks, req.inspection.mode, rows)
+            result["coverage"] = coverage
+            for i, row in enumerate(rows):
+                row["eligible"] = coverage["state"] == "ready" and any(
+                    x["index"] == i for x in coverage["layouts"]
+                )
     # Moves are ordered by distance from the current mounting position.
     choice = next((i for i, r in enumerate(rows) if r["eligible"]), None)
     # A rigid translation can close a positive clearance deficit by at most
     # the length of that translation. This is a probe, never a validated row.
     refinement = None
-    if choice and req.manual is None and not req.deviation and not req.travel and not req.sight:
+    if (
+        choice
+        and req.manual is None
+        and not req.deviation
+        and not req.travel
+        and not req.sight
+        and not req.inspection
+    ):
         prior = rows[choice - 1]
         deficit = target - prior["minimum"]
         probe = round(prior["offset"] + deficit, 7)
@@ -408,6 +469,7 @@ def restore(support, trace, placement, proof):
         or row["proof"] != proof
         or row.get("neighbors") != trace.get("pairs")
         or row.get("sight") != trace.get("sight")
+        or (snapshot(result) if "coverage" in result else None) != trace.get("inspection")
         or result.get("mechanicalRecommended") != trace.get("mechanicalRecommended")
         or row.get("travel") != trace.get("travel")
         or result.get("terminalRecommended") != trace.get("terminalRecommended")
@@ -439,6 +501,8 @@ def keep(support, req):
         raise ValueError("现场直移未通过，不能按直移方案另存")
     if req.request.sight and chosen["sight"]["status"] != "pass":
         raise ValueError("测量几何未通过，不能按当前条件另存")
+    if req.request.inspection and not chosen["eligible"]:
+        raise ValueError("当前分工或所选位置未通过整组复核，不能另存")
     if not chosen["eligible"]:
         raise ValueError("安装、取轴、邻件或偏差条件不满足，不能作为避让方案另存")
     meta = reviews.Save(
@@ -496,6 +560,15 @@ def keep(support, req):
         for option, summary in zip(result["options"], trace["options"], strict=True):
             summary["mechanical"] = option["mechanical"]
             summary["sight"] = {k: v for k, v in option["sight"].items() if k != "samples"}
+    if req.request.inspection:
+        trace["inspection"] = snapshot(result)
+        trace["mechanicalRecommended"] = result["mechanicalRecommended"]
+        for option, summary in zip(result["options"], trace["options"], strict=True):
+            summary["mechanical"] = option["mechanical"]
+            summary["readings"] = [
+                {k: v for k, v in reading.items() if k != "samples"}
+                for reading in option["readings"]
+            ]
     return reviews.save(
         support, Placement.model_validate(chosen["pose"]), raw, meta, adjustment=trace
     )

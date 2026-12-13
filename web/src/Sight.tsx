@@ -69,10 +69,12 @@ const display = (n: number) => String(Number(n.toFixed(7)))
 const coords = (v: XYZ) => '(' + v.map(display).join(', ') + ')'
 export function SightFields({
   value,
+  multi,
   change,
   busy,
 }: {
   value?: Sight
+  multi?: number
   change: (v?: Sight) => void
   busy: boolean
 }) {
@@ -135,7 +137,7 @@ export function SightFields({
           测量功能
         </h3>
         <button className="incoming-text" onClick={() => change()} disabled={busy}>
-          移除测量条件
+          {multi === 2 ? '移除此项并退回单点' : multi ? '移除此项' : '移除测量条件'}
         </button>
       </div>
       <p>填写新件表面的发出点和指向工件的方向。以下尺寸均为 mm。</p>

@@ -30,6 +30,7 @@ import {
   checked,
   service,
 } from './ReviewPanel'
+import { PastInspection } from './Inspection'
 import { SightInfo } from './Sight'
 import { TravelInfo } from './Travel'
 import { PairInfo, fixedColor, identity, include, marker } from './Neighbor'
@@ -617,7 +618,15 @@ export function Incoming({
                           />
                         </details>
                       )}
-                      {opened.adjustment && !opened.adjustment.sight && <p>该评估未核查测量功能。</p>}
+                      {opened.adjustment?.inspection && opened.adjustment.request.inspection && (
+                        <PastInspection
+                          spec={opened.adjustment.request.inspection}
+                          saved={opened.adjustment.inspection}
+                        />
+                      )}
+                      {opened.adjustment &&
+                        !opened.adjustment.inspection &&
+                        !opened.adjustment.sight && <p>该评估未核查测量功能。</p>}
                       {opened.adjustment?.travel && opened.adjustment.request.travel && (
                         <details className="dv-past tr-past">
                           <summary>

@@ -2073,7 +2073,7 @@ def prepare_sight(workbench, saved_pair):
         shield = saved_pair(api, "tab", "C 遮挡片", x=19, z=60)
         records = api.get(archive).json()
 
-    def inputs(cpu=False, screen=False, signed=False):
+    def inputs(cpu=False, screen=False, signed=False, multiple=None):
         page.goto(base + "/?support=1&compare=1" + ("&cpu" if cpu else ""))
         page.locator("#cmp-before").select_option(a["ref"]["id"])
         page.locator("#cmp-after").select_option(b["ref"]["id"])
@@ -2085,8 +2085,8 @@ def prepare_sight(workbench, saved_pair):
         page.get_by_label("设计委托").fill("取轴至少留 1 mm")
         page.get_by_label("目标来源").fill("取轴委托 T01")
         page.get_by_label("总装方向").select_option("+X")
-        page.get_by_label("上限 mm").fill("3" if screen else "6")
-        page.get_by_label("步距 mm").fill("6")
+        page.get_by_label("上限 mm").fill("4" if multiple else "3" if screen else "6")
+        page.get_by_label("步距 mm").fill("2" if multiple else "6")
         page.get_by_label("调整许可来源").fill("布置许可 M03")
         expect(run).to_be_disabled()
         btn("加入固定邻件").click()
@@ -2132,8 +2132,13 @@ def prepare_sight(workbench, saved_pair):
         expect(run).to_be_disabled()
         page.get_by_label("测量依据").fill("检测方案 Q08")
         confirm.check()
+        if multiple:
+            multiple()
+            agree = page.locator(
+                ".adj-fields:not(.nb-edit):not(.dv-edit):not(.ip-confirm) input[type=checkbox]"
+            )
         agree.check()
-        if not cpu and not screen and not signed:
+        if not cpu and not screen and not signed and not multiple:
             snap("sight-input")
         with page.expect_response("**/incoming/adjust", timeout=60000) as event:
             run.click()
@@ -2254,3 +2259,124 @@ def test_sight_signed(workbench, saved_pair):
     snap("sight-reopen")
     assert page.request.get(root).json() == original
     assert len(page.request.get(archive).json()["items"]) == 5
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_inspection_journey(workbench, saved_pair):
+    page, base, shots, btn, snap, _ = workbench
+    inputs, root, archive, original, records = prepare_sight(workbench, saved_pair)
+
+    def set_group(mode="same", owner="either"):
+        btn("增加测点与分工").click()
+
+        def select(name, value):
+            page.get_by_role("combobox", name=name, exact=True).select_option(value)
+
+        def fill(name, value):
+            page.get_by_label(name, exact=True).fill(value)
+
+        select("布置要求", mode)
+        fill("分工依据", "分工纪要 M12")
+        fill("任务编号", "P01")
+        fill("要求版次", "R1")
+        select("工位归属", "A")
+        btn("编辑测点 2").click()
+        fill("任务编号", "P01")
+        expect(page.locator(".ip-edit")).to_contain_text("任务编号重复")
+        fill("任务编号", "P02")
+        fill("要求版次", "R2")
+        select("工位归属", owner)
+        for k, v in (
+            ("局部 X", "2"),
+            ("目标带总装 Y 下限", "1"),
+            ("目标带总装 Y 上限", "3"),
+            ("工作距离下限", "6"),
+            ("工作距离上限", "10"),
+            ("测量依据", "检测方案 Q09"),
+        ):
+            fill(k, v)
+        group = page.locator(".ip-confirm input[type=checkbox]")
+        expect(group).to_be_disabled()
+        page.locator(".ms-edit input[type=checkbox]").check()
+        group.check()
+        fill("要求版次", "R3")
+        expect(group).not_to_be_checked()
+        expect(btn("生成并验证位置")).to_be_disabled()
+        fill("要求版次", "R2")
+        group.check()
+        if mode == "same":
+            page.locator(".ip-edit").scroll_into_view_if_needed()
+            snap("inspection-input")
+
+    def retain(label, data):
+        with page.expect_download() as e:
+            btn("导出试算").click()
+        dest = shots / ("inspection-" + label + ".json")
+        e.value.save_as(dest)
+        doc = json.loads(dest.read_bytes())
+        assert doc["format"] == "cad-design/adjustment-6" and doc["plan"] == data
+        assert "mesh" not in dest.read_text(encoding="utf-8").lower()
+        (shots / ("inspection-" + label + "-plan.json")).write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+
+    initial = inputs(multiple=set_group)
+    expect(page.locator(".ip-result")).to_contain_text("未找到共同位置")
+    expect(btn("另存当前评估")).to_have_count(0)
+    expect(page.locator(".incoming-view")).to_contain_text("P02 · 工作距离过短")
+    snap("inspection-disjoint")
+    retain("common", initial)
+    btn("P01 位移 4 mm 未过").click()
+    expect(page.locator(".incoming-view")).to_contain_text("P01 · 工作距离超限")
+    expect(page.locator(".ms-result")).to_contain_text("7.2833097 mm")
+    with page.expect_response("**/incoming/adjust", timeout=60000) as event:
+        btn("补查 3 mm").click()
+    probe = event.value.json()
+    probe.pop("neighborMeshes")
+    expect(page.locator(".ip-result")).to_contain_text("分工方案通过", timeout=60000)
+    btn("P02 位移 3 mm 通过").click()
+    expect(page.locator(".incoming-view")).to_contain_text("P02 · 测量几何通过")
+    expect(page.locator(".ms-result")).to_contain_text("总装 Y 1 至 3")
+    snap("inspection-probe")
+    retain("probe", probe)
+    page.get_by_label("补查位移 mm").fill("3.2")
+    expect(btn("导出试算")).to_be_disabled()
+    expect(btn("另存当前评估")).to_have_count(0)
+    btn("修改条件").click()
+    expect(page.locator(".ip-confirm input")).not_to_be_checked()
+    expect(btn("生成并验证位置")).to_be_disabled()
+    data = inputs(multiple=lambda: set_group("split", "B"))
+    assert data["coverage"]["state"] == "ready"
+    btn("P02 位移 4 mm 通过").click()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 (29, 0, 60)")
+    snap("inspection-split")
+    retain("split", data)
+    btn("另存当前评估").click()
+    expect(page.locator(".adj-details")).to_contain_text("A 处 2 mm P01，B 处 4 mm P02")
+    page.get_by_label("评估名称").fill("B 双测点 M12")
+    btn("确认另存").click()
+    expect(page.locator(".adj-details")).to_contain_text("已另存", timeout=60000)
+    item = page.request.get(archive).json()["items"][0]
+    assert item["placement"]["x"] == 29
+    page.goto(base + "/?support=1&incoming=1")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 双测点 M12").click()
+    page.locator(".ip-past > summary").click(timeout=60000)
+    expect(page.locator(".ip-past")).to_contain_text("工位 A · 2 mm · P01")
+    expect(page.locator(".ip-past")).to_contain_text("工位 B · 4 mm · P02")
+    page.locator(".ip-past details > summary").filter(has_text="P02").click()
+    expect(page.locator(".ip-past")).to_contain_text("7.2833097 mm")
+    snap("inspection-reopen")
+    page.set_viewport_size({"width": 390, "height": 844})
+    pending = inputs(cpu=True, multiple=lambda: set_group("split", "pending"))
+    assert pending["recommended"] is None and pending["coverage"]["state"] == "pending"
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    expect(btn("另存当前评估")).to_have_count(0)
+    expect(page.locator(".ip-result")).to_contain_text("可行分工待确认")
+    btn("P02 位移 4 mm 通过").click()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("inspection-cpu")
+    assert page.request.get(root).json() == original
+    assert page.request.get(archive).json()["items"][1:] == records["items"]

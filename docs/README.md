@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.19 多测点与工位分工](INSPECTION.md) · [CHG-0043 验收范围](changes/CHG-0043.md) · [EV-0056 实测](evidence/EV-0056.md) · [分工实测](evidence/data/v019/inspection-split.png) · [117 行复算](evidence/data/v019/positions.csv)
+
 [V0.18 移位后的测量功能](SIGHT.md) · [CHG-0042 验收范围](changes/CHG-0042.md) · [EV-0055 实测](evidence/EV-0055.md) · [遮挡位置](evidence/data/v018/sight-screen.png) · [39 个位置](evidence/data/v018/positions.csv)
 
 [V0.17 现场直移](TRAVEL.md) · [CHG-0041 验收范围](changes/CHG-0041.md) · [EV-0054 实测](evidence/EV-0054.md) · [行程反例](evidence/data/v017/travel-blocked.png) · [35 个位置](evidence/data/v017/positions.csv)

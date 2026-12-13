@@ -1,0 +1,1697 @@
+{
+  "format": "cad-design/adjustment-6",
+  "before": {
+    "ref": {
+      "id": "37861ad1-bc1e-4bf9-8ec4-3d71b8ebdce4",
+      "seal": "41c1ffee98efd84acd9612d1a0ed5dab7ccd91b307ce2d4c37ae3c7cf59698ac"
+    },
+    "title": "A 外侧薄耳",
+    "verdict": "公称分离",
+    "source": "量测组",
+    "issue": "A",
+    "parent": null,
+    "placement": {
+      "base": 1,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90,
+      "sha256": "819c519f9b81aacfdd2799e9256ddad41d342eaa6fa264d00532f43ee9cdc8fe",
+      "x": 25,
+      "y": 0,
+      "z": 60
+    },
+    "created": "2026-12-13T20:01:10.262455+00:00",
+    "proof": "86ec37452304ce6175b36b482401521fed29da95be182d056f7c2ac829200a4f"
+  },
+  "after": {
+    "ref": {
+      "id": "237dba13-0d71-4320-b3ac-e52d517d4fc5",
+      "seal": "b8f337acad528320853c381a300bb94a0996c03ea6296a533b0034ac0b3ae07b"
+    },
+    "title": "B 内侧薄耳",
+    "verdict": "取轴干涉",
+    "source": "量测组",
+    "issue": "B",
+    "parent": null,
+    "placement": {
+      "base": 1,
+      "rx": 0,
+      "ry": 0,
+      "rz": 90,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 25,
+      "y": 0,
+      "z": 60
+    },
+    "created": "2026-12-13T20:01:15.300003+00:00",
+    "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f"
+  },
+  "plan": {
+    "basis": "1c2c2ecfe0b942d09df38c6e374aeb2c865b3a8b1b5f3d7be3e7f94c81260e24",
+    "options": [
+      {
+        "offset": 0,
+        "pose": {
+          "base": 1,
+          "rx": 0,
+          "ry": 0,
+          "rz": 90,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "x": 25,
+          "y": 0,
+          "z": 60
+        },
+        "report": {
+          "basis": "8a104b3a2f9b2452cfb0b0a6d4c64bb6c509d95af4d0639a3dd1f4579d50f91a",
+          "base": 1,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "bytes": 33280,
+          "unit": "mm",
+          "solids": 1,
+          "faces": 12,
+          "size": [
+            12,
+            15.5,
+            32
+          ],
+          "volume": 4428.380551,
+          "localBounds": [
+            -6,
+            -6,
+            0,
+            6,
+            9.5,
+            32
+          ],
+          "bounds": [
+            15.5,
+            -6,
+            60,
+            31,
+            6,
+            92
+          ],
+          "matrix": [
+            0,
+            -1,
+            0,
+            25,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            60
+          ],
+          "station": {
+            "adopted": false,
+            "diameter": 32,
+            "original": "A",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                64
+              ]
+            ],
+            "shaftZ": 60.002393420183296,
+            "stop": null,
+            "target": null
+          },
+          "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+          "installed": {
+            "seat": {
+              "gap": 9.930577,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "base": {
+              "gap": 30,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "shaft": {
+              "gap": 3,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": true,
+              "point": [
+                0,
+                0
+              ]
+            }
+          },
+          "samples": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "gap": 3,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": true
+            },
+            {
+              "point": [
+                0,
+                1
+              ],
+              "gap": 3,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": true
+            },
+            {
+              "point": [
+                0,
+                16
+              ],
+              "gap": 1.006366,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": true
+            },
+            {
+              "point": [
+                0,
+                32
+              ],
+              "gap": 1.008337,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": true
+            },
+            {
+              "point": [
+                0,
+                48
+              ],
+              "gap": 8.841026,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                64
+              ],
+              "gap": 21.217646,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            }
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                0
+              ],
+              "end": [
+                0,
+                64
+              ],
+              "gap": 0,
+              "volume": 8,
+              "status": "interference",
+              "boxOverlap": true,
+              "witness": {
+                "point": [
+                  0,
+                  23.997607
+                ],
+                "gap": 0,
+                "volume": 7.833236,
+                "status": "interference",
+                "boxOverlap": true
+              },
+              "meets": false
+            }
+          ],
+          "axisChain": "unverified"
+        },
+        "proof": "12c03dd45e943b030ccb3358c1299c9e28c490ba5025627942dce638d2f29b2f",
+        "minimum": 0,
+        "gaps": {
+          "site-seat": 9.930577361477022,
+          "site-base": 30,
+          "site-shaft": 3,
+          "leg-0": 0,
+          "sample-0": 3,
+          "sample-1": 3,
+          "sample-2": 1.006366391616228,
+          "sample-3": 1.0083365915372882,
+          "sample-4": 8.84102645170537,
+          "sample-5": 21.217646145614736
+        },
+        "limit": "leg-0",
+        "issues": [
+          "leg-0"
+        ],
+        "withoutNeighbors": false,
+        "neighbors": [
+          {
+            "closest": [
+              [
+                31,
+                -3,
+                88
+              ],
+              [
+                44,
+                -3,
+                88
+              ]
+            ],
+            "exactGap": 13,
+            "gap": 13,
+            "volume": 0,
+            "status": "separate",
+            "boxOverlap": false,
+            "id": "03728688-0057-4c08-9340-09ae7541277a",
+            "passed": true
+          }
+        ],
+        "eligible": false,
+        "terminal": false,
+        "travel": {
+          "status": "stationary",
+          "distance": 0
+        },
+        "readings": [
+          {
+            "code": "P01",
+            "status": "pass",
+            "reason": "hit",
+            "proof": "nominal",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  19,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "distance": 3.283309674341751,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 35.35533905932738
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "pass",
+                "reason": "hit",
+                "margin": 0.2833096743417509
+              }
+            ],
+            "reserve": 0.000001
+          },
+          {
+            "code": "P02",
+            "status": "fail",
+            "reason": "short",
+            "proof": "none",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  19,
+                  2.0000000000000004,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  2.0000000000000004,
+                  63
+                ],
+                "distance": 3.283309674341751,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 35.35533905932738
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "fail",
+                "reason": "short",
+                "deficit": 2.716690325658249
+              }
+            ],
+            "reserve": 0.000001
+          }
+        ],
+        "mechanical": false
+      },
+      {
+        "offset": 2,
+        "pose": {
+          "base": 1,
+          "rx": 0,
+          "ry": 0,
+          "rz": 90,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "x": 27,
+          "y": 0,
+          "z": 60
+        },
+        "report": {
+          "basis": "3683739278c03ad31a340797e700cb01b282f59154f9cd17c191e8c4ae189397",
+          "base": 1,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "bytes": 33280,
+          "unit": "mm",
+          "solids": 1,
+          "faces": 12,
+          "size": [
+            12,
+            15.5,
+            32
+          ],
+          "volume": 4428.380551,
+          "localBounds": [
+            -6,
+            -6,
+            0,
+            6,
+            9.5,
+            32
+          ],
+          "bounds": [
+            17.5,
+            -6,
+            60,
+            33,
+            6,
+            92
+          ],
+          "matrix": [
+            0,
+            -1,
+            0,
+            27,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            60
+          ],
+          "station": {
+            "adopted": false,
+            "diameter": 32,
+            "original": "A",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                64
+              ]
+            ],
+            "shaftZ": 60.002393420183296,
+            "stop": null,
+            "target": null
+          },
+          "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+          "installed": {
+            "seat": {
+              "gap": 10.517432,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "base": {
+              "gap": 30,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "shaft": {
+              "gap": 5,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "point": [
+                0,
+                0
+              ]
+            }
+          },
+          "samples": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "gap": 5,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                1
+              ],
+              "gap": 5,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                16
+              ],
+              "gap": 2.847188,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                32
+              ],
+              "gap": 2.848966,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                48
+              ],
+              "gap": 10.402208,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                64
+              ],
+              "gap": 22.277319,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            }
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                0
+              ],
+              "end": [
+                0,
+                64
+              ],
+              "gap": 1.5,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "witness": {
+                "point": [
+                  0,
+                  24.997607
+                ],
+                "gap": 1.5,
+                "volume": 0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "meets": true
+            }
+          ],
+          "axisChain": "unverified"
+        },
+        "proof": "33af67fa2e97f2aab1959ab0ff7bbc45dd19af4ad42f54cdf6a3de80a3f023dc",
+        "minimum": 1.5,
+        "gaps": {
+          "site-seat": 10.517431565371838,
+          "site-base": 30,
+          "site-shaft": 5,
+          "leg-0": 1.5,
+          "sample-0": 5,
+          "sample-1": 5,
+          "sample-2": 2.8471880620397587,
+          "sample-3": 2.848965849908752,
+          "sample-4": 10.402208149590932,
+          "sample-5": 22.277319454478402
+        },
+        "limit": "leg-0",
+        "issues": [],
+        "withoutNeighbors": true,
+        "neighbors": [
+          {
+            "closest": [
+              [
+                33,
+                -3,
+                88
+              ],
+              [
+                44,
+                -3,
+                88
+              ]
+            ],
+            "exactGap": 11,
+            "gap": 11,
+            "volume": 0,
+            "status": "separate",
+            "boxOverlap": false,
+            "id": "03728688-0057-4c08-9340-09ae7541277a",
+            "passed": true
+          }
+        ],
+        "eligible": true,
+        "terminal": true,
+        "travel": {
+          "id": "site-shaft",
+          "start": 3,
+          "finish": 5,
+          "status": "pass",
+          "lower": 2.999998999999999,
+          "at": 0,
+          "gap": 3,
+          "stage": "seated",
+          "distance": 2,
+          "required": 1,
+          "reserve": 0.000001,
+          "checks": [
+            {
+              "id": "site-seat",
+              "start": 9.930577361477022,
+              "finish": 10.517431565371838,
+              "status": "pass",
+              "lower": 7.930576361477021,
+              "spans": [
+                [
+                  0,
+                  2,
+                  0,
+                  9.930577361477022,
+                  7.930576361477021
+                ]
+              ],
+              "at": 0,
+              "gap": 9.930577361477022
+            },
+            {
+              "id": "site-base",
+              "start": 30,
+              "finish": 30,
+              "status": "pass",
+              "lower": 27.999998999999995,
+              "spans": [
+                [
+                  0,
+                  2,
+                  0,
+                  30,
+                  27.999998999999995
+                ]
+              ],
+              "at": 0,
+              "gap": 30
+            },
+            {
+              "id": "site-shaft",
+              "start": 3,
+              "finish": 5,
+              "status": "pass",
+              "lower": 2.999998999999999,
+              "spans": [
+                [
+                  0,
+                  2,
+                  2,
+                  5,
+                  2.999998999999999
+                ]
+              ],
+              "at": 0,
+              "gap": 3
+            },
+            {
+              "id": "neighbor-0",
+              "start": 13,
+              "finish": 11,
+              "status": "pass",
+              "lower": 10.999998999999999,
+              "spans": [
+                [
+                  0,
+                  2,
+                  0,
+                  13,
+                  10.999998999999999
+                ]
+              ],
+              "at": 2,
+              "gap": 11
+            }
+          ],
+          "witness": {
+            "closest": [
+              [
+                19,
+                -6,
+                60.002393
+              ],
+              [
+                16,
+                -6,
+                60.002393
+              ]
+            ],
+            "exactGap": 3,
+            "gap": 3,
+            "volume": 0,
+            "status": "separate",
+            "boxOverlap": true
+          },
+          "where": "start",
+          "shift": [
+            -2,
+            0,
+            0
+          ]
+        },
+        "readings": [
+          {
+            "code": "P01",
+            "status": "pass",
+            "reason": "hit",
+            "proof": "nominal",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  21,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "distance": 5.2833096743417505,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 33.97057550292606
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "pass",
+                "reason": "hit",
+                "margin": 1.7166903256582495
+              }
+            ],
+            "reserve": 0.000001
+          },
+          {
+            "code": "P02",
+            "status": "fail",
+            "reason": "short",
+            "proof": "none",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  21,
+                  2.0000000000000004,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  2.0000000000000004,
+                  63
+                ],
+                "distance": 5.2833096743417505,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 33.97057550292606
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "fail",
+                "reason": "short",
+                "deficit": 0.7166903256582495
+              }
+            ],
+            "reserve": 0.000001
+          }
+        ],
+        "mechanical": true
+      },
+      {
+        "offset": 4,
+        "pose": {
+          "base": 1,
+          "rx": 0,
+          "ry": 0,
+          "rz": 90,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "x": 29,
+          "y": 0,
+          "z": 60
+        },
+        "report": {
+          "basis": "c8c5c4670322a442940f119fb5393e1fbb03eb7d772e3c2711469051a65514c7",
+          "base": 1,
+          "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+          "bytes": 33280,
+          "unit": "mm",
+          "solids": 1,
+          "faces": 12,
+          "size": [
+            12,
+            15.5,
+            32
+          ],
+          "volume": 4428.380551,
+          "localBounds": [
+            -6,
+            -6,
+            0,
+            6,
+            9.5,
+            32
+          ],
+          "bounds": [
+            19.5,
+            -6,
+            60,
+            35,
+            6,
+            92
+          ],
+          "matrix": [
+            0,
+            -1,
+            0,
+            29,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            60
+          ],
+          "station": {
+            "adopted": false,
+            "diameter": 32,
+            "original": "A",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                64
+              ]
+            ],
+            "shaftZ": 60.002393420183296,
+            "stop": null,
+            "target": null
+          },
+          "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+          "installed": {
+            "seat": {
+              "gap": 11.428752,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "base": {
+              "gap": 30,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "shaft": {
+              "gap": 7,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "point": [
+                0,
+                0
+              ]
+            }
+          },
+          "samples": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "gap": 7,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                1
+              ],
+              "gap": 7,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                16
+              ],
+              "gap": 4.717541,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                32
+              ],
+              "gap": 4.719158,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                48
+              ],
+              "gap": 12.019218,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                64
+              ],
+              "gap": 23.410065,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            }
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                0
+              ],
+              "end": [
+                0,
+                64
+              ],
+              "gap": 3.5,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "witness": {
+                "point": [
+                  0,
+                  24.997607
+                ],
+                "gap": 3.5,
+                "volume": 0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "meets": true
+            }
+          ],
+          "axisChain": "unverified"
+        },
+        "proof": "b59a2d5641f3ff407997f29f6e62720ab794af248b58dda4325e4759e8b3c3ec",
+        "minimum": 3.5,
+        "gaps": {
+          "site-seat": 11.428751757400276,
+          "site-base": 30,
+          "site-shaft": 7,
+          "leg-0": 3.5,
+          "sample-0": 7,
+          "sample-1": 7,
+          "sample-2": 4.717540825249844,
+          "sample-3": 4.719158129881301,
+          "sample-4": 12.019218318402917,
+          "sample-5": 23.410064509211235
+        },
+        "limit": "leg-0",
+        "issues": [],
+        "withoutNeighbors": true,
+        "neighbors": [
+          {
+            "closest": [
+              [
+                35,
+                -3,
+                88
+              ],
+              [
+                44,
+                -3,
+                88
+              ]
+            ],
+            "exactGap": 9,
+            "gap": 9,
+            "volume": 0,
+            "status": "separate",
+            "boxOverlap": false,
+            "id": "03728688-0057-4c08-9340-09ae7541277a",
+            "passed": true
+          }
+        ],
+        "eligible": true,
+        "terminal": true,
+        "travel": {
+          "id": "site-shaft",
+          "start": 3,
+          "finish": 7,
+          "status": "pass",
+          "lower": 2.9999989999999985,
+          "at": 0,
+          "gap": 3,
+          "stage": "seated",
+          "distance": 4,
+          "required": 1,
+          "reserve": 0.000001,
+          "checks": [
+            {
+              "id": "site-seat",
+              "start": 9.930577361477022,
+              "finish": 11.428751757400276,
+              "status": "pass",
+              "lower": 5.93057636147702,
+              "spans": [
+                [
+                  0,
+                  4,
+                  0,
+                  9.930577361477022,
+                  5.93057636147702
+                ]
+              ],
+              "at": 0,
+              "gap": 9.930577361477022
+            },
+            {
+              "id": "site-base",
+              "start": 30,
+              "finish": 30,
+              "status": "pass",
+              "lower": 25.999998999999995,
+              "spans": [
+                [
+                  0,
+                  4,
+                  0,
+                  30,
+                  25.999998999999995
+                ]
+              ],
+              "at": 0,
+              "gap": 30
+            },
+            {
+              "id": "site-shaft",
+              "start": 3,
+              "finish": 7,
+              "status": "pass",
+              "lower": 2.9999989999999985,
+              "spans": [
+                [
+                  0,
+                  4,
+                  4,
+                  7,
+                  2.9999989999999985
+                ]
+              ],
+              "at": 0,
+              "gap": 3
+            },
+            {
+              "id": "neighbor-0",
+              "start": 13,
+              "finish": 9,
+              "status": "pass",
+              "lower": 8.999998999999999,
+              "spans": [
+                [
+                  0,
+                  4,
+                  0,
+                  13,
+                  8.999998999999999
+                ]
+              ],
+              "at": 4,
+              "gap": 9
+            }
+          ],
+          "witness": {
+            "closest": [
+              [
+                19,
+                -6,
+                60.002393
+              ],
+              [
+                16,
+                -6,
+                60.002393
+              ]
+            ],
+            "exactGap": 3,
+            "gap": 3,
+            "volume": 0,
+            "status": "separate",
+            "boxOverlap": true
+          },
+          "where": "start",
+          "shift": [
+            -4,
+            0,
+            0
+          ]
+        },
+        "readings": [
+          {
+            "code": "P01",
+            "status": "fail",
+            "reason": "long",
+            "proof": "none",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  23,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  3.6739403974420594e-16,
+                  63
+                ],
+                "distance": 7.283309674341752,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 32.64965543462902
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "fail",
+                "reason": "long",
+                "deficit": 0.28330967434175225
+              }
+            ],
+            "reserve": 0.000001
+          },
+          {
+            "code": "P02",
+            "status": "pass",
+            "reason": "hit",
+            "proof": "nominal",
+            "direction": [
+              -1,
+              0,
+              0
+            ],
+            "selected": 0,
+            "samples": [
+              {
+                "at": 0,
+                "shift": [
+                  0,
+                  0,
+                  0
+                ],
+                "origin": [
+                  23,
+                  2.0000000000000004,
+                  63
+                ],
+                "end": [
+                  15.716690325658249,
+                  2.0000000000000004,
+                  63
+                ],
+                "distance": 7.283309674341752,
+                "channels": [
+                  {
+                    "id": "site-seat",
+                    "status": "clear",
+                    "gap": 12.727094465064063
+                  },
+                  {
+                    "id": "site-base",
+                    "status": "clear",
+                    "gap": 33
+                  },
+                  {
+                    "id": "neighbor-0",
+                    "status": "clear",
+                    "gap": 32.64965543462902
+                  },
+                  {
+                    "id": "head",
+                    "status": "clear",
+                    "gap": 0.00009999999999976694
+                  }
+                ],
+                "status": "pass",
+                "reason": "hit",
+                "margin": 0.9999999999999996
+              }
+            ],
+            "reserve": 0.000001
+          }
+        ],
+        "mechanical": true
+      }
+    ],
+    "neighbors": [
+      {
+        "report": {
+          "basis": "abcad1560a16544043dc36ae8dd128de953243810cc788feaed65646ebda4ec7",
+          "base": 1,
+          "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+          "bytes": 15386,
+          "unit": "mm",
+          "solids": 1,
+          "faces": 6,
+          "size": [
+            6,
+            2,
+            6
+          ],
+          "volume": 72,
+          "localBounds": [
+            -3,
+            -1,
+            0,
+            3,
+            1,
+            6
+          ],
+          "bounds": [
+            44,
+            -3,
+            88,
+            46,
+            3,
+            94
+          ],
+          "matrix": [
+            0,
+            -1,
+            0,
+            45,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            88
+          ],
+          "station": {
+            "adopted": false,
+            "diameter": 32,
+            "original": "A",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                64
+              ]
+            ],
+            "shaftZ": 60.002393420183296,
+            "stop": null,
+            "target": null
+          },
+          "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+          "installed": {
+            "seat": {
+              "gap": 46.39325,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "base": {
+              "gap": 58.549125,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            "shaft": {
+              "gap": 36.152334,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "point": [
+                0,
+                0
+              ]
+            }
+          },
+          "samples": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "gap": 36.152334,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                1
+              ],
+              "gap": 35.622386,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                16
+              ],
+              "gap": 29.606387,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                32
+              ],
+              "gap": 28,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                48
+              ],
+              "gap": 30.174311,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            },
+            {
+              "point": [
+                0,
+                64
+              ],
+              "gap": 37.255456,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false
+            }
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                0
+              ],
+              "end": [
+                0,
+                64
+              ],
+              "gap": 28,
+              "volume": 0,
+              "status": "separate",
+              "boxOverlap": false,
+              "witness": {
+                "point": [
+                  0,
+                  27.997607
+                ],
+                "gap": 28,
+                "volume": 0,
+                "status": "separate",
+                "boxOverlap": false
+              },
+              "meets": true
+            }
+          ],
+          "axisChain": "unverified"
+        },
+        "proof": "fc31df58bbbe2bb11afc416b895a22eff1c886885d6a45726ed9cd9f4ec95f92",
+        "minimum": 28,
+        "gaps": {
+          "site-seat": 46.393250120851285,
+          "site-base": 58.54912467321779,
+          "site-shaft": 36.1523343120727,
+          "leg-0": 28,
+          "sample-0": 36.1523343120727,
+          "sample-1": 35.62238623929121,
+          "sample-2": 29.606387311911266,
+          "sample-3": 28,
+          "sample-4": 30.174311272541928,
+          "sample-5": 37.255456161218426
+        },
+        "limit": "leg-0",
+        "issues": [],
+        "id": "03728688-0057-4c08-9340-09ae7541277a",
+        "clearance": 1,
+        "item": {
+          "ref": {
+            "id": "03728688-0057-4c08-9340-09ae7541277a",
+            "seal": "f9dffaa39cff6740d2fa931bf2b9f2f94eed96b53bd739795ec3820569e4b5b9"
+          },
+          "title": "H 途中挡块",
+          "issue": "H",
+          "source": "量测组",
+          "placement": {
+            "base": 1,
+            "rx": 0,
+            "ry": 0,
+            "rz": 90,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45,
+            "y": 0,
+            "z": 88
+          },
+          "proof": "fc31df58bbbe2bb11afc416b895a22eff1c886885d6a45726ed9cd9f4ec95f92"
+        }
+      }
+    ],
+    "withoutNeighbors": 1,
+    "terminalRecommended": 1,
+    "mechanicalRecommended": 1,
+    "coverage": {
+      "state": "ready",
+      "tasks": [
+        {
+          "code": "P01",
+          "passed": [
+            1
+          ],
+          "review": []
+        },
+        {
+          "code": "P02",
+          "passed": [
+            2
+          ],
+          "review": []
+        }
+      ],
+      "common": [],
+      "uncovered": [],
+      "pending": [],
+      "layouts": [
+        {
+          "station": "A",
+          "index": 1,
+          "codes": [
+            "P01"
+          ]
+        },
+        {
+          "station": "B",
+          "index": 2,
+          "codes": [
+            "P02"
+          ]
+        }
+      ]
+    },
+    "refinement": null,
+    "request": {
+      "comparison": {
+        "before": {
+          "id": "37861ad1-bc1e-4bf9-8ec4-3d71b8ebdce4",
+          "seal": "41c1ffee98efd84acd9612d1a0ed5dab7ccd91b307ce2d4c37ae3c7cf59698ac"
+        },
+        "after": {
+          "id": "237dba13-0d71-4320-b3ac-e52d517d4fc5",
+          "seal": "b8f337acad528320853c381a300bb94a0996c03ea6296a533b0034ac0b3ae07b"
+        },
+        "base": 1,
+        "reference": "before",
+        "sameDatum": true
+      },
+      "basis": "0dd750ca56e5bbb8d2b8a9b64cfa4cbca1d278820b5ef5960eb15a2cbdba8dae",
+      "instruction": "取轴至少留 1 mm",
+      "source": "取轴委托 T01",
+      "permission": "布置许可 M03",
+      "authorized": true,
+      "direction": "+X",
+      "limit": "4",
+      "step": "2",
+      "manual": null,
+      "neighbors": [
+        {
+          "ref": {
+            "id": "03728688-0057-4c08-9340-09ae7541277a",
+            "seal": "f9dffaa39cff6740d2fa931bf2b9f2f94eed96b53bd739795ec3820569e4b5b9"
+          },
+          "clearance": "1",
+          "source": "邻件边界 K03",
+          "confirmed": true
+        }
+      ],
+      "travel": {
+        "stage": "seated",
+        "source": "调节工序 S06",
+        "clearance": "1",
+        "confirmed": true
+      },
+      "inspection": {
+        "mode": "split",
+        "source": "分工纪要 M12",
+        "confirmed": true,
+        "tasks": [
+          {
+            "code": "P01",
+            "revision": "R1",
+            "owner": "A",
+            "sight": {
+              "target": "seated-od",
+              "x": "0",
+              "y": "6",
+              "z": "3",
+              "axis": "+Y",
+              "yLow": "-2",
+              "yHigh": "2",
+              "near": "3",
+              "far": "7",
+              "source": "检测方案 Q08",
+              "confirmed": true
+            }
+          },
+          {
+            "code": "P02",
+            "revision": "R2",
+            "owner": "B",
+            "sight": {
+              "target": "seated-od",
+              "x": "2",
+              "y": "6",
+              "z": "3",
+              "axis": "+Y",
+              "yLow": "1",
+              "yHigh": "3",
+              "near": "6",
+              "far": "10",
+              "source": "检测方案 Q09",
+              "confirmed": true
+            }
+          }
+        ]
+      }
+    },
+    "target": 1,
+    "recommended": 1,
+    "before": "A",
+    "after": "B",
+    "receipt": "57c820ad03de04c4926a0471ff620115d7875b68f3514ddb861ac34e43383214"
+  }
+}
