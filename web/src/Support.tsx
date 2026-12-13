@@ -15,6 +15,8 @@ import {
   Sparkles,
   Undo2,
 } from 'lucide-react'
+import { TaskDiscussion } from './TaskDiscussion'
+import type { Reply } from './TaskDiscussion'
 import { DesignTasks } from './DesignTasks'
 import type { TaskRef, Saved } from './DesignTasks'
 import { BriefPanel, briefExample, useBrief } from './BriefPanel'
@@ -175,6 +177,12 @@ export function Support({ brand }: { brand: ReactNode }) {
   const stop = useStop()
   const bundle = useBrief()
   const briefEditing = !!bundle.trial || bundle.dirty
+  const inTask = tab === 'brief' && !!bundle.task
+  const fragment = bundle.turns.at(-1)?.pending
+  const unfinished = inTask && (!!command.trim() || !!fragment || !!bundle.probe)
+  useEffect(() => {
+    setCommand('')
+  }, [bundle.task?.id])
   const joint = tab === 'brief' ? bundle.current : undefined
   const recorded = tab === 'brief' && !briefEditing && state?.brief ? state.axial?.worst : undefined
   const [carry, setCarry] = useState<{ base: number; offset: number; boundary: string; inputs: Input }>()
@@ -722,7 +730,66 @@ export function Support({ brand }: { brand: ReactNode }) {
       setError(textError(e) + ' 请重读采用版。')
     }
   }
+  async function askTask(text: string) {
+    const prior = bundle.trial
+    if (!inTask || !state || busy || !text) return
+    if (bundle.probe) {
+      setError('正在查看反例，请回到所选方案再追问。')
+      return
+    }
+    if (!prior?.task || !joint || bundle.compare) {
+      setError(
+        bundle.compare
+          ? '请先切回所选方案，再按该方案追问。'
+          : '手改已保留，请先比较方案，再按新条件追问。'
+      )
+      return
+    }
+    const id = ++epoch.current
+    setError('')
+    setNotice('')
+    setBusy('study')
+    bundle.setAck(false)
+    try {
+      const answer = await request<Reply>('support/dialogue', {
+        client,
+        epoch: id,
+        base: state.revision,
+        task: prior.task,
+        proof: prior.proof,
+        choice: joint.id,
+        conditions: prior.result.context.requirements,
+        changes: prior.result.context.amendment?.changes,
+        text,
+        pending: fragment,
+      })
+      if (epoch.current !== id) return
+      if (
+        answer.epoch !== id ||
+        answer.proof !== prior.proof ||
+        answer.task.stamp !== prior.task.stamp ||
+        answer.base !== state.revision ||
+        (answer.kind === 'trial' &&
+          (answer.trial.task?.stamp !== prior.task.stamp ||
+            answer.trial.base !== state.revision ||
+            !answer.trial.result.rows.some((r) => r.id === answer.focus)))
+      ) {
+        throw Error('回复与当前任务不符，请刷新后重新接手。')
+      }
+      bundle.respond(text, answer)
+      setCommand('')
+      inspector.current?.scrollTo(0, 0)
+    } catch (e) {
+      if (epoch.current === id) setError(textError(e))
+    } finally {
+      if (epoch.current === id) setBusy('')
+    }
+  }
   function send() {
+    if (inTask) {
+      void askTask(command.trim())
+      return
+    }
     if (/^(?:先查|只查|检查)(?:Ø32)?(?:轴向|端面)?止挡$/i.test(command.replace(/[，。\s]/g, ''))) {
       if (tab === 'stop' && stopReady) {
         document.querySelector<HTMLFormElement>('#stop-form')?.requestSubmit()
@@ -1118,6 +1185,9 @@ export function Support({ brand }: { brand: ReactNode }) {
           installed={installed}
           onToggle={() => setInstalled(!installed)}
           axial={joint ? bundle.pose : (recorded ?? axialPose)}
+          axialTarget={
+            joint && !bundle.compare ? bundle.report?.context.requirements.clearance : undefined
+          }
           stop={
             (joint ? bundle.pin : undefined) ??
             stopPose ??
@@ -1149,14 +1219,19 @@ export function Support({ brand }: { brand: ReactNode }) {
           )}
           {joint && (
             <div className="route-view ax-coords brief-pose">
-              {bundle.compare
-                ? bundle.compare === 'before'
-                  ? '原动作改前'
-                  : '原动作改后'
-                : joint.ok
-                  ? '可选预案'
-                  : '只查'}{' '}
-              · 让位 {bundle.compare ? bundle.report?.impact?.original?.offset : joint.route.offset} mm
+              {bundle.probe
+                ? '反例 · 净空差 ' + bundle.probe.deficit + ' mm'
+                : bundle.compare
+                  ? bundle.compare === 'before'
+                    ? '原动作改前'
+                    : '原动作改后'
+                  : joint.ok
+                    ? '可选预案'
+                    : '只查'}{' '}
+              · 让位{' '}
+              {bundle.probe?.offset ??
+                (bundle.compare ? bundle.report?.impact?.original?.offset : joint.route.offset)}{' '}
+              mm
               <br />
               {bundle.pose
                 ? '极限轴端 Y ' +
@@ -1237,7 +1312,11 @@ export function Support({ brand }: { brand: ReactNode }) {
                   disabled={saving}
                   placeholder={
                     tab === 'brief'
-                      ? '说明 Ø32 端面定位、净空目标与行程偏好'
+                      ? inTask
+                        ? fragment
+                          ? '补充责任组和版本号'
+                          : '追问当前任务，或试改一个条件'
+                        : '说明 Ø32 端面定位、净空目标与行程偏好'
                       : tab === 'stop'
                         ? '先查端面止挡'
                         : tab === 'axial'
@@ -1253,7 +1332,11 @@ export function Support({ brand }: { brand: ReactNode }) {
                   onChange={(e) => {
                     if (pending) invalidate()
                     if (stop.trial) stop.change()
-                    if (bundle.trial) bundle.edit({})
+                    if (inTask) {
+                      setError('')
+                      setNotice('')
+                      bundle.setAck(false)
+                    } else if (bundle.trial) bundle.edit({})
                     if (comparison) clearComparison()
                     if (trial) clearTrial()
                     setCommand(e.target.value)
@@ -1279,11 +1362,18 @@ export function Support({ brand }: { brand: ReactNode }) {
               </div>
               <div className="composer-meta">
                 <span className="dot" />
-                本地指令
+                {inTask ? '本地追问 · mm' : '本地指令'}
                 <i className="meta-divider" />
                 {pending ? (
                   <button disabled={saving} onClick={cancel}>
                     {proposal ? '取消候选' : '停止试算'}
+                  </button>
+                ) : inTask ? (
+                  <button
+                    disabled={!!busy || !!command.trim()}
+                    onClick={() => void askTask('当前工位采用的是什么')}
+                  >
+                    查采用版
                   </button>
                 ) : (
                   <button
@@ -1311,16 +1401,20 @@ export function Support({ brand }: { brand: ReactNode }) {
                   </button>
                 )}
                 <span className="scope-text">
-                  {selection.face === 'stopGuide' || selection.face === 'stopPin'
-                    ? 'S01 · ' + faceNames[selection.face]
-                    : tab === 'stop'
-                      ? 'Ø32 · 端面止挡'
-                      : selection.face === 'head'
-                        ? headName(shownHead) + ' · 受保护'
-                        : 'Ø' +
-                          diameter +
-                          ' · ' +
-                          (selection.face === 'part' ? '支承座' : faceNames[selection.face])}
+                  {inTask
+                    ? bundle.trial?.synced
+                      ? '已存条件'
+                      : '临时条件'
+                    : selection.face === 'stopGuide' || selection.face === 'stopPin'
+                      ? 'S01 · ' + faceNames[selection.face]
+                      : tab === 'stop'
+                        ? 'Ø32 · 端面止挡'
+                        : selection.face === 'head'
+                          ? headName(shownHead) + ' · 受保护'
+                          : 'Ø' +
+                            diameter +
+                            ' · ' +
+                            (selection.face === 'part' ? '支承座' : faceNames[selection.face])}
                 </span>
               </div>
             </div>
@@ -1429,10 +1523,26 @@ export function Support({ brand }: { brand: ReactNode }) {
                   trial={bundle.trial}
                   editing={briefEditing}
                   available={state.boundary.pin.revision === 'B'}
-                  busy={!!busy}
+                  busy={!!busy || unfinished}
                   start={compareBrief}
                   save={keepTask}
                 />
+                {inTask && (
+                  <TaskDiscussion
+                    turns={bundle.turns}
+                    busy={!!busy}
+                    dirty={bundle.dirty}
+                    blocked={!!command.trim() || !!bundle.compare || !!bundle.probe}
+                    comparing={!!bundle.probe}
+                    toggle={() => {
+                      setError('')
+                      bundle.toggleProbe()
+                    }}
+                    ask={askTask}
+                    undo={bundle.undoTurn}
+                    dismiss={bundle.dismissTurn}
+                  />
+                )}
                 <BriefPanel
                   study={bundle}
                   available={state.boundary.pin.revision === 'B'}
@@ -1852,13 +1962,14 @@ export function Support({ brand }: { brand: ReactNode }) {
           </div>
           {briefEditing && tab === 'brief' && (
             <div className="joint-accept">
+              {bundle.probe && <p className="review-note">只看行程反例，未改变任务或采用版。</p>}
               {bundle.compare && <p className="review-note">查看原动作中，切回所选方案后可采用。</p>}
               {joint?.ok && bundle.trial?.synced !== false && !bundle.compare && (
                 <label className="brief-check">
                   <input
                     type="checkbox"
                     checked={bundle.ack}
-                    disabled={!!busy}
+                    disabled={!!busy || unfinished}
                     onChange={(e) => bundle.setAck(e.target.checked)}
                   />
                   一次采用路径、端面链和止挡预案，紧固与驱动待核
@@ -1881,6 +1992,7 @@ export function Support({ brand }: { brand: ReactNode }) {
                   disabled={
                     !!busy ||
                     !!bundle.compare ||
+                    unfinished ||
                     !joint?.ok ||
                     bundle.trial?.synced === false ||
                     !bundle.ack ||

@@ -7,7 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
-from . import axial, brief, stop, tasks
+from . import axial, brief, dialogue, stop, tasks
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -206,25 +206,7 @@ class Supports(Projects):
         tasks.require_latest(db, project, base, task)
         return row
 
-    def keep_task(self, req):
-        with self.connect() as db:
-            replay = tasks.replay(db, PROJECT, req)
-        if replay:
-            return {**replay, "proof": tasks.bind(replay["calculation"], replay["ref"])}
-        return self.compare_brief(req)
-
-    def compare_brief(self, req):
-        ref = req.task.model_dump(mode="json") if req.task else None
-        instruction = getattr(req, "instruction", None)
-        if (instruction is None) == (req.conditions is None):
-            raise ValueError("请提交一条完整委托或一组已核对条件")
-        if instruction is not None and req.action != "check":
-            raise ValueError("自然语言只允许试算，采用前请核对条件")
-        cond = (
-            brief.interpret(instruction)
-            if instruction is not None
-            else brief.validate(req.conditions.model_dump())
-        )
+    def _brief_scope(self, req, ref):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
             tasks.require_latest(db, PROJECT, req.base, ref)
@@ -244,6 +226,83 @@ class Supports(Projects):
             state["dev"],
             state["locked"],
         )
+        return current, state, items, scope
+
+    def discuss(self, req):
+        """Read and recompute only. Writes stay behind keep_task and commit."""
+        ref = req.task.model_dump(mode="json")
+        _, state, items, scope = self._brief_scope(req, ref)
+        cond = brief.validate(req.conditions.model_dump())
+        changes = req.changes.model_dump() if req.changes else None
+
+        def solve():
+            return brief.compare(scope, items, brief.context(state, req.base, cond, changes))
+
+        original = solve()
+        baseline = brief.summary(original)
+        if tasks.proof(baseline, ref) != req.proof:
+            raise Conflict("当前试算与追问依据不同，请重新比较方案")
+        reply = dialogue.interpret(req, original)
+        if "delta" in reply:
+            if "maximum" in reply:
+                cond = {**cond, "maximum": reply["maximum"]}
+            else:
+                changes = reply["patch"]
+            try:
+                updated = solve()
+            except ValueError as e:
+                reply = dialogue.clarify(str(e))
+            else:
+                summary = brief.summary(updated)
+                selected = dialogue.focus(updated)
+                message, details = dialogue.explain(updated, selected)
+                reply = dialogue.response(
+                    message,
+                    *details,
+                    kind="trial",
+                    delta=reply["delta"],
+                    carried=dialogue.locks(cond) + "。其余条件沿用。",
+                    focus=selected["id"],
+                    trial={
+                        "base": req.base,
+                        "proof": tasks.proof(summary, ref),
+                        "task": ref,
+                        "synced": tasks.matches(summary, ref),
+                        "result": updated,
+                    },
+                )
+        if reply["kind"] == "trial":
+            reply["probe"] = dialogue.within_limit(scope, updated, selected)
+        elif reply.pop("explain", False):
+            chosen = next(r for r in original["rows"] if r["id"] == req.choice)
+            reply["probe"] = dialogue.within_limit(scope, original, chosen)
+            if chosen["ok"] and not tasks.matches(baseline, ref):
+                reply["details"].append("条件有改动。请先保存任务新版，再确认是否采用。")
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            tasks.require_latest(db, PROJECT, req.base, ref)
+        return {**reply, "epoch": req.epoch, "base": req.base, "task": ref, "proof": req.proof}
+
+    def keep_task(self, req):
+        with self.connect() as db:
+            replay = tasks.replay(db, PROJECT, req)
+        if replay:
+            return {**replay, "proof": tasks.bind(replay["calculation"], replay["ref"])}
+        return self.compare_brief(req)
+
+    def compare_brief(self, req):
+        ref = req.task.model_dump(mode="json") if req.task else None
+        instruction = getattr(req, "instruction", None)
+        if (instruction is None) == (req.conditions is None):
+            raise ValueError("请提交一条完整委托或一组已核对条件")
+        if instruction is not None and req.action != "check":
+            raise ValueError("自然语言只允许试算，采用前请核对条件")
+        cond = (
+            brief.interpret(instruction)
+            if instruction is not None
+            else brief.validate(req.conditions.model_dump())
+        )
+        current, state, items, scope = self._brief_scope(req, ref)
         changes = req.changes.model_dump() if req.changes else None
         report = brief.compare(scope, items, brief.context(state, req.base, cond, changes))
         summary = brief.summary(report)

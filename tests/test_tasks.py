@@ -13,7 +13,7 @@ import pytest
 from dev import find_cli, isolated
 from scripts.check_task import compare
 from scripts.verify_support import verify
-from server.api import BoundaryStudy, BriefStudy, TaskSave
+from server.api import BoundaryStudy, BriefStudy, BriefTurn, TaskSave
 from server.boundary import release
 from server.engine import digest, encoded
 from server.projects import Conflict
@@ -211,3 +211,82 @@ def test_task_handoff():
         for validate in (verify, compare):
             with pytest.raises(ValueError):
                 validate(BytesIO(out.getvalue()))
+
+
+def test_readonly_discussion(tmp_path):
+    find_cli()
+    with isolated(tmp_path / "data", temporary=True) as cfg:
+        svc = Supports(cfg)
+        station(svc)
+        initial = svc.current()
+        common = {"base": 2, "epoch": 1, "client": uuid4()}
+        start = {
+            **common,
+            "conditions": {"clearance": 1, "maximum": 85, "stroke": 2, "preference": "short"},
+            "changes": inputs(CTRL),
+        }
+        fresh = svc.compare_brief(BriefStudy(**start, action="check"))
+        a, b = [
+            svc.keep_task(TaskSave(**start, title=name, operation=uuid4(), proof=fresh["proof"]))
+            for name in ("主线取轴", "短程备选")
+        ]
+        before = svc.task_list()
+        first = {**start, "proof": a["proof"], "task": a["ref"], "choice": "nominal"}
+
+        def ask(base, text, **overrides):
+            return svc.discuss(BriefTurn(text=text, **{**base, **overrides}))
+
+        def using(reply):
+            trial = reply["trial"]
+            ctx = trial["result"]["context"]
+            return {
+                **common,
+                "proof": trial["proof"],
+                "conditions": ctx["requirements"],
+                "changes": ctx["amendment"]["changes"],
+                "task": trial["task"],
+                "choice": reply["focus"],
+            }
+
+        assert "量测组" in ask(first, "还差谁的条件")["message"]
+        assert "CTRL-B" in str(ask(first, "当前来源是什么")["details"])
+        pending = ask(first, "折边 -0.2 至 +0.1 mm")["pending"]
+        with pytest.raises(Conflict):
+            ask(first, "量测组 H01-B", task=b["ref"], pending=pending)
+        with pytest.raises(Conflict):
+            ask(first, "量测组 H01-B", task=b["ref"], proof=b["proof"], pending=pending)
+        with pytest.raises(Conflict):
+            ask(first, "为什么不能用", changes=inputs(EDGE))
+        second = using(ask(first, "量测组 H01-B", pending=pending))
+        third = using(ask(second, "机械组 MT-02 端面定位 −0.1 到 +0.2 mm"))
+        assert third["choice"] == "short"
+        assert third["changes"] == inputs(EDGE, CTRL, END)
+        assert "新的版本" in ask(third, "控制组 CTRL-B 实际让位 -0.85 至 +0.15 mm")["message"]
+        fourth = using(ask(third, "退销别动，上限收紧到 84.7 呢"))
+        why = ask(fourth, "为什么不能用")
+        assert "超出 0.1 mm" in why["message"] and "1.05 mm" in str(why["details"])
+        assert fourth["choice"] == "short" and fourth["conditions"]["stroke"] == 2
+        probe = why["probe"]
+        assert (probe["bound"], probe["offset"], probe["travel"]) == (10.35, 10.3, 84.6)
+        assert (probe["pose"]["gap"], probe["deficit"]) == (0.95, 0.05)
+        assert "MT-02" in probe["advice"] and "+0.15 mm" in probe["advice"]
+        assert ask(third, "还能怎么改")["probe"] is None
+        assert using(ask(fourth, "更正，上限改回 85 mm")) == third
+        revised = using(ask(third, "控制组 CTRL-C 实际让位 -0.85 至 +0.15 mm"))
+        assert revised["changes"]["links"][1]["reference"] == "CTRL-C"
+        assert svc.current() == initial and svc.task_list() == before
+        save = {k: v for k, v in third.items() if k != "choice"}
+        saved = svc.keep_task(TaskSave(**save, title="主线取轴", operation=uuid4()))
+        with pytest.raises(Conflict):
+            ask(first, "还差谁的条件")
+        new = {**third, "task": saved["ref"], "proof": saved["proof"]}
+        candidate = svc.compare_brief(BriefStudy(**new, action="prepare", concept_only=True))[
+            "candidate"
+        ]
+        assert (
+            svc.commit(PROJECT, 2, common["client"], 1, uuid4(), candidate=candidate)["revision"]
+            == 3
+        )
+        assert svc.current()["brief"]["task"] == saved["ref"]
+        with pytest.raises(Conflict):
+            ask(new, "还差谁的条件")

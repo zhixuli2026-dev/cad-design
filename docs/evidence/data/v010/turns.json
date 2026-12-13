@@ -1,0 +1,462 @@
+[
+  {
+    "kind": "answer",
+    "message": "待补量测组的折边、机械组的端面定位偏差。",
+    "details": [
+      "请给出上下偏差、责任组和版本号。",
+      "实际让位 -0.95 至 +0.15 mm · 控制组 · CTRL-B"
+    ],
+    "delta": null,
+    "focus": null,
+    "input": "还差谁的条件",
+    "probe": null
+  },
+  {
+    "kind": "clarify",
+    "message": "折边 -0.2 至 +0.1 mm，依据是哪一版？",
+    "details": [
+      "请补「量测组 版本号」。收到之前不计入试算。"
+    ],
+    "delta": null,
+    "focus": null,
+    "input": "折边 −0.2 至 +0.1 mm",
+    "probe": null
+  },
+  {
+    "kind": "trial",
+    "message": "待补机械组的端面定位偏差。",
+    "details": [
+      "未知项不按零计算，暂不能采用。"
+    ],
+    "delta": "折边待补 → 折边 -0.2 至 +0.1 mm · 量测组 · H01-B",
+    "focus": "nominal",
+    "input": "量测组 H01-B",
+    "probe": null,
+    "conditions": {
+      "clearance": 1.0,
+      "preference": "short",
+      "maximum": 85.0,
+      "offset": null,
+      "stroke": 2.0,
+      "sample": false
+    },
+    "links": [
+      {
+        "key": "edge",
+        "gain": 1,
+        "low": -0.2,
+        "high": 0.1,
+        "owner": "量测组",
+        "reference": "H01-B",
+        "source": "project"
+      },
+      {
+        "key": "travel",
+        "gain": 1,
+        "low": -0.95,
+        "high": 0.15,
+        "owner": "控制组",
+        "reference": "CTRL-B",
+        "source": "project"
+      }
+    ],
+    "best": null,
+    "rows": [
+      {
+        "id": "nominal",
+        "offset": 9.0,
+        "stroke": 2.0,
+        "single": 82.0,
+        "gap": null,
+        "ok": false
+      },
+      {
+        "id": "margin",
+        "offset": 10.0,
+        "stroke": 2.0,
+        "single": 84.0,
+        "gap": null,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "kind": "trial",
+    "message": "所选方案通过本次试算，止挡紧固与驱动仍待核。",
+    "details": [
+      "让位 10.4 mm，退销 2 mm，单程 84.8 mm。",
+      "折边极限间隙 1.05 mm，目标 1 mm。",
+      "上限 85 mm，单程还剩 0.2 mm。"
+    ],
+    "delta": "端面定位待补 → 端面定位 -0.1 至 +0.2 mm · 机械组 · MT-02",
+    "focus": "short",
+    "input": "机械组 MT-02 端面定位 -0.1 到 +0.2 mm",
+    "probe": null,
+    "conditions": {
+      "clearance": 1.0,
+      "preference": "short",
+      "maximum": 85.0,
+      "offset": null,
+      "stroke": 2.0,
+      "sample": false
+    },
+    "links": [
+      {
+        "key": "edge",
+        "gain": 1,
+        "low": -0.2,
+        "high": 0.1,
+        "owner": "量测组",
+        "reference": "H01-B",
+        "source": "project"
+      },
+      {
+        "key": "travel",
+        "gain": 1,
+        "low": -0.95,
+        "high": 0.15,
+        "owner": "控制组",
+        "reference": "CTRL-B",
+        "source": "project"
+      },
+      {
+        "key": "locate",
+        "gain": -1,
+        "low": -0.1,
+        "high": 0.2,
+        "owner": "机械组",
+        "reference": "MT-02",
+        "source": "project"
+      }
+    ],
+    "best": "short",
+    "rows": [
+      {
+        "id": "nominal",
+        "offset": 9.0,
+        "stroke": 2.0,
+        "single": 82.0,
+        "gap": -0.35,
+        "ok": false
+      },
+      {
+        "id": "short",
+        "offset": 10.4,
+        "stroke": 2.0,
+        "single": 84.8,
+        "gap": 1.05,
+        "ok": true
+      },
+      {
+        "id": "margin",
+        "offset": 10.9,
+        "stroke": 2.0,
+        "single": 85.8,
+        "gap": 1.55,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "kind": "trial",
+    "message": "所试 3 项均未通过。所选方案中，轴件单程超出 0.1 mm。",
+    "details": [
+      "让位 10.4 mm，退销 2 mm，单程 84.8 mm。",
+      "折边极限间隙 1.05 mm，目标 1 mm。",
+      "单程上限 84.7 mm。可复核行程约束与让位偏差。"
+    ],
+    "delta": "单程上限 85 mm → 84.7 mm",
+    "focus": "short",
+    "input": "退销别动，上限收紧到 84.7 呢？",
+    "probe": {
+      "offset": 10.3,
+      "bound": 10.35,
+      "travel": 84.6,
+      "pose": {
+        "foldY": 27.8,
+        "endY": 26.85,
+        "length": 72.0,
+        "gap": 0.95
+      },
+      "deficit": 0.05,
+      "advice": "若其余偏差不变，可请机械组评估将 MT-02 的定位上偏差从 +0.2 收至 +0.15 mm。仅供讨论。"
+    },
+    "conditions": {
+      "clearance": 1.0,
+      "preference": "short",
+      "maximum": 84.7,
+      "offset": null,
+      "stroke": 2.0,
+      "sample": false
+    },
+    "links": [
+      {
+        "key": "edge",
+        "gain": 1,
+        "low": -0.2,
+        "high": 0.1,
+        "owner": "量测组",
+        "reference": "H01-B",
+        "source": "project"
+      },
+      {
+        "key": "travel",
+        "gain": 1,
+        "low": -0.95,
+        "high": 0.15,
+        "owner": "控制组",
+        "reference": "CTRL-B",
+        "source": "project"
+      },
+      {
+        "key": "locate",
+        "gain": -1,
+        "low": -0.1,
+        "high": 0.2,
+        "owner": "机械组",
+        "reference": "MT-02",
+        "source": "project"
+      }
+    ],
+    "best": null,
+    "rows": [
+      {
+        "id": "nominal",
+        "offset": 9.0,
+        "stroke": 2.0,
+        "single": 82.0,
+        "gap": -0.35,
+        "ok": false
+      },
+      {
+        "id": "short",
+        "offset": 10.4,
+        "stroke": 2.0,
+        "single": 84.8,
+        "gap": 1.05,
+        "ok": false
+      },
+      {
+        "id": "margin",
+        "offset": 10.9,
+        "stroke": 2.0,
+        "single": 85.8,
+        "gap": 1.55,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "kind": "answer",
+    "message": "所试 3 项均未通过。所选方案中，轴件单程超出 0.1 mm。",
+    "details": [
+      "让位 10.4 mm，退销 2 mm，单程 84.8 mm。",
+      "折边极限间隙 1.05 mm，目标 1 mm。",
+      "单程上限 84.7 mm。可复核行程约束与让位偏差。"
+    ],
+    "delta": null,
+    "focus": null,
+    "input": "为什么不能用",
+    "probe": {
+      "offset": 10.3,
+      "bound": 10.35,
+      "travel": 84.6,
+      "pose": {
+        "foldY": 27.8,
+        "endY": 26.85,
+        "length": 72.0,
+        "gap": 0.95
+      },
+      "deficit": 0.05,
+      "advice": "若其余偏差不变，可请机械组评估将 MT-02 的定位上偏差从 +0.2 收至 +0.15 mm。仅供讨论。"
+    }
+  },
+  {
+    "kind": "trial",
+    "message": "所选方案通过本次试算，止挡紧固与驱动仍待核。",
+    "details": [
+      "让位 10.4 mm，退销 2 mm，单程 84.8 mm。",
+      "折边极限间隙 1.05 mm，目标 1 mm。",
+      "上限 85 mm，单程还剩 0.2 mm。"
+    ],
+    "delta": "单程上限 84.7 mm → 85 mm",
+    "focus": "short",
+    "input": "更正，上限改回 85 mm",
+    "probe": null,
+    "conditions": {
+      "clearance": 1.0,
+      "preference": "short",
+      "maximum": 85.0,
+      "offset": null,
+      "stroke": 2.0,
+      "sample": false
+    },
+    "links": [
+      {
+        "key": "edge",
+        "gain": 1,
+        "low": -0.2,
+        "high": 0.1,
+        "owner": "量测组",
+        "reference": "H01-B",
+        "source": "project"
+      },
+      {
+        "key": "travel",
+        "gain": 1,
+        "low": -0.95,
+        "high": 0.15,
+        "owner": "控制组",
+        "reference": "CTRL-B",
+        "source": "project"
+      },
+      {
+        "key": "locate",
+        "gain": -1,
+        "low": -0.1,
+        "high": 0.2,
+        "owner": "机械组",
+        "reference": "MT-02",
+        "source": "project"
+      }
+    ],
+    "best": "short",
+    "rows": [
+      {
+        "id": "nominal",
+        "offset": 9.0,
+        "stroke": 2.0,
+        "single": 82.0,
+        "gap": -0.35,
+        "ok": false
+      },
+      {
+        "id": "short",
+        "offset": 10.4,
+        "stroke": 2.0,
+        "single": 84.8,
+        "gap": 1.05,
+        "ok": true
+      },
+      {
+        "id": "margin",
+        "offset": 10.9,
+        "stroke": 2.0,
+        "single": 85.8,
+        "gap": 1.55,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "kind": "clarify",
+    "message": "这里只能追问当前任务或试算。切换、保存与采用请用相应按钮。",
+    "details": [],
+    "delta": null,
+    "focus": null,
+    "input": "不要改，直接采用",
+    "probe": null
+  },
+  {
+    "kind": "answer",
+    "message": "当前工位尚未采用取轴路径。",
+    "details": [
+      "模型上的候选是临时试算。"
+    ],
+    "delta": null,
+    "focus": null,
+    "input": "当前工位采用的是什么",
+    "probe": null
+  },
+  {
+    "kind": "answer",
+    "message": "目标净空 1 mm，单程上限 84.9 mm。",
+    "details": [
+      "退销锁定 2 mm，让位未锁定",
+      "折边 -0.2 至 +0.1 mm · 量测组 · H01-B",
+      "实际让位 -0.95 至 +0.15 mm · 控制组 · CTRL-B",
+      "端面定位 -0.1 至 +0.2 mm · 机械组 · MT-02"
+    ],
+    "delta": null,
+    "focus": null,
+    "input": "依据是什么",
+    "probe": null
+  },
+  {
+    "kind": "trial",
+    "message": "所选方案通过本次试算，止挡紧固与驱动仍待核。",
+    "details": [
+      "让位 10.4 mm，退销 2 mm，单程 84.8 mm。",
+      "折边极限间隙 1.05 mm，目标 1 mm。",
+      "上限 85 mm，单程还剩 0.2 mm。"
+    ],
+    "delta": "单程上限 84.9 mm → 85 mm",
+    "focus": "short",
+    "input": "更正，上限改回 85 mm",
+    "probe": null,
+    "conditions": {
+      "clearance": 1.0,
+      "preference": "short",
+      "maximum": 85.0,
+      "offset": null,
+      "stroke": 2.0,
+      "sample": false
+    },
+    "links": [
+      {
+        "key": "edge",
+        "gain": 1,
+        "low": -0.2,
+        "high": 0.1,
+        "owner": "量测组",
+        "reference": "H01-B",
+        "source": "project"
+      },
+      {
+        "key": "travel",
+        "gain": 1,
+        "low": -0.95,
+        "high": 0.15,
+        "owner": "控制组",
+        "reference": "CTRL-B",
+        "source": "project"
+      },
+      {
+        "key": "locate",
+        "gain": -1,
+        "low": -0.1,
+        "high": 0.2,
+        "owner": "机械组",
+        "reference": "MT-02",
+        "source": "project"
+      }
+    ],
+    "best": "short",
+    "rows": [
+      {
+        "id": "nominal",
+        "offset": 9.0,
+        "stroke": 2.0,
+        "single": 82.0,
+        "gap": -0.35,
+        "ok": false
+      },
+      {
+        "id": "short",
+        "offset": 10.4,
+        "stroke": 2.0,
+        "single": 84.8,
+        "gap": 1.05,
+        "ok": true
+      },
+      {
+        "id": "margin",
+        "offset": 10.9,
+        "stroke": 2.0,
+        "single": 85.8,
+        "gap": 1.55,
+        "ok": false
+      }
+    ]
+  }
+]

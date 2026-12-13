@@ -45,6 +45,7 @@ export function SupportView({
   obstacle,
   motion,
   axial,
+  axialTarget,
   stop,
   seated,
   children,
@@ -61,6 +62,7 @@ export function SupportView({
   obstacle: boolean
   motion?: Motion
   axial?: AxialPose
+  axialTarget?: number
   stop?: StopPose
   seated?: boolean
   children: ReactNode
@@ -267,7 +269,12 @@ export function SupportView({
         />
       )}
       {axial && pose?.trajectory?.length === 2 && (
-        <AxialDimension a={pose.trajectory[0]} b={pose.trajectory[1]} value={axial.gap} />
+        <AxialDimension
+          a={pose.trajectory[0]}
+          b={pose.trajectory[1]}
+          value={axial.gap}
+          danger={axialTarget != null && axial.gap < axialTarget}
+        />
       )}
       {motion && pose?.trajectory && (
         <svg className="route-trace" aria-label="取轴端面中心轨迹">
@@ -343,14 +350,14 @@ function AxialDimension({
       <text
         x={x}
         y={y + 4}
-        fill={(nose ? danger : value <= 0) ? '#a63812' : '#163f80'}
+        fill={danger || (!nose && value <= 0) ? '#a63812' : '#163f80'}
         textAnchor="middle"
       >
         {nose && value === 0
           ? danger && rubbing
             ? '端面滑擦'
             : '端面靠紧'
-          : 'ΔY ' + Number(value.toFixed(4)) + ' mm'}
+          : (!nose && danger ? '不足 · ' : '') + 'ΔY ' + Number(value.toFixed(4)) + ' mm'}
       </text>
     </svg>
   )

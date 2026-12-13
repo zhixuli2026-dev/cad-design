@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.10 任务追问与纠正](DIALOGUE.md) · [CHG-0034 多轮试改](changes/CHG-0034.md) · [EV-0047 实测](evidence/EV-0047.md) · [工位样件](evidence/data/v010/talk-v010.zip) · [反例复算](evidence/data/v010/decisions.csv)
+
 [V0.9 跨会话设计任务](TASKS.md) · [CHG-0033 接手与手改](changes/CHG-0033.md) · [EV-0046 实测](evidence/EV-0046.md) · [样件](evidence/data/v09/task-v09.zip) · [独立复算](evidence/data/v09/decisions.csv)
 
 [V0.8 条件改版](ALLOWANCES.md) · [CHG-0032 原动作复核](changes/CHG-0032.md) · [EV-0045 改前改后](evidence/EV-0045.md) · [样件](evidence/data/v08/allowance-v08.zip) · [独立对照](evidence/data/v08/impacts.csv)

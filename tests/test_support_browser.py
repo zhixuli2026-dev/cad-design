@@ -1,5 +1,6 @@
 """Real user gestures against a private, disposable workspace."""
 
+import json
 import os
 import time
 from pathlib import Path
@@ -11,6 +12,7 @@ import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
 from dev import find_cli, isolated, unused_port
+from scripts.check_task import compare
 from scripts.verify_support import verify
 from server.api import create_app
 
@@ -846,3 +848,183 @@ def test_task_journey(workbench):
     expect(page.locator(".seat-tree")).to_contain_text("41.52 mm")
     assert page.request.get(endpoint).json()["revision"] == 6
     assert len(page.request.get(endpoint + "/tasks").json()["tasks"]) == 2
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_dialogue_journey(workbench):
+    page, base, shots, btn, snap, checkrev = workbench
+    url = base + "/?support=1&brief=1"
+    endpoint = base + "/api/projects/support"
+    prompt = page.get_by_label("工位设计委托")
+    reply = page.locator(".discuss-reply")
+    cap = page.get_by_label("单程上限", exact=True)
+    recorded = []
+
+    def ask(text, expected, kind, control=None):
+        with page.expect_response(endpoint + "/dialogue") as captured:
+            if control:
+                btn(control).click()
+            else:
+                prompt.fill(text)
+                prompt.press("Enter")
+        response = captured.value
+        assert response.ok
+        result = response.json()
+        assert result["kind"] == kind and result["task"]["title"] == "主线取轴"
+        expect(reply).to_contain_text(expected, timeout=20000)
+        expect(prompt).to_have_value("")
+        trial = result.get("trial")
+        evidence = {
+            key: result.get(key) for key in ("kind", "message", "details", "delta", "focus")
+        }
+        evidence["input"] = text
+        evidence["probe"] = result.get("probe")
+        if trial:
+            report = trial["result"]
+            evidence["conditions"] = report["context"]["requirements"]
+            evidence["links"] = report["context"]["inputs"]["links"]
+            evidence["best"] = report["best"]
+            evidence["rows"] = [
+                {
+                    "id": r["id"],
+                    "offset": r["route"]["offset"],
+                    "stroke": r["stroke"],
+                    "single": r["route"]["detour"]["length"],
+                    "gap": r["gaps"].get("axial"),
+                    "ok": r["ok"],
+                }
+                for r in report["rows"]
+            ]
+        recorded.append(evidence)
+        return result
+
+    page.goto(base + "/?support=1")
+    page.locator("#deviation").fill("0.032")
+    btn("手动设计").click()
+    page.locator("#angle").select_option("120")
+    page.locator("#height").fill("41.53")
+    btn("试改 Ø32").click()
+    btn("采用修改").click()
+    checkrev(2)
+    page.goto(url)
+    btn("先核对检测头 B").click()
+    page.get_by_label("仅接收边界，保持装卸受阻").check()
+    btn("采用检测头 B").click()
+    checkrev(3)
+    beginning = page.request.get(endpoint).json()
+    page.get_by_label("目标净空", exact=True).fill("1")
+    cap.fill("85")
+    page.get_by_label("锁定退销", exact=True).fill("2")
+    page.locator(".allowances summary").click()
+    btn("录入实际让位").click()
+    page.get_by_label("实际让位下偏差").fill("-0.95")
+    page.get_by_label("实际让位上偏差").fill("0.15")
+    page.get_by_label("实际让位版本或会议编号").fill("CTRL-B")
+    btn("比较方案").click()
+    page.get_by_label("任务名称").fill("主线取轴")
+    btn("保存为任务").click()
+    expect(page.locator(".task-save")).to_contain_text("已保存任务", timeout=30000)
+    before = page.request.get(endpoint + "/tasks").json()
+    page.goto(url + "&cpu")
+    btn("设计任务").click()
+    btn("接手试算").click()
+    expect(page.locator(".task-save")).to_contain_text("已保存任务", timeout=30000)
+    ask("还差谁的条件", "量测组的折边、机械组的端面定位", "answer", "还差谁的条件")
+    expect(reply).to_contain_text("CTRL-B")
+    snap("talk-missing")
+    ask("折边 −0.2 至 +0.1 mm", "依据是哪一版", "clarify")
+    expect(page.locator(".change-impact")).to_contain_text("量测组的折边、机械组的端面定位")
+    snap("talk-ask")
+    ask("量测组 H01-B", "待补机械组", "trial")
+    ask("机械组 MT-02 端面定位 -0.1 到 +0.2 mm", "单程 84.8 mm", "trial")
+    expect(page.locator(".ax-marker")).to_contain_text("ΔY 1.05 mm")
+    expect(btn("采用联合预案")).to_be_disabled()
+    snap("talk-solved")
+    ask("退销别动，上限收紧到 84.7 呢？", "超出 0.1 mm", "trial")
+    expect(cap).to_have_value("84.7")
+    expect(page.locator(".ax-marker")).to_contain_text("ΔY 1.05 mm")
+    expect(btn("采用联合预案")).to_be_disabled()
+    snap("talk-shortfall")
+    btn("看 10.3 mm 反例").click()
+    expect(page.locator(".ax-marker")).to_contain_text("不足 · ΔY 0.95 mm")
+    expect(page.locator(".discuss-counter")).to_contain_text("MT-02")
+    expect(page.locator(".discuss-counter")).to_contain_text("+0.15 mm")
+    expect(btn("保存任务新版")).to_be_disabled()
+    expect(btn("采用联合预案")).to_be_disabled()
+    snap("talk-probe")
+    btn("回到所选方案").click()
+    expect(page.locator(".ax-marker")).to_contain_text("ΔY 1.05 mm")
+    expect(cap).to_have_value("84.7")
+    ask("为什么不能用", "所试 3 项均未通过", "answer", "为什么不能用")
+    expect(reply).to_contain_text("上限 84.7 mm")
+    page.set_viewport_size({"width": 390, "height": 844})
+    snap("talk-narrow")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    ask("更正，上限改回 85 mm", "还剩 0.2 mm", "trial")
+    btn("撤回这次试改").click()
+    expect(cap).to_have_value("84.7")
+    expect(btn("采用联合预案")).to_be_disabled()
+    ask("不要改，直接采用", "保存与采用请用", "clarify")
+    ask("当前工位采用的是什么", "尚未采用取轴路径", "answer", "查采用版")
+    expect(cap).to_have_value("84.7")
+    # A valid response to a cancelled turn must never replace the current checked study.
+    holds = []
+
+    def hold(route):
+        holds.append((route, route.fetch(timeout=40000)))
+
+    page.route("**/support/dialogue", hold, times=1)
+    prompt.fill("上限改回 85 mm")
+    prompt.press("Enter")
+    for _ in range(150):
+        page.wait_for_timeout(100)
+        if holds:
+            break
+    assert holds and holds[0][1].json()["kind"] == "trial"
+    btn("停止试算").click()
+    holds[0][0].fulfill(response=holds[0][1])
+    page.wait_for_timeout(450)
+    expect(cap).to_have_value("84.7")
+    expect(reply).to_contain_text("尚未采用取轴路径")
+    prompt.fill("")
+    cap.fill("84.9")
+    prompt.fill("为什么不能用")
+    prompt.press("Enter")
+    expect(page.get_by_role("alert")).to_contain_text("手改已保留")
+    expect(cap).to_have_value("84.9")
+    snap("talk-manual")
+    prompt.fill("")
+    btn("比较方案").click()
+    expect(page.locator(".task-save")).to_contain_text("续存后可采用", timeout=30000)
+    ask("依据是什么", "单程上限 84.9 mm", "answer")
+    for code in ("H01-B", "MT-02", "CTRL-B"):
+        expect(reply).to_contain_text(code)
+    ask("更正，上限改回 85 mm", "还剩 0.2 mm", "trial")
+    assert page.request.get(endpoint).json() == beginning
+    assert page.request.get(endpoint + "/tasks").json() == before
+    btn("保存任务新版").click()
+    expect(page.locator(".task-save")).to_contain_text("任务第 2 版", timeout=30000)
+    assert page.request.get(endpoint).json() == beginning
+    page.get_by_label("一次采用路径、端面链和止挡预案").check()
+    btn("采用联合预案").click()
+    checkrev(4)
+    page.reload()
+    checkrev(4)
+    expect(page.locator(".adopted-task")).to_contain_text("主线取轴 · 第 2 版")
+    snap("talk-adopted")
+    with page.expect_download(timeout=40000) as download:
+        page.get_by_role("link", name="交接包").click()
+    out = shots / "talk-v010.zip"
+    download.value.save_as(out)
+    assert verify(out)[-1][3] == 41.53
+    assert compare(out)
+    (shots / "turns.json").write_text(
+        json.dumps(recorded, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    btn("撤销上次采用").click()
+    btn("确认恢复").click()
+    checkrev(5)
+    assert page.request.get(endpoint).json()["brief"] is None

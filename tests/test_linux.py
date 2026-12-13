@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v09")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v010")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -505,28 +505,40 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(brief_url, json={**fresh, "action": "check"}).raise_for_status().json()
             )
             assert reread["synced"] and reread["result"]["best"] is None
-            fresh["changes"]["links"].extend(
-                [
-                    {
-                        "key": "edge",
-                        "gain": 1,
-                        "low": -0.2,
-                        "high": 0.1,
-                        "owner": "量测组",
-                        "reference": "H01-B",
-                    },
-                    {
-                        "key": "locate",
-                        "gain": -1,
-                        "low": -0.1,
-                        "high": 0.2,
-                        "owner": "机械组",
-                        "reference": "MT-02",
-                    },
-                ]
-            )
-            trial = api.post(brief_url, json={**fresh, "action": "check"}).raise_for_status().json()
+            turn_url = seat_path + "/dialogue"
+            turn = {**fresh, "proof": reread["proof"], "choice": "nominal"}
+
+            def ask(text):
+                return api.post(turn_url, json={**turn, "text": text}).raise_for_status().json()
+
+            assert "量测组" in ask("还差谁的条件")["message"]
+            pending_source = ask("折边 -0.2 至 +0.1 mm")
+            turn["pending"] = pending_source["pending"]
+            for text in (
+                "量测组 H01-B",
+                "机械组 MT-02 端面定位 -0.1 至 +0.2 mm",
+                "退销别动，上限收紧到 84.7 呢",
+                "更正，上限改回 85 mm",
+            ):
+                response = ask(text)
+                assert response["kind"] == "trial"
+                trial = response["trial"]
+                ctx = trial["result"]["context"]
+                assert ctx["requirements"]["stroke"] == 2
+                fresh.update(conditions=ctx["requirements"], changes=ctx["amendment"]["changes"])
+                turn = {**fresh, "proof": trial["proof"], "choice": response["focus"]}
+                if ctx["requirements"]["maximum"] == 84.7:
+                    assert trial["result"]["best"] is None
+                    why = ask("为什么不能用")
+                    assert "超出 0.1 mm" in why["message"]
+                    assert why["probe"]["pose"]["gap"] == 0.95
             assert not trial["synced"] and trial["result"]["best"] == "short"
+            assert api.get(tasks_url).raise_for_status().json() == data
+            assert api.get(seat_path).raise_for_status().json() == restored_seat
+            assert (
+                api.post(turn_url, json={**turn, "text": "保存", "action": "keep"}).status_code
+                == 422
+            )
             keep = {
                 **fresh,
                 "operation": str(uuid4()),
@@ -535,6 +547,7 @@ def test_linux_cold_reopen(tmp_path):
             }
             saved = api.post(tasks_url, json=keep).raise_for_status().json()
             assert not saved["missing"] and saved["ref"]["version"] == 2
+            assert api.post(turn_url, json={**turn, "text": "依据是什么"}).status_code == 409
             assert api.post(brief_url, json={**fresh, "action": "check"}).status_code == 409
             prepare = {
                 **fresh,

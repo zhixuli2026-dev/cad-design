@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
+from .dialogue import Pending
 from .engine import EngineError
 from .intent import agent_available, interpret
 from .projects import PROJECTS, Conflict, Projects
@@ -77,6 +78,17 @@ class BriefStudy(Edit):
     proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
     choice: Literal["nominal", "short", "margin", "previous", "repair"] | None = None
     concept_only: bool = Field(default=False, strict=True)
+
+
+class BriefTurn(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    task: TaskRef
+    proof: str = Field(pattern="^[a-f0-9]{64}$")
+    choice: Literal["nominal", "short", "margin", "previous", "repair"]
+    conditions: Conditions
+    changes: Changes | None = None
+    text: str = Field(min_length=1, max_length=160)
+    pending: Pending | None = None
 
 
 class TaskSave(Edit):
@@ -168,7 +180,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.9.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.10.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -249,6 +261,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/projects/support/tasks")
     def keep_task(req: TaskSave):
         return supports.keep_task(req)
+
+    @app.post("/api/projects/support/dialogue")
+    def discuss(req: BriefTurn):
+        return supports.discuss(req)
 
     @app.post("/api/projects/support/brief")
     def compare_brief(req: BriefStudy):
