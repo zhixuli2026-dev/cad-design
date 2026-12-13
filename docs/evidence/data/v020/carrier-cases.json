@@ -1,0 +1,4810 @@
+{
+  "base": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "3"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4586.190275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              31.0,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 1.0,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "4faf381f04b60b1247e1654baa7aff2d1f3455d9d3752231d9eb14f8c11cdb8c",
+    "head": 1
+  },
+  "collision": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "6"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        28.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4874.190275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 128.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "zone": [
+            28.0,
+            -8.0,
+            30.0,
+            30.0,
+            8.0,
+            36.0
+          ],
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 192.0,
+          "status": "interference",
+          "boxOverlap": true,
+          "required": 1.0,
+          "passed": false
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [
+        "seat"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "3539235f2f5f3bb1f2e0293d717d25cd2520d224d68bd76a8eae4b2befd1eea8",
+    "head": 1
+  },
+  "bearing": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "2"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        32.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4490.190275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 64.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              32.0,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 1.9999999999999964,
+          "gap": 2.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [
+        "bearing"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "228d4adcd5b98484454ef3da4b18827405219d59e9eac64bbce57acef938be59",
+    "head": 1
+  },
+  "outside": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "7",
+      "toe": "3"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        41.0,
+        8.0,
+        76.0
+      ],
+      "volume": 5350.555321,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        41.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        41.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              30.0
+            ],
+            [
+              31.0,
+              -8.0,
+              30.0
+            ]
+          ],
+          "exactGap": 1.0000000000000036,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 3.552713678800501e-15,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              41.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.36931687685298,
+          "gap": 12.369317,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [
+        "outside"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "e878672184326b717089c14992ff8cd7dd31163b9d3c6fedacae1f78c4a10a48",
+    "head": 1
+  },
+  "touch": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "4"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        30.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4682.190275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 96.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              30.0,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 3.552713678800501e-15,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "required": 1.0,
+          "passed": false
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [
+        "seat"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "ae742825e0a79d16e767246ee91f929479eb471a52b14e5a061d81222e16829c",
+    "head": 1
+  },
+  "tight": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "3.01"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        30.99,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4587.150275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.16
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              30.99,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 0.9900000000001867,
+          "gap": 0.99,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": false
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.000000000000043,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.000000000000036
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.000000000000036
+          }
+        }
+      ],
+      "issues": [
+        "seat"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "35a91bb077c1cd6604cf532abc8af3dd5ba4f73debbaca79dd44a675bc481135",
+    "head": 1
+  },
+  "gap": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "3.1"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        30.9,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4595.790275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 81.6
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              30.9,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 0.9000000000000057,
+          "gap": 0.9,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": false
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [
+        "seat"
+      ],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": false,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "aeaf418b17480069a3ee69fd7cf9bb55706a04fe27119cf3cd06d8cc223432e9",
+    "head": 1
+  },
+  "slim": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "5",
+      "toe": "3"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        39.0,
+        8.0,
+        76.0
+      ],
+      "volume": 3821.82523,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        39.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        39.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              30.0
+            ],
+            [
+              31.0,
+              -8.0,
+              30.0
+            ]
+          ],
+          "exactGap": 0.9999999999999929,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 3.552713678800501e-15,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              39.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 13.0,
+          "gap": 13.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "f24daf8a60656939f967805383fbe42532fefc9f61a36cf08cc25e88641af461",
+    "head": 1
+  },
+  "fractional": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "603f9132-e6bf-492f-8228-3dae076c6441",
+        "seal": "13e1a4dc4e47dbdd81bfdcc6a1d51066f5d2cc8f9d5e96982b0bd8de1153bf63"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "4.8",
+      "wall": "4.1",
+      "toe": "2.8"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "7d8723d55febdb530be2c776fc86d6054f4d9278616363e20a61bffdc2501566",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "same",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "either",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 双测点 M12",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        31.2,
+        -8.0,
+        30.0,
+        38.1,
+        8.0,
+        76.0
+      ],
+      "volume": 3120.776688,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        38.1,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        38.1,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 76.8
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              30.0
+            ],
+            [
+              31.2,
+              -8.0,
+              30.0
+            ]
+          ],
+          "exactGap": 1.1999999999999957,
+          "gap": 1.2,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              -8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              -8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              38.1,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 13.371985641631536,
+          "gap": 13.371986,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        },
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "cc917375f84b09ab7ff5716ef5336807464871d82ac4fefab86feca12b2d7d69",
+    "head": 1
+  },
+  "signed": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "d034a6aa-8bda-40d2-b48d-9c169c723e55",
+        "seal": "513b1fb18aff53b073569ec4be15e712e5facf8cb6ff0aba45d73ba803e36e5b"
+      },
+      "station": "single",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "3"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 28.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "facbb7da1d3965b2af90487e75efbedecbe682521145ba3e6bdab7ad44ed3661",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "deviation": {
+          "axis": "+X",
+          "confirmed": true,
+          "datum": "安装面 A",
+          "high": "+0.2",
+          "low": "-0.2",
+          "scope": "actual",
+          "source": "装配规范 P04"
+        },
+        "direction": "+X",
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": "3",
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "sight": {
+          "axis": "+Y",
+          "confirmed": true,
+          "far": "7",
+          "near": "3",
+          "source": "检测方案 Q08",
+          "target": "seated-od",
+          "x": "0",
+          "y": "6",
+          "yHigh": "2",
+          "yLow": "-2",
+          "z": "3"
+        },
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 单点",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 3.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4586.190275,
+      "faces": 9,
+      "bore": [
+        34.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        22.0,
+        -2.5,
+        64.5,
+        34.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              31.0,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 1.0,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              34.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 18.0,
+          "gap": 18.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 18.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "单点",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 6.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            22.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        18.5,
+        -6.0,
+        60.0,
+        34.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "9c7701dcf0877f03a22f45629bb543f214e44d0dc609701c2cc5d38dd12fb8e8",
+    "head": 1
+  },
+  "split_a": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "81faf375-f78c-402f-a659-082f63e3158c",
+        "seal": "5e506d5151c7bfb24658b9ac79a8ef1f3b125ae12a8cfb9b8e50f26ef0c617e2"
+      },
+      "station": "A",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "6",
+      "toe": "2"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 27.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "2924bde6ab1c0769fb72ed740f43333614292ef785d0fb9afbc35bd980602f5e",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "split",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "B",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": null,
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 分工",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 6.0,
+      "toe": 2.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        39.0,
+        8.0,
+        76.0
+      ],
+      "volume": 4490.190275,
+      "faces": 9,
+      "bore": [
+        33.0,
+        -2.5,
+        64.5,
+        39.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        21.0,
+        -2.5,
+        64.5,
+        33.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        39.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              36.0
+            ],
+            [
+              31.0,
+              -8.0,
+              36.0
+            ]
+          ],
+          "exactGap": 0.9999999999999964,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              -8.0,
+              60.002393
+            ],
+            [
+              33.0,
+              -8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 17.0,
+          "gap": 17.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              39.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 13.0,
+          "gap": 13.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 17.0,
+          "gap": 17.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 17.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P01",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 5.2833096743417505,
+          "end": [
+            15.716690325658249,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "origin": [
+            21.0,
+            3.6739403974420594e-16,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "7",
+            "near": "3",
+            "source": "检测方案 Q08",
+            "target": "seated-od",
+            "x": "0",
+            "y": "6",
+            "yHigh": "2",
+            "yLow": "-2",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        17.5,
+        -6.0,
+        60.0,
+        33.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "b8a733a3f0523cffea5a12020b77e4f896781829a6093445f5943b49597c999f",
+    "head": 1
+  },
+  "split_b": {
+    "format": "cad-design/carrier-1",
+    "engine": "0.62.0",
+    "request": {
+      "review": {
+        "id": "81faf375-f78c-402f-a659-082f63e3158c",
+        "seal": "5e506d5151c7bfb24658b9ac79a8ef1f3b125ae12a8cfb9b8e50f26ef0c617e2"
+      },
+      "station": "B",
+      "interface": "rear-x-5",
+      "pad": "base-top-30",
+      "joint": "face-pad",
+      "headSource": "检测头接口 H12",
+      "baseSource": "支架布置 F03",
+      "confirmed": true,
+      "outside": "40",
+      "bearing": "5",
+      "wall": "5",
+      "toe": "4"
+    },
+    "pose": {
+      "base": 1,
+      "sha256": "7b7eddc9ef7469b0a35a2629c642d0ff662c746faee672989d7e511b70422d7a",
+      "x": 29.0,
+      "y": 0.0,
+      "z": 60.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 90.0
+    },
+    "source": {
+      "receipt": "2924bde6ab1c0769fb72ed740f43333614292ef785d0fb9afbc35bd980602f5e",
+      "request": {
+        "authorized": true,
+        "basis": "b65c871682c67eb9fe86f1d20afe5a8e004e054cc83a4ec0cf295239a640b4b2",
+        "comparison": {
+          "after": {
+            "id": "1384d2e8-f7d2-4eab-b2a1-201b793c199c",
+            "seal": "3c706f26577efdacbb59544353d7ba0621c9b24615d7690bba1e1c1a0d114736"
+          },
+          "base": 1,
+          "before": {
+            "id": "1eccb387-38dd-4806-969e-ad599b5052a8",
+            "seal": "af2ad697c07b4028b9832004d13888be7b5bd88bf7b7bb104cafa1020a430c85"
+          },
+          "reference": "before",
+          "sameDatum": true
+        },
+        "direction": "+X",
+        "inspection": {
+          "confirmed": true,
+          "mode": "split",
+          "source": "分工纪要 M12",
+          "tasks": [
+            {
+              "code": "P01",
+              "owner": "A",
+              "revision": "R1",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "7",
+                "near": "3",
+                "source": "检测方案 Q08",
+                "target": "seated-od",
+                "x": "0",
+                "y": "6",
+                "yHigh": "2",
+                "yLow": "-2",
+                "z": "3"
+              }
+            },
+            {
+              "code": "P02",
+              "owner": "B",
+              "revision": "R2",
+              "sight": {
+                "axis": "+Y",
+                "confirmed": true,
+                "far": "10",
+                "near": "6",
+                "source": "检测方案 Q09",
+                "target": "seated-od",
+                "x": "2",
+                "y": "6",
+                "yHigh": "3",
+                "yLow": "1",
+                "z": "3"
+              }
+            }
+          ]
+        },
+        "instruction": "取轴至少留 1 mm",
+        "limit": "4",
+        "manual": null,
+        "neighbors": [
+          {
+            "clearance": "1",
+            "confirmed": true,
+            "ref": {
+              "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+              "seal": "c2632d4e8c492a0d82c0d187c164762eace5d00937eda3817dff98d40b3dd80e"
+            },
+            "source": "邻件边界 K03"
+          }
+        ],
+        "permission": "布置许可 M03",
+        "source": "取轴委托 T01",
+        "step": "2",
+        "travel": {
+          "clearance": "1",
+          "confirmed": true,
+          "source": "调节工序 S06",
+          "stage": "seated"
+        }
+      },
+      "title": "B 分工",
+      "neighbors": [
+        {
+          "id": "ee3ffd70-5b11-4101-926c-3a55b616ab6e",
+          "pose": {
+            "base": 1,
+            "rx": 0.0,
+            "ry": 0.0,
+            "rz": 90.0,
+            "sha256": "933294329ea26563bb7f6c71a102ba2183527c4a75811958337f6de9ddd29749",
+            "x": 45.0,
+            "y": 0.0,
+            "z": 88.0
+          },
+          "clearance": 1.0
+        }
+      ],
+      "target": 1.0
+    },
+    "suggestion": {
+      "wall": 5.0,
+      "toe": 4.0
+    },
+    "geometry": {
+      "bounds": [
+        31.0,
+        -8.0,
+        30.0,
+        40.0,
+        8.0,
+        76.0
+      ],
+      "volume": 3901.82523,
+      "faces": 9,
+      "bore": [
+        35.0,
+        -2.5,
+        64.5,
+        40.0,
+        2.5,
+        69.5
+      ],
+      "sourceBore": [
+        23.0,
+        -2.5,
+        64.5,
+        35.0,
+        2.5,
+        69.5
+      ],
+      "matrix": [
+        -1.0,
+        0.0,
+        0.0,
+        40.0,
+        0.0,
+        -1.0,
+        0.0,
+        -8.0,
+        0.0,
+        0.0,
+        1.0,
+        30.0
+      ],
+      "areas": {
+        "head": 172.365046,
+        "base": 80.0
+      },
+      "contacts": {
+        "head": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "seat": {
+          "closest": [
+            [
+              30.0,
+              -8.0,
+              30.0
+            ],
+            [
+              31.0,
+              -8.0,
+              30.0
+            ]
+          ],
+          "exactGap": 1.0000000000000036,
+          "gap": 1.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "base": {
+          "exactGap": 0.0,
+          "gap": 0.0,
+          "volume": 0.0,
+          "status": "contact",
+          "boxOverlap": true,
+          "passed": true
+        },
+        "shaft": {
+          "closest": [
+            [
+              16.0,
+              8.0,
+              60.002393
+            ],
+            [
+              35.0,
+              8.0,
+              60.002393
+            ]
+          ],
+          "exactGap": 19.0,
+          "gap": 19.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        },
+        "neighbor": {
+          "closest": [
+            [
+              44.0,
+              -3.0,
+              88.0
+            ],
+            [
+              40.0,
+              -3.0,
+              76.0
+            ]
+          ],
+          "exactGap": 12.649110640673518,
+          "gap": 12.649111,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "required": 1.0,
+          "passed": true
+        }
+      },
+      "segments": [
+        {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            0,
+            64
+          ],
+          "exactGap": 19.0,
+          "gap": 19.0,
+          "volume": 0.0,
+          "status": "separate",
+          "boxOverlap": false,
+          "witness": {
+            "point": [
+              0,
+              15.997607
+            ],
+            "gap": 19.0,
+            "volume": 0.0,
+            "status": "separate",
+            "boxOverlap": false
+          },
+          "meets": true
+        }
+      ],
+      "rays": [
+        {
+          "code": "P02",
+          "direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "distance": 7.283309674341752,
+          "end": [
+            15.716690325658249,
+            2.0000000000000004,
+            63.0
+          ],
+          "origin": [
+            23.0,
+            2.0000000000000004,
+            63.0
+          ],
+          "source": {
+            "axis": "+Y",
+            "confirmed": true,
+            "far": "10",
+            "near": "6",
+            "source": "检测方案 Q09",
+            "target": "seated-od",
+            "x": "2",
+            "y": "6",
+            "yHigh": "3",
+            "yLow": "1",
+            "z": "3"
+          },
+          "channel": {
+            "id": "carrier",
+            "status": "clear",
+            "gap": 12.0
+          }
+        }
+      ],
+      "issues": [],
+      "station": {
+        "adopted": false,
+        "diameter": 32,
+        "original": "A",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "shaftZ": 60.002393420183296,
+        "stop": null,
+        "target": null
+      },
+      "seat": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+      "headBounds": [
+        19.5,
+        -6.0,
+        60.0,
+        35.0,
+        6.0,
+        92.0
+      ]
+    },
+    "nominal": true,
+    "pending": [
+      "fastening",
+      "fabrication",
+      "stiffness",
+      "metrology",
+      "installation",
+      "travel",
+      "deviation"
+    ],
+    "receipt": "f5a46e2952eb291cedee53a9ba58aa5a281b9c735a373e9ac6aaffccba96b4d3",
+    "head": 1
+  }
+}

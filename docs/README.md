@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.20 检测头安装件](CARRIER.md) · [CHG-0044 验收范围](changes/CHG-0044.md) · [EV-0057 实测](evidence/EV-0057.md) · [三维核查](evidence/data/v020/carrier-ray.png) · [原生件和 STEP](evidence/data/v020/carrier-v020.zip) · [独立复算](evidence/data/v020/carrier.csv)
+
 [V0.19 多测点与工位分工](INSPECTION.md) · [CHG-0043 验收范围](changes/CHG-0043.md) · [EV-0056 实测](evidence/EV-0056.md) · [分工实测](evidence/data/v019/inspection-split.png) · [117 行复算](evidence/data/v019/positions.csv)
 
 [V0.18 移位后的测量功能](SIGHT.md) · [CHG-0042 验收范围](changes/CHG-0042.md) · [EV-0055 实测](evidence/EV-0055.md) · [遮挡位置](evidence/data/v018/sight-screen.png) · [39 个位置](evidence/data/v018/positions.csv)
@@ -52,6 +54,7 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 安装件草案归属与历史包复核 | [ADR-0018](decisions/ADR-0018.md) · [CHG-0044](changes/CHG-0044.md) · [EV-0057](evidence/EV-0057.md) |
 | 新增约束和技术取舍 | [平台评审稿](../reports/CAD-Design-Platform-v0.25.pdf) · [CHG-0024](changes/CHG-0024.md) · [ADR-0017](decisions/ADR-0017.md) |
 | 工作台接管、工具权限和工程发布 | [SPEC-0020](specs/SPEC-0020.md) · [CON-0012](contracts/CON-0012.md) · [TEST-0021](validation/TEST-0021.md) |
 | DeepSeek Harness 与 OpenCode 对照 | [EV-0035](evidence/EV-0035.md) · [工具清单](evidence/data/platform25/tools.csv) |

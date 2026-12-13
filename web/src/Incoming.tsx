@@ -30,6 +30,7 @@ import {
   checked,
   service,
 } from './ReviewPanel'
+import { Carrier } from './Carrier'
 import { PastInspection } from './Inspection'
 import { SightInfo } from './Sight'
 import { TravelInfo } from './Travel'
@@ -182,6 +183,7 @@ export function Incoming({
   const [state, setState] = useState(initial)
   const [head, setHead] = useState(initial.revision)
   const [mode, setMode] = useState<'trial' | 'list' | 'save'>('trial')
+  const [mount, setMount] = useState(false)
   const [opened, setOpened] = useState<Item>()
   const [neighborMesh, setNeighborMesh] = useState<MeshData>()
   const fixed = opened?.adjustment?.neighbors?.[0]
@@ -415,6 +417,18 @@ export function Incoming({
           : report.segments.some((s) => !s.meets)
             ? '低于目标净空'
             : '公称分离')
+  if (mount && opened && report)
+    return (
+      <Carrier
+        brand={brand}
+        item={opened}
+        state={state}
+        report={report}
+        neighbor={neighborMesh}
+        head={head}
+        back={() => setMount(false)}
+      />
+    )
   return (
     <div
       className="shell seats incoming"
@@ -609,6 +623,11 @@ export function Incoming({
                       <p>
                         {opened.source} · {opened.issue} · {shortDate(opened)}
                       </p>
+                      {(opened.adjustment?.sight || opened.adjustment?.inspection) && (
+                        <button className="primary incoming-wide" onClick={() => setMount(true)}>
+                          设计安装件
+                        </button>
+                      )}
                       {opened.adjustment?.sight && opened.adjustment.request.sight && (
                         <details className="dv-past ms-past">
                           <summary>测量功能 · {opened.adjustment.request.sight.source}</summary>

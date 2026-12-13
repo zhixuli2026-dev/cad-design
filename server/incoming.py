@@ -44,9 +44,18 @@ def request_data(placement, seat, station, other=None, comparison=None):
 
 
 def inspect_part(
-    placement, raw, seat, station, *, other=None, comparison=None, adjustment=None, fixed=()
+    placement,
+    raw,
+    seat,
+    station,
+    *,
+    other=None,
+    comparison=None,
+    adjustment=None,
+    carrier=None,
+    fixed=(),
 ):
-    specs = (adjustment or {}).get("neighbors", [])
+    specs = (adjustment or (carrier[0] if carrier else {})).get("neighbors", [])
     if (
         len(fixed) != len(specs)
         or len(fixed) > 1
@@ -68,6 +77,11 @@ def inspect_part(
             job = request_data(placement, seat, station, other, comparison)
             if adjustment is not None:
                 job["adjustment"] = adjustment
+            if carrier is not None:
+                spec, step = carrier
+                (root / "carrier.step").write_bytes(step)
+                job["carrier"] = {**spec, "stepSha": digest(step)}
+            if fixed:
                 for i, data in enumerate(fixed):
                     (root / f"fixed-{i}.step").write_bytes(data)
             if other is not None:

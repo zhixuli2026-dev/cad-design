@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "carrier" in job:
+        from .carrier_check import evaluate_carrier
+
+        return evaluate_carrier(job)
     if "adjustment" in job:
         from .adjust_check import evaluate_offsets
 

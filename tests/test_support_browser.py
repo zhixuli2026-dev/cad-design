@@ -2380,3 +2380,149 @@ def test_inspection_journey(workbench, saved_pair):
     snap("inspection-cpu")
     assert page.request.get(root).json() == original
     assert page.request.get(archive).json()["items"][1:] == records["items"]
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_carrier_journey(workbench, saved_pair):
+    import httpx
+    from test_carrier import setup_head
+
+    page, base, shots, btn, snap, _ = workbench
+    with httpx.Client(
+        base_url=base, headers={"X-Cad-Intent": "local-workbench"}, timeout=90, trust_env=False
+    ) as api:
+        setup_head(api, saved_pair)
+    root = "/api/projects/support"
+    keys = [base + root, base + root + "/incoming/reviews", base + root + "/tasks"]
+    original = [page.request.get(k).json() for k in keys]
+
+    def enter(suffix=""):
+        page.goto(base + "/?support=1&incoming=1" + suffix)
+        btn("评估记录").click()
+        page.locator(".review-list button").filter(has_text="B 双测点 M12").click()
+        btn("设计安装件").click(timeout=60000)
+
+    enter()
+    proof = page.locator(".cr-proof")
+    expect(btn("生成并核查")).to_be_disabled()
+    page.get_by_label("检测头接口依据").fill("检测头接口 H12")
+    page.get_by_label("基座与空间依据").fill("支架布置 F03")
+    toe = page.get_by_label("底脚内伸 mm")
+    expect(toe).to_have_value("3")
+    toe.fill("6")
+    page.locator(".cr-check input").check()
+    btn("生成并核查").click()
+    expect(proof).to_contain_text("支承座干涉 192 mm³", timeout=60000)
+    expect(btn("导出设计包")).to_be_disabled()
+    expect(page.get_by_label("两件交叠范围")).to_be_visible()
+    snap("carrier-hit")
+    btn("按建议重算").click()
+    expect(proof).to_contain_text("公称几何通过", timeout=60000)
+    expect(toe).to_have_value("3")
+    expect(page.get_by_label("底脚至支承座")).to_be_visible()
+    expect(proof).to_contain_text("基座 80 mm²")
+    expect(proof).to_contain_text("支承座净空、贴合宽度、外侧空间已到边界")
+    snap("carrier-clear")
+    btn("P02 通畅").click()
+    expect(page.get_by_label("测量中心线与目标带")).to_be_visible()
+    expect(proof).to_contain_text("测量线至安装件 12 mm")
+    snap("carrier-ray")
+    wall = page.get_by_label("板厚 mm")
+    wall.fill("5")
+    expect(proof).to_have_count(0)
+    expect(btn("导出设计包")).to_be_disabled()
+    btn("生成并核查").click()
+    expect(proof).to_contain_text("公称几何通过", timeout=60000)
+    with page.expect_download(timeout=60000) as download:
+        btn("导出设计包").click()
+    path = shots / "carrier-edit.zip"
+    download.value.save_as(path)
+    page.get_by_label("外侧上限 X mm").fill("39")
+    expect(btn("生成并核查")).to_be_disabled()
+    expect(btn("导出设计包")).to_be_disabled()
+    btn("返回评估").click()
+    expect(btn("设计安装件")).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter("&cpu")
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    expect(btn("重开安装件包")).to_be_visible()
+    page.locator('.carrier input[type="file"]').set_input_files(path)
+    expect(proof).to_contain_text("公称几何通过", timeout=60000)
+    expect(wall).to_have_value("5")
+    expect(page.locator(".carrier aside")).to_contain_text("原包已复算")
+    btn("P01 通畅").click()
+    expect(page.get_by_label("测量中心线与目标带")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    expect(proof).to_contain_text("支承座净空、贴合宽度已到边界")
+    snap("carrier-cpu")
+    assert [page.request.get(k).json() for k in keys] == original
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_carrier_split(workbench, saved_pair):
+    import httpx
+    from test_carrier import CARRIER, conditions, setup_head
+
+    page, base, _shots, btn, snap, _ = workbench
+    with httpx.Client(
+        base_url=base, headers={"X-Cad-Intent": "local-workbench"}, timeout=90, trust_env=False
+    ) as api:
+        other, split, _, _ = setup_head(api, saved_pair, full=True)
+        req = conditions(other)
+        trial = api.post(CARRIER, json=req).raise_for_status().json()
+        packed = (
+            api.post(CARRIER + "/export", json={"request": req, "receipt": trial["receipt"]})
+            .raise_for_status()
+            .content
+        )
+        assert split["placement"]["x"] == 29
+    page.goto(base + "/?support=1&incoming=1&cpu")
+    btn("评估记录").click()
+    page.locator(".review-list button").filter(has_text="B 分工").click()
+    btn("设计安装件").click(timeout=60000)
+    chooser = page.get_by_label("分工位置")
+    area = page.locator(".carrier aside")
+    wall = page.get_by_label("板厚 mm")
+    toe = page.get_by_label("底脚内伸 mm")
+    source = page.get_by_label("检测头接口依据")
+
+    def generate():
+        source.fill("检测头接口 H12")
+        page.get_by_label("基座与空间依据").fill("支架布置 F03")
+        page.locator(".cr-check input").check()
+        btn("生成并核查").click()
+        expect(area).to_contain_text("公称几何通过", timeout=60000)
+
+    expect(chooser).to_have_value("B")
+    expect(wall).to_have_value("5")
+    expect(toe).to_have_value("4")
+    expect(area).to_contain_text("贴面 X 35")
+    generate()
+    btn("P02 通畅").click()
+    expect(page.locator(".incoming-view")).to_contain_text("7.28331 mm")
+    expect(btn("P01 通畅")).to_have_count(0)
+    chooser.select_option("A")
+    expect(source).to_have_value("")
+    expect(wall).to_have_value("6")
+    expect(toe).to_have_value("2")
+    expect(area).to_contain_text("贴面 X 33")
+    expect(btn("生成并核查")).to_be_disabled()
+    expect(btn("导出设计包")).to_be_disabled()
+    expect(page.locator(".incoming-view")).to_contain_text("原点 X 27")
+    generate()
+    btn("P01 通畅").click()
+    expect(btn("P02 通畅")).to_have_count(0)
+    expect(page.locator(".incoming-view")).to_contain_text("5.28331 mm")
+    expect(page.get_by_label("测量中心线与目标带")).to_be_visible()
+    snap("carrier-split")
+    page.locator('.carrier input[type="file"]').set_input_files(
+        {"name": "different.zip", "mimeType": "application/zip", "buffer": packed}
+    )
+    expect(area).to_contain_text("原包属于另一条评估", timeout=60000)
+    expect(chooser).to_have_value("A")
+    expect(page.locator(".incoming-view")).to_contain_text("5.28331 mm")
+    expect(toe).to_have_value("2")

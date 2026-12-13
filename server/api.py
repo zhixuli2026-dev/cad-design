@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import adjust, reviews
+from . import adjust, carrier, reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -183,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.19.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.20.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -300,6 +300,27 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/projects/support/incoming/adjust/save")
     def save_adjustment(req: adjust.Keep):
         return adjust.keep(supports, req)
+
+    @app.post("/api/projects/support/incoming/carrier")
+    def carrier_study(req: carrier.Boundary):
+        return carrier.study(supports, req)
+
+    @app.post("/api/projects/support/incoming/carrier/export")
+    def export_carrier(req: carrier.Handoff):
+        return Response(
+            carrier.package(supports, req),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="carrier.zip"'},
+        )
+
+    @app.post("/api/projects/support/incoming/carrier/reopen")
+    async def reopen_carrier(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > carrier.LIMIT:
+                raise HTTPException(413, "安装件包超过 2 MiB")
+            data.extend(chunk)
+        return await run_in_threadpool(carrier.reopen, supports, bytes(data))
 
     @app.get("/api/projects/support/incoming/reviews")
     def list_reviews(before: UUID | None = None):

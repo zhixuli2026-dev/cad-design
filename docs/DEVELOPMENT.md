@@ -1,8 +1,8 @@
-# V0.19 开发、隔离运行与恢复
+# V0.20 开发、隔离运行与恢复
 
-修订 r19 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r20 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0056.md) · [受控范围](changes/CHG-0043.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0057.md) · [受控范围](changes/CHG-0044.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v019 .
+docker build -t cad-design-workbench:v020 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点及多测点分工重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置和原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v019
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v020
 ```
 
 ## 5　回归与离线交接
@@ -264,6 +264,54 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
 
+### V0.20　受控检测头安装件
+
+[操作练习](CARRIER.md) · [草案与历史包决策](decisions/ADR-0018.md) · [接口与来源复核](../server/carrier.py) · [原生件](../server/carrier_model.py) · [OCCT 复核](../server/carrier_check.py) · [三维交互](../web/src/Carrier.tsx) · [独立复算](../scripts/check_carrier.py) · [证据](evidence/EV-0057.md)
+
+#### 工程输入与版本
+
+以下三个 POST 均以 `/api/projects/support/incoming/carrier` 为起点，沿用同源和 `X-Cad-Intent: local-workbench`。先在当前工程保存带测量记录的评估。以返回的 item 构造请求。用真实来源替换演练值。
+
+```python
+request = {
+    "review": item["ref"],
+    "station": "A",
+    "interface": "rear-x-5",
+    "pad": "base-top-30",
+    "joint": "face-pad",
+    "headSource": "检测头接口 H12",
+    "baseSource": "支架布置 F03",
+    "outside": "40",
+    "bearing": "5",
+    "wall": "6",
+    "toe": "3",
+    "confirmed": True,
+}
+```
+
+1. 根路径发 JSON。review 使用原 id 及 seal，单点用 single，分工用 A 或 B。按原记录重开，复核工位版次、比较双方与试算证据。按 layouts 的 index 在升序去重的 positions 中取出本处位姿和职责。只用此处通过的公称样本及来源。接受内侧薄耳原文摘要，X 在 26 至 34，Y 0、Z 60、绕 Z 90°，其他转角 0。外侧面、基座与接合方式是单一已声明组合。两个来源各 1 至 64 字，须通过评估标签检查。数字是最多两位小数的字符串，范围见[操作表](CARRIER.md)。confirmed 必须为布尔真，未声明字段拒绝。
+2. 返回格式 cad-design/carrier-1。pose 是实际使用的总装位姿，source 保存原试算回执、请求、邻件和取轴要求。request 保留设计约束。geometry 包括坐标变换、外形、体积、对孔、接触、路径、测量和问题列表。nominal 仅代表所列公称几何项通过。pending 不因原检测头的测量或偏差证据而清空。receipt 对正文排序编码后求 SHA-256，排除自身、显示 mesh 和当前 head。相同几何不要求原生容器内部编号、时间戳和 ZIP 字节稳定。
+3. `/export` 收 JSON，内含原 request 与 receipt。服务先重算和核对，只在 nominal 为真时组包。登记前在事务内再次核实现行工位。新表 [cad_carrier_exports](../server/schema.sql) 按项目和包摘要去重，记录项目内的来源评估、回执和时间。整包由下载者留存，不上传对象存储。没有修改既有工位、任务或评估的操作。
+4. `/reopen` 收原始 ZIP 字节，限 2 MiB。先查本工程已登记的整包摘要，再读 review.json。核对来源和回执，调历史工位及原评估复算，逐项比对正文。服务不会解压客户包到磁盘，也不会运行上传的建模命令。已知模板按内部参数生成，可复用当前进程的已生成结果。客户端只允许在原评估中载入重开结果。工位已变时仍可看证据，拒绝按旧工位试算与导出。错误的参数或未通过的导出为 422，过期版次、回执或未登记整包为 409，超长为 413。摘要依赖项目库可信性，不构成签名或身份认证。
+
+#### 几何构造及失败处理
+
+- 由总装检测头位置求 f = X + 6。孔轴固定为 Y 0、Z 67。立板高度 46，跨 Y 16。w 为立板和底脚共用板厚，t 为内伸量。初始建议尝试 w = min(6, 外侧上限 − f)，t = min(8, f − 31)，向下取至 0.01。若厚度、内伸量或贴合下限不可满足，或出现邻件、取轴、测量等其他问题，不给该尺寸建议。前端初填值会夹在输入域内，仍须确认和实算。
+- SolidCraft 0.62.0 先建立 XZ 六边截面。按水平、垂直关系与四条驱动尺寸定形，向 −Y 拉伸 16。YZ 面上以局部 (−8,37) 为圆心切 Ø5 通孔。参数历史必须保留两处 wall 和一处 toe。每次用受控种子改参、保留新原生件并重新导出 STEP。进程最多缓存 16 组尺寸。种子默认 6 和 3，最终尺寸看原生件及 request。总装矩阵按三行四列展开，局部 (u,v,h) 映射为 (f+w−u,−8−v,30+h)。围绕 Z 的两轴反向保持右手坐标系。
+- 只处理毫米制单根单实体。几何子进程复读 STEP，核对摘要、有效性、面数、外形、孔轴及圆柱边界。按两贴合平面的真实共面交集计面积，同时查实体关系，避免只看包围盒。体积和面积对解析期望允许 1e−5 的计算差，局部外形与孔端面约束为 1e−6 mm。外侧和静态净空仅留 1e−12 mm 的数值舍入量，贴合门槛留 1e−10 mm²。比较采用显示舍入前的计算量。只有头和基座两项允许接触，其余须分离。支承座和定位硬件至少 1，邻件和轴件采用原要求。各段扫掠与原公称测量线对新件单独复核。单条通道仅判断几何遮挡。
+- 以下命令针对仓库内受控样本。独立复核只用 Python 标准库。原生改参测试需本地 CLI，仅对本地生成件和摘要固定的两份留样执行。联调还需临时 PostgreSQL、MinIO 与已构建前端。
+
+```powershell
+python -m scripts.check_carrier
+python -m pytest -q tests/test_carrier_evidence.py tests/test_carrier_model.py tests/test_carrier.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_carrier_journey
+```
+
+#### 回退
+
+本版增加一张表，启动时按现有模式创建。旧代码不使用该表。留存 PG、对象版本及下载包，前后端共同退到 b9970f1 即可恢复 V0.19 功能。不要删除原表或孤立恢复单项评估。需重开安装件时回到兼容的应用版本，并保留相应版本的几何依赖。未承诺不同内核版本间字节级兼容。
+
 ### V0.19　多测点与工位分工
 
 [工程师操作](INSPECTION.md) · [输入及重算](../server/adjust.py) · [几何循环](../server/adjust_check.py) · [分配计算](../server/coverage.py) · [工作台](../web/src/Inspection.tsx) · [回执检查与补查](../web/src/coverage.ts) · [独立复核](../scripts/check_inspection.py) · [实测](evidence/EV-0056.md)
@@ -275,16 +323,20 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 ```python
 one = {"code": "P01", "revision": "R1", "owner": "A", "sight": point}
 two = {
-    "code": "P02", "revision": "R2", "owner": "either",
+    "code": "P02",
+    "revision": "R2",
+    "owner": "either",
     "sight": {
-        **point, "x": "2", "yLow": "1", "yHigh": "3",
-        "near": "6", "far": "10", "source": "检测方案 Q09"
-    }
+        **point,
+        "x": "2",
+        "yLow": "1",
+        "yHigh": "3",
+        "near": "6",
+        "far": "10",
+        "source": "检测方案 Q09",
+    },
 }
-inspection = {
-    "mode": "same", "source": "分工纪要 M12",
-    "confirmed": True, "tasks": [one, two]
-}
+inspection = {"mode": "same", "source": "分工纪要 M12", "confirmed": True, "tasks": [one, two]}
 ```
 
 point 完整字段见下方 V0.18，完整请求见[初查下载](evidence/data/v019/inspection-common.json)中的 plan.request。任务列表有序，2 至 4 项，编号唯一。code 为 1 至 20 个字符，首字符用大写拉丁字母或数字，其余可加点、连字符或下划线。revision 为 1 至 24 字的版次。任务依据在各自的 sight.source。分工来源 inspection.source 最长 64 字，按评估标签规则校验。两层 confirmed 都必须是布尔真。无确认、混填、未知字段或错误局部点均拒绝。数字、正向、带限和保留量沿用单点约定。

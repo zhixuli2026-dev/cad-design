@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.19.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.20.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v019")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v020")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -858,6 +858,67 @@ def test_linux_cold_reopen(tmp_path):
                 "receipt": batch["receipt"],
             }
             grouped = api.post(solve_url + "/save", json=group_op).raise_for_status().json()["item"]
+            mount_url = seat_path + "/incoming/carrier"
+            req = {
+                "review": grouped["ref"],
+                "station": "A",
+                "headSource": "检测头接口 H12",
+                "baseSource": "支架布置 F03",
+                "interface": "rear-x-5",
+                "pad": "base-top-30",
+                "joint": "face-pad",
+                "outside": "40",
+                "bearing": "5",
+                "wall": "6",
+                "toe": "1.75",
+                "confirmed": True,
+            }
+            blocked = api.post(mount_url, json=req).raise_for_status().json()
+            assert not blocked["nominal"] and blocked["geometry"]["issues"] == ["neighbor"]
+            assert blocked["geometry"]["contacts"]["neighbor"]["volume"] == 215.456307
+            narrow = api.post(mount_url, json={**req, "wall": "4"}).raise_for_status().json()
+            assert narrow["geometry"]["contacts"]["neighbor"]["gap"] == 0.75
+            assert not narrow["nominal"] and narrow["suggestion"] is None
+            # A distinct layout E with a different immutable reference. Layout D stays blocked.
+            alt = try_placement(api, 10, x=46).raise_for_status()
+            e = (
+                try_placement(
+                    api,
+                    10,
+                    x=46,
+                    meta={
+                        **meta_first,
+                        "operation": str(uuid4()),
+                        "title": "布置 E 固定邻件",
+                        "issue": "H01-E",
+                        "proof": alt.headers["X-Cad-Report"],
+                    },
+                )
+                .raise_for_status()
+                .json()["item"]
+            )
+            alt_request = {
+                **combined,
+                "neighbors": [{**guard, "ref": e["ref"], "source": "布置 E 边界 K04"}],
+            }
+            other = api.post(solve_url, json=alt_request).raise_for_status().json()
+            keep_e = {
+                **group_op,
+                "operation": str(uuid4()),
+                "title": "布置 E 双测点",
+                "request": alt_request,
+                "receipt": other["receipt"],
+            }
+            layout_e = api.post(solve_url + "/save", json=keep_e).raise_for_status().json()["item"]
+            spec = {**req, "review": layout_e["ref"], "baseSource": "布置 E 基座 F04"}
+            candidate = api.post(mount_url, json=spec).raise_for_status().json()
+            geom = candidate["geometry"]
+            assert candidate["nominal"] and candidate["pose"]["base"] == 10 and not geom["issues"]
+            assert geom["contacts"]["neighbor"]["gap"] == 1.25
+            assert len(geom["segments"]) == 4 and all(leg["meets"] for leg in geom["segments"])
+            assert [r["code"] for r in geom["rays"]] == ["P01", "P02"]
+            handoff = {"request": spec, "receipt": candidate["receipt"]}
+            packed = api.post(mount_url + "/export", json=handoff).raise_for_status().content
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -905,6 +966,11 @@ def test_linux_cold_reopen(tmp_path):
             assert prior["item"]["adjustment"]["request"]["travel"] == travel
             assert prior["item"]["adjustment"]["request"]["sight"] == sight
             assert prior["item"]["adjustment"]["sight"] == ray
+            assert api.post(mount_url, json=spec).status_code == 409
+            assert api.post(mount_url + "/export", json=handoff).status_code == 409
+            again = api.post(mount_url + "/reopen", content=packed).raise_for_status().json()
+            assert again == {**candidate, "head": 11}
+            assert api.get(seat_path).json()["revision"] == 11
             assert api.post(solve_url, json=combined).status_code == 409
             assert (
                 api.post(

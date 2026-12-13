@@ -1,0 +1,101 @@
+.carrier .cr-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.carrier .cr-fields label,
+.carrier aside select {
+  color: #314b68;
+  font-weight: 500;
+}
+.carrier .cr-fields small {
+  float: right;
+  font-weight: 400;
+  color: #5e7187;
+}
+.carrier .cr-fields input,
+.carrier aside select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+  background: #fbfcfe;
+  color: var(--ink);
+  border: 1px solid #ccd7e4;
+  border-radius: 6px;
+  font: inherit;
+  padding: 6px 9px;
+}
+.carrier aside select {
+  margin: 6px 0;
+}
+.carrier .cr-fields label:nth-child(n + 5) input {
+  background: #f2f7ff;
+  color: #184c97;
+}
+.carrier .cr-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  cursor: pointer;
+}
+.carrier .cr-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #1859b0;
+}
+.carrier .cr-proof .secondary {
+  margin: 7px 0;
+}
+.carrier .cr-mark {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.carrier .cr-mark button {
+  border: 1px solid #d9e0e9;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: #3d5776;
+  font-size: 12px;
+}
+.carrier .cr-mark button[aria-pressed='true'] {
+  color: #124891;
+  background: #eaf3ff;
+  border-color: #94baef;
+}
+.carrier .cr-mark button:hover {
+  border-color: #5980be;
+}
+.carrier .cr-proof details {
+  margin-top: 6px;
+}
+.carrier .incoming-view {
+  pointer-events: none;
+}
+.carrier .incoming-view span:last-child {
+  font-size: 12px;
+}
+@media (max-width: 740px) {
+  .seats.carrier header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px 12px;
+  }
+  .seats.carrier header .header-actions {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .seats.carrier header button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .seats.carrier .incoming-view span:last-child {
+    display: none;
+  }
+}

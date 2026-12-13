@@ -1,8 +1,8 @@
-# CAD Design V0.19 本地工作台使用手册
+# CAD Design V0.20 本地工作台使用手册
 
-修订 r19 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r20 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0043.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0044.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 打开工程
 
@@ -21,6 +21,8 @@
 若准备在工位直接调节，另点「核查现场直移」，确认轴件落座及在场件，填工序依据和过程净空。区分终态、起步、途中和到位。点「查看行程点」复核限制对象，点「回到终态」恢复公称位置。改动目标后要重算。未核查直移或准备拆下重装时，不能据终态结果推断装入路径可行。[跟做 40 mm 受阻与 6 mm 补查](TRAVEL.md)。
 
 若移位后仍须检测，点「核查测量功能」，填局部发出点和方向、落座目标、有效带、量程及依据。点「查看测量线」核对方框、圆点和遮挡红叉。只有同时满足已声明的机械和测量条件才能另存。未核查时不推断测量功能保留。[跟做原位、移位和补查](SIGHT.md)。
+
+在「评估记录」中重开已核对测量的内侧薄耳，点「设计安装件」。选负责的位置，核对检测头接口图、基座可用范围和连接假设。改板厚与底脚内伸量，沿用原工位复核取轴和测量。带走可编辑件前保存原始 ZIP，原工作区负责重开。[跟做底脚改型和复算](CARRIER.md)。
 
 有多项要求时，点「增加测点与分工」，录入要求编号、版次、出处和工位归属。要求同位时沿同一列查看全部任务。点表格可回到所选任务的三维测量线。在明确允许分开时，比较最多两处独立布置。待定归属只给建议。[跟做两测点补查与会议分工](INSPECTION.md)。
 

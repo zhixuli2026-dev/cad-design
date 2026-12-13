@@ -71,3 +71,13 @@ CREATE TABLE IF NOT EXISTS cad_incoming_reviews (
     FOREIGN KEY (project,parent) REFERENCES cad_incoming_reviews(project,id)
 );
 CREATE INDEX IF NOT EXISTS cad_incoming_by_date ON cad_incoming_reviews(project,created_at DESC,id DESC);
+-- The archive itself stays with its author. A registered digest gates historical readback.
+CREATE TABLE IF NOT EXISTS cad_carrier_exports (
+    project text NOT NULL,
+    sha256 text NOT NULL,
+    review_id uuid NOT NULL,
+    receipt text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project,sha256),
+    FOREIGN KEY (project,review_id) REFERENCES cad_incoming_reviews(project,id)
+);
