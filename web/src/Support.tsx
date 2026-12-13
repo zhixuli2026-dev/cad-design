@@ -1,0 +1,874 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import {
+  ArrowLeft,
+  ArrowUp,
+  Box,
+  CheckCheck,
+  CircleCheck,
+  CircleAlert,
+  Download,
+  Layers3,
+  LockKeyhole,
+  RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
+  Undo2,
+} from 'lucide-react'
+import { request, version, faceNames } from './model'
+import type { Selection } from './model'
+import type { Diameter, Angle } from './section'
+import { angles, diameters, checkSection } from './section'
+import { SupportView } from './SupportView'
+import type { Insert } from './SupportView'
+import './support.css'
+
+type Row = {
+  d: Diameter
+  angle: Angle
+  height: number
+  xMin: number
+  xMax: number
+  zMin: number
+  zMax: number
+  margin: number
+  ok: boolean
+  reason: string
+}
+type Rows = Record<Diameter, Row>
+type Analysis = {
+  dev: number
+  locked: boolean
+  current: Rows
+  common: string[]
+  proposal: Rows | null
+  choices: Record<number, Rows>
+  affected: string[]
+}
+type Assembly = { instances: Record<Diameter, Insert>; dev: number; locked: boolean; rows: Rows }
+type Current = Assembly & { revision: number; history: { revision: number; label: string }[] }
+type Preview = Assembly & {
+  action: 'preview'
+  base: number
+  epoch: number
+  candidate: string
+  analysis: Analysis
+  label: string
+  changed: string[]
+}
+type Check = { action: 'check'; base: number; analysis: Analysis }
+const none: Selection = { slot: 'single', face: 'part' }
+const mm = (v: number) => v.toFixed(2)
+const sum = (r: Row) => r.angle + '° · ' + mm(r.height) + ' mm'
+const example = '偏差改为 ±0.032 mm，先查影响'
+const suffix = new URLSearchParams(location.search).has('cpu') ? '&cpu' : ''
+const textError = (e: unknown) => (e instanceof Error ? e.message : '暂时无法连接，重新读取工程后再试。')
+const margin = (row: Row) =>
+  !row.ok && row.reason !== '轴高超限'
+    ? row.reason
+    : (row.margin < 0 ? '超出 ' : '余量 ') + (Math.abs(row.margin) * 1000).toFixed(3) + ' μm'
+function crossCheck(rows: Rows, dev: number, instances?: Assembly['instances']) {
+  for (const d of diameters) {
+    const r = rows[d]
+    const local = checkSection(d, r.angle, dev, r.height)
+    const report = instances?.[d].report
+    if (
+      r.d !== d ||
+      local.ok !== r.ok ||
+      (['xMin', 'xMax', 'zMin', 'zMax'] as const).some((k) => Math.abs(local[k] - r[k]) > 1e-9) ||
+      (report &&
+        (!r.ok || report.angle !== r.angle || report.height !== r.height || report.diameter !== d))
+    ) {
+      throw Error('网页解析值、极值结果或实测几何不一致，已停止。请重新读取工程。')
+    }
+  }
+}
+
+function Results({ rows, d, select }: { rows: Rows; d: Diameter; select: (d: Diameter) => void }) {
+  return (
+    <div className="seat-results">
+      {diameters.map((k) => {
+        const row = rows[k]
+        return (
+          <button
+            type="button"
+            key={k}
+            aria-pressed={d === k}
+            className={row.ok ? '' : 'out'}
+            onClick={() => select(k)}
+          >
+            <span>
+              <b>Ø{k}</b>
+              {row.ok ? <CircleCheck /> : <CircleAlert />}
+              {margin(row)}
+            </span>
+            <small>
+              {row.zMin.toFixed(6)} – {row.zMax.toFixed(6)} mm
+            </small>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Support({ brand }: { brand: ReactNode }) {
+  const [state, setState] = useState<Current>()
+  const [proposal, setProposal] = useState<Preview>()
+  const [analysis, setAnalysis] = useState<Analysis>()
+  const [original, setOriginal] = useState(false)
+  const [diameter, setDiameter] = useState<Diameter>(32)
+  const [selection, setSelection] = useState<Selection>(none)
+  const [dev, setDev] = useState('0.030')
+  const [locked, setLocked] = useState(false)
+  const [angle, setAngle] = useState(110)
+  const [height, setHeight] = useState('40.47')
+  const [command, setCommand] = useState('')
+  const [installed, setInstalled] = useState(false)
+  const [tab, setTab] = useState<'study' | 'edit' | 'path'>('study')
+  const [sample, setSample] = useState(0)
+  const [obstacle, setObstacle] = useState(false)
+  const [cpu, setCpu] = useState(false)
+  const [busy, setBusy] = useState<'' | 'study' | 'save' | 'load'>('load')
+  const [error, setError] = useState('')
+  const [restore, setRestore] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [client] = useState(() => crypto.randomUUID())
+  const epoch = useRef(0)
+  const inspector = useRef<HTMLDivElement>(null)
+  const current = proposal && !original ? proposal : state
+  const row = current?.rows[diameter]
+  function resetDraft(r: Row) {
+    setAngle(r.angle)
+    setHeight(mm(r.height))
+  }
+  function choose(d: Diameter) {
+    setDiameter(d)
+    setSelection(none)
+    if (current) resetDraft(current.rows[d])
+  }
+  async function load(message = '') {
+    const id = ++epoch.current
+    setBusy('load')
+    setError('')
+    try {
+      const next = await request<Current>('support')
+      if (epoch.current !== id) return
+      crossCheck(next.rows, next.dev, next.instances)
+      setState(next)
+      setProposal(undefined)
+      setAnalysis(undefined)
+      setOriginal(false)
+      setDev(next.dev.toFixed(3))
+      setLocked(next.locked)
+      resetDraft(next.rows[diameter])
+      setNotice(message)
+      setSelection(none)
+      setRestore(false)
+    } catch (e) {
+      if (id === epoch.current) setError(textError(e))
+    } finally {
+      if (id === epoch.current) setBusy('')
+    }
+  }
+  useEffect(() => {
+    void load()
+  }, [])
+  const saving = busy === 'load' || busy === 'save'
+  function invalidate(message = '') {
+    if (saving) return
+    const id = ++epoch.current
+    if (proposal || busy === 'study')
+      void request('support/interrupt', { client, epoch: id }).catch(() => {
+        if (epoch.current === id) setError('停止请求未能确认，请重新读取已采用版。')
+      })
+    setBusy('')
+    setProposal(undefined)
+    setAnalysis(undefined)
+    setError('')
+    setNotice(message)
+    setOriginal(false)
+  }
+  function cancel() {
+    if (!state || saving) return
+    invalidate('已取消，采用版未变')
+    setDev(state.dev.toFixed(3))
+    setLocked(state.locked)
+    resetDraft(state.rows[diameter])
+    setSelection(none)
+  }
+  async function study(payload: object) {
+    if (!state || busy) return
+    if (!dev.trim() || !Number.isFinite(Number(dev)) || Number(dev) < 0 || Number(dev) > 0.1) {
+      setError('请输入 0 至 0.100 mm 的偏差上界')
+      return
+    }
+    const id = ++epoch.current
+    setNotice('')
+    setError('')
+    setBusy('study')
+    setProposal(undefined)
+    setAnalysis(undefined)
+    setOriginal(false)
+    try {
+      const res = await request<Check | Preview>('support/study', {
+        base: state.revision,
+        epoch: id,
+        client,
+        dev: Number(dev),
+        locked,
+        ...payload,
+      })
+      if (id !== epoch.current || res.base !== state.revision) return
+      crossCheck(res.analysis.current, res.analysis.dev)
+      if (res.analysis.proposal) crossCheck(res.analysis.proposal, res.analysis.dev)
+      if (res.action === 'preview') crossCheck(res.rows, res.dev, res.instances)
+      setAnalysis(res.analysis)
+      setDev(res.analysis.dev.toFixed(3))
+      setLocked(res.analysis.locked)
+      setCommand('')
+      setTab('study')
+      inspector.current?.scrollTo(0, 0)
+      if (res.action === 'preview') {
+        setProposal(res)
+        const focus = (Number(res.changed[0]) || diameter) as Diameter
+        setDiameter(focus)
+        resetDraft(res.rows[focus])
+        setSelection(none)
+      } else {
+        if (res.analysis.affected.length) choose(Number(res.analysis.affected[0]) as Diameter)
+        setNotice('只查影响，模型未变')
+      }
+    } catch (e) {
+      if (id === epoch.current) setError(textError(e))
+    } finally {
+      if (id === epoch.current) setBusy('')
+    }
+  }
+  async function apply(undo = false) {
+    if (!state || busy || (!undo && (!proposal || original))) return
+    setBusy('save')
+    setNotice('')
+    setError('')
+    try {
+      const body = undo
+        ? { restore: state.revision - 1, epoch: ++epoch.current }
+        : { candidate: proposal!.candidate, epoch: proposal!.epoch }
+      await request('support/commit', {
+        base: state.revision,
+        operation: crypto.randomUUID(),
+        client,
+        ...body,
+      })
+      await load(undo ? '已恢复到上一版，历史保留' : '已采用并保存')
+    } catch (e) {
+      setBusy('')
+      setError(textError(e) + ' 请重新读取，确认保存结果。')
+    }
+  }
+  if (!state || !current || !row)
+    return (
+      <div className="seat-loading">
+        {brand}
+        <p role="status">{error || '正在读取两种规格的三维支承座，首次打开需要重建…'}</p>
+        {error && (
+          <button className="secondary" onClick={() => load()}>
+            重试
+          </button>
+        )}
+      </div>
+    )
+  const part = current.instances[diameter]
+  const { study: path } = part.report
+  const pathRow = path.samples[sample]
+  const visible = analysis && !proposal ? analysis.current : current.rows
+  const active = visible[diameter]
+  const grid = checkSection(diameter, active.angle, analysis?.dev ?? current.dev, active.height)
+  const edited = Number(dev) !== state.dev || locked !== state.locked
+  const hint = proposal ? '待采用' : analysis ? '只查结果' : edited ? '条件待复核' : '已保存'
+  const tabNames = { study: '轴高复核', edit: '手动设计', path: '装卸检查' }
+  const diff =
+    analysis?.proposal && diameters.filter((d) => sum(analysis.proposal![d]) !== sum(state.rows[d]))
+  const pending = !!proposal || busy === 'study'
+  function showOriginal(value: boolean) {
+    setOriginal(value)
+    setSelection(none)
+    resetDraft((value ? state! : proposal!).rows[diameter])
+  }
+  return (
+    <div
+      className="shell seats"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+          if (pending) cancel()
+          setRestore(false)
+        }
+      }}
+    >
+      <header>
+        {brand}
+        <span className="divide brand-divider" />
+        <a
+          className="seat-back"
+          href={'./' + (suffix ? '?cpu' : '') + location.hash}
+          title="返回三维工作台"
+        >
+          <ArrowLeft size={16} />
+          工作台
+        </a>
+        <b>换型支承座</b>
+        <code>{version(state.revision)}</code>
+        <span className="seat-state">
+          {!proposal && !analysis && !edited && <CheckCheck size={16} />}
+          {hint}
+        </span>
+        <div className="header-actions">
+          <button
+            className="icon-btn"
+            title="撤销上次采用"
+            aria-label="撤销上次采用"
+            disabled={state.revision <= 1 || !!busy || pending}
+            onClick={() => setRestore(!restore)}
+          >
+            <Undo2 size={18} />
+          </button>
+          <button
+            className="icon-btn"
+            title="重新读取已采用版"
+            aria-label="重新读取已采用版"
+            disabled={!!busy || pending}
+            onClick={() => load()}
+          >
+            <RefreshCw size={16} />
+          </button>
+          <a
+            className="primary"
+            href={'/api/projects/support/handoff/' + state.revision}
+            title="仅导出已采用修订"
+          >
+            <Download size={16} />
+            交接包
+          </a>
+        </div>
+        {restore && (
+          <div className="seat-restore">
+            恢复到 {version(state.revision - 1)}，保留现有版本？
+            <button className="secondary" onClick={() => setRestore(false)}>
+              取消
+            </button>
+            <button className="primary" disabled={!!busy} onClick={() => apply(true)}>
+              确认恢复
+            </button>
+          </div>
+        )}
+      </header>
+      <div className="seat-body">
+        <nav className="seat-tree" aria-label="工位与零件">
+          <h3>
+            <Layers3 size={17} />
+            换型配置
+          </h3>
+          {diameters.map((d) => (
+            <button key={d} aria-pressed={diameter === d} onClick={() => choose(d)}>
+              <Box size={17} />
+              <span>
+                Ø{d} 支承座<small>{sum(current.rows[d])}</small>
+              </span>
+            </button>
+          ))}
+          <section>
+            <h3>
+              固定接口 <LockKeyhole size={14} />
+            </h3>
+            <button
+              onClick={() => {
+                setSelection({ slot: 'single', face: 'mount' })
+                setInstalled(false)
+                setTab('edit')
+              }}
+            >
+              安装面 <span>Z = 30</span>
+            </button>
+            <button
+              onClick={() => {
+                setSelection({ slot: 'single', face: 'hole1' })
+                setInstalled(false)
+                setTab('edit')
+              }}
+            >
+              紧固通孔 <span>2 × Ø6.6</span>
+            </button>
+          </section>
+          <section>
+            <h3>工位边界</h3>
+            <button
+              onClick={() => {
+                setInstalled(true)
+                setTab('study')
+              }}
+            >
+              显示工件与检测头
+            </button>
+            <p>基座、检测头和工件长度均为合成包络。</p>
+            <details>
+              <summary>设计依据与分工</summary>
+              <p>
+                按批换型。两个直径共用一个固定座无法保持同一轴高，整座更换能减少叠加误差。可调校准座待验证。
+              </p>
+              <p>机械组负责支承与换型。测量组确认头部与判废，控制组确认互锁和防错。</p>
+              <p>自重经两斜面传向基座。拟用钢坯铣削后精磨。轴向定位、抗转、紧固与承载仍待检。</p>
+            </details>
+          </section>
+          <a href={'?station=1' + suffix + location.hash}>打开截面试算</a>
+        </nav>
+        <SupportView
+          part={part}
+          selection={selection}
+          onSelect={setSelection}
+          onCpu={setCpu}
+          installed={installed}
+          onToggle={() => setInstalled(!installed)}
+          sample={tab === 'path' ? sample : null}
+          obstacle={obstacle}
+        >
+          <div className="prompt-area">
+            {error ? (
+              <p className="seat-error" role="alert">
+                {error}
+              </p>
+            ) : busy ? (
+              <div className="seat-note" role="status">
+                {busy === 'study' ? '正在复核条件与几何…' : '正在同步采用版…'}
+              </div>
+            ) : (
+              notice && (
+                <p className="seat-note" role="status">
+                  {notice}
+                </p>
+              )
+            )}
+            <div className="composer">
+              <div className="composer-main">
+                <Sparkles className="spark" size={19} />
+                <input
+                  aria-label="工位设计委托"
+                  value={command}
+                  maxLength={160}
+                  disabled={saving}
+                  placeholder={example}
+                  onChange={(e) => {
+                    if (pending) invalidate()
+                    setCommand(e.target.value)
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === 'Enter' &&
+                      !e.nativeEvent.isComposing &&
+                      e.keyCode !== 229 &&
+                      command.trim()
+                    )
+                      void study({ instruction: command.trim() })
+                  }}
+                />
+                <button
+                  className="send"
+                  aria-label="发送委托"
+                  disabled={!!busy || !command.trim()}
+                  onClick={() => study({ instruction: command.trim() })}
+                >
+                  <ArrowUp size={18} />
+                </button>
+              </div>
+              <div className="composer-meta">
+                <span className="dot" />
+                本地指令
+                <i className="meta-divider" />
+                {pending ? (
+                  <button disabled={saving} onClick={cancel}>
+                    {proposal ? '取消候选' : '停止试算'}
+                  </button>
+                ) : (
+                  <button onClick={() => setCommand(analysis ? '按建议试改' : example)}>填入示例</button>
+                )}
+                <span className="scope-text">
+                  Ø{diameter} · {selection.face === 'part' ? '支承座' : faceNames[selection.face]}
+                </span>
+              </div>
+            </div>
+          </div>
+        </SupportView>
+        <div className="seat-panel">
+          <div className="seat-tabs">
+            {(['study', 'edit', 'path'] as const).map((t) => (
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => {
+                  setTab(t)
+                  inspector.current?.scrollTo(0, 0)
+                }}
+              >
+                {tabNames[t]}
+              </button>
+            ))}
+          </div>
+          <div className="seat-inspector" ref={inspector}>
+            {proposal && (
+              <section className="seat-review">
+                <strong>待采用 · {proposal.label}</strong>
+                {proposal.changed.map((k) => {
+                  const d = Number(k) as Diameter
+                  return (
+                    <p key={k}>
+                      Ø{d}　{sum(state.rows[d])} → {sum(proposal.rows[d])}
+                    </p>
+                  )
+                })}
+                <p>
+                  {diameters
+                    .filter((d) => !proposal.changed.includes(String(d)))
+                    .map((d) => 'Ø' + d + ' 定义不变。')}
+                  安装面与孔位不动。
+                </p>
+                <div className="seat-switch">
+                  <button aria-pressed={original} onClick={() => showOriginal(true)}>
+                    原版
+                  </button>
+                  <button aria-pressed={!original} onClick={() => showOriginal(false)}>
+                    候选
+                  </button>
+                </div>
+              </section>
+            )}
+            {tab === 'study' ? (
+              <>
+                <section>
+                  <h3>
+                    <SlidersHorizontal size={16} />
+                    工艺条件
+                  </h3>
+                  <div className="seat-field">
+                    <label htmlFor="deviation">交线偏差 ±</label>
+                    <input
+                      type="number"
+                      id="deviation"
+                      min="0"
+                      max="0.1"
+                      step="0.001"
+                      value={dev}
+                      disabled={saving}
+                      onChange={(e) => {
+                        invalidate()
+                        setDev(e.target.value)
+                      }}
+                    />
+                    mm
+                  </div>
+                  <div className="seat-row">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={locked}
+                        disabled={saving}
+                        onChange={(e) => {
+                          invalidate()
+                          setLocked(e.target.checked)
+                        }}
+                      />
+                      锁定共角
+                    </label>
+                    <button
+                      className="secondary"
+                      disabled={!!busy || !!proposal}
+                      onClick={() => study({ action: 'check' })}
+                    >
+                      只查影响
+                    </button>
+                  </div>
+                </section>
+                <section>
+                  <h3>
+                    {analysis && !proposal
+                      ? '影响分析'
+                      : proposal && !original
+                        ? '候选轴高'
+                        : '已采用轴高'}
+                    <small>目标 60 ± 0.10 mm</small>
+                  </h3>
+                  <Results rows={visible} d={diameter} select={choose} />
+                  {analysis && !proposal ? (
+                    <div className="seat-conclusion">
+                      {!active.ok && grid.low <= grid.high && !grid.grid && (
+                        <p>
+                          Ø{diameter} 保持 {active.angle}° 时，交线高允许区间为 {grid.low.toFixed(6)} 至{' '}
+                          {grid.high.toFixed(6)} mm，区间内没有 0.01 mm 网格点。
+                        </p>
+                      )}
+                      {analysis.proposal ? (
+                        <>
+                          {diff?.length ? (
+                            <p>
+                              建议{diff.length === 1 ? '只改' : '调整'}
+                              {diff
+                                .map((d) => ' Ø' + d + ' 至 ' + sum(analysis.proposal![d]))
+                                .join('、')}
+                              。{diff.length === 1 ? '另一规格可保留。' : ''}
+                            </p>
+                          ) : (
+                            <p>现有几何满足这组条件。</p>
+                          )}
+                          <button
+                            className="primary"
+                            disabled={
+                              !!busy ||
+                              (!diff?.length &&
+                                analysis.dev === state.dev &&
+                                analysis.locked === state.locked)
+                            }
+                            onClick={() => study({ action: 'preview' })}
+                          >
+                            {diff?.length ? '生成三维候选' : '试用新条件'}
+                          </button>
+                        </>
+                      ) : (
+                        <p className="out">
+                          {analysis.locked
+                            ? '已锁定共角，四个夹角均不能同时满足两种规格。'
+                            : '给定范围内没有可行组合。'}
+                          请复核工艺偏差或支承原理。
+                        </p>
+                      )}
+                      <details>
+                        <summary>比较四种夹角</summary>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>夹角</th>
+                              <th>Ø20</th>
+                              <th>Ø32</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {angles.map((a) => (
+                              <tr key={a}>
+                                <td>{a}°</td>
+                                {diameters.map((d) => {
+                                  const x = analysis.choices[a][d]
+                                  return <td key={d}>{x.ok ? mm(x.height) + ' mm' : x.reason}</td>
+                                })}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </details>
+                    </div>
+                  ) : (
+                    <p>
+                      按交线偏差 ±{current.dev.toFixed(3)} mm 复核。每个规格采用 8 组极值，按批次换座。
+                    </p>
+                  )}
+                </section>
+                <section>
+                  <h3>
+                    Ø{diameter} 接触横距<small>5.50 – 12.00 mm</small>
+                  </h3>
+                  <p>
+                    {active.xMin.toFixed(4)} – {active.xMax.toFixed(4)} mm · {active.reason}
+                  </p>
+                  <p>轴径 ±0.10 mm，半角 ±0.020°。刚性、自重落座，限 Y = 0 截面。</p>
+                </section>
+              </>
+            ) : tab === 'edit' ? (
+              <>
+                <section>
+                  <h3>
+                    Ø{diameter} 支承座<small>手动试改</small>
+                  </h3>
+                  <div className="seat-field">
+                    <label htmlFor="angle">内夹角</label>
+                    <select
+                      id="angle"
+                      value={angle}
+                      disabled={saving}
+                      onChange={(e) => {
+                        invalidate()
+                        setAngle(+e.target.value)
+                      }}
+                    >
+                      {angles.map((a) => (
+                        <option key={a} value={a}>
+                          {a}°
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="seat-field">
+                    <label htmlFor="height">交线高 Z</label>
+                    <input
+                      type="number"
+                      id="height"
+                      value={height}
+                      step=".01"
+                      disabled={saving}
+                      onChange={(e) => {
+                        invalidate()
+                        setHeight(e.target.value)
+                      }}
+                    />
+                    mm
+                  </div>
+                  <p>
+                    以总装基准为准，步距 0.01 mm。当前偏差 ±{dev} mm，{locked ? '锁定共角' : '允许分角'}
+                    。
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={!!busy || !height || !!proposal}
+                    onClick={() =>
+                      study({ action: 'manual', manual: { diameter, angle, height: Number(height) } })
+                    }
+                  >
+                    试改 Ø{diameter}
+                  </button>
+                </section>
+                <section>
+                  <h3>STEP 独立读回</h3>
+                  <p>
+                    实测 {sum(row)}。零件原点位于总装 (0, 14, 30)
+                    mm，坐标轴同向。交线是斜面的延长线，位于退刀槽内。
+                  </p>
+                  <p>
+                    贴合面积 {part.report.mountArea.toFixed(2)} mm²。两个通孔中心位于 (±23,
+                    0)，仅用于紧固。
+                  </p>
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      setSelection({ slot: 'single', face: 'slope' })
+                      setInstalled(false)
+                    }}
+                  >
+                    定位到两侧斜面
+                  </button>
+                  <p>切换参数会重建轮廓，保留底面与孔位。复装精度和实际加工能力待检。</p>
+                </section>
+              </>
+            ) : (
+              <>
+                <section>
+                  <h3>
+                    轴件取出 <small>沿总装 +Z</small>
+                  </h3>
+                  <div className="seat-row">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={obstacle}
+                        onChange={(e) => setObstacle(e.target.checked)}
+                      />
+                      加入模拟邻件
+                    </label>
+                    <b>+{pathRow.lift} mm</b>
+                  </div>
+                  <div className="seat-samples">
+                    {path.samples.map((r, i) => (
+                      <button
+                        key={i}
+                        className={obstacle && r.obstacle.volume ? 'out' : ''}
+                        aria-pressed={sample === i}
+                        onClick={() => setSample(i)}
+                      >
+                        {r.lift}
+                      </button>
+                    ))}
+                  </div>
+                  <p>
+                    支承座
+                    {pathRow.seat.status === 'contact'
+                      ? '与轴接触'
+                      : '间隙 ' + pathRow.seat.gap.toFixed(6) + ' mm'}
+                    。检测头间隙 {mm(pathRow.head.gap)} mm。
+                  </p>
+                  {pathRow.seat.gap > 0 && pathRow.seat.boxOverlap && <p>包围盒重叠，实体分离。</p>}
+                  {obstacle && (
+                    <p className={pathRow.obstacle.volume ? 'out' : ''}>
+                      {pathRow.obstacle.volume
+                        ? '中途干涉，交叠 ' + pathRow.obstacle.volume.toFixed(3) + ' mm³'
+                        : '当前位姿与邻件分离'}
+                      。虚线为邻件轮廓。
+                    </p>
+                  )}
+                </section>
+                <section>
+                  <h3>支承座换型</h3>
+                  <p>
+                    先移开轴件和紧固件。座沿 +Z 抬起 4 mm，再沿 −Y 抽出。下表为座与合成边界的间隙，单位
+                    mm。
+                  </p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ΔY</th>
+                        <th>ΔZ</th>
+                        <th>基座</th>
+                        <th>检测头</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {path.changeover.map((r) => (
+                        <tr key={r.dy + '-' + r.dz}>
+                          <td>{r.dy}</td>
+                          <td>{r.dz}</td>
+                          <td>{mm(r.base.gap)}</td>
+                          <td>{mm(r.head.gap)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p>仅检查离散位姿。连续扫掠、抓手和真实检测头仍待检。</p>
+                </section>
+              </>
+            )}
+            <section>
+              <details>
+                <summary>版本记录 · {version(state.revision)}</summary>
+                {state.history.map((r) => (
+                  <p key={r.revision}>
+                    {version(r.revision)}　{r.label}
+                  </p>
+                ))}
+              </details>
+            </section>
+          </div>
+          {proposal && (
+            <div className="seat-accept">
+              <button className="secondary" onClick={cancel} disabled={saving}>
+                取消
+              </button>
+              <button className="primary" disabled={saving || original} onClick={() => apply()}>
+                采用修改
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      <footer>
+        <span className="foot-left">
+          <span className="dot" />
+          {cpu ? 'CPU 显示' : 'WebGL 2'}
+          <i />
+          总装坐标系
+        </span>
+        <span className="foot-hint">
+          拖动旋转 <i /> Shift + 拖动平移 <i /> 滚轮缩放
+        </span>
+        <span className="foot-right">
+          <CircleAlert size={14} />
+          合成边界 · 仅供评审
+          <i />
+          mm
+        </span>
+      </footer>
+    </div>
+  )
+}

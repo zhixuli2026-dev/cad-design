@@ -99,6 +99,15 @@ export function Station({ brand }: { brand: ReactNode }) {
           <ArrowLeft size={16} />
           返回三维工作台
         </a>
+        <a
+          href={
+            '?support=1' +
+            (new URLSearchParams(location.search).has('cpu') ? '&cpu' : '') +
+            location.hash
+          }
+        >
+          三维换型支承座
+        </a>
         <span className="readonly">
           <LockKeyhole size={14} />
           只读试算

@@ -6,7 +6,9 @@
 
 ## 当前任务与复核
 
-[V0.1 使用手册](WORKBENCH.md) · [开发、隔离运行与恢复](DEVELOPMENT.md) · [CHG-0025 首轮研发](changes/CHG-0025.md) · [EV-0038 实测与范围](evidence/EV-0038.md) · [当前状态](STATUS.md)
+[V0.2 从工艺变化到支承座](SUPPORT.md) · [CHG-0026 换型设计](changes/CHG-0026.md) · [EV-0039 三维复核](evidence/EV-0039.md)
+
+[工作台使用手册](WORKBENCH.md) · [开发、隔离运行与恢复](DEVELOPMENT.md) · [CHG-0025 首轮研发](changes/CHG-0025.md) · [EV-0038 实测与范围](evidence/EV-0038.md) · [当前状态](STATUS.md)
 
 [持续推进与首轮交付](STATUS.md) · [工位委托](validation/data/blueprint24/brief.md) · [EV-0037 支架重开复测](evidence/EV-0037.md) · [独立几何量测](evidence/data/readback/readback.csv)。此处补充 v0.25 之后的工作记录，未更改既有验收口径。
 

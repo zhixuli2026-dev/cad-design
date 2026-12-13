@@ -26,12 +26,13 @@ import {
 } from 'three'
 import { paintSoftware } from './software'
 import { slotsOf } from './model'
-import type { Face, Fixture, Instances, Selection, Slot } from './model'
+import type { Face, Fixture, Instances, Selection, Slot, MeshData, XYZ } from './model'
 
 export type Point = [number, number]
 export type View = 'iso' | 'top' | 'front' | 'side' | 'mount'
 export type Pose = {
   center: Point
+  neighbor?: Point[]
   thickness: Point
   bore: Point
   axes: Point[]
@@ -49,6 +50,7 @@ export const views: Record<View, [number, number]> = {
   side: [90, 0],
   mount: [0, -89.999],
 }
+export type ContextBody = { low: XYZ; high: XYZ; color: number; shaft?: boolean; outline?: boolean }
 type HitMesh = Mesh<BufferGeometry, MeshStandardMaterial>
 const rad = Math.PI / 180
 const grey = 0xb8c7da
@@ -124,6 +126,11 @@ export class CADScene {
   private chosen?: Selection
   private hovered?: HitMesh
   private dual = false
+  private support = false
+  private neighbor?: Vector3[]
+  private keyLight = new DirectionalLight(0xfffcf4, 3.4)
+  private fillLight = new DirectionalLight(0xd7ebff, 2.45)
+  private extent = 92
   private fixture?: Fixture
   private parts: Instances = {}
   private edges = true
@@ -153,9 +160,9 @@ export class CADScene {
     this.host.append(this.canvas)
     this.createRenderer()
     const ambient = new AmbientLight(0xe4edff, 1.03)
-    const sun = new DirectionalLight(0xfffcf4, 3.4)
+    const sun = this.keyLight
     sun.position.set(2, 1, -6)
-    const rim = new DirectionalLight(0xd7ebff, 2.45)
+    const rim = this.fillLight
     rim.position.set(-2, -5, -1)
     const side = new DirectionalLight(0xffffff, 1.55)
     side.position.set(4, -2, 4)
@@ -252,6 +259,10 @@ export class CADScene {
   }
   load(instances: Instances, fixture?: Fixture) {
     this.clear()
+    this.support = false
+    this.neighbor = undefined
+    this.keyLight.position.set(2, 1, -6)
+    this.fillLight.position.set(-2, -5, -1)
     this.fixture = fixture
     this.parts = instances
     this.dual = slotsOf(instances).length > 1
@@ -263,39 +274,89 @@ export class CADScene {
       contact.position.set(0, offset.y - 30, offset.z + 0.1)
       this.ground.push(contact)
       if (!fixture || slot === 'left' || !fixture.travel) this.scene.add(contact)
-      for (const face of data.faces) {
-        const g = new BufferGeometry()
-        g.setAttribute('position', new Float32BufferAttribute(face.positions, 3))
-        g.setIndex(face.indices)
-        g.computeVertexNormals()
-        const mat = new MeshStandardMaterial({
-          color: grey,
-          roughness: 0.42,
-          metalness: 0.16,
-          side: DoubleSide,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-        studio(mat, samples[0], face.role === 'hole1' || face.role === 'hole2')
-        const mesh = new Mesh(g, mat)
-        mesh.position.copy(offset)
-        mesh.userData = { slot, face: face.role, index: face.id }
-        this.scene.add(mesh)
-        this.meshes.push(mesh)
-      }
-      for (const edge of data.edges) {
-        const g = new BufferGeometry().setFromPoints(edge.map((p) => new Vector3(...p)))
-        const l = new Line(
-          g,
-          new LineBasicMaterial({ color: 0x405469, transparent: true, opacity: 0.72 })
-        )
-        l.position.copy(offset)
-        l.visible = this.edges
-        this.scene.add(l)
-        this.lines.push(l)
-      }
+      this.addPart(data, offset, slot, samples[0])
     }
+    this.addFixture(fixture)
+    this.scene.updateMatrixWorld(true)
+    this.style()
+  }
+  private addPart(data: MeshData, offset: Vector3, slot: Slot, foot?: number) {
+    for (const face of data.faces) {
+      const g = new BufferGeometry()
+      g.setAttribute('position', new Float32BufferAttribute(face.positions, 3))
+      g.setIndex(face.indices)
+      g.computeVertexNormals()
+      const mat = new MeshStandardMaterial({
+        color: grey,
+        roughness: 0.42,
+        metalness: 0.16,
+        side: DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      })
+      if (foot !== undefined) studio(mat, foot, face.role === 'hole1' || face.role === 'hole2')
+      const mesh = new Mesh(g, mat)
+      mesh.position.copy(offset)
+      mesh.userData = { slot, face: face.role, index: face.id }
+      this.scene.add(mesh)
+      this.meshes.push(mesh)
+    }
+    for (const edge of data.edges) {
+      const g = new BufferGeometry().setFromPoints(edge.map((p) => new Vector3(...p)))
+      const l = new Line(g, new LineBasicMaterial({ color: 0x405469, transparent: true, opacity: 0.72 }))
+      l.position.copy(offset)
+      l.visible = this.edges
+      this.scene.add(l)
+      this.lines.push(l)
+    }
+  }
+  loadSupport(
+    mesh: MeshData,
+    translation: XYZ,
+    bodies: ContextBody[],
+    range: 'part' | 'installed' | 'travel'
+  ) {
+    this.clear()
+    this.support = true
+    this.neighbor = undefined
+    this.keyLight.position.set(-3, -1, 6)
+    this.fillLight.position.set(-4, -5, -2)
+    this.fixture = undefined
+    this.parts = {}
+    this.dual = false
+    const z = { part: 43, installed: 49, travel: 80 }[range]
+    this.extent = { part: 80, installed: 114, travel: 163 }[range]
+    const center = new Vector3(0, 0, -z)
+    this.addPart(mesh, new Vector3(...translation).add(center), 'single')
+    for (const body of bodies) {
+      if (body.outline) {
+        const { low, high } = body
+        this.neighbor = Array.from({ length: 8 }, (_, i) =>
+          new Vector3(i & 1 ? high[0] : low[0], i & 2 ? high[1] : low[1], i & 4 ? high[2] : low[2]).add(
+            center
+          )
+        )
+      }
+      const p = new Vector3(...body.low),
+        q = new Vector3(...body.high)
+      const size = q.clone().sub(p)
+      const geometry = body.shaft
+        ? new CylinderGeometry(size.x / 2, size.x / 2, size.y, 96)
+        : new BoxGeometry(size.x, size.y, size.z)
+      const m = new Mesh(
+        geometry,
+        new MeshStandardMaterial({ color: body.color, roughness: 0.52, metalness: 0.14 })
+      )
+      m.position.copy(p.add(q).multiplyScalar(0.5).add(center))
+      m.userData = { obstacle: true }
+      this.meshes.push(m)
+      this.scene.add(m)
+    }
+    this.scene.updateMatrixWorld(true)
+    this.style()
+  }
+  private addFixture(fixture?: Fixture) {
     if (fixture) {
       const lower = new Vector3(...fixture.low),
         upper = new Vector3(...fixture.high)
@@ -315,8 +376,6 @@ export class CADScene {
       this.meshes.push(block)
       this.scene.add(block)
     }
-    this.scene.updateMatrixWorld(true)
-    this.style()
   }
   setSelection(selection: Selection) {
     this.chosen = selection
@@ -343,7 +402,9 @@ export class CADScene {
           ? hover
           : this.dual && !active
             ? 0xd0d7de
-            : grey
+            : face === 'slope'
+              ? 0x91b4de
+              : grey
       mesh.material.color.copy(new Color(shade))
       mesh.material.emissive.setHex(selected ? 0x0b2143 : 0)
       if (selected) {
@@ -475,6 +536,9 @@ export class CADScene {
         w / (this.dual ? 184 : 107),
         Math.max(1, h - 64 - 2 * this.lift) / (this.fixture ? 174 : this.dual ? 148 : 88)
       ) * p.zoom
+    if (this.support)
+      this.scale =
+        Math.min(w / (this.extent + 12), Math.max(1, h - 90 - 2 * this.lift) / this.extent) * p.zoom
     const cam = this.camera,
       scale = this.scale
     cam.left = (-w / 2 - p.pan[0]) / scale
@@ -483,10 +547,10 @@ export class CADScene {
     cam.bottom = (-h / 2 + p.pan[1] - this.lift) / scale
     cam.position.set(
       Math.cos(a) * Math.cos(b) * 300,
-      Math.sin(a) * Math.cos(b) * 300,
-      -Math.sin(b) * 300
+      Math.sin(a) * Math.cos(b) * (this.support ? -300 : 300),
+      -Math.sin(b) * (this.support ? -300 : 300)
     )
-    cam.up.set(0, 0, -1)
+    cam.up.set(0, 0, this.support ? 1 : -1)
     cam.lookAt(0, 0, 0)
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld(true)
@@ -512,6 +576,7 @@ export class CADScene {
       ...p,
       center,
       axes,
+      neighbor: this.neighbor?.map((point) => screen(point.clone())),
       cpu: !this.renderer,
       thickness: screen(new Vector3(40, -42, -t / 2).add(base)),
       bore: screen(new Vector3(25, -11, -t).add(base)),

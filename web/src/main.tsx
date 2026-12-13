@@ -46,6 +46,7 @@ import {
 import type { Face, Inspect, PathQuery, Preview, Project, Selection, Slot, State } from './model'
 import { Tool, Viewport } from './Viewport'
 import './style.css'
+import { Support } from './Support'
 import { Station } from './Station'
 import { Withdrawal } from './Withdrawal'
 
@@ -452,6 +453,10 @@ function Workbench({ initial, openProject }: { initial: State; openProject: (id:
               <a href={pathPage}>
                 <ScanFace size={17} />
                 右支架拆出检查
+              </a>
+              <a href={'?support=1' + querySuffix + '#' + project}>
+                <Box size={17} />
+                换型支承座
               </a>
               <a href={'?station=1' + querySuffix + '#' + project}>
                 <SlidersHorizontal size={17} />
@@ -1083,7 +1088,9 @@ function App() {
 
 const route = new URLSearchParams(location.search)
 createRoot(document.getElementById('root')!).render(
-  route.has('station') ? (
+  route.has('support') ? (
+    <Support brand={<Logo />} />
+  ) : route.has('station') ? (
     <Station brand={<Logo />} />
   ) : route.has('withdraw') ? (
     <Withdrawal brand={<Logo />} />

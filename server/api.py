@@ -22,6 +22,8 @@ from .engine import EngineError
 from .intent import agent_available, interpret
 from .projects import PROJECTS, Conflict, Projects
 from .storage import ObjectUnavailable, Settings
+from .support import PROJECT as SUPPORT
+from .support import Supports
 
 Project = Literal["bracket", "pair"]
 Instance = Literal["single", "left", "right"]
@@ -46,6 +48,22 @@ class Preview(Edit):
     use_model: bool = Field(default=False, strict=True)
 
 
+class SeatChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    diameter: Literal[20, 32]
+    angle: Literal[90, 100, 110, 120]
+    height: float
+
+
+class Study(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    dev: float = Field(ge=0, le=0.1, strict=True)
+    locked: bool = Field(strict=True)
+    instruction: str | None = Field(default=None, max_length=160)
+    action: Literal["check", "manual", "preview"] | None = None
+    manual: SeatChange | None = None
+
+
 class Commit(Edit):
     operation: UUID
     base: int = Field(gt=0, lt=2**31, strict=True)
@@ -54,7 +72,9 @@ class Commit(Edit):
 
 
 def create_app(settings: Settings | None = None, *, directory: Path = UI):
-    projects = Projects(settings or Settings.from_env())
+    settings = settings or Settings.from_env()
+    projects = Projects(settings)
+    supports = Supports(settings)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -62,7 +82,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -131,6 +151,33 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not 0 < revision < 2**31:
             raise HTTPException(404, "没有此装配修订")
         return projects.withdrawal(revision)
+
+    @app.get("/api/projects/support")
+    def supports_state():
+        return supports.current()
+
+    @app.post("/api/projects/support/study")
+    def support_study(req: Study):
+        return supports.evaluate(req)
+
+    @app.post("/api/projects/support/interrupt", status_code=204)
+    def stop_support(req: Edit):
+        supports.interrupt(SUPPORT, req.client, req.epoch)
+        return Response(status_code=204)
+
+    @app.post("/api/projects/support/commit")
+    def apply_support(req: Commit):
+        return supports.commit(SUPPORT, **req.model_dump())
+
+    @app.get("/api/projects/support/handoff/{revision}")
+    def support_package(revision: int):
+        if not 0 < revision < 2**31:
+            raise HTTPException(404, "没有此工位修订")
+        return Response(
+            supports.export(revision),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="support-v{revision:02}.zip"'},
+        )
 
     @app.get("/api/projects/{project}")
     def state(project: Project):

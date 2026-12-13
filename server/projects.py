@@ -179,6 +179,25 @@ class Projects:
                 (project, client, epoch),
             )
 
+    def _load_revision(self, project, manifest):
+        return materialize(self.store, project, manifest)
+
+    @staticmethod
+    def _thicknesses(parts):
+        return dimensions(parts)
+
+    def _save_preview(self, project, base, client, epoch, label, revised):
+        candidate = uuid4()
+        with self.connect() as db:
+            self._head(db, project, base)
+            self._current(db, project, client, epoch)
+            db.execute(
+                """INSERT INTO cad_previews (id,project,client,epoch,base,label,manifest)
+                VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                (candidate, project, client, epoch, base, label, Jsonb(revised)),
+            )
+        return candidate
+
     def preview(self, project, base, instance, target, client, epoch):
         if instance not in PROJECTS[project]:
             raise ValueError("请选择当前装配中的一个支架")
@@ -194,16 +213,8 @@ class Projects:
         part = rebuild(native, target)
         revised = {**previous, instance: self.store.save(project, part)}
         instances = materialize(self.store, project, revised)
-        candidate = uuid4()
         label = f"{NAMES[instance]} · {old:g} → {target:g} mm"
-        with self.connect() as db:
-            self._head(db, project, base)
-            self._current(db, project, client, epoch)
-            db.execute(
-                """INSERT INTO cad_previews (id,project,client,epoch,base,label,manifest)
-                VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                (candidate, project, client, epoch, base, label, Jsonb(revised)),
-            )
+        candidate = self._save_preview(project, base, client, epoch, label, revised)
         return {
             "candidate": candidate,
             "base": base,
@@ -262,7 +273,7 @@ class Projects:
                 row = self._candidate(db, project, base, client, epoch, candidate)
                 manifest, label = row["manifest"], row["label"]
         # All remote reads happen before acquiring the head row.
-        parts = materialize(self.store, project, manifest)
+        parts = self._load_revision(project, manifest)
         with self.connect() as db:
             head = db.execute(
                 "SELECT head FROM cad_projects WHERE id=%s FOR UPDATE", (project,)
@@ -284,7 +295,7 @@ class Projects:
             db.execute(
                 """INSERT INTO cad_revisions (project,revision,label,manifest,thicknesses)
                    VALUES (%s,%s,%s,%s,%s)""",
-                (project, revision, label, Jsonb(manifest), Jsonb(dimensions(parts))),
+                (project, revision, label, Jsonb(manifest), Jsonb(self._thicknesses(parts))),
             )
             db.execute("UPDATE cad_projects SET head=%s WHERE id=%s", (revision, project))
             db.execute(

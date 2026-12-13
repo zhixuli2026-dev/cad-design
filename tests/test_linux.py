@@ -5,12 +5,14 @@ from __future__ import annotations
 import os
 import time
 from contextlib import contextmanager
+from io import BytesIO
 from uuid import uuid4
 
 import httpx
 import pytest
 
 from dev import docker, isolated
+from scripts.verify_support import verify
 
 
 @contextmanager
@@ -73,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = "cad-design-workbench:v01"
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v02")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -111,6 +113,38 @@ def test_linux_cold_reopen(tmp_path):
             base = api.get(path).raise_for_status().json()
             check(base, 6)
             original = api.get(path + "/files/1/single/design.sc").raise_for_status().content
+            seat_path = "/api/projects/support"
+            initial = api.get(seat_path).raise_for_status().json()
+            assert initial["revision"] == 1 and initial["rows"]["20"]["ok"]
+            req = {"client": editor, "base": 1, "epoch": 1, "dev": 0.032, "locked": True}
+            check_only = (
+                api.post(seat_path + "/study", json={**req, "instruction": "先查影响"})
+                .raise_for_status()
+                .json()
+            )
+            assert check_only["analysis"]["proposal"] is None and check_only["analysis"][
+                "affected"
+            ] == ["32"]
+            proposal = (
+                api.post(
+                    seat_path + "/study",
+                    json={**req, "action": "preview", "locked": False, "epoch": 2},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert proposal["changed"] == ["32"]
+            change = {
+                "client": editor,
+                "base": 1,
+                "epoch": 2,
+                "candidate": proposal["candidate"],
+                "operation": str(uuid4()),
+            }
+            assert (
+                api.post(seat_path + "/commit", json=change).raise_for_status().json()["revision"]
+                == 2
+            )
             accept = propose(api, base, 1, 8)
             assert (
                 api.post(path + "/commit", json=accept).raise_for_status().json()["revision"] == 2
@@ -118,6 +152,22 @@ def test_linux_cold_reopen(tmp_path):
         # A new container has neither process memory nor local files from the prior app.
         with service(settings, image) as api:
             assert api.post(path + "/commit", json=accept).raise_for_status().json()["replayed"]
+            accepted = api.get(seat_path).raise_for_status().json()
+            assert (
+                accepted["revision"] == 2
+                and accepted["instances"]["20"]["id"] == initial["instances"]["20"]["id"]
+            )
+            r = accepted["instances"]["32"]["report"]
+            assert (
+                r["angle"] == 120
+                and r["height"] == 41.52
+                and r["study"]["samples"][3]["obstacle"]["volume"] == 576
+            )
+            assert (
+                api.post(seat_path + "/commit", json=change).raise_for_status().json()["replayed"]
+            )
+            bundle = api.get(seat_path + "/handoff/2").raise_for_status().content
+            assert verify(BytesIO(bundle))[-1][3] == 41.52
             current = api.get(path).raise_for_status().json()
             assert current["revision"] == 2
             check(current, 8)

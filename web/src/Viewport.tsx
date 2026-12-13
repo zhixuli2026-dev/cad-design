@@ -54,7 +54,7 @@ const presets: Record<View, string> = {
   mount: '安装面视图',
 }
 
-function Compass({ pose, aim }: { pose: Pose; aim: (view: View) => void }) {
+export function Compass({ pose, aim }: { pose: Pose; aim: (view: View) => void }) {
   const colors = ['#bd5454', '#20806a', '#245ebd']
   return (
     <svg className="compass" viewBox="-42 -42 84 84" aria-label="零件坐标系">

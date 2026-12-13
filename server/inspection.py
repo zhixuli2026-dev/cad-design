@@ -155,7 +155,7 @@ def measure(shape, target: float) -> dict:
     }
 
 
-def display_mesh(shape) -> dict:
+def display_mesh(shape, *, classify=None) -> dict:
     """Keep triangles grouped by actual boundary for exact face selection in the client."""
     mesher = BRepMesh_IncrementalMesh(shape, 0.035, False, 0.16, False)
     if not mesher.IsDone():
@@ -178,6 +178,8 @@ def display_mesh(shape) -> dict:
                 label = "hole1" if near(cyl.Location().Y(), -15) else "hole2"
             else:
                 label = "fillet"
+        if classify is not None:
+            label = classify(surface)
         loc = TopLoc_Location()
         tri = BRep_Tool.Triangulation_s(face, loc)
         if tri is None:

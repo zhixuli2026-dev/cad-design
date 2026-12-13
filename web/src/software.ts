@@ -15,7 +15,9 @@ export function paintSoftware(
   const image = ctx.createImageData(w, h)
   const ids = new Uint16Array(w * h)
   const depth = new Float32Array(w * h).fill(Infinity)
-  const dir = new Vector3(0.45, 0.35, -0.82).normalize()
+  const dir = (
+    camera.up.z > 0 ? new Vector3(-0.35, -0.4, 0.84) : new Vector3(0.45, 0.35, -0.82)
+  ).normalize()
   const view = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
   const project = (x: Vector3, matrix: Matrix4) => {
     const p = x.clone().applyMatrix4(matrix)

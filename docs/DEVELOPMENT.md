@@ -1,8 +1,8 @@
-# V0.1 开发、隔离运行与恢复
+# V0.2 开发、隔离运行与恢复
 
-修订 r1 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
+修订 r2 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-13
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0038.md) · [受控范围](changes/CHG-0025.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0039.md) · [受控范围](changes/CHG-0026.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -56,7 +56,7 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 
 ### 本地 HTTP 接口
 
-路径前缀为 `/api/projects`。工程标识只允许 `bracket` 与 `pair`。写请求需 JSON 和 `X-Cad-Intent: local-workbench`。该头配合同源浏览器限制使用，不能认证操作者。单独的 `GET /api/health` 只表明服务启动，判定实际可用还要读取工程。
+路径前缀为 `/api/projects`。下表的支架工程标识为 `bracket` 与 `pair`。`support` 使用独立的试算与交接接口。写请求需 JSON 和 `X-Cad-Intent: local-workbench`。该头配合同源浏览器限制使用，不能认证操作者。单独的 `GET /api/health` 只表明服务启动，判定实际可用还要读取工程。
 
 | 方法与相对路径 | 主要输入 | 输出与副作用 |
 |---|---|---|
@@ -67,6 +67,10 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 | GET `/pair/withdrawal/{revision}` | 当前装配修订 | [拆出检查](../server/assembly.py)，返回两个定义编号与五个位置的最短距离及公共体积 |
 | GET `/{project}/files/{revision}/{instance}/{filename}` | 原件 design.sc 或交换件 design.step | 下载一个所选修订实例 |
 | GET `/{project}/handoff/{revision}` | 所选修订 | [交接包](../server/handoff.py)，含所有实例的已采用快照和 V01，省略服务端存储标识、密钥和聊天 |
+
+[换型支承座](../server/support.py)采用同一套基线比较、试算代次和提交去重。GET `/support` 首次创建两件单独的定义，后续读当前已采用版。POST `/support/study` 需要 client、epoch、base、dev 与 locked，再选 instruction 或 action。check 只读。preview 计算合格组合。manual 需要 manual.diameter、angle、height，仅重建所选配置。安装位置与合成工位由服务端管理。读写流程及请求范围见[操作说明](SUPPORT.md)。
+
+POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{revision}` 沿用上述代次、提交及下载语义。复用原表，支承的双配置、工艺和定义存在清单内，支架专用的 thicknesses 留空。原有存储前缀维持不变。不要通过替换对象最新版本来采用模型。
 
 主要响应状态为 409 基线或对象冲突、422 超出能力或校核不通过、503 依赖存储待恢复。遇到 409 先核对当前采用版。遇到响应丢失要以同一操作编号重试。切勿把模型输出直接拼成脚本、路径、SQL 或可授权的正式修订。
 
@@ -83,16 +87,16 @@ docker image inspect postgres:16-alpine --format '{{.Id}}'
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v01 .
+docker build -t cad-design-workbench:v02 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用与跨容器重开。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
-用单独的空 PostgreSQL 库、专属非超级用户和已启用版本化的私有 S3 桶。库用户需有相应 schema 的 USAGE 与 CREATE 及对本应用表的读写权。服务只需读取桶版本状态，在专属前缀写对象并按版本读取。无须授予用户旧库、旧桶或全局管理权限。首次启动会建表并生成两个工程。切勿指向现有业务库或生产桶。
+用单独的空 PostgreSQL 库、专属非超级用户和已启用版本化的私有 S3 桶。库用户需有相应 schema 的 USAGE 与 CREATE 及对本应用表的读写权。服务只需读取桶版本状态，在专属前缀写对象并按版本读取。无须授予用户旧库、旧桶或全局管理权限。首次启动会建表并生成两个支架工程，换型工程在首次打开时创建。切勿指向现有业务库或生产桶。
 
 | 服务端环境项 | 含义 |
 |---|---|
@@ -108,7 +112,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v01
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v02
 ```
 
 ## 5　回归与离线交接
@@ -125,6 +129,7 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 .\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_linux.py
 .\.venv\Scripts\python.exe -m scripts.verify_handoff .runtime/qa/bracket-v02-handoff.zip --expect 8
 .\.venv\Scripts\python.exe -m scripts.reopen_sample --trusted-package .runtime/qa/bracket-v02-handoff.zip --output .runtime/recheck.csv
+.\.venv\Scripts\python.exe -m scripts.verify_support .runtime/qa/support-v02.zip --rebuild
 ```
 
 浏览器、服务和存储测试只使用新建的临时容器与独立目录。操作浏览器的测试使用无头 Chromium。视口面积测算从 canvas 的实际区域扣除覆盖控件及标注外接矩形，分开记录左右停靠状态。测试开关未设置时，浏览器或 Linux 用例会显示跳过。

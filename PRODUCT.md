@@ -4,10 +4,10 @@
 
 ## Platform
 
-本地网页工作台。Windows 开发，服务面向 Linux。V0.1 为单机受控样件，首先验证修改、接管和重开。上下文与权限随工程保存。
+本地网页工作台。Windows 开发，服务面向 Linux。V0.2 继续采用单机受控样件，验证[两规格换型座](docs/SUPPORT.md)的性能条件、修改、接管和重开。上下文与权限随工程保存。
 
 ## Stack
 
 前端选型由发起人委托。工作台采用 React、TypeScript 与 Three.js。Python 工程服务承接 SolidCraft 原生改型、OCCT 独立校核、PostgreSQL 与私有 S3。DeepSeek Harness 的真实服务须明确启用。工具回放和本地命令需如实标识。
 
-[产品蓝图](docs/product/BLUEPRINT.md) · [工作台规格](docs/specs/SPEC-0020.md) · [当前实施范围](docs/changes/CHG-0025.md)
+[产品蓝图](docs/product/BLUEPRINT.md) · [工作台规格](docs/specs/SPEC-0020.md) · [当前实施范围](docs/changes/CHG-0026.md)

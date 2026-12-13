@@ -121,7 +121,7 @@ def test_command_accept_replay_and_restore(web, isolated_settings):
 
 
 def test_selected_face_matches_revision_and_scope(web):
-    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.1.0"}
+    assert web.get("/api/health").json() == {"service": "cad-design", "version": "0.2.0"}
     path = PATH + "bracket"
     state = web.get(path).json()
     model = state["instances"]["single"]
@@ -241,3 +241,78 @@ def test_pinned_objects_and_missing_versions(isolated_settings):
     store.client.delete_object(Bucket=store.bucket, Key=key, VersionId=m["files"][name]["version"])
     with pytest.raises(ObjectUnavailable):
         store.load("case", m)
+
+
+def test_support_readonly_lock_takeover_restore(web, isolated_settings, tmp_path):
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    from scripts.verify_support import verify
+    from server.support import Supports
+
+    path = PATH + "support"
+    current = web.get(path).json()
+    assert current["revision"] == 1
+    client = str(uuid4())
+    base = {"base": 1, "client": client, "dev": 0.03, "locked": False}
+
+    def study(epoch, **kw):
+        return web.post(path + "/study", json={**base, "epoch": epoch, **kw})
+
+    checked = study(1, instruction="偏差改为 ±0.032 mm，先查影响").json()
+    assert checked["analysis"]["affected"] == ["32"] and "candidate" not in checked
+    project = Supports(isolated_settings)
+    with project.connect() as db:
+        for table in ("cad_previews", "cad_editors", "cad_operations"):
+            assert not db.execute(f"SELECT 1 FROM {table} WHERE project='support'").fetchall()
+    assert study(2, action="preview", dev=0.032, locked=True).status_code == 422
+    assert (
+        study(
+            3,
+            action="manual",
+            dev=0.032,
+            locked=True,
+            manual={"diameter": 32, "angle": 120, "height": 41.52},
+        ).status_code
+        == 422
+    )
+    assert (
+        study(
+            4, action="manual", dev=0.032, manual={"diameter": 32, "angle": 120, "height": 41.54}
+        ).status_code
+        == 422
+    )
+    a = study(5, instruction="只改大件到120°", dev=0.032).json()
+    assert a["changed"] == ["32"]
+    assert a["instances"]["20"]["id"] == current["instances"]["20"]["id"]
+    assert a["instances"]["32"]["id"] != current["instances"]["32"]["id"]
+    assert web.get(path).json() == current
+
+    def commit(epoch, **kw):
+        return web.post(
+            path + "/commit",
+            json={"client": client, "base": 1, "operation": str(uuid4()), "epoch": epoch, **kw},
+        )
+
+    assert web.post(path + "/interrupt", json={"client": client, "epoch": 6}).status_code == 204
+    assert commit(5, candidate=a["candidate"]).status_code == 409
+    b = study(
+        7, action="manual", manual={"diameter": 32, "angle": 120, "height": 41.53}, dev=0.032
+    ).json()
+    op = str(uuid4())
+    assert commit(7, operation=op, candidate=b["candidate"]).json()["revision"] == 2
+    assert commit(7, operation=op, candidate=b["candidate"]).json()["replayed"]
+    assert study(8, action="check").status_code == 409
+    accepted = web.get(path).json()
+    assert accepted["instances"]["32"]["report"]["angle"] == 120
+    data = web.get(path + "/handoff/2").content
+    assert len(verify(BytesIO(data), rebuild=True)) == 4
+    missing = tmp_path / "missing.zip"
+    with ZipFile(BytesIO(data)) as source, ZipFile(missing, "w") as dest:
+        for name in source.namelist():
+            if name != "current/20/report.json":
+                dest.writestr(name, source.read(name))
+    with pytest.raises(ValueError):
+        verify(missing)
+    assert commit(9, base=2, restore=1).json()["revision"] == 3
+    assert web.get(path).json()["instances"] == current["instances"]

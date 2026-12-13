@@ -1,6 +1,15 @@
 export type Project = 'bracket' | 'pair'
 export type Slot = 'single' | 'left' | 'right'
-export type Face = 'part' | 'mount' | 'sole' | 'hole1' | 'hole2' | 'fillet' | 'back' | 'surface'
+export type Face =
+  | 'part'
+  | 'mount'
+  | 'sole'
+  | 'hole1'
+  | 'hole2'
+  | 'fillet'
+  | 'back'
+  | 'slope'
+  | 'surface'
 export type Selection = { slot: Slot; face: Face; index?: number }
 export type Report = {
   ok: boolean
@@ -77,6 +86,7 @@ export const faceNames: Record<Face, string> = {
   fillet: '外缘圆角',
   back: '立板端面',
   surface: '侧面',
+  slope: '支承斜面',
 }
 export const version = (n: number) => 'V' + String(n).padStart(2, '0')
 export const size = (n: number) => n.toFixed(2)
