@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "chain" in job:
+        from .chain_check import evaluate_chain
+
+        return evaluate_chain(job)
     if "carrier" in job:
         from .carrier_check import evaluate_carrier
 

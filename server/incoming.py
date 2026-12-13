@@ -53,9 +53,11 @@ def inspect_part(
     comparison=None,
     adjustment=None,
     carrier=None,
+    chain=None,
     fixed=(),
 ):
-    specs = (adjustment or (carrier[0] if carrier else {})).get("neighbors", [])
+    attachment = chain or carrier
+    specs = (adjustment or (attachment[0] if attachment else {})).get("neighbors", [])
     if (
         len(fixed) != len(specs)
         or len(fixed) > 1
@@ -81,6 +83,11 @@ def inspect_part(
                 spec, step = carrier
                 (root / "carrier.step").write_bytes(step)
                 job["carrier"] = {**spec, "stepSha": digest(step)}
+            if chain is not None:
+                spec, mount, base = chain
+                (root / "carrier.step").write_bytes(mount)
+                (root / "base.step").write_bytes(base)
+                job["chain"] = {**spec, "mountSha": digest(mount), "baseSha": digest(base)}
             if fixed:
                 for i, data in enumerate(fixed):
                     (root / f"fixed-{i}.step").write_bytes(data)

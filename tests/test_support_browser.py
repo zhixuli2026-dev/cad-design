@@ -2526,3 +2526,104 @@ def test_carrier_split(workbench, saved_pair):
     expect(chooser).to_have_value("A")
     expect(page.locator(".incoming-view")).to_contain_text("5.28331 mm")
     expect(toe).to_have_value("2")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_chain_journey(workbench, saved_pair):
+    import httpx
+    from test_carrier import CARRIER, ROOT, setup_head
+
+    page, base, shots, btn, snap, _ = workbench
+    with httpx.Client(
+        base_url=base, headers={"X-Cad-Intent": "local-workbench"}, timeout=90, trust_env=False
+    ) as api:
+        setup_head(api, saved_pair)
+    keys = [base + ROOT, base + ROOT + "/incoming/reviews", base + ROOT + "/tasks"]
+    initial = [page.request.get(k).json() for k in keys]
+
+    def enter(suffix=""):
+        page.goto(base + "/?support=1&incoming=1" + suffix)
+        btn("评估记录").click()
+        page.locator(".review-list button").filter(has_text="B 双测点 M12").click()
+        btn("设计安装件").click(timeout=70000)
+
+    enter()
+    page.get_by_label("检测头接口依据").fill("检测头接口 H12")
+    page.get_by_label("基座与空间依据").fill("支架布置 F03")
+    page.locator(".cr-check input").check()
+    with page.expect_response(lambda r: r.url == base + CARRIER, timeout=70000):
+        btn("生成并核查").click()
+    expect(page.locator(".cr-proof")).to_contain_text("公称几何通过")
+    btn("安装尺寸链").click()
+    expect(btn("分析尺寸链")).to_be_disabled()
+    for k, v in [
+        ("装配依据", "装配 K2"),
+        ("加工依据", "机加公差 K1"),
+        ("基座边界依据", "接口 K3"),
+        ("改型许可依据", "改型纪要 M1"),
+    ]:
+        page.get_by_label(k).fill(v)
+    btn("分析尺寸链").click()
+    analysis = page.locator(".ch-analysis")
+    proof = page.locator(".ch-proof")
+    check = page.locator(".chain .cr-check input")
+    expect(analysis).to_contain_text("缺 0.65 mm")
+    expect(analysis).to_contain_text("基座加长许可不足")
+    expect(btn("核查建议改型")).to_have_count(0)
+    expect(btn("核查原件")).to_be_disabled()
+    expect(btn("导出改型包")).to_be_disabled()
+    check.check()
+    btn("核查原件").click()
+    expect(proof).to_contain_text("极限条件不满足", timeout=70000)
+    expect(page.locator(".incoming-view")).to_contain_text("支承座净空 0.8 mm")
+    expect(page.get_by_label("底脚至支承座")).to_be_visible()
+    snap("chain-fail")
+    btn("最小贴合").click()
+    expect(page.get_by_label("底脚贴合宽度")).to_be_visible()
+    expect(page.locator(".incoming-view")).to_contain_text("贴合 4.75 mm")
+    expect(btn("导出改型包")).to_be_disabled()
+    btn("修改条件").click()
+    expect(proof).to_have_count(0)
+    btn("改型委托示例").click()
+    expect(btn("分析尺寸链")).to_be_disabled()
+    page.get_by_label("改型许可依据").fill("改型纪要 M1")
+    snap("chain-input")
+    btn("分析尺寸链").click()
+    expect(analysis).to_contain_text("基座毛坯 +312 mm³")
+    expect(btn("核查建议改型")).to_be_disabled()
+    snap("chain-plan")
+    check.check()
+    btn("核查建议改型").click()
+    expect(proof).to_contain_text("X 尺寸链通过", timeout=70000)
+    expect(page.locator(".incoming-view")).to_contain_text("支承座净空 1.1 mm")
+    btn("最外侧").click()
+    expect(page.locator(".incoming-view")).to_contain_text("外侧 X 39.9")
+    btn("最小贴合").click()
+    expect(page.locator(".incoming-view")).to_contain_text("贴合 5.1 mm")
+    snap("chain-pass")
+    btn("P02 通过").click()
+    expect(page.get_by_label("测量中心线与目标带")).to_be_visible()
+    expect(page.locator(".incoming-view")).to_contain_text("6.38331 mm")
+    snap("chain-ray")
+    with page.expect_download(timeout=70000) as event:
+        btn("导出改型包").click()
+    archive = shots / "chain-web.zip"
+    event.value.save_as(archive)
+    btn("修改条件").click()
+    page.get_by_label("共同安装 ±").fill("0.2")
+    expect(btn("导出改型包")).to_be_disabled()
+    expect(proof).to_have_count(0)
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter("&cpu")
+    btn("安装尺寸链").click()
+    expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
+    page.locator('.chain input[type="file"]').set_input_files(archive)
+    expect(proof).to_contain_text("X 尺寸链通过", timeout=70000)
+    expect(page.locator(".ch-intro")).to_contain_text("原始设计包已按历史工位复算")
+    btn("最小贴合").click()
+    expect(page.get_by_label("底脚贴合宽度")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("chain-cpu")
+    assert [page.request.get(k).json() for k in keys] == initial

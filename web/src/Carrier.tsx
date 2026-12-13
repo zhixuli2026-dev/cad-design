@@ -7,6 +7,7 @@ import { include, marker, type Contact, fixedColor } from './Neighbor'
 import { sightPoints, type Shot, type Sight } from './Sight'
 import type { Item } from './ReviewPanel'
 import type { State, Report } from './Incoming'
+import { Chain } from './Chain'
 import './carrier.css'
 
 const service = '/api/projects/support/incoming/carrier'
@@ -20,7 +21,7 @@ const initial = {
   confirmed: false,
 }
 type Request = typeof initial & { station: 'single' | 'A' | 'B'; review: Item['ref'] }
-type Trial = {
+export type Trial = {
   request: Request
   receipt: string
   mesh: MeshData
@@ -85,6 +86,7 @@ export function Carrier({
   neighbor?: MeshData
   back: () => void
 }) {
+  const [chain, openChain] = useState(false)
   const trace = item.adjustment!
   const group = trace.inspection
   const sites = group?.coverage.layouts ?? [
@@ -216,6 +218,21 @@ export function Carrier({
     ['toe', '底脚内伸', '1–8'],
   ] as const
   const viewBounds = report.bounds.map((v, i) => (i % 3 === 0 ? v + shift[0] : v))
+  if (chain)
+    return (
+      <Chain
+        brand={brand}
+        item={item}
+        report={report}
+        state={state}
+        head={head}
+        x={x}
+        primary={trial}
+        station={station}
+        neighbor={neighbor}
+        back={() => openChain(false)}
+      />
+    )
   return (
     <div className="shell seats incoming carrier">
       <header>
@@ -338,6 +355,9 @@ export function Carrier({
               <br />
               基座顶面 Z 30 · 接合区 Y ±8 · 面接合假设
             </p>
+            <button disabled={!!busy} className="incoming-text" onClick={() => openChain(true)}>
+              安装尺寸链
+            </button>
             {stale && <p role="alert">当前工位已改变，仅能复算历史包。</p>}
           </section>
           <section>

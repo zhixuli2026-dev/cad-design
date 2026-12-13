@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.21 装完还能保住测量位置吗？** [进入 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/CHAIN.md) · [原件失效](docs/evidence/data/v021/chain-fail.png) · [改型核查](docs/evidence/data/v021/chain-pass.png) · [两件可编辑样包](docs/evidence/data/v021/chain-v021.zip)。固定检测头和邻件，沿总装 X 复核四项偏差。只改底脚时上下限相差 0.65 mm。经明确许可加长基座并调整板厚和内伸后，三项边界在最坏情况下均留出 0.1 mm。仅限受控几何与中文委托，真实制造、紧固和性能仍待验证。
+
 **V0.20 不挪检测头，安装件怎么改？** [进入 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/CARRIER.md) · [底脚干涉](docs/evidence/data/v020/carrier-hit.png) · [核对测量线](docs/evidence/data/v020/carrier-ray.png) · [可编辑样包](docs/evidence/data/v020/carrier-v020.zip)。从带测量依据的已存位置派生 L 形件。内伸从 6 改到 3 mm 后，支承座从交叠 192 mm³ 变为净空 1 mm。板厚、内伸量可再改，支持原生件、STEP 和同项目重开。限指定样件的公称几何，连接与性能仍待设计。
 
 **V0.19 多个测点能共用一个位置吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [跟做](docs/INSPECTION.md) · [同位冲突](docs/evidence/data/v019/inspection-disjoint.png) · [补查](docs/evidence/data/v019/inspection-probe.png) · [分工](docs/evidence/data/v019/inspection-split.png)。两项任务分别在 +2 和 +4 mm 可测，补查 +3 mm 后可同位完成。允许独立布置时可比较两处方案，未定归属只给建议。两处采用同一参考工位的几何条件。
@@ -50,7 +52,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0057.md) · [变更与回退](docs/changes/CHG-0044.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0058.md) · [变更与回退](docs/changes/CHG-0045.md)
 
 ## 从性能目标推到支承几何
 

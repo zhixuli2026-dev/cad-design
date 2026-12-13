@@ -73,6 +73,7 @@ export function SupportView({
     released: boolean
     conflict: string
     shot?: Shot
+    replacementBase?: boolean
     probeLabel?: string
     layers?: ComparisonLayers
     reveal: boolean
@@ -125,7 +126,7 @@ export function SupportView({
             : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
-      add(base, incoming?.conflict === 'site-base' ? 0xeb7451 : 0x91a3b8)
+      if (!incoming?.replacementBase) add(base, incoming?.conflict === 'site-base' ? 0xeb7451 : 0x91a3b8)
       const row = study.samples[sample ?? 0]
       const z = stop ? study.shaftZ + stop.dz : axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,

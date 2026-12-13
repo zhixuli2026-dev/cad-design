@@ -1,8 +1,8 @@
-# V0.20 开发、隔离运行与恢复
+# V0.21 开发、隔离运行与恢复
 
-修订 r20 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r21 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0057.md) · [受控范围](changes/CHG-0044.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0058.md) · [受控范围](changes/CHG-0045.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -95,12 +95,12 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v020 .
+docker build -t cad-design-workbench:v021 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
 
-内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置和原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
+内核已存在时跳过第一行。镜像构建依赖公开基础镜像与 npm、PyPI。首次下载较大。开发机的[完整镜像回归](../tests/test_linux.py)采用 Docker Desktop 内置主机名连接本机新建的临时 PG、MinIO。它启动非特权应用容器、采用 8 mm、退出并替换容器，然后重放操作、分别试算 7 和 9、恢复并比对原件。同时验证支承座共角被拒、分角采用、检测头换版、路径采用与恢复、跨容器重开及 Windows 端重算 Linux 工程包。本轮在含偏差、定位销和邻件的直移记录上验证原单点和分工复算，另核对安装件碰撞、独立布置、沿总装 X 改型和两类原包跨版本重开。保留工位下限、四段避让、显式另存、V11 重放与旧请求阻断。另验 V10 与 V01 两份评估在 V10 同位姿下的四段装卸，核对加料区仅与第三段交叠。另验跨容器复现 V01 的评估、在 V10 复查另存并在 V11 重开。继续核对初始工位和重开后已采用路线及止挡的外来 STEP 试放、过期工位拒绝。继续验证已保存的设计任务在新容器内通过对话补偏差与依据、收紧上限、复核反例再更正，再次替换容器后复查采用和撤销。此次实测复用本机上轮依赖层并核对应用文件，完整联网构建待复测。可以用 `CAD_LINUX_IMAGE` 显式选择同一代码构建的本地试验镜像。依赖的数据库与对象存储在这次容器替换过程中保持在线。镜像回归没有验证服务器灾难恢复。
 
 ### 服务启动契约
 
@@ -120,7 +120,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v020
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v021
 ```
 
 ## 5　回归与离线交接
@@ -263,6 +263,77 @@ $env:CAD_SCREENSHOTS = '.runtime/qa'
 - 返回 `result.context.amendment` 记录初始输入、旧目标、来源和规范化变更。检查 `result.impact.original` 的 before、after、remaining 和 status。仅有原端面动作时提供这组对照。缺项时 after 为空，剩余额度只扣已知项。净空目标同时改变时，前后位置均按旧动作计算，剩余额度按本次目标衡量。若旧销行程可以保留且需要加大让位，可能出现 `repair` 行。行程、锁定及相同动作去重也参与筛选。
 - `prepare` 随原有字段发送同一 changes，使用 check 返回的规范值即可。过期或改动依据须重新试查。候选提交协议不变。交接格式 `cad-design/0.8-support`，manifest 和 brief.json 保存联合信息，axial.json 中的项目环带责任方与依据。原始来源文件没有打包。
 - [独立脚本](../scripts/check_allowances.py)默认读取 V0.7 留样作为比对基线，可用 `--base` 指定该样件的副本。用 `--output .runtime/impacts-new.csv` 写全新文件。脚本仅用于此受控对照，日常先用 verify_support 复核完整包。六种历史格式兼容实测见 [EV-0045](evidence/EV-0045.md)。
+
+### V0.21　安装件 X 尺寸链与改型
+
+[工程师练习](CHAIN.md) · [约束与建议](../server/chain_plan.py) · [来源与交接](../server/chain.py) · [独立几何核查](../server/chain_check.py) · [基座原生件](../server/base_model.py) · [三维页面](../web/src/Chain.tsx) · [证据](evidence/EV-0058.md)
+
+#### 请求和生命周期
+
+沿用同源、`X-Cad-Intent: local-workbench` 和 [ADR-0018](decisions/ADR-0018.md) 的项目内登记方式。以下四个 POST 使用前缀 `/api/projects/support/incoming/chain`。取 V0.20 试算得到的完整 request、receipt 与 pose.x。正式核查会再读原评估和来源文件。例中 trial 为原响应。
+
+```python
+basis = {
+    "parent": {"request": trial["request"], "receipt": trial["receipt"]},
+    "instruction": "检测头和邻件不动，底脚可调，基座最多加长 1 mm，板厚最多减薄 0.5 mm",
+    "datum": "base-left-x",
+    "mount": "0.1",
+    "toeTol": "0.1",
+    "wallTol": "0.05",
+    "baseTol": "0.05",
+    "reserve": "0.1",
+    "process": "机加公差 K1",
+    "assembly": "装配 K2",
+    "edge": "接口 K3",
+    "authority": "改型纪要 M1",
+    "manual": None,
+}
+preview = {"basis": basis, "x": trial["pose"]["x"]}
+```
+
+1. `/preview` 收 preview，纯算术，不访问项目存储、不核实来源、不注册回执。应用端可用它解释边界。返回原件 original、建议 proposal、可选手动方案 manual、权限 permission、最低尺寸改动及阻碍 need 和摘要 digest。摘要覆盖整个 basis 和派生结论。此时即使三项满足仍无正式结论。
+2. 根路径接收 `{"basis": basis, "preview": plan["digest"], "choice": "proposal", "confirmed": True}`，其中 plan 是预览原响应，例子使用 Python 值。可选 original、proposal、manual。须先确认。服务按评估 id 和 seal、分工、原版及回执复核来源，拒绝公称失效，按实际位姿重算预览摘要。限制为原许可沿总装 +X，实际位移区间必须包含在原许可内。已有安装偏差时仅接收沿 +X 对称且与本轮共同偏移一致的记录，严禁叠加或缩小既有误差。方向、样件及母件要求沿用下方 V0.20。缺少依据时须补充后再验。每次重新测量仅涉及本次选定候选。
+3. `/export` 收 request 和 receipt，分别取自正式核查响应。重新核查后只有 state 为 pass 方可登记。事务内再次校验工位，登记的外键始终指向原安装件评估。格式 cad-design/mount-chain-1。review.json 保留来源和原请求、解释、许可、矩阵、各极限与保守校核，receipt 排除自身、当前 head 和派生 meshes。基座左端局部原点平移至 (−36,−24,20)。基座长度参数名 length。原生件改型以实际驱动值为准。两个 seed 描述初始构造。
+4. `/reopen` 仅收原包二进制，2 MiB 上限。先查项目登记的整包 SHA-256、来源及类型，再由服务重建、复现和逐项核对。旧工位只允许历史复核。浏览器在安装件未重新生成时也可按原评估与分工加载尺寸链包。任何外来包内命令和文件均不作为建模指令执行。错包、篡改、来源或回执不符、旧版新提交返回 409。参数问题或未通过时导出返回 422，超限返回 413。
+
+#### 解释范围与边界
+
+本地按分句完整匹配，支持逗号、分号、句号或换行和部分等义表达，见 [authority](../server/chain_plan.py)。必须锁定检测头公称位姿及邻件，必须允许调整底脚。未说明的基座和板厚可改量为零。「只改底脚」明确锁定两者。相同权限多次出现、否定、不明指示和单位不明均拒绝。允许基座公称加长 0 至 3、板厚公称减薄 0 至 2。未开放测量职责、外侧上限、净空或贴合下限的变更。手动方案用 `{"wall":"5.7","toe":"2.65","extra":"0.8"}`，自动与手动均受限。外部服务不参与决策。改型依据是操作者声明，无法核验签署人权限。
+
+数字输入为非负十进制字符串，单位 mm，至多两位小数。共同偏移 E、板厚误差 J、基座长度误差 K 和额外预留 r 各为 0 至 1，内伸误差 H 为 0 至 1.5。整段板厚保持在 [4,8]，内伸保持在 [1,8]。四项来源各为 1 至 64 个字符。只有实际确认零误差时才可用零。此处是受控试用范围，不能从范围推断企业公差。
+
+#### 最坏情况与选择
+
+令 f 为公称贴面 X，w 是板厚，t 是内伸，p 是基座加长，A 是最低贴合宽度，O 是外侧上限。实际偏移 u、内伸误差 h、板厚误差 j、基座长度误差 k 独立取对应对称区间。头与板相对位置不变。左端 X 固定，基座长度误差只改变右边界。算法采用十进制数直接运算。
+
+| 检查量 | 解析式或可行条件 |
+|---|---|
+| 底脚内缘、外缘、基座右端 | L = f+u−t−h，R = f+u+w+j，B = 36+p+k |
+| 最小有向净空 | f−E−t−H−30 ≥ 1+r |
+| 最小有向贴合宽度 | min(w+t−J−H, 36+p−K−f−E+t−H) ≥ A+r。实际接触宽度下限截在零 |
+| 最大外侧 | max(f+E+w+J, 36+p+K) ≤ O−r |
+| 内伸下限 | max(1+H, A+r−w+J+H, A+r+f+E+H+K−36−p) |
+| 内伸上限 | min(8−H, f−31−r−E−H) |
+
+以 0.01 网格选取尺寸。先保留允许的最大板厚，向下取整。再用内伸上限向下取整推算最小加长，向上取整。校验基座上限、板厚下限、内伸区间和改型权限。满足才给出许可内的候选，内伸取最接近原值的许可值。该优先顺序仅针对本模板。无解时 need 给出必要条件或触发的许可缺口，其他约束不一定能满足。没有搜索其他截面或优化材料、成本和刚度。量纲为 mm 的 margins 是相对原始要求的余量，reserveMiss 另列未达到预留的项。
+
+#### 解析、样本和保守证明
+
+- 首先读回两件公称 STEP。核对毫米制单实体、面数、外形、体积、实际贴合、通孔及总装变换。OCCT 按同一参数化截面的两个棱柱并合、扣除通孔构造极限样本。三组误差符号按 (u,h,j,k) 分别为 (−,+,+,+)、(+,−,−,−)、(+,+,+,+)，见 proof.cases。显示点取对应几何的最短线、交叠范围或有效宽度。样本印证解析极值。解析与回读数值差要求小于 1e−5 相应单位，判定仍使用原尺寸而非显示值。
+- 按极限建立覆盖全部安装件的实体包络，填满通孔，包含从最内缘到最大外侧的材料。基座以最大长度建模。核对原支承座、轴、邻件、已有定位机构、加长区域以及每段取轴扫掠。检测头对固定实体及取轴扫掠用公称精确距离减去 E 作为保守下界，支承不可接触新件，只有声明的贴面允许接触。原工位其他已有连接不被重定义。未证明分离的情况列入 unproven，不能用空腔包络的重叠量宣称出现真实碰撞。
+- 仅接受垂直立板内侧向 −X 发出的有效中心线，且发出点高于底脚最高处。共同偏移不改变 Y、Z 和轴面交点，长度为公称值加 u。固定坐标和头局部坐标中的最长段均覆盖较短段。按目标带、工作窗口、自遮挡、安装件与基座包络、在场件复核。各工作距离用原测量数值判定和临界策略。仍需独立核实精度、运动和测量能力。
+- failed 记录解析失效、预留不足或明确的测量反例。没有确定反例且区间未证实则为 review，缺证和 fail 均不能导出。待核范围 pending 还包含连接、防转、制造、装配、其他方向、带件调节、材料和受力、实际测量和基座接口。公差链仅覆盖直线平移与尺寸变化，角度误差和相关偏差需另算。
+
+#### 复核与恢复
+
+```powershell
+python -m scripts.check_chain
+python -m pytest -q tests/test_chain.py tests/test_chain_geometry.py tests/test_chain_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_chain_journey
+```
+
+表结构不变，复用安装件登记表，按原始包和类型复核。保留数据库、对象版本、原始评估及所有原包，前后端可一起退回 2e73cf0。旧版本只识别原先的单件包，应在兼容版本使用新格式，不要把尺寸链包交给旧版重开。
 
 ### V0.20　受控检测头安装件
 

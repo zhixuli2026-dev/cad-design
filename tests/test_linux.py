@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.20.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.21.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v020")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v021")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -919,6 +919,39 @@ def test_linux_cold_reopen(tmp_path):
             assert [r["code"] for r in geom["rays"]] == ["P01", "P02"]
             handoff = {"request": spec, "receipt": candidate["receipt"]}
             packed = api.post(mount_url + "/export", json=handoff).raise_for_status().content
+            # V10 +X with an upstream assembly tolerance, two duties and a fixed neighbor.
+            from test_chain import terms
+
+            chain = seat_path + "/incoming/chain"
+            basis = terms(handoff)
+
+            def chain_request(inputs):
+                preview = (
+                    api.post(chain + "/preview", json={"basis": inputs, "x": 26.75})
+                    .raise_for_status()
+                    .json()
+                )
+                return {
+                    "basis": inputs,
+                    "choice": "proposal",
+                    "preview": preview["digest"],
+                    "confirmed": True,
+                }
+
+            assert (
+                api.post(chain, json=chain_request({**basis, "mount": "0.05"})).status_code == 422
+            )
+            design = chain_request(basis)
+            check_chain = api.post(chain, json=design).raise_for_status().json()
+            assert check_chain["state"] == "pass", (check_chain["failed"], check_chain["unproven"])
+            proposal = check_chain["plan"]["proposal"]
+            assert (proposal["wall"], proposal["toe"], proposal["extra"]) == (6, 1.45, 0.65)
+            proof = check_chain["proof"]
+            assert proof["cases"][1]["seat"]["gap"] == 1.1 and proof["cases"][2]["width"] == 5.1
+            assert all(proof["certificates"][f"carrier-leg-{i}"]["safe"] for i in range(4))
+            assert proof["certificates"]["carrier-neighbor"]["lower"] == 1.1
+            delivery = {"request": design, "receipt": check_chain["receipt"]}
+            chain_zip = api.post(chain + "/export", json=delivery).raise_for_status().content
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -970,6 +1003,11 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(mount_url + "/export", json=handoff).status_code == 409
             again = api.post(mount_url + "/reopen", content=packed).raise_for_status().json()
             assert again == {**candidate, "head": 11}
+            assert api.post(chain, json=design).status_code == 409
+            assert api.post(chain + "/export", json=delivery).status_code == 409
+            reread = api.post(chain + "/reopen", content=chain_zip).raise_for_status().json()
+            assert reread == {**check_chain, "head": 11}
+            assert api.post(chain + "/reopen", content=packed).status_code == 409
             assert api.get(seat_path).json()["revision"] == 11
             assert api.post(solve_url, json=combined).status_code == 409
             assert (

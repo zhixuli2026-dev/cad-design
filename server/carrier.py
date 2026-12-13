@@ -84,7 +84,7 @@ def suggest(face, outside, bearing):
     return {"wall": wall, "toe": toe}
 
 
-def calculate(support, req, *, historical=False):
+def calculate(support, req, *, historical=False, with_context=False):
     if not req.confirmed:
         raise ValueError("请先核对安装面、孔、承托条件、空间和连接假设")
     reviews.Save.label(req.headSource)
@@ -168,6 +168,13 @@ def calculate(support, req, *, historical=False):
         ],
     }
     data["receipt"] = digest(encoded(data))
+    if with_context:
+        offset = trace["offset"]
+        if other:
+            offset = next(
+                p["offset"] for p in trace["inspection"]["positions"] if p["pose"] == other
+            )
+        return data, (seat, state, raw, files, offset)
     return data, result["mesh"], native, step, head
 
 
@@ -188,6 +195,10 @@ def package(support, form):
         "seed.json": encoded(seed_script()),
         "review.json": encoded(data),
     }
+    return register(support, data, files, form.request.review.id, data["pose"]["base"])
+
+
+def register(support, data, files, review_id, revision):
     files["manifest.json"] = encoded(
         {"format": data["format"], "units": "mm", "files": {k: digest(v) for k, v in files.items()}}
     )
@@ -197,15 +208,15 @@ def package(support, form):
             z.writestr(name, body)
     raw = buf.getvalue()
     with support.connect() as db:
-        support._head(db, PROJECT, data["pose"]["base"])
+        support._head(db, PROJECT, revision)
         db.execute(
             "INSERT INTO cad_carrier_exports(project,sha256,review_id,receipt) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-            (PROJECT, digest(raw), form.request.review.id, form.receipt),
+            (PROJECT, digest(raw), review_id, data["receipt"]),
         )
     return raw
 
 
-def reopen(support, raw):
+def registered(support, raw, expected):
     # Authenticate the whole archive against this workspace before even parsing JSON.
     # Never extract or execute native models, STEP files or commands supplied by a client.
     with support.connect() as db:
@@ -217,8 +228,15 @@ def reopen(support, raw):
         raise Conflict("不是本工程导出的原始安装件包，或内容已变化")
     with ZipFile(BytesIO(raw)) as z:
         report = json.loads(z.read("review.json"))
+    if report.get("format") != expected or report.get("receipt") != row["receipt"]:
+        raise Conflict("交接包类型或回执不符，请在对应的工作台重开")
+    return report, row["review_id"]
+
+
+def reopen(support, raw):
+    report, review_id = registered(support, raw, "cad-design/carrier-1")
     req = Boundary.model_validate(report["request"])
-    if req.review.id != row["review_id"] or report["receipt"] != row["receipt"]:
+    if req.review.id != review_id:
         raise Conflict("安装件来源不符")
     data, mesh, _, _, head = calculate(support, req, historical=True)
     if data != report:
