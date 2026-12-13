@@ -290,7 +290,14 @@ export class CADScene {
     this.scene.updateMatrixWorld(true)
     this.style()
   }
-  private addPart(data: MeshData, offset: Vector3, slot: Slot, foot?: number, headColor?: number) {
+  private addPart(
+    data: MeshData,
+    offset: Vector3,
+    slot: Slot,
+    foot?: number,
+    headColor?: number,
+    component?: 'stopGuide' | 'stopPin'
+  ) {
     for (const face of data.faces) {
       const g = new BufferGeometry()
       g.setAttribute('position', new Float32BufferAttribute(face.positions, 3))
@@ -308,7 +315,12 @@ export class CADScene {
       if (foot !== undefined) studio(mat, foot, face.role === 'hole1' || face.role === 'hole2')
       const mesh = new Mesh(g, mat)
       mesh.position.copy(offset)
-      mesh.userData = { slot, face: headColor ? 'head' : face.role, index: face.id, headColor }
+      mesh.userData = {
+        slot,
+        face: component ?? (headColor ? 'head' : face.role),
+        index: face.id,
+        headColor,
+      }
       this.scene.add(mesh)
       this.meshes.push(mesh)
     }
@@ -327,7 +339,8 @@ export class CADScene {
     bodies: ContextBody[],
     range: 'part' | 'installed' | 'travel',
     head?: { mesh: MeshData; blocked: boolean },
-    trajectory?: XYZ[]
+    trajectory?: XYZ[],
+    stop?: { mesh: MeshData; origin: XYZ; color: number; component: 'stopPin' | 'stopGuide' }[]
   ) {
     this.clear()
     this.support = true
@@ -343,6 +356,16 @@ export class CADScene {
     this.trajectory = trajectory?.map((p) => new Vector3(...p).add(center))
     this.addPart(mesh, new Vector3(...translation).add(center), 'single')
     if (head) this.addPart(head.mesh, center, 'single', undefined, head.blocked ? 0xe74b25 : 0xd59a54)
+    for (const piece of stop ?? []) {
+      this.addPart(
+        piece.mesh,
+        new Vector3(...piece.origin).add(center),
+        'single',
+        undefined,
+        piece.color,
+        piece.component
+      )
+    }
     for (const body of bodies) {
       if (body.outline) {
         const { low, high } = body
@@ -382,7 +405,7 @@ export class CADScene {
     let refresh = false
     const color = blocked ? 0xe74b25 : 0xd59a54
     for (const m of this.meshes) {
-      if (m.userData.headColor && m.userData.headColor !== color) {
+      if (m.userData.face === 'head' && m.userData.headColor !== color) {
         m.userData.headColor = color
         refresh = true
       }

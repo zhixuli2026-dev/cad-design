@@ -6,6 +6,7 @@ import type { ContextBody, Pose } from './scene'
 import type { Selection, MeshData, XYZ, Relation } from './model'
 import { adjustFold } from './AxialPanel'
 import type { AxialPose } from './AxialPanel'
+import type { StopPose } from './StopPanel'
 import type { Motion } from './RoutePanel'
 import type { Boundary, Region } from './BoundaryPanel'
 import { Compass, Tool } from './Viewport'
@@ -44,6 +45,8 @@ export function SupportView({
   obstacle,
   motion,
   axial,
+  stop,
+  seated,
   children,
 }: {
   part: Insert
@@ -58,6 +61,8 @@ export function SupportView({
   obstacle: boolean
   motion?: Motion
   axial?: AxialPose
+  stop?: StopPose
+  seated?: boolean
   children: ReactNode
 }) {
   const trajectory = motion?.points
@@ -80,28 +85,39 @@ export function SupportView({
     view.rotate(20, 3)
     return () => view.dispose()
   }, [onSelect, onCpu])
+  function contactView() {
+    scene.current?.aim('front')
+    scene.current?.rotate(180, 0)
+    scene.current?.zoom(1.15)
+  }
+  useLayoutEffect(() => {
+    if (seated) contactView()
+  }, [seated])
   useLayoutEffect(() => {
     const { study, diameter } = part.report
     const context: ContextBody[] = []
     const add = ([low, high]: Envelope, color: number, outline = false) =>
       context.push({ low, high, color, outline })
-    const collision = axial
-      ? axial.gap <= 0
-      : trajectory
-        ? false
-        : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
+    const collision = seated
+      ? false
+      : axial
+        ? axial.gap <= 0
+        : trajectory
+          ? false
+          : boundary.configs[diameter].shaft[sample ?? 0].status !== 'separate'
     if (installed || sample !== null) {
       const { base, obstacle: neighbor } = study.envelopes
       add(base, 0x91a3b8)
       const row = study.samples[sample ?? 0]
-      const z = axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
+      const z = stop ? study.shaftZ + stop.dz : axial ? 92 : study.shaftZ + (trajectory ? 0 : row.lift)
       const r = diameter / 2,
         l = study.shaftLength / 2
-      const blocked =
-        collision || (sample !== null && obstacle && row.obstacle.status === 'interference')
+      const blocked = stop
+        ? stop.risk
+        : collision || (sample !== null && obstacle && row.obstacle.status === 'interference')
       context.push({
-        low: [-r, axial ? axial.endY - axial.length : -l, z - r],
-        high: [r, axial ? axial.endY : l, z + r],
+        low: [-r, axial ? axial.endY - axial.length : (stop?.dy ?? 0) - l, z - r],
+        high: [r, axial ? axial.endY : (stop?.dy ?? 0) + l, z + r],
         shaft: true,
         color: blocked ? 0xeb7451 : 0x6694c9,
       })
@@ -117,17 +133,53 @@ export function SupportView({
       sample !== null || installed
         ? { mesh: axial ? adjustFold(boundary.mesh, axial.foldY) : boundary.mesh, blocked: collision }
         : undefined,
-      axial
+      stop && stop.dz <= 10
         ? [
-            [14, axial.endY, 92],
-            [14, axial.foldY, 92],
+            [0, stop.r.contactY + stop.dy, stop.r.axis],
+            [0, stop.r.contactY + stop.slide, stop.r.axis],
           ]
-        : trajectory &&
+        : axial
+          ? [
+              [14, axial.endY, 92],
+              [14, axial.foldY, 92],
+            ]
+          : trajectory &&
             [...trajectory, trajectory[0]].map(
               ([dy, dz]): XYZ => [0, dy - study.shaftLength / 2, study.shaftZ + dz]
-            )
+            ),
+      stop
+        ? [
+            {
+              component: 'stopGuide',
+              mesh: stop.r.meshes.guide,
+              origin: stop.r.parts.guide.translation,
+              color: stop.r.mount.ok ? 0x4b938c : 0xd65b41,
+            },
+            {
+              component: 'stopPin',
+              mesh: stop.r.meshes.pin,
+              origin: [0, stop.r.contactY + stop.slide, stop.r.axis],
+              color: stop.risk ? 0xce4e29 : 0x2a6b79,
+            },
+          ]
+        : undefined
     )
-  }, [part, boundary, installed, sample, obstacle, delta, trajectory, axial])
+  }, [
+    part,
+    boundary,
+    installed,
+    sample,
+    obstacle,
+    delta,
+    trajectory,
+    axial,
+    seated,
+    stop?.r,
+    stop?.dy,
+    stop?.dz,
+    stop?.slide,
+    stop?.risk,
+  ])
   useLayoutEffect(() => {
     if (motion) scene.current?.moveShaft(motion.position[0], motion.position[1], motion.blocked)
   }, [motion, part, boundary, installed, sample, obstacle, delta])
@@ -167,6 +219,11 @@ export function SupportView({
           <Plus />
         </Tool>
         <i />
+        {seated && (
+          <button className="seat-visibility" onClick={contactView}>
+            看销端
+          </button>
+        )}
         {sample !== null ? (
           <button
             className="seat-visibility"
@@ -198,6 +255,16 @@ export function SupportView({
               })
           )}
         </svg>
+      )}
+      {seated && stop && stop.dz <= 10 && pose?.trajectory?.length === 2 && (
+        <AxialDimension
+          a={pose.trajectory[0]}
+          b={pose.trajectory[1]}
+          value={stop.slide - stop.dy}
+          nose
+          danger={stop.risk}
+          rubbing={stop.label === '首抬' || stop.label === '落座' || stop.label === '回中'}
+        />
       )}
       {axial && pose?.trajectory?.length === 2 && (
         <AxialDimension a={pose.trajectory[0]} b={pose.trajectory[1]} value={axial.gap} />
@@ -240,11 +307,25 @@ export function SupportView({
     </div>
   )
 }
-function AxialDimension({ a, b, value }: { a: [number, number]; b: [number, number]; value: number }) {
+function AxialDimension({
+  a,
+  b,
+  value,
+  nose,
+  danger,
+  rubbing,
+}: {
+  a: [number, number]
+  b: [number, number]
+  value: number
+  nose?: boolean
+  danger?: boolean
+  rubbing?: boolean
+}) {
   const x = (a[0] + b[0]) / 2,
     y = Math.max(124, Math.min(a[1], b[1]) - 75)
   return (
-    <svg className="ax-marker" aria-label="轴端到折边的轴向间隙">
+    <svg className="ax-marker" aria-label={nose ? '轴端到销端的轴向间隙' : '轴端到折边的轴向间隙'}>
       {([a, b] as const).map(([u, v], i) => (
         <g key={i}>
           <line
@@ -259,8 +340,17 @@ function AxialDimension({ a, b, value }: { a: [number, number]; b: [number, numb
         </g>
       ))}
       <rect x={x - 69} y={y - 15} width={138} height={30} rx={6} fill="white" stroke="#b9cbe4" />
-      <text x={x} y={y + 4} fill={value <= 0 ? '#a63812' : '#163f80'} textAnchor="middle">
-        ΔY {Number(value.toFixed(4))} mm
+      <text
+        x={x}
+        y={y + 4}
+        fill={(nose ? danger : value <= 0) ? '#a63812' : '#163f80'}
+        textAnchor="middle"
+      >
+        {nose && value === 0
+          ? danger && rubbing
+            ? '端面滑擦'
+            : '端面靠紧'
+          : 'ΔY ' + Number(value.toFixed(4)) + ' mm'}
       </text>
     </svg>
   )

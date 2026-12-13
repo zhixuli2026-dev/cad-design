@@ -75,7 +75,7 @@ def service(settings, image):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v05")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v06")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -257,6 +257,43 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=chain_op).raise_for_status().json()["revision"]
                 == 5
             )
+            stop_args = {
+                "client": editor,
+                "epoch": 6,
+                "base": 5,
+                "inputs": {"diameter": 10, "foot": 15, "stroke": 2},
+            }
+            stop_url = seat_path + "/stop"
+            study = (
+                api.post(stop_url, json={**stop_args, "action": "check"}).raise_for_status().json()
+            )
+            assert (
+                study["result"]["ok"] and study["result"]["fixed"][0]["pin"]["status"] == "contact"
+            )
+            proposed = (
+                api.post(
+                    stop_url,
+                    json={
+                        **stop_args,
+                        "action": "prepare",
+                        "proof": study["proof"],
+                        "concept_only": True,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            stop_op = {
+                "client": editor,
+                "epoch": 6,
+                "base": 5,
+                "operation": str(uuid4()),
+                "candidate": proposed["candidate"],
+            }
+            assert (
+                api.post(seat_path + "/commit", json=stop_op).raise_for_status().json()["revision"]
+                == 6
+            )
             accept = propose(api, base, 1, 8)
             assert (
                 api.post(path + "/commit", json=accept).raise_for_status().json()["revision"] == 2
@@ -266,7 +303,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(path + "/commit", json=accept).raise_for_status().json()["replayed"]
             accepted = api.get(seat_path).raise_for_status().json()
             assert (
-                accepted["revision"] == 5
+                accepted["revision"] == 6
+                and accepted["stop"] == study["result"]
                 and accepted["axial"] == checked["result"]
                 and accepted["route"] == trial["result"]
                 and accepted["boundary"] == result["boundary"]
@@ -289,12 +327,15 @@ def test_linux_cold_reopen(tmp_path):
             assert (
                 api.post(seat_path + "/commit", json=chain_op).raise_for_status().json()["replayed"]
             )
-            bundle = api.get(seat_path + "/handoff/5").raise_for_status().content
+            assert (
+                api.post(seat_path + "/commit", json=stop_op).raise_for_status().json()["replayed"]
+            )
+            bundle = api.get(seat_path + "/handoff/6").raise_for_status().content
             assert verify(BytesIO(bundle))[-1][3] == 41.52
             previous_route = {
                 "client": editor,
-                "epoch": 6,
-                "base": 5,
+                "epoch": 7,
+                "base": 6,
                 "operation": str(uuid4()),
                 "restore": 3,
             }
@@ -302,11 +343,11 @@ def test_linux_cold_reopen(tmp_path):
                 api.post(seat_path + "/commit", json=previous_route)
                 .raise_for_status()
                 .json()["revision"]
-                == 6
+                == 7
             )
             restored_seat = api.get(seat_path).raise_for_status().json()
             assert restored_seat["route"] is None and restored_seat["boundary"]["blocked"]
-            assert restored_seat["axial"] is None
+            assert restored_seat["axial"] is None and restored_seat["stop"] is None
             current = api.get(path).raise_for_status().json()
             assert current["revision"] == 2
             check(current, 8)

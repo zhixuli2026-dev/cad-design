@@ -7,7 +7,7 @@ from threading import Lock
 
 from psycopg.types.json import Jsonb
 
-from . import axial
+from . import axial, stop
 from .boundary import HASHES, LEGACY, assess, difference, evidence, read_release, release
 from .engine import digest, encoded
 from .projects import Conflict, Projects
@@ -61,7 +61,14 @@ def confirmed(spec, dev, locked):
     return rows
 
 
+def retire_stop(manifest):
+    if previous := manifest.pop("stop", None):
+        manifest["priorStop"] = previous["spec"]
+    return manifest
+
+
 def retire_axial(manifest):
+    retire_stop(manifest)
     if previous := manifest.pop("axial", None):
         manifest["priorAxial"] = previous["inputs"]
     return manifest
@@ -133,6 +140,7 @@ class Supports(Projects):
         boundary = assess(pin, read_release(pin), items)
         scope = (boundary, items["32"], rows["32"]["angle"], manifest["dev"], manifest["locked"])
         active = adopted(manifest.get("route"), *scope)
+        chain = axial.recover(manifest.get("axial"), active)
         former = manifest.get("priorRoute")
         review = None
         if former and pin["revision"] == "B":
@@ -146,7 +154,9 @@ class Supports(Projects):
                 entry.pop("head", None)
             part["report"]["checks"].pop("head", None)
         return {
-            "axial": axial.recover(manifest.get("axial"), active),
+            "stop": stop.recover(manifest.get("stop"), active, chain, items),
+            "priorStop": manifest.get("priorStop"),
+            "axial": chain,
             "priorAxial": manifest.get("priorAxial"),
             "route": active,
             "routeReview": review,
@@ -178,6 +188,41 @@ class Supports(Projects):
             **self._load_revision(PROJECT, manifest),
         )
 
+    def design_stop(self, req):
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            current = self._revision(db, PROJECT, req.base)
+        state = self._load_revision(PROJECT, current)
+        items = {
+            k: {
+                "step": self.store.get(PROJECT, current["parts"][k], "design.step"),
+                "shaftZ": p["report"]["study"]["shaftZ"],
+            }
+            for k, p in state["instances"].items()
+        }
+        result = stop.evaluate(state["route"], state["axial"], items, req.inputs.model_dump())
+        proof = digest(encoded([req.base, stop.evidence(result)]))
+        if req.action == "check":
+            with self.connect() as db:
+                self._head(db, PROJECT, req.base)
+            return {"base": req.base, "proof": proof, "result": result}
+        if req.proof != proof:
+            raise Conflict("止挡参数或工位已变化，请重查")
+        if not result["ok"] or not req.concept_only:
+            raise ValueError("仅允许采用已核对的止挡预案，须确认安装和驱动仍待验证")
+        save = stop.stored(result)
+        if current.get("stop") == save:
+            raise ValueError("止挡预案已采用")
+        revised = {**current, "stop": save}
+        revised.pop("priorStop", None)
+        with self.connect() as db:
+            self._head(db, PROJECT, req.base)
+            self._claim(db, PROJECT, req.client, req.epoch)
+        s = save["spec"]
+        label = f"止挡预案 · Ø{s['diameter']:g} · 退 {s['stroke']:g} mm"
+        candidate = self._save_preview(PROJECT, req.base, req.client, req.epoch, label, revised)
+        return {"candidate": candidate, "epoch": req.epoch, "base": req.base, "label": label}
+
     def check_axial(self, req):
         with self.connect() as db:
             self._head(db, PROJECT, req.base)
@@ -196,7 +241,7 @@ class Supports(Projects):
         save = axial.stored(result)
         if current.get("axial") == save:
             raise ValueError("已采用相同的尺寸链")
-        revised = {**current, "axial": save}
+        revised = retire_stop({**current, "axial": save})
         revised.pop("priorAxial", None)
         with self.connect() as db:
             self._head(db, PROJECT, req.base)

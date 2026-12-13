@@ -1,0 +1,9 @@
+variant,outbound,return_order,pin_mm,foot_mm,wall_mm,minimum_mm,passes_gap
+fixed,1,4,0.0,8.005209,8.0,0.0,False
+fixed,2,3,0.0,10.005209,8.0,0.0,False
+fixed,3,2,10.0,10.005209,18.0,10.0,True
+fixed,4,1,42.0,72.005209,36.883262,36.883262,True
+legs,1,4,2.0,8.005209,8.0,2.0,True
+legs,2,3,2.0,10.005209,8.0,2.0,True
+legs,3,2,12.0,10.005209,18.0,10.005209,True
+legs,4,1,42.047592,72.005209,36.883262,36.883262,True

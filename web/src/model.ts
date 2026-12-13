@@ -9,6 +9,8 @@ export type Face =
   | 'fillet'
   | 'back'
   | 'head'
+  | 'stopGuide'
+  | 'stopPin'
   | 'slope'
   | 'surface'
 export type Selection = { slot: Slot; face: Face; index?: number }
@@ -88,6 +90,8 @@ export const faceNames: Record<Face, string> = {
   back: '立板端面',
   surface: '侧面',
   head: '检测头',
+  stopGuide: '导向座',
+  stopPin: '止挡销',
   slope: '支承斜面',
 }
 export const version = (n: number) => 'V' + String(n).padStart(2, '0')

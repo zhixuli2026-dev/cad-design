@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.6 端面止挡](STOP.md) · [CHG-0030 定位与释放](changes/CHG-0030.md) · [EV-0043 实体复核](evidence/EV-0043.md) · [样件](evidence/data/v06/stop-v06.zip) · [逐段解析对照](evidence/data/v06/motion.csv)
+
 [V0.5 轴向尺寸链](AXIAL.md) · [CHG-0029 定位基准与余量](changes/CHG-0029.md) · [EV-0042 极限状态](evidence/EV-0042.md) · [交接包](evidence/data/v05/axial-v05.zip) · [极限组合](evidence/data/v05/corners.csv) · [路径与定位对照](evidence/data/v05/compare.csv)
 
 [V0.4 取轴路径](ROUTE.md) · [CHG-0028 保留量测接口](changes/CHG-0028.md) · [EV-0041 分段扫掠](evidence/EV-0041.md) · [工程包](evidence/data/v04/route-v04.zip) · [方案比较表](evidence/data/v04/compare.csv)

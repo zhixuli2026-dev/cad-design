@@ -23,6 +23,8 @@ import { BoundaryPanel, headName } from './BoundaryPanel'
 import type { Boundary, Comparison, Release } from './BoundaryPanel'
 import { RoutePanel, routeDraft, viewRoute, motionAt } from './RoutePanel'
 import type { Trial, Route, Cursor } from './RoutePanel'
+import { initialStop, position, StopPanel, useStop } from './StopPanel'
+import type { StopReport, StopSpec } from './StopPanel'
 import { AxialPanel, blank } from './AxialPanel'
 import type { Axial, AxialTrial, Examples, Input } from './AxialPanel'
 import { SupportView } from './SupportView'
@@ -52,6 +54,8 @@ type Analysis = {
   affected: string[]
 }
 type Assembly = {
+  stop: StopReport | null
+  priorStop: StopSpec | null
   axial: Axial | null
   priorAxial: Input | null
   route: Route | null
@@ -148,15 +152,18 @@ export function Support({ brand }: { brand: ReactNode }) {
   const [height, setHeight] = useState('40.47')
   const [command, setCommand] = useState('')
   const [installed, setInstalled] = useState(false)
-  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head' | 'route' | 'axial'>(
-    new URLSearchParams(location.search).has('axial')
-      ? 'axial'
-      : new URLSearchParams(location.search).has('route')
-        ? 'route'
-        : new URLSearchParams(location.search).has('head')
-          ? 'head'
-          : 'study'
+  const [tab, setTab] = useState<'study' | 'edit' | 'path' | 'head' | 'route' | 'axial' | 'stop'>(
+    new URLSearchParams(location.search).has('stop')
+      ? 'stop'
+      : new URLSearchParams(location.search).has('axial')
+        ? 'axial'
+        : new URLSearchParams(location.search).has('route')
+          ? 'route'
+          : new URLSearchParams(location.search).has('head')
+            ? 'head'
+            : 'study'
   )
+  const stop = useStop()
   const [carry, setCarry] = useState<{ base: number; offset: number; boundary: string; inputs: Input }>()
   const [chain, setChain] = useState<AxialTrial>()
   const [axDirty, setAxDirty] = useState(false)
@@ -202,6 +209,82 @@ export function Support({ brand }: { brand: ReactNode }) {
       endY = half - state.route.offset
     return { endY, foldY: edge, length: 2 * half, gap: edge - endY }
   }, [state, chainReport, tab, diameter, extreme])
+  const stopReady = state?.axial?.inputs.datum === 'end'
+  const stopReport =
+    tab === 'stop' ? (stop.trial?.result ?? (stop.dirty ? undefined : state?.stop)) : undefined
+  const stopEditing = !!stop.trial || stop.dirty
+  const stopPose = stopReport && state?.route ? position(stop, stopReport, state.route) : undefined
+  const stopSeed = state?.stop?.spec ?? state?.priorStop ?? initialStop(state?.route?.clearance)
+  function openStop() {
+    if (!state || busy || proposal) return
+    setTab('stop')
+    clearComparison()
+    clearTrial()
+    resetChain()
+    setAnalysis(undefined)
+    setError('')
+    setNotice('')
+    setRestore(false)
+    choose(32)
+    stop.reset()
+    inspector.current?.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    if (tab !== 'stop' && stopEditing) stop.reset()
+  }, [tab, stopEditing])
+  async function checkStop(inputs: StopSpec) {
+    if (!state || busy || proposal || !stopReady) return
+    const id = ++epoch.current
+    setBusy('study')
+    setError('')
+    setNotice('')
+    setCommand('')
+    try {
+      const trial = await request<{ result: StopReport; proof: string; base: number }>('support/stop', {
+        inputs,
+        client,
+        epoch: id,
+        base: state.revision,
+        action: 'check',
+      })
+      if (id !== epoch.current) return
+      if (trial.base !== state.revision || trial.result.axialMinimum !== state.axial?.minimum)
+        throw Error('端面依据已变，请重读工程')
+      stop.receive(trial)
+      inspector.current?.scrollTo(0, 0)
+    } catch (e) {
+      if (id === epoch.current) {
+        stop.change()
+        setError(textError(e))
+      }
+    } finally {
+      if (id === epoch.current) setBusy('')
+    }
+  }
+  async function saveStop() {
+    if (!state || busy || !stop.trial?.result.ok || !stop.ack || stop.fixed || tab !== 'stop') return
+    setBusy('save')
+    const meta = { base: state.revision, client, epoch: ++epoch.current }
+    try {
+      const prepared = await request<{ candidate: string }>('support/stop', {
+        ...meta,
+        action: 'prepare',
+        proof: stop.trial.proof,
+        inputs: stop.trial.result.spec,
+        concept_only: true,
+      })
+      await request('support/commit', {
+        ...meta,
+        candidate: prepared.candidate,
+        operation: crypto.randomUUID(),
+      })
+      await load('止挡预案已采用，基座与定位条件未改')
+    } catch (e) {
+      stop.reset()
+      setBusy('')
+      setError(textError(e) + ' 请重读已采用版。')
+    }
+  }
   function resetChain() {
     setChain(undefined)
     setExtreme(false)
@@ -315,7 +398,7 @@ export function Support({ brand }: { brand: ReactNode }) {
     setHeight(mm(r.height))
   }
   function choose(d: Diameter) {
-    if ((tab === 'route' || tab === 'axial') && d !== 32) {
+    if ((tab === 'route' || tab === 'axial' || tab === 'stop') && d !== 32) {
       if (busy) return
       setTab('path')
       clearTrial()
@@ -333,6 +416,7 @@ export function Support({ brand }: { brand: ReactNode }) {
       if (epoch.current !== id) return
       crossCheck(next.rows, next.dev, next.instances)
       setState(next)
+      stop.reset()
       resetChain()
       clearTrial(next.route ?? next.routeReview)
       clearComparison()
@@ -509,6 +593,16 @@ export function Support({ brand }: { brand: ReactNode }) {
     }
   }
   function send() {
+    if (/^(?:先查|只查|检查)(?:Ø32)?(?:轴向|端面)?止挡$/i.test(command.replace(/[，。\s]/g, ''))) {
+      if (tab === 'stop' && stopReady) {
+        document.querySelector<HTMLFormElement>('#stop-form')?.requestSubmit()
+      } else {
+        openStop()
+        setCommand('')
+        if (stopReady) void checkStop(stopSeed)
+      }
+      return
+    }
     if (/^(?:先查|只查|检查)(?:Ø32)?轴向尺寸链$/i.test(command.replace(/[，。\s]/g, ''))) {
       if (tab === 'axial' && axForm.current) {
         axForm.current.requestSubmit()
@@ -666,27 +760,32 @@ export function Support({ brand }: { brand: ReactNode }) {
     state.route.clearance === trial.result.clearance &&
     state.route.lift === trial.result.lift &&
     state.route.offset === trial.result.offset
-  const hint = chain
-    ? '只查尺寸链'
-    : axDirty
-      ? '尺寸待核'
-      : trial
-        ? '只查路径'
-        : comparing
-          ? '比较中'
-          : proposal
-            ? '待采用'
-            : analysis
-              ? '只查结果'
-              : edited
-                ? '条件待复核'
-                : '已保存'
+  const hint = stop.trial
+    ? '只查止挡'
+    : stop.dirty
+      ? '止挡待核'
+      : chain
+        ? '只查尺寸链'
+        : axDirty
+          ? '尺寸待核'
+          : trial
+            ? '只查路径'
+            : comparing
+              ? '比较中'
+              : proposal
+                ? '待采用'
+                : analysis
+                  ? '只查结果'
+                  : edited
+                    ? '条件待复核'
+                    : '已保存'
   const tabNames = {
     study: '轴高复核',
     edit: '手动设计',
     path: '装卸检查',
     route: '取轴路径',
     axial: '尺寸链',
+    stop: '止挡',
     head: '边界件',
   }
   const diff =
@@ -702,7 +801,10 @@ export function Support({ brand }: { brand: ReactNode }) {
       className="shell seats"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
-          if ((chain || axDirty) && !busy) {
+          if (stopEditing && !busy) {
+            stop.reset()
+            setNotice('已取消止挡试算，工位未变')
+          } else if ((chain || axDirty) && !busy) {
             setCarry(undefined)
             resetChain()
             setNotice('已取消，工位未变')
@@ -731,9 +833,14 @@ export function Support({ brand }: { brand: ReactNode }) {
         <b>换型支承座</b>
         <code>{version(state.revision)}</code>
         <span className="seat-state">
-          {!proposal && !analysis && !edited && !comparing && !trial && !axDirty && !chain && (
-            <CheckCheck size={16} />
-          )}
+          {!proposal &&
+            !analysis &&
+            !edited &&
+            !comparing &&
+            !trial &&
+            !axDirty &&
+            !chain &&
+            !stopEditing && <CheckCheck size={16} />}
           {hint}
         </span>
         <div className="header-actions">
@@ -742,7 +849,14 @@ export function Support({ brand }: { brand: ReactNode }) {
             title="撤销上次采用"
             aria-label="撤销上次采用"
             disabled={
-              state.revision <= 1 || !!busy || pending || !!comparing || !!trial || !!chain || axDirty
+              state.revision <= 1 ||
+              !!busy ||
+              pending ||
+              !!comparing ||
+              !!trial ||
+              !!chain ||
+              axDirty ||
+              stopEditing
             }
             onClick={() => setRestore(!restore)}
           >
@@ -828,6 +942,12 @@ export function Support({ brand }: { brand: ReactNode }) {
             >
               显示工件与检测头
             </button>
+            {current.stop && (
+              <button className="head-link" disabled={pending || saving} onClick={openStop}>
+                S01 · Ø{current.stop.spec.diameter} 止挡预案
+              </button>
+            )}
+            {current.priorStop && <p className="out">原止挡预案已停用</p>}
             <p>基座、检测头和工件长度均为合成输入。</p>
             <details>
               <summary>设计依据与分工</summary>
@@ -850,12 +970,35 @@ export function Support({ brand }: { brand: ReactNode }) {
           installed={installed}
           onToggle={() => setInstalled(!installed)}
           axial={axialPose}
+          stop={
+            stopPose ??
+            (current.stop && diameter === 32 && installed && (tab === 'study' || tab === 'edit')
+              ? { r: current.stop, dy: 0, dz: 0, slide: 0, risk: false, label: '定位' }
+              : undefined)
+          }
+          seated={tab === 'stop'}
           sample={
-            tab === 'route' || tab === 'axial' ? 3 : tab === 'path' || tab === 'head' ? sample : null
+            tab === 'route' || tab === 'axial'
+              ? 3
+              : tab === 'stop'
+                ? 0
+                : tab === 'path' || tab === 'head'
+                  ? sample
+                  : null
           }
           motion={motion}
           obstacle={tab === 'path' && obstacle}
         >
+          {stopPose && (
+            <div className="route-view ax-coords stop-coords">
+              S01 · {stop.fixed ? '固定' : stop.trial ? '试算' : '已采用'} · {stopPose.label}
+              <br />
+              销端 Y {Number((stopPose.r.contactY + stopPose.slide).toFixed(2))}　轴端 Y{' '}
+              {Number((stopPose.r.contactY + stopPose.dy).toFixed(2))} mm
+              <br />
+              轴心 Z {Number((stopPose.r.axis + stopPose.dz).toFixed(3))} mm
+            </div>
+          )}
           {axialPose && (
             <div className="route-view ax-coords">
               {extreme ? '最不利态' : '公称态'} · 轴心 Z 92 mm
@@ -914,16 +1057,21 @@ export function Support({ brand }: { brand: ReactNode }) {
                   maxLength={160}
                   disabled={saving}
                   placeholder={
-                    tab === 'axial'
-                      ? '先查轴向尺寸链'
-                      : tab === 'route'
-                        ? routeExample
-                        : tab === 'head'
-                          ? '先查检测头 ' + (state.boundary.pin.revision === 'B' ? 'A' : 'B') + ' 版影响'
-                          : example
+                    tab === 'stop'
+                      ? '先查端面止挡'
+                      : tab === 'axial'
+                        ? '先查轴向尺寸链'
+                        : tab === 'route'
+                          ? routeExample
+                          : tab === 'head'
+                            ? '先查检测头 ' +
+                              (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
+                              ' 版影响'
+                            : example
                   }
                   onChange={(e) => {
                     if (pending) invalidate()
+                    if (stop.trial) stop.change()
                     if (comparison) clearComparison()
                     if (trial) clearTrial()
                     setCommand(e.target.value)
@@ -959,17 +1107,19 @@ export function Support({ brand }: { brand: ReactNode }) {
                   <button
                     onClick={() =>
                       setCommand(
-                        tab === 'axial'
-                          ? '先查轴向尺寸链'
-                          : tab === 'route'
-                            ? routeExample
-                            : tab === 'head'
-                              ? '先查检测头 ' +
-                                (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
-                                ' 版影响'
-                              : analysis
-                                ? '按建议试改'
-                                : example
+                        tab === 'stop'
+                          ? '先查端面止挡'
+                          : tab === 'axial'
+                            ? '先查轴向尺寸链'
+                            : tab === 'route'
+                              ? routeExample
+                              : tab === 'head'
+                                ? '先查检测头 ' +
+                                  (state.boundary.pin.revision === 'B' ? 'A' : 'B') +
+                                  ' 版影响'
+                                : analysis
+                                  ? '按建议试改'
+                                  : example
                       )
                     }
                   >
@@ -977,12 +1127,16 @@ export function Support({ brand }: { brand: ReactNode }) {
                   </button>
                 )}
                 <span className="scope-text">
-                  {selection.face === 'head'
-                    ? headName(shownHead) + ' · 受保护'
-                    : 'Ø' +
-                      diameter +
-                      ' · ' +
-                      (selection.face === 'part' ? '支承座' : faceNames[selection.face])}
+                  {selection.face === 'stopGuide' || selection.face === 'stopPin'
+                    ? 'S01 · ' + faceNames[selection.face]
+                    : tab === 'stop'
+                      ? 'Ø32 · 端面止挡'
+                      : selection.face === 'head'
+                        ? headName(shownHead) + ' · 受保护'
+                        : 'Ø' +
+                          diameter +
+                          ' · ' +
+                          (selection.face === 'part' ? '支承座' : faceNames[selection.face])}
                 </span>
               </div>
             </div>
@@ -990,16 +1144,20 @@ export function Support({ brand }: { brand: ReactNode }) {
         </SupportView>
         <div className="seat-panel">
           <div className="seat-tabs">
-            {(['study', 'edit', 'path', 'route', 'axial', 'head'] as const).map((t) => (
+            {(['study', 'edit', 'path', 'route', 'axial', 'stop', 'head'] as const).map((t) => (
               <button
                 key={t}
                 aria-pressed={tab === t}
                 disabled={
                   saving ||
-                  ((t === 'head' || t === 'route' || t === 'axial') && pending) ||
-                  ((tab === 'head' || tab === 'route' || tab === 'axial') && !!busy)
+                  ((t === 'head' || t === 'route' || t === 'axial' || t === 'stop') && pending) ||
+                  ((tab === 'head' || tab === 'route' || tab === 'axial' || tab === 'stop') && !!busy)
                 }
                 onClick={() => {
+                  if (t === 'stop') {
+                    if (tab !== 'stop') openStop()
+                    return
+                  }
                   if (t === 'axial') {
                     if (tab !== 'axial') openAxial()
                     return
@@ -1068,43 +1226,65 @@ export function Support({ brand }: { brand: ReactNode }) {
                 </div>
               </section>
             )}
-            {tab === 'axial' ? (
-              <AxialPanel
-                key={state.revision + '-' + axReset}
-                form={axForm}
-                examples={state.axialExamples}
-                route={state.route}
-                initial={carried ?? state.axial?.inputs ?? state.priorAxial ?? blank}
-                report={chainReport}
-                preview={!!chain}
-                retired={!!state.priorAxial}
-                extreme={extreme}
-                dirty={axDirty}
-                setExtreme={setExtreme}
-                change={() => {
-                  setAxDirty(true)
-                  setChain(undefined)
-                  setExtreme(false)
-                  setNotice('')
-                  setError('')
-                }}
-                check={checkChain}
-                tryMove={(offset) => {
-                  if (chainReport)
-                    setCarry({
-                      base: state.revision,
-                      offset,
-                      boundary: state.boundary.basis,
-                      inputs: chainReport.inputs,
-                    })
-                  void calculateRoute(true, undefined, {
-                    ...routeDraft(state.route),
-                    offset: String(offset),
-                  })
-                }}
-                openRoute={openRoute}
+            {tab === 'stop' ? (
+              <StopPanel
+                key={state.revision + '-' + stop.generation}
+                ready={stopReady}
+                retired={!!state.priorStop}
+                report={stopReport}
+                initial={stopSeed}
+                study={stop}
                 busy={!!busy}
+                check={checkStop}
+                axial={openAxial}
+                route={state.route}
               />
+            ) : tab === 'axial' ? (
+              <>
+                {state.axial?.inputs.datum === 'end' && !axDirty && !chain && (
+                  <section className="stop-jump">
+                    <button disabled={!!busy} className="secondary" onClick={openStop}>
+                      {state.stop ? '查看止挡预案' : '设计端面止挡'}
+                    </button>
+                  </section>
+                )}
+                <AxialPanel
+                  key={state.revision + '-' + axReset}
+                  form={axForm}
+                  examples={state.axialExamples}
+                  route={state.route}
+                  initial={carried ?? state.axial?.inputs ?? state.priorAxial ?? blank}
+                  report={chainReport}
+                  preview={!!chain}
+                  retired={!!state.priorAxial}
+                  extreme={extreme}
+                  dirty={axDirty}
+                  setExtreme={setExtreme}
+                  change={() => {
+                    setAxDirty(true)
+                    setChain(undefined)
+                    setExtreme(false)
+                    setNotice('')
+                    setError('')
+                  }}
+                  check={checkChain}
+                  tryMove={(offset) => {
+                    if (chainReport)
+                      setCarry({
+                        base: state.revision,
+                        offset,
+                        boundary: state.boundary.basis,
+                        inputs: chainReport.inputs,
+                      })
+                    void calculateRoute(true, undefined, {
+                      ...routeDraft(state.route),
+                      offset: String(offset),
+                    })
+                  }}
+                  openRoute={openRoute}
+                  busy={!!busy}
+                />
+              </>
             ) : tab === 'route' ? (
               <RoutePanel
                 available={state.boundary.pin.revision === 'B'}
@@ -1451,6 +1631,34 @@ export function Support({ brand }: { brand: ReactNode }) {
               </details>
             </section>
           </div>
+          {stopEditing && tab === 'stop' && (
+            <div className="seat-accept">
+              <button
+                className="secondary"
+                disabled={!!busy}
+                onClick={() => {
+                  stop.reset()
+                  setNotice('已取消止挡试算，工位未变')
+                  setError('')
+                }}
+              >
+                取消止挡试算
+              </button>
+              <button
+                className="primary"
+                disabled={
+                  !!busy ||
+                  !stop.ack ||
+                  stop.fixed ||
+                  !stop.trial?.result.ok ||
+                  state.stop?.basis === stop.trial?.result.basis
+                }
+                onClick={saveStop}
+              >
+                采用止挡预案
+              </button>
+            </div>
+          )}
           {(chain || axDirty) && tab === 'axial' && (
             <div className="seat-accept">
               <button

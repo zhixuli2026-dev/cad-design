@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile
 
-from server import axial
+from server import axial, stop
 from server.boundary import assess, evidence, validate
 from server.engine import VERSION, digest, encoded
 from server.inspection import read_shape
@@ -16,7 +16,14 @@ from server.seat import build_seat, seat_script
 from server.seat_check import ORIGIN, measure_seat
 from server.section import BASE, analyze
 from server.support import confirmed
-from server.support_delivery import BOUNDARY_FORMAT, FILES, FORMAT, LEGACY_FORMAT, ROUTE_FORMAT
+from server.support_delivery import (
+    AXIAL_FORMAT,
+    BOUNDARY_FORMAT,
+    FILES,
+    FORMAT,
+    LEGACY_FORMAT,
+    ROUTE_FORMAT,
+)
 
 
 def require(value):
@@ -47,15 +54,21 @@ def verify(source, rebuild=False):
         require(sum(i.file_size for i in z.infolist()) < 16 * 1024**2)
         require(z.namelist().count("manifest.json") == 1)
         meta = json.loads(z.read("manifest.json"))
-        if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
+        if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, FORMAT):
             for stage in stages:
                 pin = meta["versions"][stage]["boundary"]
                 expected.add(f"{stage}/boundary.json")
-                if meta["format"] == FORMAT and meta["versions"][stage]["axial"] is not None:
+                if meta["format"] == FORMAT and meta["versions"][stage]["stop"] is not None:
+                    require(meta["versions"][stage]["axial"] is not None)
+                    expected.update(f"{stage}/{n}" for n in ("guide.step", "pin.step", "stop.json"))
+                if (
+                    meta["format"] in (AXIAL_FORMAT, FORMAT)
+                    and meta["versions"][stage]["axial"] is not None
+                ):
                     require(meta["versions"][stage]["route"] is not None)
                     expected.add(f"{stage}/axial.json")
                 if (
-                    meta["format"] in (ROUTE_FORMAT, FORMAT)
+                    meta["format"] in (ROUTE_FORMAT, AXIAL_FORMAT, FORMAT)
                     and meta["versions"][stage]["route"] is not None
                 ):
                     expected.add(f"{stage}/route.json")
@@ -64,7 +77,7 @@ def verify(source, rebuild=False):
         require(len(z.namelist()) == len(expected) and set(z.namelist()) == expected)
         data = {k: z.read(k) for k in expected - {"manifest.json"}}
     require(
-        meta["format"] in (FORMAT, ROUTE_FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
+        meta["format"] in (FORMAT, AXIAL_FORMAT, ROUTE_FORMAT, BOUNDARY_FORMAT, LEGACY_FORMAT)
         and meta["engine"] == VERSION
         and meta["unit"] == "mm"
         and meta["translation"] == list(ORIGIN)
@@ -84,7 +97,7 @@ def verify(source, rebuild=False):
                 json.loads(data[f"{stage}/limits.json"]) == analyze(spec, v["dev"], v["locked"])
             )
             items = {}
-            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
+            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, FORMAT):
                 pin = v["boundary"]
                 raw = data.get(f"{stage}/head.step", b"")
                 validate(pin, raw)
@@ -119,17 +132,30 @@ def verify(source, rebuild=False):
                         new["ok"] and new["angle"] == r["angle"] and new["height"] == r["height"]
                     )
                 checks.append((stage, k, r["angle"], r["height"], rows[k]["margin"]))
-            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, FORMAT):
+            if meta["format"] in (BOUNDARY_FORMAT, ROUTE_FORMAT, AXIAL_FORMAT, FORMAT):
                 actual = evidence(assess(pin, raw, items))
                 require(same_result(json.loads(data[f"{stage}/boundary.json"]), actual))
-                if meta["format"] in (ROUTE_FORMAT, FORMAT) and v["route"] is not None:
+                if (
+                    meta["format"] in (ROUTE_FORMAT, AXIAL_FORMAT, FORMAT)
+                    and v["route"] is not None
+                ):
                     result = adopted(
                         v["route"], actual, items["32"], spec["32"]["angle"], v["dev"], v["locked"]
                     )
                     require(same_result(json.loads(data[f"{stage}/route.json"]), result))
-                    if meta["format"] == FORMAT and v["axial"] is not None:
+                    if meta["format"] in (AXIAL_FORMAT, FORMAT) and v["axial"] is not None:
                         chain = axial.recover(v["axial"], result)
                         require(same_result(json.loads(data[f"{stage}/axial.json"]), chain))
+                        if meta["format"] == FORMAT and v["stop"] is not None:
+                            concept = stop.recover(v["stop"], result, chain, items)
+                            require(
+                                same_result(
+                                    json.loads(data[f"{stage}/stop.json"]), stop.evidence(concept)
+                                )
+                            )
+                            stop.verify_exchange(
+                                concept, {k: data[f"{stage}/{k}.step"] for k in ("guide", "pin")}
+                            )
     return checks
 
 
@@ -161,6 +187,11 @@ def main():
                 chain = json.loads(archive.read("current/axial.json"))
                 print(
                     f"Ø32 折边处 +Y 轴向间隙 {chain['minimum']:g} 至 {chain['maximum']:g} mm · 目标 {chain['target']:g} mm · 仅轴向"
+                )
+            if "current/stop.json" in archive.namelist():
+                concept = json.loads(archive.read("current/stop.json"))
+                print(
+                    f"S01 止挡预案 · 两件 STEP 已重建核对 · 退销 {concept['spec']['stroke']:g} mm · 安装与驱动待定"
                 )
     except (BadZipFile, KeyError, ValueError, TypeError, RuntimeError, OSError) as exc:
         raise SystemExit("核验失败，停止接手。请取得完整的原交接包。") from exc

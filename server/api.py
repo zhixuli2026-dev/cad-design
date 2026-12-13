@@ -64,6 +64,21 @@ class Study(Edit):
     manual: SeatChange | None = None
 
 
+class StopInputs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    diameter: float
+    foot: float
+    stroke: float
+
+
+class StopStudy(Edit):
+    base: int = Field(gt=0, lt=2**31, strict=True)
+    action: Literal["check", "prepare"]
+    inputs: StopInputs
+    proof: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+    concept_only: bool = Field(default=False, strict=True)
+
+
 class AxialTerm(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     key: Literal["edge", "locate", "travel", "length"]
@@ -123,7 +138,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.5.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.6.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -196,6 +211,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/projects/support")
     def supports_state():
         return supports.current()
+
+    @app.post("/api/projects/support/stop")
+    def design_stop(req: StopStudy):
+        return supports.design_stop(req)
 
     @app.post("/api/projects/support/axial")
     def check_axial(req: AxialStudy):
