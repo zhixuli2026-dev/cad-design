@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Download, FileUp, LoaderCircle, Square, Undo2 } from 'lucide-react'
+import Saddle from './Saddle'
 import LocatorView from './LocatorView'
 import { extract } from './performanceData'
 import { fingerprint } from './practiceData'
@@ -196,6 +197,7 @@ export default function Change({ brand, initial, parent, practice, back, current
     source ? { source: current!.source, setup: source.plan.setup, receipt: source.receipt } : undefined
   )
   const [base, setBase] = useState<SessionView>()
+  const [rig, setRig] = useState<SessionView>()
   const [form, setForm] = useState<Action>(() =>
     blankAction({ gap: 0, lockLand: false, lockSpacing: false })
   )
@@ -341,6 +343,8 @@ export default function Change({ brand, initial, parent, practice, back, current
     reset()
     setForm({ ...form, veto: '' })
   }
+  if (rig)
+    return <Saddle brand={brand} practice={practice} session={rig} back={() => setRig(undefined)} />
   return (
     <div className="pr-shell at-shell pf-shell lc-shell rv-shell">
       <header>
@@ -385,6 +389,11 @@ export default function Change({ brand, initial, parent, practice, back, current
                   </button>
                 )}
               </div>
+              {base && (!p || after) && (
+                <button className="sd-entry" onClick={() => setRig(after ?? base)}>
+                  设计可拆托架 <ArrowRight size={15} />
+                </button>
+              )}
               {!base ? (
                 <>
                   <p>先核对性能委托、工位版次和两处定位。接手后在副本上试改，原件保留。</p>

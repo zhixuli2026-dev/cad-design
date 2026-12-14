@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.27.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.28.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v027")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v028")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1041,6 +1041,40 @@ def test_linux_cold_reopen(tmp_path):
             project_action["run"] = approve(retain)
             retained = api.post(project_change, json=project_action).raise_for_status().json()
             assert "change.json" in verify_change(retained)
+            from test_saddle import DESIGN, readback
+            from test_saddle import run as accept_saddle
+
+            def carry(url, current, depth="4.5"):
+                req = {"source": current["source"], "design": {**DESIGN, "depth": depth}}
+                preview = api.post(url, json=req).raise_for_status().json()
+                assert not preview["issues"]
+                req["run"] = accept_saddle(preview)
+                report = api.post(url, json=req).raise_for_status().json()
+                files = readback(report)
+                assert report["plan"]["parent"] == current["report"]["receipt"]
+                assert files["change.json"] == current["record"].encode()
+                assert report["proof"]["stop"]["area"] == 10
+                return req, report, files
+
+            project_tool = joint + "/saddle"
+            project_grip, supported, _ = carry(project_tool, retained)
+            # This project's carrier lies 1 mm further inboard than the practice example.
+            assert retained["report"]["plan"]["space"] == 53.05
+            assert supported["plan"]["limit"] == 54.05
+            assert supported["plan"]["withdrawn"] == 53.05 and supported["plan"]["reserve"] == 1
+            assert "leg-3" in supported["proof"]["checks"]
+            for depth, slack in (("5.5", 0), ("5.6", -0.1)):
+                probe = (
+                    api.post(
+                        project_tool,
+                        json={"source": retained["source"], "design": {**DESIGN, "depth": depth}},
+                    )
+                    .raise_for_status()
+                    .json()
+                )
+                assert probe["reserve"] == slack and probe["issues"] == (
+                    [] if slack == 0 else ["travel"]
+                )
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -1098,6 +1132,9 @@ def test_linux_cold_reopen(tmp_path):
             revision = api.post(change_url, json=change).raise_for_status().json()
             assert "change.json" in verify_change(revision)
             assert revision["report"]["revision"]["room"] == 2.5
+            saddle_url = "/api/practice/saddle"
+            grip, placed, saddle_files = carry(saddle_url, revision, "4")
+            assert placed["proof"]["joints"]["setting0"]["area"] == 16
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1159,6 +1196,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(review_url, json=review).status_code == 409
             assert api.post(live_url, json=live_case).status_code == 409
             assert api.post(tool_url, json=tool_case).status_code == 409
+            assert api.post(project_tool, json=project_grip).status_code == 409
+            assert api.post(saddle_url, json=grip).status_code == 409
             assert api.post(project_change, json=project_action).status_code == 409
             assert api.post(change_url, json=change).status_code == 409
             assert api.post(project_change + "/open", json=project_input).status_code == 409
@@ -1167,6 +1206,10 @@ def test_linux_cold_reopen(tmp_path):
             assert revisited["source"] == revision["source"]
             assert revisited["report"]["receipt"] == revision["report"]["receipt"]
             assert "archive" not in revisited["report"]
+            _, restored_grip, new_files = carry(saddle_url, revisited, "4")
+            assert restored_grip["receipt"] == placed["receipt"]
+            for name in ("setting.json", "saddle.step", "saddle.json"):
+                assert saddle_files[name] == new_files[name]
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
             restored = api.post(decision_url, json=decision).raise_for_status().json()

@@ -55,6 +55,7 @@ def inspect_part(
     carrier=None,
     chain=None,
     setting=None,
+    saddle=None,
     fixed=(),
 ):
     attachment = chain or carrier
@@ -92,6 +93,10 @@ def inspect_part(
             if setting is not None:
                 (root / "block.step").write_bytes(setting)
                 job["chain"]["blockSha"] = digest(setting)
+            if saddle is not None:
+                raw_saddle = saddle["step"]
+                (root / "saddle.step").write_bytes(raw_saddle)
+                job["chain"].update(saddle=saddle["plan"], saddleSha=digest(raw_saddle))
             if fixed:
                 for i, data in enumerate(fixed):
                     (root / f"fixed-{i}.step").write_bytes(data)

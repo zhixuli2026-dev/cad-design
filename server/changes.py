@@ -148,7 +148,7 @@ def seal(report, change, record, previous, files, old_blocks, blocks):
 class Replay:
     """All native data is built inside this confirmation and discarded afterwards."""
 
-    def __init__(self, form, support):
+    def __init__(self, form, support, *, saddle=None):
         parent, choice = parent_request(form, support)
         item = form.record
         if item.setup.permission != "removable" or not item.setup.authority:
@@ -162,7 +162,11 @@ class Replay:
         require(not plan["blocks"] and not plan["issues"], "原定位条件不完整或不再成立")
         self.result, self.ctx, self.files = result, ctx, files
         self.blocks = locator_model.build(plan["step"], plan["land"])
-        self.report, self.meshes = locator.measure(plan, True, result, ctx, files, self.blocks)
+        self.first = {"spacing": plan["spacing"], "land": plan["land"]}
+        updates = [] if isinstance(item, Session) else item.updates
+        self.report, self.meshes = locator.measure(
+            plan, True, result, ctx, files, self.blocks, saddle=None if updates else saddle
+        )
         require(self.report["state"] == "conditional", "旧定位方案未通过当前复验")
         self.control = change_plan.constraints()
         change_plan.clearance(self.report, 0)
@@ -181,12 +185,12 @@ class Replay:
         else:
             require(checksum == item.first, "原始定位文件与复验结果不同")
             self.record = item.model_copy(update={"updates": []})
-            for step in item.updates:
-                self.apply(step.action)
+            for index, step in enumerate(updates):
+                self.apply(step.action, saddle=saddle if index + 1 == len(updates) else None)
                 require(identity(self.report) == step.checksum, "历史变更与实体不符，请取回原记录")
         locator.current(support, ctx[0].base)
 
-    def apply(self, action):
+    def apply(self, action, *, saddle=None):
         change = change_plan.propose(self.report, self.control, action)
         require(change["outcome"] != "stop", "原设计受到锁定或上游条件限制")
         blocks = self.blocks
@@ -195,7 +199,9 @@ class Replay:
             native, step = locator_model.change(self.blocks["block.sc"], plan["land"])
             blocks = {**self.blocks, "block.sc": native, "block.step": step}
         # Even if the nominal shape stays the same, check the current station and withdrawal.
-        report, meshes = locator.measure(plan, True, self.result, self.ctx, self.files, blocks)
+        report, meshes = locator.measure(
+            plan, True, self.result, self.ctx, self.files, blocks, saddle=saddle
+        )
         updated = seal(report, change, self.record, self.report, self.files, self.blocks, blocks)
         new = change_plan.Change(action=action, checksum=identity(updated))
         self.record = self.record.model_copy(update={"updates": [*self.record.updates, new]})
@@ -221,6 +227,7 @@ class Replay:
         snapshot = {
             "parent": parent.model_dump(mode="json"),
             "record": ticket,
+            "first": self.first,
             "previous": {"plan": report["plan"], "receipt": report["receipt"]},
             "control": self.control,
         }
@@ -243,21 +250,27 @@ def start(form, support=None):
         attitude.BUSY.release()
 
 
-def change(req, support=None):
+def recall(source, support):
     with _LOCK:
-        snapshot = _RECENT.get(req.source)
+        snapshot = _RECENT.get(source)
     require(snapshot, "接手记录已失效，请重新打开并复验")
     data = json.loads(snapshot)
     prev = data["previous"]
     b = prev["plan"]["basis"]
     require(b["origin"] == origin(support) and b["engine"] == VERSION, "请在原工位重新复验")
+    if support is None:
+        practice.load(data["parent"]["source"])
+    locator.current(support, b["revision"])
+    return data
+
+
+def change(req, support=None):
+    data = recall(req.source, support)
     require(
         len(data["record"]["updates"]) < change_plan.MAX_CHANGES,
         "本试算最多保留八次变更，当前版只读",
     )
-    if support is None:
-        practice.load(data["parent"]["source"])
-    locator.current(support, b["revision"])
+    prev = data["previous"]
     plan = change_plan.preview(req.source, prev, data["control"], req.action)
     if req.run is None:
         return plan

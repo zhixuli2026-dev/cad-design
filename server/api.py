@@ -33,6 +33,8 @@ from . import (
     performance,
     practice,
     reviews,
+    saddle,
+    saddle_plan,
 )
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
@@ -198,7 +200,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.27.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.28.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -273,6 +275,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/check")
     def practice_check(form: practice.Check):
         return practice.check(form)
+
+    @app.post("/api/practice/saddle")
+    def exercise_saddle(form: saddle_plan.Request):
+        return saddle.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/saddle")
+    def project_saddle(form: saddle_plan.Request):
+        return saddle.study(form, supports)
 
     @app.post("/api/practice/changes/open")
     def open_exercise(form: changes.Exercise):

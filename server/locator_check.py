@@ -134,4 +134,11 @@ def evaluate_setting(job):
         "bounds": extent(block),
         "count": 2,
     }
-    return {"basis": digest(encoded(job)), "proof": proof, "meshes": visuals}
+    response = {"basis": digest(encoded(job)), "proof": proof, "meshes": visuals}
+    if "saddle" in spec:
+        from .saddle_check import inspect_saddle
+
+        response["saddle"] = inspect_saddle(
+            spec, block, base, mount, obstacles, need, motion, control
+        )
+    return response

@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.28 可拆托架](SADDLE.md) · [CHG-0052 验收](changes/CHG-0052.md) · [ADR-0024 托持与松指](decisions/ADR-0024.md) · [EV-0065 实测](evidence/EV-0065.md) · [示例输入](evidence/data/v028/change.json)
+
 [V0.27 设计变更](CHANGES.md) · [CHG-0051 验收](changes/CHG-0051.md) · [ADR-0023 接手与影响](decisions/ADR-0023.md) · [EV-0064 实测](evidence/EV-0064.md) · [三维叠加](evidence/data/v027/change-plan.png) · [接手记录](evidence/data/v027/web-change.json) · [两次修订的试算包](evidence/data/v027/web-next.zip)
 
 [V0.26 可拆定位](LOCATOR.md) · [CHG-0050 验收](changes/CHG-0050.md) · [ADR-0022 台阶与间距](decisions/ADR-0022.md) · [EV-0063 实测](evidence/EV-0063.md) · [抽出](evidence/data/v026/locator-released.png) · [干涉](evidence/data/v026/locator-clash.png) · [试算包](evidence/data/v026/setting-web.zip)

@@ -1,12 +1,16 @@
-# CAD Design V0.27 本地工作台使用手册
+# CAD Design V0.28 本地工作台使用手册
 
-修订 r27 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r28 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0051.md) · [交接与变更实测](evidence/EV-0064.md) · [可拆定位实测](evidence/EV-0063.md) · [定位方案实测](evidence/EV-0062.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0052.md) · [托架试装实测](evidence/EV-0065.md) · [交接与变更实测](evidence/EV-0064.md) · [可拆定位实测](evidence/EV-0063.md) · [定位方案实测](evidence/EV-0062.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 初次试用
 
 从[工作台](http://127.0.0.1:7310/)右上角点「设计练习」，打开[双测点工位](PRACTICE.md)。练习内置原件、硬点和测量职责，无需先保存评估。保留委托点「分析委托」看原案冲突。选「改型预览」或手调孔距，再确认重建。通过后可下载，在同一浏览器和地址重开。停止等待或关闭页面后原工程仍在。正式工程的导入与评估继续使用下方流程。
+
+## 设计双点托架
+
+打开[两次变更后的定位记录](evidence/data/v028/change.json)，按[接手步骤](SADDLE.md)复验后点「设计可拆托架」。选中托底查看单侧余边，选夹持面核对定高与松开。用「试厚 6 mm」观察静态可用而退出超界。调整后复验，下载包含原生件、总装矩阵和运动依据的副本。夹持工具只表示局部占用，实物承载与接管仍待核。
 
 ## 接手已完成的定位试算
 

@@ -134,7 +134,7 @@ export const outcomes = {
 }
 export const upper = (n: number) => (Math.ceil(n * 1e6) / 1e6).toFixed(6)
 
-export function download(r: Result) {
+export function download(r: Pick<Result, 'state' | 'archive' | 'sha256'>, prefix = 'setting') {
   if (r.state !== 'conditional' || !r.archive || !r.sha256) throw Error('请先复验候选方案')
   const blob = new Blob([Uint8Array.from(atob(r.archive), (v) => v.charCodeAt(0))], {
     type: 'application/zip',
@@ -142,7 +142,7 @@ export function download(r: Result) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = 'setting-' + r.sha256.slice(0, 12) + '.zip'
+  link.download = prefix + '-' + r.sha256.slice(0, 12) + '.zip'
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 30000)
 }

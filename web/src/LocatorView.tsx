@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { RotateCcw, Plus, Minus } from 'lucide-react'
 import { CADScene, type ComparisonLayers, type Pose } from './scene'
@@ -16,6 +16,7 @@ const colors: Record<string, number> = {
   neighbor: 0xac8e61,
 }
 type Props = {
+  rig?: { blocked: boolean; layers: ComparisonLayers; draw: (pose: Pose) => ReactNode; strip: ReactNode }
   initial: Shapes
   plan?: Plan
   result?: Result
@@ -70,6 +71,7 @@ export default function LocatorView({
   compare,
   dimension,
   selectDimension,
+  rig,
 }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const ref = useRef<CADScene | null>(null)
@@ -89,6 +91,7 @@ export default function LocatorView({
   const x = p?.basis.skin ?? 39.75
   const lift = slide / 10
   const gap = dimension === 'gap' && lift === 0 && !whole
+  const rigLayers = rig?.layers
   const view = useMemo(() => {
     const layers: ComparisonLayers = { local: true, chunks: [], outlines: [] }
     for (const [key, mesh] of Object.entries(initial)) {
@@ -96,7 +99,12 @@ export default function LocatorView({
       if (key === 'carrier' && peek && clash && !hidden) layers.outlines.push(mesh)
       else layers.chunks.push({ mesh, color: colors[key] ?? 0x869ab7 })
     }
-    if (p && !hidden && blocks.length) {
+    if (rigLayers) {
+      layers.chunks.push(...rigLayers.chunks)
+      layers.probe = rigLayers.probe
+      layers.outlines = rigLayers.outlines
+      layers.outlineShift = rigLayers.outlineShift
+    } else if (p && !hidden && blocks.length) {
       const shift: XYZ = [lift, 0, 0]
       blocks.forEach((mesh) => layers.chunks.push({ mesh, shift, color: clash ? 0xc56336 : 0xd59b43 }))
       if (compare && !lift && !whole)
@@ -118,14 +126,18 @@ export default function LocatorView({
         layers.probe = p.origins.map(([, y]) => [x + 6 + lift, y - 2, 42] as XYZ)
       }
     }
-    const bounds = whole ? [-36, -40, 16, 54, 40, 98] : [x - 14, -18, 15, x + 17, 18, 49]
+    const bounds = whole
+      ? [-36, -40, 16, rigLayers ? 56 : 54, 40, 98]
+      : rigLayers
+        ? [x - 13, -21, 12, x + 21, 21, 58]
+        : [x - 14, -18, 15, x + 17, 18, 49]
     return { layers, bounds }
-  }, [initial, p, blocks, lift, whole, peek, hidden, x, clash, r, compare, gap])
+  }, [initial, p, blocks, lift, whole, peek, hidden, x, clash, r, compare, gap, rigLayers])
   function reset() {
     const s = ref.current!
     s.aim('front')
-    s.rotate(whole ? 37 : peek ? 64 : 43, whole ? 26 : peek ? 14 : 24)
-    s.zoom(whole ? 1.37 : 1.68)
+    s.rotate(whole ? 37 : rigLayers ? 62 : peek ? 64 : 43, whole ? 26 : peek ? 14 : 24)
+    s.zoom(whole ? 1.37 : rigLayers ? 1.52 : 1.68)
   }
   useLayoutEffect(() => {
     const s = new CADScene(
@@ -160,14 +172,14 @@ export default function LocatorView({
     ? '单处交叠 ' + r.proof.placements[0].contacts.carrier.seat.volume.toFixed(2) + ' mm³'
     : '间距 ' + p?.spacing + ' mm'
   return (
-    <section className="pr-dock" aria-label="定位与撤离">
+    <section className="pr-dock" aria-label={rig ? '托持与退出' : '定位与撤离'}>
       <div className="workspace">
         <div
           ref={host}
           className="model-view"
           tabIndex={0}
           role="region"
-          aria-label="三维侧向定位，方向键旋转，0 复位"
+          aria-label={rig ? '三维托架，方向键旋转，0 复位' : '三维侧向定位，方向键旋转，0 复位'}
           onKeyDown={(e) => {
             if (e.key === '0') reset()
             const step: Record<string, [number, number]> = {
@@ -182,10 +194,11 @@ export default function LocatorView({
             }
           }}
         />
-        {pose && probe?.length === 2 && p && !hidden && gap && (
+        {pose && rig?.draw(pose)}
+        {!rig && pose && probe?.length === 2 && p && !hidden && gap && (
           <Gap pose={pose} height={p.land} pick={() => selectDimension?.('gap')} />
         )}
-        {pose && probe?.length === 2 && p && !hidden && !gap && (
+        {!rig && pose && probe?.length === 2 && p && !hidden && !gap && (
           <svg
             className="pr-probe"
             viewBox={'0 0 ' + pose.viewport.join(' ')}
@@ -269,7 +282,7 @@ export default function LocatorView({
               show(false)
             }}
           >
-            定位局部
+            {rig ? '托架局部' : '定位局部'}
           </button>
           {selectDimension && !whole && (
             <button
@@ -313,11 +326,21 @@ export default function LocatorView({
           <span>安装件</span>
           <span>基座</span>
           {!!blocks.length && !hidden && <span className={clash ? 'lc-red' : ''}>定位块</span>}
+          {rig && (
+            <>
+              <span className={rig.blocked ? 'sd-bad-part' : 'sd-green'}>
+                {rig.blocked ? '托架受限' : '托架'}
+              </span>
+              <span className="sd-slate">夹持面</span>
+            </>
+          )}
           {compare && !hidden && !whole && !lift && <span className="rv-ghost">原版</span>}
         </div>
       </div>
       <div className="pr-strip">
-        {p && blocks.length ? (
+        {rig ? (
+          rig.strip
+        ) : p && blocks.length ? (
           <>
             <div className="pr-row at-wrap">
               <div className="pr-options">

@@ -1190,7 +1190,12 @@ def test_review_journey(workbench):
         )
 
     def check():
-        btn("检查装卸").click()
+        # Wait for the bounded OCCT request, then check presentation separately.
+        with page.expect_response(
+            lambda r: r.url == root + "/incoming" and r.request.method == "POST", timeout=35000
+        ) as result:
+            btn("检查装卸").click()
+        assert result.value.ok
         expect(summary).to_be_visible()
 
     upload("bridge.step")
@@ -3596,3 +3601,139 @@ def test_change_journey(workbench, monkeypatch):
         assert result["revision"]["control"] == {"gap": 2.5, "lockLand": False, "lockSpacing": True}
     assert status() == before
     (shots / "change-web-times.json").write_bytes(encoded(durations))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_saddle_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from test_saddle import readback, revised
+
+    from server import saddle
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".sd-shell")
+    check = form.locator(".at-agree input")
+    owner = page.get_by_label("空间与工艺依据", exact=True)
+    confirm = btn("复验托架与动作")
+    download = btn("下载托架包")
+    hold, done = Event(), Event()
+    service = saddle.study
+
+    def delay(req):
+        if req.run and req.design.owner == "延迟 T22":
+            hold.set()
+            assert done.wait(30)
+        return service(req) if not hold.is_set() or req.run is None else {}
+
+    monkeypatch.setattr(saddle, "study", delay)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.endswith("/saddle") else None)
+
+    def enter(cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        start = time.monotonic()
+        page.get_by_label("选择定位交接记录", exact=True).set_input_files(
+            {"name": "change.json", "mimeType": "application/json", "buffer": encoded(revised())}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        btn("复验并接手").click()
+        btn("设计可拆托架").wait_for(timeout=210000)
+        stats["openCpu" if cpu else "open"] = round(time.monotonic() - start, 4)
+        start = time.monotonic()
+        btn("设计可拆托架").click()
+        btn("托底 27 mm").wait_for(timeout=12000)
+        stats["previewCpu" if cpu else "preview"] = round(time.monotonic() - start, 4)
+        expect(form).to_contain_text("锁定")
+        expect(check).to_be_disabled()
+
+    enter(False)
+    snap("saddle-start")
+    btn("夹持面").click()
+    expect(form.locator(".sd-focus")).to_contain_text("顶面 Z 50")
+    btn("托底 27 mm").click()
+    page.get_by_label("叠加初版推算轮廓").check()
+    start = time.monotonic()
+    btn("试用初版宽度").click()
+    expect(form).to_contain_text("托翼总宽至少 26.2")
+    stats["edge"] = round(time.monotonic() - start, 4)
+    expect(check).to_be_disabled()
+    snap("saddle-edge")
+    btn("用建议尺寸").click()
+    btn("托底 27 mm").wait_for()
+    btn("试厚 6 mm").click()
+    expect(form).to_contain_text("退出超过许可 0.55")
+    expect(download).to_have_count(0)
+    expect(confirm).to_be_disabled()
+    snap("saddle-travel")
+    btn("用建议尺寸").click()
+    owner.fill("工装 T21")
+    expect(check).to_be_enabled()
+    runs = len(requests)
+    start = time.monotonic()
+    for title in ("交入", "夹持", "靠紧", "紧固", "卸载", "退出", "松指"):
+        btn(title).click()
+        expect(form.locator(".sd-line b")).to_have_text(title)
+    stats["steps"] = round(time.monotonic() - start, 4)
+    page.get_by_label("托架动作进度").press("ArrowLeft")
+    expect(form.locator(".sd-motion strong")).to_contain_text("2.9")
+    btn("松指").click()
+    btn("总装").click()
+    btn("托架局部").click()
+    assert runs == len(requests)
+    snap("saddle-open")
+    btn("靠紧").click()
+    check.check()
+    start = time.monotonic()
+    with page.expect_response("**/api/practice/saddle", timeout=210000) as reply:
+        confirm.click()
+    result = reply.value.json()
+    files = readback(result)
+    download.wait_for(timeout=30000)
+    stats["commit"] = round(time.monotonic() - start, 4)
+    expect(form).to_contain_text("托架几何已复验")
+    expect(form).to_contain_text("4.330 mm")
+    expect(form).to_contain_text("1.030 mm")
+    expect(form).to_contain_text("3.0 mm 后脱离")
+    snap("saddle-result")
+    with page.expect_download() as receipt:
+        download.click()
+    dest = shots / "web-saddle.zip"
+    receipt.value.save_as(dest)
+    with ZipFile(dest) as z:
+        assert all(z.read(k) == v for k, v in files.items())
+    btn("改尺寸").click()
+    expect(download).to_have_count(0)
+    owner.fill("延迟 T22")
+    check.check()
+    confirm.click()
+    assert hold.wait(20)
+    try:
+        btn("停止等待").click()
+    finally:
+        done.set()
+    expect(form.get_by_role("alert")).to_contain_text("已停止")
+    btn("返回变更").click()
+    expect(btn("设计可拆托架")).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(True)
+    expect(form.locator(".pr-key")).to_contain_text("CPU")
+    btn("夹持面").click()
+    btn("退出").click()
+    for w in [1024, 390]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=document.querySelector('.sd-shell canvas');
+            const p=document.querySelector('.sd-shell .pr-probe');
+            return c&&p&&document.documentElement.scrollWidth<=innerWidth&&
+            p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    snap("saddle-cpu")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "saddle-web-times.json").write_bytes(encoded(stats) + b"\n")
