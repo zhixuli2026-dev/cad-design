@@ -4,9 +4,13 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.41 从一份 STEP 新建检测工位**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/STATION_START.md) · [试件 C](docs/evidence/data/v041/C.step) · [新版 D](docs/evidence/data/v041/D.step) · [工程实测](docs/evidence/EV-0078.md)
+
+点「从 STEP 新建」，输入“测 Ø32，左端定位，两把套筒同时操作”，选 C.step。在[三维工件](docs/evidence/data/v041/gl/first-choose.png)点 L4，试算两端止挡，按实际接口修改外伸。确认并保存后可换浏览器继续设计、导出原生零件和 STEP，或换 D 复核。当前适用于 72 mm 实心同轴阶梯轴与既定 M12 工位。委托按有限中文短句在本地解析。
+
 **V0.40 用本机 STEP 复核已有工位**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/LOCAL_STEP.md) · [工件 A](docs/evidence/data/v040/A.step) · [工件 B](docs/evidence/data/v040/B.step) · [换版实测](docs/evidence/EV-0077.md)
 
-打开已存 M12 方案，点「评估工件换版」→「本机 STEP」。先核对方向及两条测线，再确认图样要测的外圆。示例 A 的两个外圆同为 Ø32，测 L2 可以保留原止挡，测 L4 则需增加 10.5 mm 外伸。[调整后预览](docs/evidence/data/v040/web/local-preview.png)可在采纳前撤销。采纳后从另一浏览器可直接接手。当前限等长、毫米制的单实体实心同轴阶梯轴。列表为空时先点「新方案」，按[演练](docs/RECORDS.md)保存一版。
+打开已存 M12 方案，点「评估工件换版」→「本机 STEP」。先核对方向及两条测线，再确认图样要测的外圆。示例 A 的两个外圆同为 Ø32，测 L2 可以保留原止挡，测 L4 则需增加 10.5 mm 外伸。[调整后预览](docs/evidence/data/v040/web/local-preview.png)可在采纳前撤销。采纳后从另一浏览器可直接接手。当前限等长、毫米制的单实体实心同轴阶梯轴。复现本节旧流程时，列表为空先点「样例新方案」，按[演练](docs/RECORDS.md)保存一版。
 
 **V0.39 工件换版后，原夹具还能用吗**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空工作区开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [演练](docs/WORKPIECE_CHANGE.md) · [三维选面](docs/evidence/data/v039/web/change-picked.png) · [实测](docs/evidence/EV-0076.md)
 

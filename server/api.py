@@ -48,6 +48,7 @@ from . import (
     saddle,
     saddle_plan,
     shaft,
+    station_start,
     workpiece_change,
 )
 from .allowances import Changes, Replacement
@@ -214,7 +215,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.40.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.41.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -366,12 +367,16 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        maximum = 6144 if form_type is workpiece_change.FileAdopt else 4096
+        maximum = 6144 if form_type in (workpiece_change.FileAdopt, station_start.Accept) else 4096
         if not data or len(data) > (640 if form_type is Placement else maximum):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
+            if form_type in (station_start.Query, station_start.Accept):
+                raise HTTPException(
+                    422, "请检查委托、来件、选面和数值范围。尺寸最多三位小数"
+                ) from exc
             if form_type in (workpiece_change.FileQuery, workpiece_change.FileAdopt):
                 raise HTTPException(422, "请核对方案版本、来件摘要、选面和确认信息") from exc
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
@@ -448,6 +453,17 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/records/files/plan")
+    async def design_station(request: Request):
+        query, raw = await replacement_body(request, station_start.Query)
+        answer, _ = await run_in_threadpool(station_start.plan, query, raw)
+        return answer
+
+    @app.post("/api/practice/records/files/create")
+    async def create_station(request: Request):
+        form, raw = await replacement_body(request, station_start.Accept)
+        return await run_in_threadpool(station_start.create, projects, form, raw)
 
     @app.post("/api/practice/records/files/compare")
     async def compare_file(request: Request):

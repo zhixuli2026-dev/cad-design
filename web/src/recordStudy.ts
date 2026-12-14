@@ -1,3 +1,4 @@
+import type { Approval, FirstReport, FirstReceipt, Inquiry, ProposalView } from './startStudy'
 import type { Assessment, Query, Receipt, Review } from './replacementStudy'
 import type { Study, Shaft } from './shaftStudy'
 import type { Design, Setup, Report } from './retainerStudy'
@@ -20,6 +21,7 @@ export type Item = {
   issues: Report['issues']
 }
 export type Edition = Item & {
+  start?: FirstReceipt
   change?: Receipt
   format: string
   report: Report
@@ -74,11 +76,183 @@ function same(a: unknown, b: unknown): boolean {
   )
 }
 
+function checkProposal(r: FirstReport) {
+  const opt = r.chosen,
+    q = r.query,
+    l = q.locks,
+    req = r.requirements
+  const bad = () => {
+    throw Error('来件、委托或工位结果不一致，请重新试算。')
+  }
+  if (
+    r.format !== 'cad-design/M12-start-1' ||
+    !r.provisional ||
+    r.length !== 72 ||
+    !validAxis(r.rotation, r.axis) ||
+    ![20, 32].includes(r.diameter) ||
+    !r.choices.length ||
+    r.choices.some((p) => p.diameter !== r.diameter) ||
+    !Object.entries(r.interpreted).every(([k, v]) => req[k as keyof typeof req] === v) ||
+    (l &&
+      (l.basis !== r.basis ||
+        (l.target && l.target !== r.target?.key) ||
+        (['side', 'drive', 'reach', 'tool'] as const).some((k) => l[k] != null && l[k] !== req[k]))) ||
+    (req.land && req.land !== r.target?.name) ||
+    (req.diameter && req.diameter !== r.diameter) ||
+    (req.tool && r.setup.diameter !== req.tool) ||
+    (req.drive && r.setup.drive !== req.drive)
+  )
+    bad()
+  if (!opt || !r.target) {
+    if (opt || r.target || r.outcome !== 'choose' || r.alternatives.length || r.choices.length < 2) bad()
+    return
+  }
+  if (
+    !r.choices.some((x) => same(x, r.target)) ||
+    r.alternatives.length !== 2 ||
+    !r.alternatives.some((x) => same(x, opt)) ||
+    r.alternatives[0].end.side !== 'left' ||
+    r.alternatives[1].end.side !== 'right' ||
+    (req.side && req.side !== opt.end.side) ||
+    (req.reach != null && req.reach !== opt.reach) ||
+    r.outcome !== (opt.issues.length ? 'blocked' : 'ready')
+  )
+    bad()
+  if (r.outcome !== 'ready') return
+  const sign = opt.end.side === 'left' ? -1 : 1
+  if (
+    !opt.geometry?.ok ||
+    !opt.fixed ||
+    !opt.parent ||
+    opt.slack == null ||
+    opt.slack < 0 ||
+    opt.y == null ||
+    opt.reach == null ||
+    !opt.window ||
+    opt.window[0] > opt.y ||
+    opt.window[1] < opt.y ||
+    Math.abs(opt.slack - Math.min(opt.y - opt.window[0], opt.window[1] - opt.y)) > 1e-6 ||
+    Math.abs(opt.reach - (12 + sign * opt.y)) > 1e-6 ||
+    !same(opt.axes, [
+      [-6, sign * 19.5],
+      [6, sign * 19.5],
+    ]) ||
+    (req.access && req.access !== opt.end.side) ||
+    opt.extremes.length !== 4 ||
+    opt.extremes
+      .slice(0, 3)
+      .some((x) => x.support !== 'seated' || !same(x.hits, ['target', 'target'])) ||
+    !same(opt.checks, r.toolChecks) ||
+    opt.checks.length !== 10 ||
+    opt.checks.some((x) => x.slack < 0)
+  )
+    bad()
+}
+
+export function assertPlan(x: ProposalView, query: Inquiry) {
+  const { report: r, workpiece: w, centered: c, placed: p } = x
+  checkProposal(r)
+  const check = (s: Study) =>
+    s.request.basis === r.basis &&
+    s.request.sha256 === query.sha256 &&
+    s.request.diameter === r.diameter &&
+    s.request.source === r.source &&
+    s.geometry === r.station &&
+    same(s.target, r.target) &&
+    same(s.placement.localCenter, r.center) &&
+    same(s.placement.rotation, r.rotation) &&
+    s.request.offset === s.placement.center[1]
+  if (
+    !same(r.query, query) ||
+    !/^[\da-f]{64}$/.test(x.fingerprint) ||
+    r.station !== x.result.trial.geometry ||
+    x.data.source !== r.source ||
+    w.sha256 !== query.sha256 ||
+    w.basis !== r.basis ||
+    w.source !== r.source ||
+    w.diameter !== r.diameter ||
+    w.part.unit !== 'mm' ||
+    w.part.length !== r.length ||
+    w.part.axis !== r.axis ||
+    !same(w.part.center, r.center) ||
+    !same(w.part.rotation, r.rotation) ||
+    !same(
+      r.choices,
+      w.part.lands.filter((l) => l.diameter === r.diameter)
+    ) ||
+    !check(c) ||
+    c.request.offset !== 0 ||
+    r.alternatives.some((a) => !w.part.planes.some((e) => same(e, a.end))) ||
+    !!x.stop !== !!p ||
+    (r.outcome === 'ready' && !p) ||
+    (p &&
+      (!check(p) ||
+        p.request.offset !== r.chosen?.y ||
+        !same(p.datum, r.chosen?.end) ||
+        p.rays.length !== 2 ||
+        p.rays.some(
+          (ray) => ray.face !== r.target?.face || ray.hit !== 'target' || ray.range?.state !== 'inside'
+        ) ||
+        p.support.state !== 'seated'))
+  )
+    throw Error('来件与三维工位或测量结果不一致，请重新选择。')
+}
+export function assertCreated(saved: Edition, cmd: Approval, x: FirstReceipt) {
+  assertEdition(saved, cmd.operation)
+  if (
+    !same(saved.start, { report: x.report, fingerprint: x.fingerprint }) ||
+    saved.title !== cmd.title ||
+    saved.reason !== cmd.reason ||
+    saved.todo !== cmd.todo ||
+    saved.start?.fingerprint !== cmd.expected ||
+    cmd.axis !== x.report.axis ||
+    cmd.confirm.target !== saved.location.targetKey ||
+    cmd.confirm.end !== saved.location.endKey ||
+    !same(cmd.query, x.report.query)
+  )
+    throw Error('首版回执与采纳内容不一致，请先查阅列表。')
+}
+
 export function assertEdition(e: Edition, id: string) {
   const r = e.report,
     t = r.request.parent.request.trial
   const view = e.view,
     frame = r.path[view.index]
+  if (e.start) {
+    const first = e.start.report
+    checkProposal(first)
+    if (
+      e.mode !== 'new' ||
+      e.base ||
+      e.change ||
+      e.revision !== 1 ||
+      e.ref.id !== e.series ||
+      first.outcome !== 'ready' ||
+      first.query.sha256 !== t.sha256 ||
+      first.basis !== t.basis ||
+      first.source !== t.source ||
+      first.station !== e.dependencies.window ||
+      first.chosen?.end.key !== t.datumKey ||
+      first.target?.key !== t.target ||
+      first.chosen?.fixed !== e.fingerprint ||
+      first.chosen?.parent !== r.request.parent.expected ||
+      first.chosen?.reach !== r.reach ||
+      first.chosen?.y !== e.location.midY ||
+      first.target?.name !== e.land ||
+      first.chosen?.end.name !== e.datum ||
+      e.issues.length ||
+      e.location.endKey !== t.datumKey ||
+      e.location.targetKey !== t.target ||
+      !same(first.chosen?.axes, r.axes) ||
+      !same(first.setup, r.request.setup) ||
+      !same(first.budget, r.request.parent.request.budget) ||
+      e.dependencies.sample !== 'workpiece.step' ||
+      !/^[\da-f]{64}$/.test(e.start.fingerprint)
+    )
+      throw Error('首版方案与原委托或来件不符，请重新查阅。')
+  } else if (!e.base && e.dependencies.sample === 'workpiece.step') {
+    throw Error('缺少首版设计依据，请先查阅原件。')
+  }
   if (
     (e.change?.report.query.sample === 'local' &&
       (e.dependencies.sample !== 'workpiece.step' ||

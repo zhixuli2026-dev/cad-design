@@ -92,6 +92,24 @@ def inspect(req, raw):
     if not 0 < len(raw) <= incoming.MAX_BYTES or req.sha256 != digest(raw):
         raise Conflict("原件摘要已变，请重读阶梯轴")
     data = incoming.inspect_boundary(raw, shaft={"sha256": req.sha256, "diameter": req.diameter})
+    return identify(req, data)
+
+
+def discover(raw):
+    """Match a new workpiece to a supported seat in one bounded reader run."""
+    practice.load(practice.SOURCE)
+    if not 0 < len(raw) <= incoming.MAX_BYTES:
+        raise ValueError("需要一份非空阶梯轴 STEP，最大 2 MiB")
+    identity = digest(raw)
+    data = incoming.inspect_boundary(raw, shaft={"sha256": identity, "diameter": None})
+    diameters = {l["diameter"] for l in data["part"]["lands"]}
+    d = 32 if 32 in diameters else 20
+    if d not in diameters or max(diameters) > d + 2:
+        raise ValueError("没有与本工位精确匹配的 Ø20 或 Ø32 测量段")
+    return identify(Read(source=practice.SOURCE, sha256=identity, diameter=d), data)
+
+
+def identify(req, data):
     part = data["part"]
     basis = digest(encoded([FORMAT, req.model_dump(), part]))
     for kind in ["lands", "planes"]:

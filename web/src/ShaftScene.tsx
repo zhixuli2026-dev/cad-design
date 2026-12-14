@@ -31,7 +31,8 @@ export default function ShaftScene({
   select: (face: number) => void
   choose: (i: number) => void
   compare?: {
-    stop: MeshData
+    stop: MeshData | null
+    first?: boolean
     old: boolean
     label: string
     changes?: { y: [number, number]; old: number; new: number }[]
@@ -64,7 +65,7 @@ export default function ShaftScene({
         { mesh: world.carrier, color: 0x356cca }
       )
     }
-    if (whole && compare) layers.chunks.push({ mesh: compare.stop, color: 0xd29045 })
+    if (whole && compare?.stop) layers.chunks.push({ mesh: compare.stop, color: 0xd29045 })
     if (study.request.screen && world.screen) layers.chunks.push({ mesh: world.screen, color: 0xbc5926 })
     for (const [i, face] of shaft.mesh.faces.entries()) {
       const land = lands.find((s) => s.face === face.id)
@@ -148,7 +149,9 @@ export default function ShaftScene({
             compare
               ? compare.old
                 ? '原件只读，方向键旋转，0 复位'
-                : '点新版外圆选目标，方向键旋转，0 复位'
+                : compare.first
+                  ? '选择测量外圆或定位端，方向键旋转，0 复位'
+                  : '点新版外圆选目标，方向键旋转，0 复位'
               : '点外圆选目标，点端面选基准，方向键旋转，0 复位'
           }
           onKeyDown={(e) => {

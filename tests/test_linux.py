@@ -14,7 +14,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from dev import docker, isolated, loopback_port
+from dev import docker, find_cli, isolated, loopback_port
 from scripts import local_shaft_cases as local_files
 from scripts.verify_support import verify
 
@@ -63,7 +63,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.40.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.41.0"
             yield api
     finally:
         if (
@@ -104,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v040")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1846,7 +1846,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
     from scripts.check_retainer import check_archive
     from server import shaft
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v040")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
     target.mkdir(parents=True, exist_ok=True)
     url = local_files.URL
@@ -1891,5 +1891,88 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
             "createdOn": ["host", "host", "linux"],
             "exportedOn": {"A": "linux", "B": "host"},
             "artifacts": artifacts,
+        },
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local Linux V0.41 image and Docker Desktop",
+)
+def test_first_station_transferred_twice(tmp_path):
+    """Commit the Windows proposal on Linux. Reopen by reference in another container."""
+    from fastapi.testclient import TestClient
+
+    from scripts import station_cases as cases
+    from scripts.check_retainer import check_archive
+    from server.api import create_app
+
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
+    target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
+    target.mkdir(parents=True, exist_ok=True)
+    url = cases.URL
+    find_cli()
+    with isolated(tmp_path / "first-database", temporary=True) as settings:
+
+        def local():
+            return TestClient(create_app(settings), headers={"X-Cad-Intent": "local-workbench"})
+
+        with local() as web:
+            assert web.get(url).json()["items"] == []
+            part = cases.samples()["C"]
+            initial = cases.design(web, part)["report"]
+            task = cases.edit(initial, "L4", reach=17.2)
+            plan = cases.design(web, part, cases.BRIEF, task)
+            assert plan["report"]["outcome"] == "ready"
+            cmd = cases.approval(plan)
+            assert web.get(url).json()["items"] == []
+        with service(settings, image) as linux:
+            result = cases.send(linux, part, cmd, "create").raise_for_status().json()
+            v1 = result["record"]
+            assert not result["replayed"] and v1["start"] == plan
+            assert v1["revision"] == 1 and v1["base"] is None
+            assert v1["location"]["midY"] == -5.2 and v1["report"]["reach"] == 17.2
+            assert cases.send(linux, part, cmd, "create").json() == {"record": v1, "replayed": True}
+            assert len(linux.get(url).json()["items"]) == 1
+        del part
+        with service(settings, image) as next_app:
+            restored = next_app.post(url + "/reopen", json=v1["ref"]).raise_for_status().json()
+            assert restored["record"] == v1 and restored["design"]["report"] == v1["report"]
+            setup = v1["report"]["request"]["setup"] | {"length": 10.5}
+            edited = (
+                next_app.post(url + "/revise", json={"base": v1["ref"], "setup": setup})
+                .raise_for_status()
+                .json()
+            )
+            assert edited["delta"]["edits"] == {"length": [11, 10.5]}
+            (target / "C.zip").write_bytes(cases.package(next_app, v1))
+            fresh = cases.samples()["D"]
+            draft = cases.check(next_app, v1, fresh)
+            changed = cases.check(next_app, v1, fresh, cases.select(draft, "L2"))
+            v2 = cases.accept(next_app, fresh, changed)
+            assert v2["base"] == v1["ref"] and v2["revision"] == 2
+            assert v2["location"]["midY"] == 5.7 and v2["report"]["reach"] == 6.3
+        del fresh
+        with local() as web:
+            for v in (v2, v1):
+                proof = web.post(url + "/reopen", json=v["ref"]).raise_for_status().json()
+                assert proof["record"] == v and proof["design"]["report"] == v["report"]
+            assert len(web.get(url).json()["items"]) == 2
+            (target / "D.zip").write_bytes(cases.package(web, v2))
+    results = {}
+    data = cases.samples()
+    for key, land, reach in (("C", "L4", 17.2), ("D", "L2", 6.3)):
+        results[key] = check_archive(target / (key + ".zip"), local=(data[key], land, reach))
+    cases.emit(
+        target,
+        "handover.json",
+        {
+            "image": image,
+            "planned": os.name,
+            "created": "linux",
+            "versions": [v1, v2],
+            "revise": edited["delta"],
+            "exported": {"C": "linux", "D": os.name},
+            "artifacts": results,
         },
     )

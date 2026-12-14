@@ -1,0 +1,50 @@
+{
+  "design": "114d0a1c878d2cab898d94f732cd0979ee9da28e162245eda2e3caee69cf888b",
+  "runs": [
+    {
+      "seconds": {
+        "retainer_records.verify": 1.82973,
+        "fence_model.build": 7.75997,
+        "fence_check.prove": 0.45613,
+        "retainer_model.jaw": 8.37595,
+        "retainer_model.screw": 7.93686,
+        "retainer_check.prove": 0.72648,
+        "other": 0.02836,
+        "total": 27.11348
+      },
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c"
+    },
+    {
+      "seconds": {
+        "retainer_records.verify": 1.33501,
+        "fence_model.build": 0.0,
+        "fence_check.prove": 0.46008,
+        "retainer_model.jaw": 0.0,
+        "retainer_model.screw": 0.0,
+        "retainer_check.prove": 0.64321,
+        "other": 0.023,
+        "total": 2.46129
+      },
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c"
+    },
+    {
+      "seconds": {
+        "retainer_records.verify": 2.09666,
+        "fence_model.build": 0.0,
+        "fence_check.prove": 0.44936,
+        "retainer_model.jaw": 0.0,
+        "retainer_model.screw": 0.0,
+        "retainer_check.prove": 0.55833,
+        "other": 0.02648,
+        "total": 3.13084
+      },
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c"
+    }
+  ]
+}

@@ -545,6 +545,11 @@ export default function WorkpieceChange({
               <>
                 <h1>{heading}</h1>
                 <Advice r={r} />
+                {r.outcome === 'rebuild' && base.start?.report.requirements.reach != null && (
+                  <p className="wc-bad">
+                    首版指定外伸 {mm(r.reach)}。新版需调整这项尺寸，请先确认变更许可。
+                  </p>
+                )}
                 <div className="wc-meta">
                   原测量段 {base.land} · {base.datum} → 新端面 {r.current.end.name} ·{' '}
                   {r.current.end.side === 'left' ? '−Y' : '＋Y'} 侧不变
@@ -632,6 +637,14 @@ export default function WorkpieceChange({
                   保留第 {base.revision} 版，追加第 {base.revision + 1} 版
                   {sample === 'local' && '并保存 STEP 原件'}
                 </b>
+                {r?.outcome === 'rebuild' && base.start?.report.requirements.reach != null && (
+                  <section className="wc-local">
+                    <label>
+                      <input type="checkbox" required disabled={!!busy} />
+                      确认新版允许改变首版指定的外伸尺寸
+                    </label>
+                  </section>
+                )}
                 <label>
                   方案名称
                   <input

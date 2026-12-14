@@ -189,7 +189,9 @@ def difference(old, new):
     }
 
 
-def request_key(save, change):
+def request_key(save, change, start=None):
+    if start is not None:
+        return digest(encoded({"save": save, "start": start}))
     # Keep the V0.38 hash for ordinary records, bind a replacement to its receipt.
     return digest(encoded(save if change is None else {"save": save, "change": change}))
 
@@ -197,6 +199,32 @@ def request_key(save, change):
 def local_object(value, trial):
     """Origin is assigned by the service, never taken from a client path or filename."""
     entry = value["object"]
+    if "start" in value:
+        receipt = value["start"]
+        report = receipt["report"]
+        choice = report["chosen"]
+        query = report["query"]
+        return (
+            value["dependencies"]["sample"] == LOCAL
+            and "change" not in value
+            and value["save"]["base"] is None
+            and value["revision"] == 1
+            and value["series"] == entry["origin"] == value["save"]["operation"]
+            and query["size"] == entry["size"]
+            and query["sha256"] == trial.sha256
+            and report["format"] == "cad-design/M12-start-1"
+            and report["outcome"] == "ready"
+            and digest(encoded(report)) == receipt["fingerprint"]
+            and report["basis"] == trial.basis
+            and report["target"]["key"] == trial.target
+            and choice["end"]["key"] == trial.datumKey
+            and not choice["issues"]
+            and choice["fixed"] == value["save"]["job"]["expected"]
+            and choice["parent"] == value["save"]["job"]["request"]["parent"]["expected"]
+            and choice["reach"] == value["report"]["reach"]
+            and choice["y"] == value["location"]["midY"]
+            and choice["axes"] == value["report"]["axes"]
+        )
     if value["dependencies"]["sample"] != LOCAL:
         return "origin" not in entry
     if not value["save"]["base"] or str(UUID(str(entry["origin"]))) != entry["origin"]:
@@ -246,7 +274,8 @@ def unpack(row):
             and value["revision"] == row["revision"]
             and save.operation == row["id"]
             and (save.base.id if save.base else None) == row["parent"]
-            and request_key(value["save"], value.get("change")) == row["request_hash"]
+            and request_key(value["save"], value.get("change"), value.get("start"))
+            == row["request_hash"]
             and valid_change(value.get("change"), save)
             and local_object(value, save.job.request.parent.request.trial)
             and digest(encoded(value["report"])) == save.job.expected
@@ -280,6 +309,8 @@ def describe(row, value, *, detail=False):
         )
         head.update({k: item[k] for k in ("view", "reason", "todo", "base", "mode")})
         head["fingerprint"] = item["job"]["expected"]
+        if "start" in value:
+            head["start"] = value["start"]
         if "change" in value:
             head["change"] = value["change"]
     return head
@@ -398,9 +429,11 @@ def replay(row, key):
 
 
 @shaft.record_session()
-def save(projects, form, *, change=None, upload=None):
+def save(projects, form, *, change=None, upload=None, start=None):
     request = form.model_dump(mode="json")
-    key = request_key(request, change)
+    if start is not None and (change is not None or form.base or upload is None):
+        raise Conflict("新建工位必须从本次来件及委托开始")
+    key = request_key(request, change, start)
     with projects.connect() as db:
         existing = fetch(db, form.operation)
     if existing:
@@ -428,11 +461,14 @@ def save(projects, form, *, change=None, upload=None):
             series = parent["series"]
             number = parent["revision"] + 1
     if upload is not None:
-        if not original or change is None:
-            raise Conflict("本地工件只能从已核对的来源换入")
-        q = change["report"]["query"]
+        if start is not None:
+            q = start["report"]["query"]
+        elif original and change is not None:
+            q = change["report"]["query"]
+        else:
+            raise Conflict("本地工件需先完成工位设计或换件核对")
         if (
-            q["sample"] != "local"
+            (start is None and q["sample"] != "local")
             or q["sha256"] != trial.sha256
             or q["size"] != len(upload)
             or digest(upload) != trial.sha256
@@ -488,6 +524,7 @@ def save(projects, form, *, change=None, upload=None):
                 "dependencies": deps,
                 "delta": delta,
                 **({"change": change} if change is not None else {}),
+                **({"start": start} if start is not None else {}),
                 **result,
             }
         )

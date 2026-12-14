@@ -1,0 +1,333 @@
+{
+  "archives": {
+    "C": {
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "neighborGap": 0.5,
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "89fd47d868a1455e981e3f03ca7ebc4c7b651208dfa2dfb85a908516ca210812"
+    },
+    "D": {
+      "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+      "neighborGap": 0.5,
+      "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "617e93ba7a8c6b54676c6e70eecb72bdffc890a6486235f96eae7448ff3653d1"
+    },
+    "cpu": {
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "neighborGap": 0.5,
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "d7dac5cdaa278b277c2f1b1a38eb174d79ce1b4de5f16199313bb4125d242a92"
+    },
+    "gl": {
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "neighborGap": 0.5,
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "3bfebc52854365b93935bf35a3a1247ab9da9a08e3d882fd945d145145313ecc"
+    },
+    "transferC": {
+      "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+      "neighborGap": 0.5,
+      "parent": "bbf978e3392451bd76e537dc60e5884bc49dfe4a87f1c2209226db2d8639600c",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "1072fd10e66faef718bf671c96ef73ece49ae9ca62450bcccdf2c7f495cd1458"
+    },
+    "transferD": {
+      "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+      "neighborGap": 0.5,
+      "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "50ce9759bcd1c9c7ff295e40069503d45222fe94cbcc896df696ea2569fefec9"
+    }
+  },
+  "cases": {
+    "blockedSide": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [
+            "access"
+          ],
+          "low": -7.6,
+          "reach": null,
+          "slack": null
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [],
+          "low": -7.0,
+          "reach": 6.925,
+          "slack": 1.925
+        }
+      ],
+      "selected": "F1"
+    },
+    "choose": [
+      "L2",
+      "L4"
+    ],
+    "clash": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -7.7,
+          "issues": [
+            "support"
+          ],
+          "low": 3.15,
+          "reach": null,
+          "slack": -7.7
+        },
+        {
+          "end": "F4",
+          "high": -7.1,
+          "issues": [
+            "support"
+          ],
+          "low": 3.25,
+          "reach": null,
+          "slack": -7.1
+        }
+      ],
+      "selected": "F4"
+    },
+    "final": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [],
+          "low": -7.6,
+          "reach": 17.2,
+          "slack": 1.95
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [
+            "outside"
+          ],
+          "low": -7.0,
+          "reach": 17.2,
+          "slack": -8.35
+        }
+      ],
+      "selected": "F1"
+    },
+    "locked": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [
+            "outside"
+          ],
+          "low": -7.6,
+          "reach": 7,
+          "slack": -8.25
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [],
+          "low": -7.0,
+          "reach": 7,
+          "slack": 1.85
+        }
+      ],
+      "selected": "F1"
+    },
+    "proposal": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [],
+          "low": -7.6,
+          "reach": 17.425,
+          "slack": 2.175
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [],
+          "low": -7.0,
+          "reach": 6.925,
+          "slack": 1.925
+        }
+      ],
+      "selected": "F1"
+    },
+    "right": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [],
+          "low": -7.6,
+          "reach": 17.425,
+          "slack": 2.175
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [],
+          "low": -7.0,
+          "reach": 6.925,
+          "slack": 1.925
+        }
+      ],
+      "selected": "F5"
+    },
+    "shifted": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [],
+          "low": -7.6,
+          "reach": 17.425,
+          "slack": 2.175
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [],
+          "low": -7.0,
+          "reach": 6.925,
+          "slack": 1.925
+        }
+      ],
+      "selected": "F1"
+    },
+    "short": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -0.25,
+          "issues": [
+            "short"
+          ],
+          "low": 2.15,
+          "reach": null,
+          "slack": -2.15
+        },
+        {
+          "end": "F4",
+          "high": -0.15,
+          "issues": [
+            "short"
+          ],
+          "low": 2.25,
+          "reach": null,
+          "slack": -2.25
+        }
+      ],
+      "selected": "F1"
+    },
+    "small": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": 7.0,
+          "issues": [],
+          "low": 2.4,
+          "reach": 7.3,
+          "slack": 2.3
+        },
+        {
+          "end": "F5",
+          "high": 7.6,
+          "issues": [],
+          "low": 2.5,
+          "reach": 17.05,
+          "slack": 2.55
+        }
+      ],
+      "selected": "F5"
+    },
+    "tools": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": -3.25,
+          "issues": [
+            "adjacent"
+          ],
+          "low": -7.6,
+          "reach": 17.425,
+          "slack": 2.175
+        },
+        {
+          "end": "F5",
+          "high": -3.15,
+          "issues": [
+            "adjacent"
+          ],
+          "low": -7.0,
+          "reach": 6.925,
+          "slack": 1.925
+        }
+      ],
+      "selected": "F1"
+    },
+    "twoEnds": {
+      "rows": [
+        {
+          "end": "F1",
+          "high": 7.0,
+          "issues": [],
+          "low": 2.4,
+          "reach": 7.3,
+          "slack": 2.3
+        },
+        {
+          "end": "F5",
+          "high": 7.6,
+          "issues": [],
+          "low": 2.5,
+          "reach": 17.05,
+          "slack": 2.55
+        }
+      ],
+      "selected": "F5"
+    }
+  },
+  "sections": {
+    "C": {
+      "area": 336.296361,
+      "faces": [
+        7,
+        7
+      ],
+      "head": 6.0,
+      "overlap": 0.0,
+      "y": -5.2
+    },
+    "D": {
+      "area": 350.565896,
+      "faces": [
+        3,
+        3
+      ],
+      "head": 6.0,
+      "overlap": 0.0,
+      "y": 5.7
+    },
+    "D at C": {
+      "area": 350.565896,
+      "faces": [
+        7,
+        7
+      ],
+      "head": 6.0,
+      "overlap": 0.0,
+      "y": -5.2
+    }
+  }
+}

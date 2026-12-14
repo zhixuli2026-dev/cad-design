@@ -1,8 +1,8 @@
-# V0.40 开发、隔离运行与恢复
+# V0.41 开发、隔离运行与恢复
 
-修订 r40 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r41 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0077.md) · [受控范围](changes/CHG-0064.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0078.md) · [受控范围](changes/CHG-0065.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v040 .
+docker build -t cad-design-workbench:v041 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v040
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v041
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,72 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.41　工件与委托驱动的首版
+
+[试用](STATION_START.md) · [技术决策](decisions/ADR-0037.md) · [证据](evidence/EV-0078.md) · [服务](../server/station_start.py) · [三维交互](../web/src/StationStart.tsx) · [请求类型](../web/src/startStudy.ts) · [响应一致性](../web/src/recordStudy.ts)
+
+运行方式同下节本机来件。四个接口共用文件接收层，传输原始字节而非 JSON 文件内容。委托与控制条件包含工程信息，不得将请求头和正文写进日志。新建不接受已有版本号、样件名、文件路径或客户端报告。
+
+| POST | X-Cad-Placement 的 ASCII JSON | 服务端结果 |
+| --- | --- | --- |
+| `/api/practice/records/files/plan` | Query，最多 4096 字符 | 首版报告、指纹、工件、居中和候选位置、显示模型。仅本次计算 |
+| `/api/practice/records/files/create` | Accept，最多 6144 字符 | 复算成功后返回 record 和 replayed。独立系列第 1 版 |
+
+Query 含 sha256、size、brief、locks。数值为 mm。初次读件用 locks = null。补充分段或条件时，locks 必须含 basis、target、side、drive、tool、reach。后五者允许 null，target 用具体圆柱面键。side 为 left 或 right，drive 为 separate 或 together。委托最多 160 字符。适用条件和数值范围见[手册](STATION_START.md)。下面把工程师操作标明为注释，不能将选择或采纳挪入自动回调。
+
+```ts
+const input = await readLocalPart(selectedFile, signal)
+const query = inquiry(input, { ...initial, brief })
+const view = await postPart<ProposalView>("plan", input, signal, query)
+assertPlan(view, query)
+// 用户核对工件、点选目标外圆、修改外伸等，controls 反映此时的实际输入。
+const refined = inquiry(input, controls, view.report.basis)
+const checked = await postPart<ProposalView>("plan", input, signal, refined)
+assertPlan(checked, refined)
+// 仅在 ready 且用户明确确认安装方向、两面和保存操作后进入。
+const form = startCommand(checked, title, reason, todo)
+const saved = await postPart<{record: Edition, replayed: boolean}>("create", input, signal, form)
+assertCreated(saved.record, form, checked)
+```
+
+- `choose` 表示有多个同径候选尚未决定。保留居中模型，不能保存。`blocked` 表示计算有结论但存在冲突，显示原因与另一侧的结果。不得用另一端覆盖委托。`ready` 表示可送审。三者均为正常试算响应，未生成数据库记录。
+- Accept 绑定 operation UUID、query、expected、decision = create、axis、confirm、title、reason、todo。confirm 含 basis、target、end。服务端重读相同字节，重算提案与固定件，核对选择。未知语句、条件冲突和不支持的工件返回 422，过期文件依据、面键不符、确认错位和同号异内容返回 409。其他传输与同源要求见下节。
+- 若创建回执丢失，保留命令和原始文件，以同一个 operation 重试。保持快照中的 start、原件版本、操作请求摘要与已存工位一致。新建不需要数据库迁移。老服务不理解新版首版快照，降级前须另行验证读取与恢复。跨存储事务和硬点跨版继承限制见[决策](decisions/ADR-0037.md)。
+
+#### 复现
+
+在仓库根目录使用已安装的 CLI 和虚拟环境。先运行离线检查。涉及应用的用例需要临时 PostgreSQL、启用版本的隔离对象存储、已构建的 web/dist 和 Chromium。下方每次采集都用新目录，禁止指向业务实例。仅生成 6 个合成件可执行 `python -m scripts.station_cases .runtime/station-samples-new --samples-only`。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_station
+python -m scripts.rebuild_station_transfer
+python -m scripts.time_station_export .runtime/station-timing-new
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/station-new/delay'
+python -m pytest -q tests/test_station_start.py tests/test_station_evidence.py tests/test_station_axes.py tests/test_station_start_browser.py
+python -m scripts.station_cases .runtime/station-new/run
+python -m scripts.profile_station .runtime/station-new/run/gl
+python -m scripts.profile_station .runtime/station-new/run/cpu --cpu
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v041'
+$env:CAD_SCREENSHOTS='.runtime/station-new/linux'
+python -m pytest -q tests/test_linux.py
+```
+
+镜像和主机须能连接同一套本次演练的隔离服务。上述完整采集成功后可将本次首版专用目录整理到新的 run 下复算。不要将上一版的 transfer 子目录与本次 from-file 混用。仅在目标目录尚不存在时复制。
+
+```powershell
+$run = '.runtime/station-new/run'
+if ((Test-Path "$run/delay") -or (Test-Path "$run/transfer")) { throw 'Use a fresh run directory' }
+Copy-Item -LiteralPath '.runtime/station-new/delay' -Destination "$run/delay" -Recurse
+Copy-Item -LiteralPath '.runtime/station-new/linux/from-file' -Destination "$run/transfer" -Recurse
+python -m scripts.check_station $run
+```
+
+离线脚本只核对上述已知合成工件和输出。核算坐标、直径段、端面、轴向预算、实体、测线、装入和工具，核对首版与换件后的实际包。CLI 改参实验单独固定两份已封存的输出包摘要，只在受信任的归档上执行。用户来件不靠摘要名单识别。复现时 UUID、对象版本、归档摘要和耗时可能变化，应比较各自内部的几何、引用与重放结果。
+
 ### V0.40　本机 STEP 换件
 
 [试用](LOCAL_STEP.md) · [决策](decisions/ADR-0036.md) · [实测](evidence/EV-0077.md) · [请求](../web/src/localStep.ts) · [服务](../server/api.py) · [复算](../server/workpiece_change.py) · [存储](../server/retainer_records.py)
@@ -905,7 +971,7 @@ python -m scripts.check_local_shaft .runtime/local-step-new
 
 ```powershell
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v040'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v041'
 $env:CAD_SCREENSHOTS='.runtime/local-step-linux-new'
 python -m pytest -q tests/test_linux.py
 ```

@@ -1,3 +1,4 @@
+import type { Inquiry, Approval } from './startStudy'
 import type { Query } from './replacementStudy'
 
 export type LocalPart = { name: string; raw: Blob; sha256: string }
@@ -28,13 +29,20 @@ export function fileHeader(body: object) {
 }
 
 export async function postPart<T>(
-  action: 'compare' | 'adopt',
+  action: 'compare' | 'adopt' | 'plan' | 'create',
   file: LocalPart | undefined,
   signal: AbortSignal,
-  body: Query | { query: Query }
+  body: Query | { query: Query } | Inquiry | Approval
 ) {
   const q = 'query' in body ? body.query : body
-  if (!file || q.sample !== 'local' || file.sha256 !== q.sha256 || file.raw.size !== q.size) {
+  const drafting = action === 'plan' || action === 'create'
+  if (
+    !file ||
+    ('sample' in q ? drafting || q.sample !== 'local' : !drafting) ||
+    !('sha256' in q) ||
+    file.sha256 !== q.sha256 ||
+    file.raw.size !== q.size
+  ) {
     throw Error('所选文件已变，请重新对照。')
   }
   const response = await fetch('/api/practice/records/files/' + action, {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ChevronRight, Plus, RefreshCw, Search, RotateCcw } from 'lucide-react'
+import StationStart, { StartNote } from './StationStart'
 import WorkpieceChange, { ChangeNote } from './WorkpieceChange'
 import RetainerStage from './RetainerStage'
 import { objects } from './RetainerScene'
@@ -94,6 +95,7 @@ function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) 
                 : '核对实物与试算条件后，再决定是否沿用。'}
         </dd>
       </dl>
+      {item.start && <StartNote report={item.start.report} />}
       {item.change && <ChangeNote value={item.change.report} />}
       {item.base && (
         <section className="rs-prior">
@@ -143,6 +145,7 @@ function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) 
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  const [starting, start] = useState(false)
   const [compare, review] = useState<Edition>()
   const [items, set] = useState<Page['items']>([])
   const [more, next] = useState(false),
@@ -238,6 +241,21 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
       if (!c.signal.aborted) wait('')
     }
   }
+  if (starting)
+    return (
+      <StationStart
+        brand={brand}
+        close={(created) => {
+          start(false)
+          if (created) {
+            search('')
+            chosen.current = created.ref
+            history.replaceState(null, '', recordURL(created.ref.id))
+            void refresh(false, created.ref)
+          }
+        }}
+      />
+    )
   if (compare)
     return (
       <WorkpieceChange
@@ -284,10 +302,10 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
         <b>工位方案</b>
         <span className="pr-sub">M12 · 止挡固定</span>
         <div className="pr-actions">
-          <a href={holdURL()}>
-            <Plus size={16} />
-            新方案
-          </a>
+          <button type="button" className="st-new" onClick={() => start(true)}>
+            <Plus size={16} />从 STEP 新建
+          </button>
+          <a href={holdURL()}>样例新方案</a>
           <a href={location.search.includes('&cpu') ? '/?cpu' : '/'}>
             <ArrowLeft size={16} />
             返回工程
@@ -364,10 +382,13 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
               <p role="status">{loading || '加载中…'}</p>
             ) : !error && !fail ? (
               <>
-                <h1>从工件和止挡开始</h1>
-                <p>保存时记下为什么选这个方案。即使工具暂时进不去，也能把冲突位置留给下一位工程师。</p>
+                <h1>第一版从工件开始</h1>
+                <p>选择阶梯轴 STEP，说明图样要测的外圆。工作台会对比两端定位、测量余量和装卸空间。</p>
+                <button className="primary st-start" onClick={() => start(true)}>
+                  新建检测工位 <ChevronRight size={16} />
+                </button>
                 <a href={holdURL()}>
-                  打开止挡固定 <ChevronRight size={15} />
+                  先试用样例 <ChevronRight size={15} />
                 </a>
               </>
             ) : null}
