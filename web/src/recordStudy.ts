@@ -1,3 +1,5 @@
+import type { Assessment, Query, Receipt, Review } from './replacementStudy'
+import type { Study, Shaft } from './shaftStudy'
 import type { Design, Setup, Report } from './retainerStudy'
 import type { Part } from './RetainerScene'
 import type { Design as Parent } from './fenceStudy'
@@ -18,6 +20,7 @@ export type Item = {
   issues: Report['issues']
 }
 export type Edition = Item & {
+  change?: Receipt
   format: string
   report: Report
   fingerprint: string
@@ -77,6 +80,14 @@ export function assertEdition(e: Edition, id: string) {
   const view = e.view,
     frame = r.path[view.index]
   if (
+    (e.change &&
+      (!same(e.change.report.query.base, e.base) ||
+        e.change.report.new.sha256 !== t.sha256 ||
+        e.change.report.proposal?.fixed !== e.fingerprint ||
+        e.change.report.query.selection?.target !== e.location.targetKey ||
+        e.change.report.query.selection?.end !== e.location.endKey ||
+        e.change.report.proposal?.y !== e.location.midY ||
+        e.change.report.proposal?.reach !== r.reach)) ||
     e.format !== 'cad-design/M12-history-1' ||
     !r.provisional ||
     e.ref.id !== id ||
@@ -156,6 +167,124 @@ export function assertSave(
   )
     throw Error('保存回执与当前方案不符。请从工位方案核对。')
 }
+export function assertComparison(base: Edition, q: Query, x: Assessment) {
+  const r = x.report,
+    p = r.proposal,
+    pick = q.selection
+  const ok = r.outcome === 'keep' || r.outcome === 'rebuild'
+  const trial = base.report.request.parent.request.trial
+  if (
+    r.format !== 'cad-design/M12-replacement-1' ||
+    !r.provisional ||
+    !same(r.query, q) ||
+    !same(q.base, base.ref) ||
+    r.source !== base.fingerprint ||
+    !/^[0-9a-f]{64}$/.test(x.fingerprint) ||
+    x.data.source !== trial.source ||
+    x.result.trial.geometry !== base.dependencies.window ||
+    r.old.sha256 !== trial.sha256 ||
+    r.old.basis !== trial.basis ||
+    r.original.target?.key !== base.location.targetKey ||
+    r.original.end.key !== base.location.endKey ||
+    r.current.end.side !== r.original.end.side ||
+    r.reach !== base.report.reach ||
+    !same(r.setup, base.report.request.setup) ||
+    !same(r.axes, base.report.axes) ||
+    [
+      [x.oldPart, x.oldStudy, r.old, r.original],
+      [x.newPart, x.newStudy, r.new, r.current],
+    ].some((row) => {
+      const [part, study, id, state] = row as [Shaft, Study, Review['old'], Review['original']]
+      return (
+        part.basis !== id.basis ||
+        part.sha256 !== id.sha256 ||
+        part.diameter !== trial.diameter ||
+        study.request.source !== trial.source ||
+        study.request.basis !== id.basis ||
+        study.request.sha256 !== id.sha256 ||
+        study.request.offset !== base.location.midY ||
+        !same(study.rays, state.rays) ||
+        !same(study.placement.center, state.center) ||
+        !same(study.target, state.target) ||
+        !same(study.datum, state.end) ||
+        !same(study.support, state.support) ||
+        state.center[1] !== base.location.midY
+      )
+    }) ||
+    r.choices.some(
+      (c) => c.land.diameter !== base.diameter || !x.newPart.part.lands.some((l) => same(l, c.land))
+    ) ||
+    (pick
+      ? pick.basis !== r.new.basis ||
+        pick.target !== r.current.target?.key ||
+        pick.end !== r.current.end.key ||
+        !r.limits
+      : r.current.target !== null ||
+        p !== null ||
+        r.limits !== null ||
+        !['same', 'choose'].includes(r.outcome)) ||
+    !!x.nextStudy !== !!p ||
+    !!x.proposedStop !== !!p ||
+    (p &&
+      (!same(p.axes, r.axes) ||
+        x.nextStudy?.request.basis !== r.new.basis ||
+        x.nextStudy?.target?.key !== pick?.target ||
+        x.nextStudy.datum?.key !== pick?.end ||
+        !same(x.nextStudy.rays, p.at.rays) ||
+        x.nextStudy.request.offset !== p.y ||
+        !same(x.nextStudy.placement.center, p.at.center))) ||
+    (ok &&
+      (!pick ||
+        !p ||
+        r.old.sha256 === r.new.sha256 ||
+        !p.geometry.ok ||
+        p.fixedIssues.length > 0 ||
+        p.slack < 0 ||
+        (r.outcome === 'keep') !== (p.reach === r.reach) ||
+        (r.outcome === 'keep' && p.y !== base.location.midY) ||
+        !r.limits?.window ||
+        p.y < r.limits.window[0] ||
+        p.y > r.limits.window[1] ||
+        p.extremes.length !== 4 ||
+        p.extremes
+          .slice(0, 3)
+          .some(
+            (v) => v.support !== 'seated' || v.hits.length !== 2 || v.hits.some((k) => k !== 'target')
+          )))
+  )
+    throw Error('换版评估与原方案、目标段或定位端不一致。请重新评估。')
+}
+
+export function assertAdoption(
+  base: Edition,
+  x: Assessment,
+  e: Edition,
+  cmd: { operation: string; title: string; reason: string; todo: string }
+) {
+  assertEdition(e, cmd.operation)
+  if (
+    !same(e.base, base.ref) ||
+    e.mode !== 'append' ||
+    e.series !== base.series ||
+    e.revision !== base.revision + 1 ||
+    e.change?.fingerprint !== x.fingerprint ||
+    !same(e.change?.report, x.report) ||
+    e.title !== cmd.title ||
+    e.reason !== cmd.reason ||
+    e.todo !== cmd.todo ||
+    e.fingerprint !== x.report.proposal?.fixed ||
+    e.report.request.parent.expected !== x.report.proposal?.parent ||
+    e.location.targetKey !== x.report.query.selection?.target ||
+    e.location.endKey !== x.report.query.selection?.end ||
+    e.location.midY !== x.report.proposal?.y ||
+    e.report.reach !== x.report.proposal?.reach ||
+    !same(e.report.request.setup, base.report.request.setup) ||
+    !same(e.report.axes, base.report.axes) ||
+    e.report.request.parent.request.trial.sha256 !== x.report.new.sha256
+  )
+    throw Error('换件回执与采纳的方案不同。请返回版本列表核实。')
+}
+
 export function recordURL(id = '') {
   return (
     '?practice=1&records=' +

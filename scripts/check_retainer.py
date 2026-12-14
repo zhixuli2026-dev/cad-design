@@ -122,15 +122,21 @@ def diameters(setback, drive):
     return None
 
 
-def verify(t):
+def verify(t, *, replacement=None):
     assert t["provisional"] is True and t["format"] == "cad-design/M12-retainer-1"
     assert (t["pitch"], t["lead"], t["reserve"], t["park"]) == (12, 1, 0.5, 0.5)
     parent = t["request"]["parent"]
     assert len(parent["expected"]) == 64
-    assert t["land"] == "L1" and t["datum"] in ("F1", "F4")
+    if replacement is None:
+        assert t["land"] == "L1" and t["datum"] in ("F1", "F4")
+    else:
+        # A separate V0.39 fixture. Preserve the historical L1 / F1 or F4 test above.
+        assert replacement in ("L2", "L4") and t["land"] == replacement and t["datum"] == "F1"
+        revised = DATA.parents[2] / "server/studies/shaft-32-revision.step"
+        assert parent["request"]["trial"]["sha256"] == sha(revised.read_bytes())
     d = -1 if t["datum"] == "F1" else 1
     assert t["sign"] == d and t["axes"] == [[-6, d * 19.5], [6, d * 19.5]]
-    assert t["reach"] == (7.425 if d < 0 else 16.925)
+    assert t["reach"] == (7.425 if d < 0 and replacement != "L4" else 16.925)
     assert t["witness"] == [["seated", "target", "target"]] * 4
     verify_path(t)
     s = t["request"]["setup"]
@@ -183,7 +189,7 @@ def native(blob, k, value):
     ]
 
 
-def check_archive(path):
+def check_archive(path, *, replacement=None):
     with ZipFile(path) as z:
         manifest = json.loads(z.read("manifest.json"))
         assert (
@@ -203,7 +209,7 @@ def check_archive(path):
         }
         assert all(sha(z.read(n)) == h for n, h in manifest["sha256"].items())
         t = json.loads(z.read("study.json"))
-        verify(t)
+        verify(t, replacement=replacement)
         assert not t["issues"]
         q = t["request"]
         s = q["setup"]

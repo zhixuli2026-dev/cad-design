@@ -13,6 +13,8 @@ from .projects import Conflict
 
 ROOT = Path(__file__).with_name("studies")
 PINS = {
+    "shaft-20-translated.step": "d624816633b6b518c2425ed01c29b218e1fb4eb01889476cbb101acc3db986ad",
+    "shaft-32-translated.step": "571e724e806fd9a59972ef4fb2e55cd8334b55bc98126c59e6eb96f7767f3ca8",
     "shaft-20-groove.step": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
     "shaft-20-narrow.step": "fbb4b92657589c03b8f831aacf69eaaed1f4617339e143e47c69e51d1acf6171",
     "shaft-20-revision.step": "6d5623c5df8092f1623451d6045070f4d329e067707d0c19b6efcb9b020e04c1",

@@ -2,14 +2,15 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { CADScene, type ComparisonLayers, type Pose } from './scene'
 import { Tool, Compass } from './Viewport'
+import type { MeshData } from './model'
 import type { Exercise } from './practiceData'
 import type { Result } from './windowStudy'
 import type { Shaft, Study } from './shaftStudy'
 
-function reset(v: CADScene, whole: boolean) {
+function reset(v: CADScene, whole: boolean, comparison = false) {
   v.aim('front')
-  v.rotate(whole ? 75 : 21, whole ? 29 : 41)
-  v.zoom(whole ? 1.32 : 1.43)
+  v.rotate(whole ? (comparison ? 26 : 75) : 21, whole ? 29 : 41)
+  v.zoom(whole ? (comparison ? 1.49 : 1.32) : 1.43)
 }
 
 export default function ShaftScene({
@@ -20,6 +21,7 @@ export default function ShaftScene({
   index,
   select,
   choose,
+  compare,
 }: {
   data: Exercise
   result: Result
@@ -28,8 +30,14 @@ export default function ShaftScene({
   index: number
   select: (face: number) => void
   choose: (i: number) => void
+  compare?: {
+    stop: MeshData
+    old: boolean
+    label: string
+    changes?: { y: [number, number]; old: number; new: number }[]
+  }
 }) {
-  const [whole, show] = useState(false)
+  const [whole, show] = useState(!!compare)
   const [pose, update] = useState<Pose>()
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<CADScene | null>(null)
@@ -56,6 +64,7 @@ export default function ShaftScene({
         { mesh: world.carrier, color: 0x356cca }
       )
     }
+    if (whole && compare) layers.chunks.push({ mesh: compare.stop, color: 0xd29045 })
     if (study.request.screen && world.screen) layers.chunks.push({ mesh: world.screen, color: 0xbc5926 })
     for (const [i, face] of shaft.mesh.faces.entries()) {
       const land = lands.find((s) => s.face === face.id)
@@ -76,7 +85,7 @@ export default function ShaftScene({
         mesh: { faces: [face], edges: i === 0 ? shaft.mesh.edges : [] },
         color,
         shift: study.placement.center,
-        selectable: true,
+        selectable: !compare?.old,
         instance: 'workpiece',
       })
     }
@@ -88,7 +97,19 @@ export default function ShaftScene({
       layers,
       bounds: whole ? [-36, -b, 20, 46, b, 94] : [-17, -b, 43, 22, b, 77],
     }
-  }, [whole, study, shaft, lands, planes, length, data, pitch, result.meshes])
+  }, [
+    whole,
+    study,
+    shaft,
+    lands,
+    planes,
+    length,
+    data,
+    pitch,
+    result.meshes,
+    compare?.stop,
+    compare?.old,
+  ])
   useLayoutEffect(() => {
     pick.current = select
   }, [select])
@@ -110,7 +131,9 @@ export default function ShaftScene({
   useLayoutEffect(() => {
     view.current!.loadSupport(geometry.mesh, [0, 0, 0], [], 'installed', geometry)
   }, [geometry])
-  useLayoutEffect(() => reset(view.current!, whole), [whole, shaft.basis])
+  // A replacement must stay in the original camera, even when face identities change.
+  const cameraKey = compare ? 'workpiece-change' : shaft.basis
+  useLayoutEffect(() => reset(view.current!, whole, !!compare), [whole, cameraKey])
   const probe = pose?.probe
   const pos = (y: number) => 50 + (100 * y) / (length + 16) + '%'
   return (
@@ -121,9 +144,15 @@ export default function ShaftScene({
           tabIndex={0}
           ref={host}
           role="region"
-          aria-label="点外圆选目标，点端面选基准，方向键旋转，0 复位"
+          aria-label={
+            compare
+              ? compare.old
+                ? '原件只读，方向键旋转，0 复位'
+                : '点新版外圆选目标，方向键旋转，0 复位'
+              : '点外圆选目标，点端面选基准，方向键旋转，0 复位'
+          }
           onKeyDown={(e) => {
-            if (e.key === '0') reset(view.current!, whole)
+            if (e.key === '0') reset(view.current!, whole, !!compare)
             const d: Record<string, [number, number]> = {
               ArrowLeft: [-10, 0],
               ArrowRight: [10, 0],
@@ -189,7 +218,7 @@ export default function ShaftScene({
           </button>
         </div>
         <div className="pr-tools">
-          <Tool title="复位视图" onClick={() => reset(view.current!, whole)}>
+          <Tool title="复位视图" onClick={() => reset(view.current!, whole, !!compare)}>
             <RotateCcw />
           </Tool>
           <Tool title="放大" onClick={() => view.current?.zoom(1.2)}>
@@ -203,9 +232,11 @@ export default function ShaftScene({
         <div className="pr-key">{pose?.cpu ? 'CPU' : 'WebGL'} · mm</div>
         <div className="pr-legend">
           <b>
-            {study.target
-              ? '已选 ' + study.target.name + ' · Ø' + study.target.diameter
-              : '点选目标外圆'}{' '}
+            {compare
+              ? compare.label
+              : study.target
+                ? '已选 ' + study.target.name + ' · Ø' + study.target.diameter
+                : '点选目标外圆'}{' '}
             · {study.datum ? '基准 ' + study.datum.name : 'Y 向自由'}
           </b>
         </div>
@@ -225,12 +256,21 @@ export default function ShaftScene({
                 aria-pressed={study.target?.key === s.key}
                 aria-label={'选择外圆 ' + s.name}
                 style={{ left: pos(s.low + offset), width: w + '%' }}
+                disabled={compare?.old}
                 onClick={() => select(s.face)}
               >
                 {w > 9 ? s.name : ''}
               </button>
             )
           })}
+          {compare?.changes?.map((d) => (
+            <span
+              aria-hidden
+              key={d.y[0]}
+              className={d.new < d.old ? 'wc-cut' : 'wc-add'}
+              style={{ left: pos(d.y[0]), width: ((d.y[1] - d.y[0]) * 100) / (length + 16) + '%' }}
+            />
+          ))}
           {study.rays.map((r, i) => (
             <i
               key={r.code}
@@ -241,7 +281,13 @@ export default function ShaftScene({
         </div>
         <div className="pr-row">
           <span>左端 Y {+(offset - length / 2).toFixed(5)}</span>
-          <span>两线固定在 0、2</span>
+          {compare?.changes?.length ? (
+            <span className="wc-scale">
+              原位变化　<b>减径</b>　<b>增径</b>
+            </span>
+          ) : (
+            <span>两线固定在 0、2</span>
+          )}
           <span>右端 Y {+(offset + length / 2).toFixed(5)}</span>
         </div>
       </div>

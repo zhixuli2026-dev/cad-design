@@ -1,8 +1,8 @@
-# V0.38 开发、隔离运行与恢复
+# V0.39 开发、隔离运行与恢复
 
-修订 r38 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r39 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0075.md) · [受控范围](changes/CHG-0062.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0076.md) · [受控范围](changes/CHG-0063.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v038 .
+docker build -t cad-design-workbench:v039 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v038
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v039
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,49 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.39　工件换版影响评估
+
+[操作](WORKPIECE_CHANGE.md) · [决策](decisions/ADR-0035.md) · [证据](evidence/EV-0076.md) · [接口](../server/api.py) · [计算](../server/workpiece_change.py) · [前端类型](../web/src/replacementStudy.ts) · [回执校验](../web/src/recordStudy.ts)
+
+使用下节的 Ref 和记录系列，POST 仍需 `X-Cad-Intent: local-workbench`、同源请求和 JSON 正文。比较和采纳共用 Query。下例中的变量来自查阅或前一步返回，不接受客户端文件路径、网格、测量坐标、建议外伸或整份评估报告作为输入。
+
+```js
+const query = { base: record.ref, sample: "revision", selection: null }
+const first = await post("/api/practice/records/compare", query)
+const r = first.report
+// chosen 是工程师在 r.choices 中选中的项。当前只允许保留定位侧。
+const selection = { basis: r.new.basis, target: chosen.land.key, end: r.current.end.key }
+const confirmed = { ...query, selection }
+const trial = await post("/api/practice/records/compare", confirmed)
+// 仅在用户确认测量职责和采纳后创建下列请求。首次发送前保存请求，重试时原样复用。
+const adoption = {
+  operation: crypto.randomUUID(), query: confirmed, expected: trial.fingerprint,
+  decision: "adopt", title, reason, todo
+}
+const saved = await post("/api/practice/records/adopt", adoption)
+```
+
+- `sample` 允许 groove、revision、shoulder、narrow、translated，实际规格来自已存任务。先传必填字段 `selection: null`，再用选定的新依据、外圆与端面键复算。报告格式为 `cad-design/M12-replacement-1`，fingerprint 为服务按约定序列化报告的 SHA-256。独立模型和网格在报告之外，显示层在目标、版本、实例或姿态不匹配时中止。
+- `changes` 用总装 Y 区间表示原位增减径，`choices` 给出重合量和实际命中。original、current、before、after 为移动前的测量与实体检查。limits 为确认目标后的原止挡限制，proposal 为重新验证的建议。长度 mm、接触面积 mm²、交叠体积 mm³。未确认时 limits、proposal 为空。只允许 keep 或 rebuild 追加版本，same、choose、fixing、blocked 均不可采纳。
+- `title`、`reason`、`todo` 沿用普通记录约束。采纳返回 record 与 replayed，record.change 存 report、fingerprint。新版本保留原安装方向与固定点，默认到总装最后一步选中工件。换件限最新版本追加，历史记录仍按原封存规则读取。一般保存不接收 change。查询、复算、重新出件沿用下节接口。
+- 输入错误、决策不成立或选了非任务直径会返回 422。版本冲突、过期依据、改装定位侧、报告指纹不匹配或同一操作号换内容会返回 409。遇到缺失的对象版本或存储异常，保留原版并检查服务，不能改用同名最新件。服务端重新核对原件与新件，复算后再用记录层事务追加。恢复时保留各自对象版本、表、登记样件与生成依赖，回滚之前只读核对旧记录。无需改表。
+
+以下在本仓库根目录运行。先启用上文虚拟环境并设置 SolidCraft CLI，准备临时 PostgreSQL、版本化 MinIO、已构建的 web/dist 和 Playwright Chromium。使用尚未创建过的输出目录，勿给脚本配置业务存储。前两条验证既有输出，后四条用各自隔离的服务采集并核对新记录。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/workpiece-ui-new'
+python -m pytest -q tests/test_workpiece_change.py tests/test_workpiece_evidence.py tests/test_workpiece_browser.py
+python -m scripts.check_workpiece
+python -m scripts.workpiece_cases .runtime/workpiece-new
+python -m scripts.profile_workpiece .runtime/workpiece-new/web
+python -m scripts.profile_workpiece .runtime/workpiece-new/cpu --cpu
+python -m scripts.check_workpiece .runtime/workpiece-new
+```
+
+[对照件生成](../scripts/shifted_shaft.py)与 [STEP 输入](../server/shaft.py)配套。[服务案例](../scripts/workpiece_cases.py)保存原工位与 L2 方案。[跨浏览器采集](../scripts/profile_workpiece.py)产生 L4 包，支持 `--ui` 指定另一份前端构建。只在 WebGL 路径额外注入错误应答与丢回执。[独立复算](../scripts/check_workpiece.py)从登记 STEP、采纳前后的记录和下载包计算。脚本仅检查仓库内的受控演练数据。换容器另用 [Linux 测试](../tests/test_linux.py)。
 
 ### V0.38　工位方案的保存、查阅与复算
 

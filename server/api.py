@@ -47,6 +47,7 @@ from . import (
     saddle,
     saddle_plan,
     shaft,
+    workpiece_change,
 )
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
@@ -212,7 +213,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.38.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.39.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -428,6 +429,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/records")
     def save_record(form: retainer_records.Save):
         return retainer_records.save(projects, form)
+
+    @app.post("/api/practice/records/compare")
+    def compare_workpiece(form: workpiece_change.Query):
+        return workpiece_change.assess(projects, form)[0]
+
+    @app.post("/api/practice/records/adopt")
+    def adopt_workpiece(form: workpiece_change.Adopt):
+        return workpiece_change.adopt(projects, form)
 
     @app.post("/api/practice/records/reopen")
     def reopen_record(form: retainer_records.Ref):

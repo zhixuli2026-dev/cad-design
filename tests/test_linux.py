@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.38.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.39.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v038")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v039")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1297,6 +1297,38 @@ def test_linux_cold_reopen(tmp_path):
                 "job": fastener,
                 "view": {"mode": 1, "reverse": True, "index": 6, "picked": "toolA"},
             }
+            old_source = (
+                api.post(records_url, json={**recipe, "operation": str(uuid4())})
+                .raise_for_status()
+                .json()["record"]
+            )
+            workpiece_url = records_url + "/compare"
+            adopt_url = records_url + "/adopt"
+            examine = {"base": old_source["ref"], "sample": "revision", "selection": None}
+            view = api.post(workpiece_url, json=examine).raise_for_status().json()["report"]
+            assert view["outcome"] == "choose" and view["proposal"] is None
+            assert [c["land"]["name"] for c in view["choices"]] == ["L2", "L4"]
+            examine["selection"] = {
+                "basis": view["new"]["basis"],
+                "target": view["choices"][1]["land"]["key"],
+                "end": view["current"]["end"]["key"],
+            }
+            check = api.post(workpiece_url, json=examine).raise_for_status().json()
+            assert check["report"]["proposal"]["reach"] == 16.925
+            adopt_command = {
+                "operation": str(uuid4()),
+                "query": examine,
+                "decision": "adopt",
+                "title": "换版复核",
+                "reason": "测量任务已指定右段 L4",
+                "todo": "核实接触面积",
+                "expected": check["fingerprint"],
+            }
+            replacement = (
+                api.post(adopt_url, json=adopt_command).raise_for_status().json()["record"]
+            )
+            assert replacement["revision"] == 2 and replacement["location"]["midY"] == -4.925
+            assert replacement["change"]["report"] == check["report"]
             rec = api.post(records_url, json=recipe).raise_for_status().json()["record"]
             assert rec["revision"] == 1 and rec["report"] == clear["report"]
             assert not original_mini["trial"]["inWindow"]
@@ -1401,6 +1433,45 @@ def test_linux_cold_reopen(tmp_path):
             )
             # The history view must not warm up the session or silently accept the old job.
             assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            assert api.get(records_url + "/" + replacement["ref"]["id"]).json() == replacement
+            changed_job = {
+                "request": replacement["report"]["request"],
+                "expected": replacement["fingerprint"],
+            }
+            assert api.post(hold_url + "/generate", json=changed_job).status_code == 409
+            changed = (
+                api.post(records_url + "/reopen", json=replacement["ref"]).raise_for_status().json()
+            )
+            assert (
+                changed["design"]["report"] == replacement["report"]
+                and changed["record"] == replacement
+            )
+            assert changed["parent"]["report"]["target"]["name"] == "L4"
+            assert api.post(adopt_url, json=adopt_command).raise_for_status().json()["replayed"]
+            assert (
+                api.post(adopt_url, json={**adopt_command, "operation": str(uuid4())}).status_code
+                == 409
+            )
+            delivered = (
+                api.post(
+                    records_url + "/generate", json={"base": replacement["ref"], "job": changed_job}
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                delivered["manifest"]["sha256"]["screw.step"]
+                == package["manifest"]["sha256"]["screw.step"]
+            )
+            assert (
+                delivered["manifest"]["sha256"]["jaw.step"]
+                != package["manifest"]["sha256"]["jaw.step"]
+            )
+            assert [s["xyz"] for s in delivered["checks"]["screws"]] == [
+                [-6, -19.5, 9],
+                [6, -19.5, 9],
+            ]
+            assert api.get(records_url + "/" + old_source["ref"]["id"]).json() == old_source
             resumed = api.post(records_url + "/reopen", json=rec["ref"]).raise_for_status().json()
             assert resumed["record"] == rec and resumed["design"]["report"] == clear["report"]
             assert resumed["parent"]["report"] == fence_case["report"]

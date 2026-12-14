@@ -188,6 +188,30 @@ def difference(old, new):
     }
 
 
+def request_key(save, change):
+    # Keep the V0.38 hash for ordinary records, bind a replacement to its receipt.
+    return digest(encoded(save if change is None else {"save": save, "change": change}))
+
+
+def valid_change(change, save):
+    if change is None:
+        return True
+    report = change["report"]
+    trial = save.job.request.parent.request.trial
+    return (
+        save.mode == "append"
+        and report["outcome"] in ("keep", "rebuild")
+        and report["format"] == "cad-design/M12-replacement-1"
+        and digest(encoded(report)) == change["fingerprint"]
+        and report["query"]["base"] == save.base.model_dump(mode="json")
+        and report["query"]["selection"]
+        == {"basis": trial.basis, "target": trial.target, "end": trial.datumKey}
+        and report["new"]["sha256"] == trial.sha256
+        and report["proposal"]["fixed"] == save.job.expected
+        and report["proposal"]["parent"] == save.job.request.parent.expected
+    )
+
+
 def unpack(row):
     if not row:
         raise Conflict("未找到这版方案，请刷新列表")
@@ -203,7 +227,8 @@ def unpack(row):
             and value["revision"] == row["revision"]
             and save.operation == row["id"]
             and (save.base.id if save.base else None) == row["parent"]
-            and digest(encoded(value["save"])) == row["request_hash"]
+            and request_key(value["save"], value.get("change")) == row["request_hash"]
+            and valid_change(value.get("change"), save)
             and digest(encoded(value["report"])) == save.job.expected
             and rp.Ask.model_validate(value["report"]["request"]) == save.job.request
             and value["object"]["sha256"] == save.job.request.parent.request.trial.sha256
@@ -235,6 +260,8 @@ def describe(row, value, *, detail=False):
         )
         head.update({k: item[k] for k in ("view", "reason", "todo", "base", "mode")})
         head["fingerprint"] = item["job"]["expected"]
+        if "change" in value:
+            head["change"] = value["change"]
     return head
 
 
@@ -342,9 +369,9 @@ def replay(row, key):
     return {"record": describe(row, value, detail=True), "replayed": True}
 
 
-def save(projects, form):
+def save(projects, form, *, change=None):
     request = form.model_dump(mode="json")
-    key = digest(encoded(request))
+    key = request_key(request, change)
     with projects.connect() as db:
         existing = fetch(db, form.operation)
     if existing:
@@ -358,17 +385,27 @@ def save(projects, form):
     number = 1
     if form.base:
         parent, original, req = verify(projects, form.base)
-        if req.parent != job.request.parent:
+        if change is not None:
+            if (
+                not valid_change(change, form)
+                or change["report"]["source"] != original["save"]["job"]["expected"]
+                or change["report"]["old"]["sha256"] != req.parent.request.trial.sha256
+                or job.request.setup != req.setup
+            ):
+                raise Conflict("换件与原有的工位依据不符")
+        elif req.parent != job.request.parent:
             raise Conflict("不能借接续保存替换工件、定位或测量条件")
         if form.mode == "append":
             series = parent["series"]
             number = parent["revision"] + 1
     name, raw = source_for(trial)
-    if not original:
+    if not original or change is not None:
         inspect(trial, raw)
     result = calculate(job, form.view)
     deps = dependencies(trial, name)
-    delta = difference(original["report"], result["report"]) if original else None
+    delta = (
+        difference(original["report"], result["report"]) if original and change is None else None
+    )
     # No geometry work under the transaction lock. Lock order is independent of series.
     with projects.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(3812,hashtext(%s))", (str(form.operation),))
@@ -390,6 +427,7 @@ def save(projects, form):
                 ).fetchone()
             ):
                 raise Conflict("这版已有后续修改。可另存方案，或查阅较新版")
+        if parent and change is None:
             entry = original["object"]
         else:
             entry = projects.store.save_review(SCOPE, trial.sha256, raw)
@@ -402,6 +440,7 @@ def save(projects, form):
                 "object": entry,
                 "dependencies": deps,
                 "delta": delta,
+                **({"change": change} if change is not None else {}),
                 **result,
             }
         )

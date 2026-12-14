@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.39 工件换版后，原夹具还能用吗**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空工作区开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [演练](docs/WORKPIECE_CHANGE.md) · [三维选面](docs/evidence/data/v039/web/change-picked.png) · [实测](docs/evidence/EV-0076.md)
+
+打开已存方案，点「评估工件换版」。在同一镜头下查原位错段、支承和干涉，指定新版测量面，再决定是否采纳。例中测 L2 可以沿用止挡，测 L4 要增加 9.5 mm 外伸，窄段无解。当前限登记的合成阶梯轴，采纳会追加可接手的新版本。
+
 **V0.38 工位方案保存与接手**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空库开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [操作演练](docs/RECORDS.md) · [实测](docs/evidence/EV-0075.md)
 
 把两把工具相互干涉的状态连同理由和待办保存下来。换一个浏览器，复核原件后回到总装里选中的那把套筒。可以试小一号的工具，也可保留原工具改为依次操作。对照[第 2 版](docs/evidence/data/v038/web/small.zip)和[第 3 版](docs/evidence/data/v038/web/long.zip)查看哪些零件改变。当前支持同一服务下的合成 M12 检测工位。

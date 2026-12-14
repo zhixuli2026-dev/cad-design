@@ -1,0 +1,60 @@
+{
+  "observations": {
+    "cpu": {
+      "browser": "147.0.7727.15",
+      "parallel": {
+        "adopt": 11.2927,
+        "compare": 9.6206,
+        "download": 43.6821,
+        "keep": 4.1187,
+        "rebuild": 3.3517,
+        "reopen": 4.039
+      },
+      "repeatChecked": {
+        "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+        "neighborGap": 0.5,
+        "parent": "e3b703dc40cb8799b9e61dd4afff69c55296b50225fdd86976881be0141b6dc4",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "f494437123e3abd58eeac0d5a9926b16bc988c82d49dd802e4066168f61b7409"
+      },
+      "repeatReport": "486885da70025e7add3489d35f414996062f72b00356432360b2099b68449f42",
+      "repeated": {
+        "adopt": 7.0458,
+        "compare": 6.0184,
+        "download": 29.3054,
+        "keep": 2.0088,
+        "rebuild": 2.0562,
+        "reopen": 3.9983
+      }
+    },
+    "web": {
+      "browser": "147.0.7727.15",
+      "parallel": {
+        "adoptRetry": 9.3713,
+        "compare": 10.2408,
+        "download": 53.1276,
+        "keep": 2.4284,
+        "rebuild": 3.7753,
+        "reopen": 5.1305
+      },
+      "repeatChecked": {
+        "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+        "neighborGap": 0.5,
+        "parent": "e3b703dc40cb8799b9e61dd4afff69c55296b50225fdd86976881be0141b6dc4",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "1c148c59fe84dd08df7281b3082649e0723dcae954bb44730bf31cd11a848fc2"
+      },
+      "repeatReport": "486885da70025e7add3489d35f414996062f72b00356432360b2099b68449f42",
+      "repeated": {
+        "adoptRetry": 4.2042,
+        "compare": 5.0149,
+        "download": 26.1715,
+        "keep": 2.4737,
+        "rebuild": 2.2438,
+        "reopen": 3.0212
+      }
+    }
+  },
+  "scope": "Single samples during parallel Windows + Linux regression, then repeated once in sequence during Linux regression. Web adoption times the retry only. No performance guarantee.",
+  "unit": "s"
+}

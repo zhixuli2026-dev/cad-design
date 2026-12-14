@@ -2,6 +2,8 @@
 
 [打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从止挡开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [原操作](RETAINER.md) · [设计选择](decisions/ADR-0034.md) · [验证记录](evidence/EV-0075.md)
 
+上游改了工件时，打开已存方案，点「评估工件换版」，按[换版演练](WORKPIECE_CHANGE.md)确认新版测量段，核对原位与调整后的影响。只有明确采纳才会追加版本。
+
 工程师要试两把工具同时接近固定件，但两套筒相互干涉。想把问题留给负责工位的同事，又要保留自己的安装思路。下面的演练可以从空工作区开始，不需要导入文件。
 
 ## 先把做不成的方案留下

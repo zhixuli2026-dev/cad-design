@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ChevronRight, Plus, RefreshCw, Search, RotateCcw } from 'lucide-react'
+import WorkpieceChange, { ChangeNote } from './WorkpieceChange'
 import RetainerStage from './RetainerStage'
 import { objects } from './RetainerScene'
 import { terms, groups } from './fenceStudy'
@@ -93,6 +94,7 @@ function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) 
                 : '核对实物与试算条件后，再决定是否沿用。'}
         </dd>
       </dl>
+      {item.change && <ChangeNote value={item.change.report} />}
       {item.base && (
         <section className="rs-prior">
           <button onClick={() => visit(item.base!)}>
@@ -141,6 +143,7 @@ function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) 
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  const [compare, review] = useState<Edition>()
   const [items, set] = useState<Page['items']>([])
   const [more, next] = useState(false),
     [fail, problem] = useState(''),
@@ -235,6 +238,20 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
       if (!c.signal.aborted) wait('')
     }
   }
+  if (compare)
+    return (
+      <WorkpieceChange
+        brand={brand}
+        base={compare}
+        close={(created) => {
+          review(undefined)
+          if (created) {
+            chosen.current = created.ref
+            void refresh(false, created.ref)
+          }
+        }}
+      />
+    )
   if (opened)
     return (
       <RetainerStage
@@ -363,6 +380,15 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
                 </p>
               ) : (
                 <p role="status">{loading || '复核通过后可试改，已保存的版本不会被覆盖。'}</p>
+              )}
+              {item && (
+                <button
+                  className="wc-enter"
+                  disabled={!!loading || listing}
+                  onClick={() => review(item)}
+                >
+                  评估工件换版
+                </button>
               )}
               {item && (
                 <button

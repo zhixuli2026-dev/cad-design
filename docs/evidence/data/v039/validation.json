@@ -1,0 +1,227 @@
+{
+  "version": "0.39.0",
+  "base": "f45d5bf",
+  "windowsDistinct": 1381,
+  "windowsNodeSha256": "d3067494e3eb26a33c0a5afa4fd8a489a52f1a4cfbfcef51678af8f99c879060",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 99,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:1f60f6e20d961a432bf2d69b02033df7ee45682ec134154cda9d968a386711d6",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 126,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1240.226,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 342.011,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2637.78,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1798.327,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 467.443,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1691.641,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 348.27,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 147.501,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "history",
+      "cases": 42,
+      "failed": [
+        "tests/test_record_browser.py::test_record_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 392.72,
+      "nodes": "ec8f818d63561322c1e5c216dc08619bfc6b71b8f147b9c9c788155143dfbb56"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 97.164,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 247.934,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 754.47,
+      "nodes": "06c6a7dc92a30255e08be3434779d230f641287aaad7ae983aa9fa7d21528b70"
+    },
+    {
+      "suite": "linux",
+      "cases": 1,
+      "failed": [
+        "tests/test_linux.py::test_linux_cold_reopen"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1395.088,
+      "nodes": "06c6a7dc92a30255e08be3434779d230f641287aaad7ae983aa9fa7d21528b70"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 107.684,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1196.851,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2690.457,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "proof",
+      "cases": 60,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 24.669,
+      "nodes": "db138296e59fc03d4baa444cf2be621248404cb347518f7579c2e2c0ed07b268"
+    },
+    {
+      "suite": "replacement-cycle",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 168.301,
+      "nodes": "8d02191759eb6ff4f7a3a635d04e1a4d98185e265550e4b3a7a565622738e3ad"
+    },
+    {
+      "suite": "replacement-final",
+      "cases": 18,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 257.261,
+      "nodes": "d8732b7052f0f6f8750ea109ccd63d833d3c4cf4b8cf05913cfc24cef9d462fa"
+    },
+    {
+      "suite": "replacement",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 228.788,
+      "nodes": "517d0651c981e99c63602f3cbd91c52b276a01ca439b080cd779f236d3290150"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 216.019,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "history",
+      "reason": "30 s support read timeout during parallel browser regression, repeated unchanged",
+      "cases": 42,
+      "failures": [
+        "tests/test_record_browser.py::test_record_journey"
+      ],
+      "resolvedIn": "history-repeat"
+    },
+    {
+      "first": "linux",
+      "reason": "test had overwritten the legacy incoming comparison URL with the workpiece comparison URL, causing 422 instead of 409. Separated local variables without changing either assertion or image",
+      "cases": 1,
+      "failures": [
+        "tests/test_linux.py::test_linux_cold_reopen"
+      ],
+      "resolvedIn": "linux-repeat"
+    }
+  ]
+}
