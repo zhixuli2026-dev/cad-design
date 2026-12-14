@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.27 设计变更](CHANGES.md) · [CHG-0051 验收](changes/CHG-0051.md) · [ADR-0023 接手与影响](decisions/ADR-0023.md) · [EV-0064 实测](evidence/EV-0064.md) · [三维叠加](evidence/data/v027/change-plan.png) · [接手记录](evidence/data/v027/web-change.json) · [两次修订的试算包](evidence/data/v027/web-next.zip)
+
 [V0.26 可拆定位](LOCATOR.md) · [CHG-0050 验收](changes/CHG-0050.md) · [ADR-0022 台阶与间距](decisions/ADR-0022.md) · [EV-0063 实测](evidence/EV-0063.md) · [抽出](evidence/data/v026/locator-released.png) · [干涉](evidence/data/v026/locator-clash.png) · [试算包](evidence/data/v026/setting-web.zip)
 
 [V0.25 性能委托](PERFORMANCE.md) · [CHG-0049 验收](changes/CHG-0049.md) · [ADR-0021 反求与权限](decisions/ADR-0021.md) · [EV-0062 实测](evidence/EV-0062.md) · [方案对比](evidence/data/v025/performance-compare.png) · [手选复验](evidence/data/v025/performance-verified.png) · [决策原件](evidence/data/v025/decision.json)
@@ -66,6 +68,7 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 旧版恢复、改件与移实例 | [ADR-0023](decisions/ADR-0023.md) · [CHG-0051](changes/CHG-0051.md) · [EV-0064](evidence/EV-0064.md) |
 | 两处定位、装配间距与释放路径 | [ADR-0022](decisions/ADR-0022.md) · [CHG-0050](changes/CHG-0050.md) · [EV-0063](evidence/EV-0063.md) |
 | 性能反求、工艺锁定与决策复验 | [ADR-0021](decisions/ADR-0021.md) · [CHG-0049](changes/CHG-0049.md) · [EV-0062](evidence/EV-0062.md) |
 | 定位保持条件与几何可测性 | [ADR-0020](decisions/ADR-0020.md) · [CHG-0048](changes/CHG-0048.md) · [EV-0061](evidence/EV-0061.md) |

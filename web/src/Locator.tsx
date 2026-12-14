@@ -16,9 +16,17 @@ import {
   type Plan,
 } from './locatorData'
 import LocatorView from './LocatorView'
+import Change from './Change'
 import './locator.css'
 
-type Props = { brand: ReactNode; practice?: boolean; source: string; study: Study; back: () => void }
+type Props = {
+  parent: object
+  brand: ReactNode
+  practice?: boolean
+  source: string
+  study: Study
+  back: () => void
+}
 
 function Decision({
   plan: p,
@@ -158,7 +166,7 @@ function Decision({
   )
 }
 
-export default function Locator({ brand, practice, source, study, back }: Props) {
+export default function Locator({ brand, parent, practice, source, study, back }: Props) {
   const [form, write] = useState(blank)
   const [p, plan] = useState<Plan>()
   const [result, report] = useState<Result>()
@@ -240,6 +248,18 @@ export default function Locator({ brand, practice, source, study, back }: Props)
       }
     }
   }
+  const [handoff, take] = useState(false)
+  if (handoff && result?.archive)
+    return (
+      <Change
+        brand={brand}
+        initial={study.meshes}
+        parent={parent}
+        practice={practice}
+        current={{ source, result }}
+        back={() => take(false)}
+      />
+    )
   return (
     <div className="pr-shell at-shell pf-shell lc-shell">
       <header>
@@ -361,10 +381,16 @@ export default function Locator({ brand, practice, source, study, back }: Props)
               <>
                 <small>仅供复验。原工位及其余自由度保持不变，未验证支撑、夹紧力和重复性。</small>
                 {result.archive ? (
-                  <button className="primary" onClick={() => download(result)}>
-                    <Download size={16} />
-                    下载定位试算包
-                  </button>
+                  <>
+                    <button className="secondary" onClick={() => take(true)}>
+                      变更当前版
+                      <ArrowRight size={15} />
+                    </button>
+                    <button className="primary" onClick={() => download(result)}>
+                      <Download size={16} />
+                      下载定位试算包
+                    </button>
+                  </>
                 ) : (
                   <button className="secondary" onClick={() => reset(form)}>
                     调整后再核查

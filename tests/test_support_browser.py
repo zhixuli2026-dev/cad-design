@@ -2783,6 +2783,24 @@ def test_joint_journey(workbench, saved_pair):
     expect(btn("下载定位试算包")).to_be_enabled()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     snap("locator-project")
+    btn("变更当前版").click()
+    expect(btn("复验并接手")).to_be_disabled()
+    page.locator(".rv-shell .at-agree input").check()
+    btn("复验并接手").click()
+    command = page.get_by_label("变更要求", exact=True)
+    command.wait_for(timeout=160000)
+    command.fill("台肩让位至少 2.5 mm")
+    page.get_by_label("要求来源", exact=True).fill("装配 T13")
+    btn("分析变更影响").click()
+    expect(page.locator(".rv-shell h2")).to_have_text("只改下台肩")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator(".rv-shell .at-agree input").check()
+    btn("重建变更副本").click()
+    expect(btn("下载变更包")).to_be_enabled(timeout=180000)
+    snap("change-project")
+    btn("返回定位").click()
+    expect(btn("下载定位试算包")).to_be_enabled()
     btn("返回性能委托").click()
     expect(btn("下载决策记录")).to_be_enabled()
     btn("返回").click()
@@ -3410,3 +3428,171 @@ def test_locator_journey(workbench, monkeypatch):
     event.value.save_as(shots / "setting-cpu.zip")
     assert state() == before
     (shots / "locator-web-times.json").write_bytes(encoded(times))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_change_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from server import changes
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    source = Path(__file__).resolve().parents[1] / "docs/evidence/data/v026"
+    with ZipFile(source / "setting-web.zip") as z:
+        pair = [
+            {"name": n, "mimeType": "application/json", "buffer": z.read(n)}
+            for n in ("setting.json", "decision.json")
+        ]
+    durations = {}
+    hold, complete = Event(), Event()
+    original = changes.change
+
+    def pause(form):
+        result = original(form)
+        if form.action.owner == "暂停 T14":
+            hold.set()
+            assert complete.wait(35)
+        return result
+
+    monkeypatch.setattr(changes, "change", pause)
+
+    def status():
+        return [
+            page.request.get(base + "/api/projects/" + q).json()
+            for q in ("support", "support/tasks", "support/incoming/reviews", "bracket", "pair")
+        ]
+
+    def enter(cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+
+    choose = page.get_by_label("选择定位交接记录", exact=True)
+    submit = btn("复验并接手")
+    agree = page.locator(".rv-shell .at-agree input")
+    analyze = btn("分析变更影响")
+    title = page.locator(".rv-shell h2")
+    owner = page.get_by_label("要求来源", exact=True)
+    command = page.get_by_label("变更要求", exact=True)
+    apply = btn("重建变更副本")
+    download = btn("下载变更包")
+
+    def restore(source, label):
+        begin = time.monotonic()
+        choose.set_input_files(source)
+        expect(agree).to_be_enabled(timeout=10000)
+        expect(submit).to_be_disabled()
+        if label == "open":
+            snap("change-import")
+        agree.check()
+        submit.click()
+        command.wait_for(timeout=160000)
+        durations[label] = round(time.monotonic() - begin, 4)
+
+    def commit(label):
+        expect(apply).to_be_disabled()
+        agree.check()
+        begin = time.monotonic()
+        apply.click()
+        expect(download).to_be_enabled(timeout=160000)
+        durations[label] = round(time.monotonic() - begin, 4)
+
+    def save(button, name):
+        with page.expect_download() as event:
+            button.click()
+        dest = shots / name
+        event.value.save_as(dest)
+        assert digest(dest.read_bytes())[:12] in event.value.suggested_filename
+        return dest
+
+    enter()
+    before = status()
+    choose.set_input_files([pair[0]])
+    expect(page.get_by_role("alert")).to_contain_text("记录")
+    expect(submit).to_be_disabled()
+    restore(pair, "open")
+    snap("change-baseline")
+    btn("净距 2.0 mm").click()
+    expect(command).to_have_value("台肩让位至少 2.5 mm")
+    owner.fill("装配 T13")
+    page.get_by_label("锁定台肩", exact=True).check()
+    analyze.click()
+    expect(title).to_have_text("保留原版，暂不更改")
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("锁定")
+    expect(apply).to_have_count(0)
+    snap("change-lock")
+    btn("返回修改").click()
+    page.get_by_label("锁定台肩", exact=True).uncheck()
+    begin = time.monotonic()
+    analyze.click()
+    expect(title).to_have_text("只改下台肩")
+    expect(btn("净距 2.6 mm")).to_be_visible()
+    durations["preview"] = round(time.monotonic() - begin, 4)
+    expect(page.get_by_label("变更前后")).to_contain_text("5.4")
+    snap("change-plan")
+    btn("原版").click()
+    expect(btn("净距 2.0 mm")).to_be_visible()
+    btn("建议版").click()
+    expect(btn("净距 2.6 mm")).to_be_visible()
+    btn("否决建议").click()
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("已否决")
+    expect(apply).to_have_count(0)
+    btn("返回修改").click()
+    analyze.click()
+    commit("change")
+    snap("change-result")
+    package = save(download, "web-reshape.zip")
+    ticket = save(btn("接手记录"), "web-change.json")
+    with ZipFile(package) as z:
+        assert z.read("change.json") == ticket.read_bytes()
+        assert json.loads(z.read("setting.json"))["revision"]["room"] == 2.5
+    btn("继续变更").click()
+    btn("空间收窄").click()
+    owner.fill("装配 T14")
+    analyze.click()
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("54.05")
+    expect(download).to_have_count(0)
+    btn("返回修改").click()
+    btn("配作能力").click()
+    owner.fill("暂停 T14")
+    analyze.click()
+    assert hold.wait(15)
+    try:
+        btn("停止等待").click()
+    finally:
+        complete.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(apply).to_have_count(0)
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(True)
+    restore(ticket, "restore")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(page.locator(".rv-shell .pr-scroll")).to_contain_text("已要求让位至少 2.5 mm")
+    btn("配作能力").click()
+    owner.fill("配作 Q19")
+    analyze.click()
+    expect(title).to_have_text("只移两个实例")
+    expect(page.get_by_label("间距 20.2 mm", exact=True)).to_be_visible()
+    page.get_by_label("手调间距 mm", exact=True).fill("21")
+    expect(apply).to_have_count(0)
+    btn("重新分析").click()
+    expect(page.get_by_label("间距 21 mm", exact=True)).to_be_visible()
+    for w in (390, 1024, 390):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""() => {const c=document.querySelector('.rv-shell canvas')
+        const p=document.querySelector('.rv-shell .pr-probe')
+        return c&&p&&document.documentElement.scrollWidth<=innerWidth&&p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    commit("next")
+    snap("change-cpu")
+    second = save(download, "web-next.zip")
+    with ZipFile(second) as z:
+        result = json.loads(z.read("setting.json"))
+        assert result["revision"]["index"] == 2
+        assert result["revision"]["control"] == {"gap": 2.5, "lockLand": False, "lockSpacing": True}
+    assert status() == before
+    (shots / "change-web-times.json").write_bytes(encoded(durations))

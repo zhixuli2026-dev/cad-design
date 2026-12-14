@@ -26,6 +26,7 @@ import {
 import { fingerprint } from './practiceData'
 import Sight from './HeldView'
 import Locator from './Locator'
+import Change from './Change'
 import './practice.css'
 import './attitude.css'
 import './performance.css'
@@ -498,12 +499,24 @@ export default function Performance({
     void request(next)
   }
   const [locating, locate] = useState(false)
+  const [handoff, take] = useState(false)
+  if (handoff)
+    return (
+      <Change
+        brand={brand}
+        initial={initial}
+        parent={parent}
+        practice={practice}
+        back={() => take(false)}
+      />
+    )
   if (locating && plan?.study?.state === 'pass' && plan.sha256)
     return (
       <Locator
         brand={brand}
         practice={practice}
         source={plan.sha256}
+        parent={parent}
         study={plan.study}
         back={() => locate(false)}
       />
@@ -577,7 +590,15 @@ export default function Performance({
                   locked={!!busy}
                 />
               ) : (
-                <Editor b={b} edit={edit} codes={codes} needs={needs} />
+                <>
+                  <div className="rv-entry">
+                    <button className="pr-link" onClick={() => take(true)}>
+                      <FileUp size={15} />
+                      接手定位设计
+                    </button>
+                  </div>
+                  <Editor b={b} edit={edit} codes={codes} needs={needs} />
+                </>
               )}
               {plan && !why && !reviewing && key !== 'keep' && (
                 <div className="pr-row pf-vote">

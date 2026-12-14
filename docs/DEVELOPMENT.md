@@ -1,8 +1,8 @@
-# V0.26 开发、隔离运行与恢复
+# V0.27 开发、隔离运行与恢复
 
-修订 r26 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r27 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0063.md) · [受控范围](changes/CHG-0050.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0064.md) · [受控范围](changes/CHG-0051.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v026 .
+docker build -t cad-design-workbench:v027 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v026
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v027
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,31 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.27　定位接手与逐版复验
+
+[操作](CHANGES.md) · [设计计算](decisions/ADR-0023.md) · [实测](evidence/EV-0064.md)
+
+变更根路径取 `/api/practice/changes` 或 `/api/projects/support/incoming/joint/changes`。每次均以 JSON 发送 POST 并带 `X-Cad-Intent: local-workbench`。以下字段大小写与代码一致。
+
+1. 在根路径后加 `/open`。发送当前性能父案 parent、严格布尔 confirmed 和 record。parent 必须由同入口现有工位选择提供。刚核查的定位通过 source、setup 和 receipt 在原服务进程恢复。旧包在浏览器本地读取原始 decision 和 setting 两份 JSON，仅提取受限输入与摘要。新版只需要 `cad-design/change-1` 记录。重建通过后返回 source、原样下载文本 record、当前约束 control、带两块网格的 report、原装配网格 initial。重开不返回可下载副本。
+2. 在根路径发送 source 与 action。instruction 是单项带单位的中文短句，owner 是要求来源，lockLand 和 lockSpacing 为严格布尔。manual 可填手调尺寸字符串，veto 取空串、reuse、process 或 pending。收到 outcome 为 keep、reshape、move 或 stop。preview 只绑定本提案，含原回执和上一版摘要。服务以进程内最近 16 个已接手的输入重算，不接收客户端几何判定。
+3. 传回相同 source 和 action，加 run，含 preview、confirmed、preload、trial。三个布尔值必须同时为 true。服务从源工位开始逐代复验，再改当前副本。仅复验成功返回 report.archive 和 report.sha256。下载 change.json 时使用原样文本，不能用浏览器重新序列化替代。保存原版本可以从原版再次分支。
+4. 形式或许可无效返回 422。意图头不符返回 403。原工位改变、回执不符、来源消失或正在核算返回 409。用户选择「停止等待」后前端忽略迟到响应。报错保留原记录，不能把旧确认沿用到新提案。一次接手最多 8 个已确认更新，达到上限后可只读复验。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_changes
+python -m pytest -q tests/test_changes.py tests/test_change_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_change_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_changes --output .runtime/change-local.json
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+读回检查只需 Python 标准库和仓库内留样。其余命令按本页配置 CLI、依赖和隔离服务。profile 要求本机 7310 服务已启动，目标文件尚不存在。最后两行使用 v027 镜像并真实更换容器。大范围并发测试时建议分开做人工等待计时。
 
 ### V0.26　从保持方案派生可拆定位试算
 

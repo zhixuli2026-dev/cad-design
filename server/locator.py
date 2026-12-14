@@ -83,7 +83,7 @@ def verdict(plan, proof, spec, state, preload):
     return status, sorted(set(issues))
 
 
-def package(report, files, blocks, decision):
+def package(report, files, blocks, decision, *, handover=None):
     # Only source members generated here are eligible. No client ZIP or STEP input.
     contents = {
         **blocks,
@@ -91,6 +91,8 @@ def package(report, files, blocks, decision):
         "setting.json": encoded(report),
         "decision.json": decision["record"].encode(),
     }
+    if handover is not None:
+        contents["change.json"] = encoded(handover)
     contents["manifest.json"] = encoded({k: digest(v) for k, v in contents.items()})
     stream = BytesIO()
     with ZipFile(stream, "w", ZIP_DEFLATED) as z:
@@ -132,8 +134,15 @@ def study(req, support=None):
 
 
 def rebuild(plan, preload, result, ctx, files, support):
-    pose, raw, seat, state, fixed, spec = ctx
     blocks = locator_model.build(plan["step"], plan["land"])
+    report, meshes = measure(plan, preload, result, ctx, files, blocks)
+    delivery = package(report, files, blocks, result) if report["state"] == "conditional" else {}
+    current(support, ctx[0].base)
+    return {**report, "meshes": meshes, **delivery}
+
+
+def measure(plan, preload, result, ctx, files, blocks):
+    pose, raw, seat, state, fixed, spec = ctx
     held = result["study"]
     case = {**spec, "setting": plan, "points": held["proof"]["points"]}
     rec = inspect_part(
@@ -189,6 +198,4 @@ def rebuild(plan, preload, result, ctx, files, support):
         ],
     }
     report = {**data, "receipt": digest(encoded(data))}
-    delivery = package(report, files, blocks, result) if status == "conditional" else {}
-    current(support, pose.base)
-    return {**report, "meshes": rec["meshes"], **delivery}
+    return report, rec["meshes"]

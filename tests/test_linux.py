@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.26.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.27.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v026")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v027")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1016,6 +1016,31 @@ def test_linux_cold_reopen(tmp_path):
             live_tool = api.post(live_url, json=live_case).raise_for_status().json()
             assert "block.sc" in members(live_tool)
             assert "leg-3" in live_tool["proof"]["placements"][0]["checks"]
+            from test_changes import notice
+            from test_changes import verify as verify_change
+
+            project_change = joint + "/changes"
+            project_input = {
+                "parent": joint_export,
+                "confirmed": True,
+                "record": {
+                    "source": solid["sha256"],
+                    "setup": live_case["setup"],
+                    "receipt": live_tool["receipt"],
+                },
+            }
+            project_prior = (
+                api.post(project_change + "/open", json=project_input).raise_for_status().json()
+            )
+            project_action = {
+                "source": project_prior["source"],
+                "action": notice("临时 X 上限 54.05 mm"),
+            }
+            retain = api.post(project_change, json=project_action).raise_for_status().json()
+            assert retain["outcome"] == "keep"
+            project_action["run"] = approve(retain)
+            retained = api.post(project_change, json=project_action).raise_for_status().json()
+            assert "change.json" in verify_change(retained)
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -1059,6 +1084,20 @@ def test_linux_cold_reopen(tmp_path):
             tool_case["run"] = approve(tool_plan)
             tool = api.post(tool_url, json=tool_case).raise_for_status().json()
             assert "block.step" in members(tool)
+            change_url = "/api/practice/changes"
+            initial = {
+                "parent": decision["parent"],
+                "record": {"source": chosen["sha256"], "setup": SETUP, "receipt": tool["receipt"]},
+                "confirmed": True,
+            }
+            baseline = api.post(change_url + "/open", json=initial).raise_for_status().json()
+            change = {"source": baseline["source"], "action": notice()}
+            proposal = api.post(change_url, json=change).raise_for_status().json()
+            assert proposal["outcome"] == "reshape"
+            change["run"] = approve(proposal)
+            revision = api.post(change_url, json=change).raise_for_status().json()
+            assert "change.json" in verify_change(revision)
+            assert revision["report"]["revision"]["room"] == 2.5
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1120,6 +1159,14 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(review_url, json=review).status_code == 409
             assert api.post(live_url, json=live_case).status_code == 409
             assert api.post(tool_url, json=tool_case).status_code == 409
+            assert api.post(project_change, json=project_action).status_code == 409
+            assert api.post(change_url, json=change).status_code == 409
+            assert api.post(project_change + "/open", json=project_input).status_code == 409
+            resume = {**initial, "record": json.loads(revision["record"])}
+            revisited = api.post(change_url + "/open", json=resume).raise_for_status().json()
+            assert revisited["source"] == revision["source"]
+            assert revisited["report"]["receipt"] == revision["report"]["receipt"]
+            assert "archive" not in revisited["report"]
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
             restored = api.post(decision_url, json=decision).raise_for_status().json()

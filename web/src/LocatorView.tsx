@@ -15,9 +15,62 @@ const colors: Record<string, number> = {
   shaft: 0xb8c7d6,
   neighbor: 0xac8e61,
 }
-type Props = { initial: Shapes; plan?: Plan; result?: Result }
+type Props = {
+  initial: Shapes
+  plan?: Plan
+  result?: Result
+  compare?: Result
+  dimension?: 'gap' | 'spacing'
+  selectDimension?: (value: 'gap' | 'spacing') => void
+}
+function Gap({ pose, height, pick }: { pose: Pose; height: number; pick?: () => void }) {
+  const [[x, y], [u, v]] = pose.probe!
+  const [width, heightPx] = pose.viewport
+  const left = Math.max(62, Math.min(width - 70, x - 95))
+  const top = Math.max(76, Math.min(heightPx - 58, (y + v) / 2))
+  const d = ['M', x, y, 'H', x - 22, 'V', v, 'H', u, 'M', x - 22, (y + v) / 2, 'L', left, top].join(' ')
+  return (
+    <>
+      <svg className="pr-probe" viewBox={'0 0 ' + pose.viewport.join(' ')} aria-hidden="true">
+        {pose.reveal && (
+          <path
+            d={pose.reveal}
+            stroke="#254779"
+            strokeDasharray="5 4"
+            strokeWidth="1.3"
+            opacity=".72"
+            fill="none"
+          />
+        )}
+        <path d={d} stroke="white" fill="none" strokeWidth="4" />
+        <path d={d} stroke="#174ea5" fill="none" strokeWidth="1.6" />
+        {[
+          [x, y],
+          [u, v],
+        ].map(([a, b], i) => (
+          <circle key={i} cx={a} cy={b} r="3.4" stroke="#174ea5" strokeWidth="1.5" fill="white" />
+        ))}
+      </svg>
+      <button
+        className="rv-dim"
+        style={{ left: (left / width) * 100 + '%', top: (top / heightPx) * 100 + '%' }}
+        onClick={pick}
+        title="选择下台肩的让位要求"
+      >
+        净距 {(8 - height).toFixed(1)} mm
+      </button>
+    </>
+  )
+}
 
-export default function LocatorView({ initial, plan: p, result: r }: Props) {
+export default function LocatorView({
+  initial,
+  plan: p,
+  result: r,
+  compare,
+  dimension,
+  selectDimension,
+}: Props) {
   const host = useRef<HTMLDivElement>(null)
   const ref = useRef<CADScene | null>(null)
   const [pose, paint] = useState<Pose>()
@@ -35,6 +88,7 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
   )
   const x = p?.basis.skin ?? 39.75
   const lift = slide / 10
+  const gap = dimension === 'gap' && lift === 0 && !whole
   const view = useMemo(() => {
     const layers: ComparisonLayers = { local: true, chunks: [], outlines: [] }
     for (const [key, mesh] of Object.entries(initial)) {
@@ -45,6 +99,8 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
     if (p && !hidden && blocks.length) {
       const shift: XYZ = [lift, 0, 0]
       blocks.forEach((mesh) => layers.chunks.push({ mesh, shift, color: clash ? 0xc56336 : 0xd59b43 }))
+      if (compare && !lift && !whole)
+        layers.outlines.push(compare.meshes.setting0, compare.meshes.setting1)
       const zone = r?.proof.placements[0].contacts.carrier.seat.zone
       if (peek && clash && zone && lift === 0) {
         const [x1, y1, z1, x2, y2, z2] = zone
@@ -52,13 +108,19 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
           [x1, y1, z1],
           [x2, y2, z2],
         ]
+      } else if (gap) {
+        const [, y] = p.origins[0]
+        layers.probe = [
+          [x - 0.35, y - 4, 22 + p.land],
+          [x - 0.35, y - 4, 30],
+        ]
       } else if (!whole) {
         layers.probe = p.origins.map(([, y]) => [x + 6 + lift, y - 2, 42] as XYZ)
       }
     }
     const bounds = whole ? [-36, -40, 16, 54, 40, 98] : [x - 14, -18, 15, x + 17, 18, 49]
     return { layers, bounds }
-  }, [initial, p, blocks, lift, whole, peek, hidden, x, clash, r])
+  }, [initial, p, blocks, lift, whole, peek, hidden, x, clash, r, compare, gap])
   function reset() {
     const s = ref.current!
     s.aim('front')
@@ -120,7 +182,10 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
             }
           }}
         />
-        {pose && probe?.length === 2 && p && !hidden && (
+        {pose && probe?.length === 2 && p && !hidden && gap && (
+          <Gap pose={pose} height={p.land} pick={() => selectDimension?.('gap')} />
+        )}
+        {pose && probe?.length === 2 && p && !hidden && !gap && (
           <svg
             className="pr-probe"
             viewBox={'0 0 ' + pose.viewport.join(' ')}
@@ -128,7 +193,14 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
             aria-label={label}
           >
             {pose.reveal && (
-              <path d={pose.reveal} stroke="#36577b" strokeWidth="1" opacity=".65" fill="none" />
+              <path
+                d={pose.reveal}
+                stroke="#36577b"
+                strokeDasharray={compare ? '5 4' : undefined}
+                strokeWidth="1"
+                opacity=".65"
+                fill="none"
+              />
             )}
             <path
               d={[
@@ -199,6 +271,17 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
           >
             定位局部
           </button>
+          {selectDimension && !whole && (
+            <button
+              onClick={() => {
+                hide(false)
+                move(0)
+                selectDimension(gap ? 'spacing' : 'gap')
+              }}
+            >
+              {gap ? '显示间距' : '显示净距'}
+            </button>
+          )}
           {clash && (
             <button
               aria-pressed={peek}
@@ -230,6 +313,7 @@ export default function LocatorView({ initial, plan: p, result: r }: Props) {
           <span>安装件</span>
           <span>基座</span>
           {!!blocks.length && !hidden && <span className={clash ? 'lc-red' : ''}>定位块</span>}
+          {compare && !hidden && !whole && !lift && <span className="rv-ghost">原版</span>}
         </div>
       </div>
       <div className="pr-strip">
