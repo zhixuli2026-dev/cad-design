@@ -14,7 +14,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from dev import docker, isolated
+from dev import docker, isolated, loopback_port
 from scripts.verify_support import verify
 
 
@@ -46,7 +46,7 @@ def service(settings, image):
         extra=env,
     )
     try:
-        port = int(docker("port", cid, "7310/tcp").split(":")[-1])
+        port = loopback_port(cid, 7310)
         with httpx.Client(
             base_url=f"http://127.0.0.1:{port}",
             trust_env=False,
@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.25.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.26.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v025")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v026")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1002,6 +1002,20 @@ def test_linux_cold_reopen(tmp_path):
             solid = api.post(review_url, json=review).raise_for_status().json()
             assert solid["study"]["state"] == "pass"
             assert solid["study"]["parent"] == project_held["parent"]
+            from test_locator import SETUP, approve, members
+
+            live_url = joint + "/locator"
+            live_case = {
+                "source": solid["sha256"],
+                "setup": dict(SETUP, transfer="0.001", grind="0.001", seat="0.001", shift="0.001"),
+            }
+            live_plan = api.post(live_url, json=live_case).raise_for_status().json()
+            assert live_plan["basis"]["revision"] == project_held["revision"]
+            assert live_plan["advice"] == "keep"
+            live_case["run"] = approve(live_plan)
+            live_tool = api.post(live_url, json=live_case).raise_for_status().json()
+            assert "block.sc" in members(live_tool)
+            assert "leg-3" in live_tool["proof"]["placements"][0]["checks"]
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -1038,6 +1052,13 @@ def test_linux_cold_reopen(tmp_path):
                 chosen["study"]["state"] == "pass" and chosen["study"]["control"]["yaw"] == "0.1716"
             )
             decision["run"]["expected"] = chosen["sha256"]
+            tool_url = "/api/practice/locator"
+            tool_case = {"source": chosen["sha256"], "setup": SETUP}
+            tool_plan = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert tool_plan["basis"]["pitch"] == 21 and tool_plan["advice"] == "pair"
+            tool_case["run"] = approve(tool_plan)
+            tool = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert "block.step" in members(tool)
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1097,10 +1118,15 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(joint + "/export", json=joint_export).status_code == 409
             assert api.post(joint + "/attitude", json=study).status_code == 409
             assert api.post(review_url, json=review).status_code == 409
+            assert api.post(live_url, json=live_case).status_code == 409
+            assert api.post(tool_url, json=tool_case).status_code == 409
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
             restored = api.post(decision_url, json=decision).raise_for_status().json()
             assert restored["record"] == chosen["record"] and restored["sha256"] == chosen["sha256"]
+            setting = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert setting["receipt"] == tool["receipt"]
+            assert setting["proof"] == tool["proof"] and "block.sc" in members(setting)
             controlled = (
                 api.post(attitude_url, json=dict(held, control=dict(CONTROL, yaw="0.095")))
                 .raise_for_status()

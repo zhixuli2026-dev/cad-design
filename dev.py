@@ -52,24 +52,32 @@ def docker(*args, extra=None):
 
 
 def database_port(cid):
+    return loopback_port(cid, 5432)
+
+
+def loopback_port(cid, container_port):
     """Wait only for an absent binding, never accept extra or non-loopback addresses."""
+    key = json.dumps(f"{container_port}/tcp")
     for attempt in range(12):
         raw = docker(
-            "inspect", cid, "--format", '{{json (index .NetworkSettings.Ports "5432/tcp")}}'
+            "inspect",
+            cid,
+            "--format",
+            "{{json (index .NetworkSettings.Ports " + key + ")}}",
         )
         try:
             endpoints = json.loads(raw)
         except json.JSONDecodeError as exc:
-            raise RuntimeError("Invalid private database port metadata") from exc
+            raise RuntimeError("Invalid private container port metadata") from exc
         if endpoints is None or endpoints == []:
             if attempt < 11:
                 time.sleep(0.25)
             continue
         if not isinstance(endpoints, list) or len(endpoints) != 1:
-            raise RuntimeError("Private database must use one loopback endpoint")
+            raise RuntimeError("Private container must use one loopback endpoint")
         pair = endpoints[0]
         if not isinstance(pair, dict) or pair.get("HostIp") != "127.0.0.1":
-            raise RuntimeError("Private database binding is not loopback")
+            raise RuntimeError("Private container binding is not loopback")
         value = pair.get("HostPort")
         if (
             not isinstance(value, str)
@@ -78,9 +86,9 @@ def database_port(cid):
             or len(value) > 5
             or not 1 <= int(value) <= 65535
         ):
-            raise RuntimeError("Invalid private database port number")
+            raise RuntimeError("Invalid private container port number")
         return int(value)
-    raise RuntimeError("Private database port has not been published")
+    raise RuntimeError("Private container port has not been published")
 
 
 def unused_port():

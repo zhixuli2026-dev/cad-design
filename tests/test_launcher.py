@@ -51,6 +51,23 @@ def test_pg_port_waits_for_a_single_local_mapping(monkeypatch):
     assert all(call.args[:2] == ("inspect", "private") for call in read.call_args_list)
 
 
+def test_linux_service_waits_for_its_own_binding(monkeypatch):
+    read = Mock(side_effect=["null", '[{"HostIp":"127.0.0.1","HostPort":"51439"}]'])
+    monkeypatch.setattr(dev, "docker", read)
+    pause = Mock()
+    monkeypatch.setattr(dev.time, "sleep", pause)
+    assert dev.loopback_port("test-app", 7310) == 51439
+    pause.assert_called_once_with(0.25)
+    assert len(read.call_args_list) == 2
+    for call in read.call_args_list:
+        assert call.args == (
+            "inspect",
+            "test-app",
+            "--format",
+            '{{json (index .NetworkSettings.Ports "7310/tcp")}}',
+        )
+
+
 def test_missing_port_stops(monkeypatch):
     read = Mock(return_value="null")
     monkeypatch.setattr(dev, "docker", read)

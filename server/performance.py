@@ -5,7 +5,16 @@ from typing import Literal
 
 from pydantic import Field
 
-from . import attitude, attitude_plan, chain_plan, joint, joint_plan, practice, reviews
+from . import (
+    attitude,
+    attitude_plan,
+    chain_plan,
+    joint,
+    joint_plan,
+    locator_plan,
+    practice,
+    reviews,
+)
 from .engine import digest, encoded
 from .performance_plan import SCALE, Brief, interpret, solve
 from .projects import Conflict
@@ -91,7 +100,7 @@ def match(prediction, proof):
                 raise Conflict("复验测点或实体读数与预估不一致")
 
 
-def calculate(req, support):
+def calculate(req, support, *, with_context=False):
     parent, b, run = req.parent, req.brief, req.run
     params = interpret(b)
     if run and (not run.confirmed or params["needs"] or params["mode"] == "why"):
@@ -169,7 +178,11 @@ def calculate(req, support):
     sha = digest(record)
     if run.expected is not None and run.expected != sha:
         raise Conflict("与导入记录不一致，不能沿用，请核对原工位及委托")
-    return {**plan, "study": actual, "record": record.decode(), "sha256": sha}
+    result = {**plan, "study": actual, "record": record.decode(), "sha256": sha}
+    if with_context:
+        return result, verified
+    locator_plan.remember(req, result, verified[1])
+    return result
 
 
 def study(req, support=None):

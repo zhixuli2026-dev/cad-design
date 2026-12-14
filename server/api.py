@@ -26,6 +26,8 @@ from . import (
     chain_plan,
     joint,
     joint_plan,
+    locator,
+    locator_plan,
     performance,
     practice,
     reviews,
@@ -194,7 +196,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.25.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.26.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -269,6 +271,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/check")
     def practice_check(form: practice.Check):
         return practice.check(form)
+
+    @app.post("/api/practice/locator")
+    def exercise_locator(form: locator_plan.Request):
+        return locator.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/locator")
+    def project_locator(form: locator_plan.Request):
+        return locator.study(form, supports)
 
     @app.post("/api/practice/performance")
     def exercise_performance(form: performance.Exercise):

@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.26 设计可拆定位块**　[本机练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/LOCATOR.md) · [贴合](docs/evidence/data/v026/locator-seated.png) · [干涉反例](docs/evidence/data/v026/locator-clash.png) · [原生件与 STEP](docs/evidence/data/v026/setting-web.zip)
+
+从性能委托完成一次复验，点「设计定位块」。用「载入配作试算」比较原公差和配作，改动两块间距或下台肩高度，再查看装入和抽出。试试把 6 mm 改到 9 mm，抽出后看似分离，落座时两处共侵入安装件 24.8 mm³。仅限合成工位几何试算，支承、预紧及实际重复性尚待验证。
+
 **V0.25 从性能要求选定位方案**　[打开三维练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/PERFORMANCE.md) · [比较](docs/evidence/data/v025/performance-compare.png) · [实体复验](docs/evidence/data/v025/performance-verified.png)
 
 点「按性能选方案」和「载入试算依据」，试试「量程至少留 0.24 mm，转角不动」。锁住一项反求另一项，或允许比较两项。可以否决、手选和重开记录。当前使用本地受控短句，限定在原工位核查，不代替工装可制造性与测量精度验证。
@@ -62,7 +66,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0062.md) · [变更与回退](docs/changes/CHG-0049.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0063.md) · [变更与回退](docs/changes/CHG-0050.md)
 
 ## 从性能目标推到支承几何
 

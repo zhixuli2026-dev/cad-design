@@ -25,6 +25,7 @@ import {
 } from './performanceData'
 import { fingerprint } from './practiceData'
 import Sight from './HeldView'
+import Locator from './Locator'
 import './practice.css'
 import './attitude.css'
 import './performance.css'
@@ -496,6 +497,17 @@ export default function Performance({
     change('defer')
     void request(next)
   }
+  const [locating, locate] = useState(false)
+  if (locating && plan?.study?.state === 'pass' && plan.sha256)
+    return (
+      <Locator
+        brand={brand}
+        practice={practice}
+        source={plan.sha256}
+        study={plan.study}
+        back={() => locate(false)}
+      />
+    )
   const reviewing = !!plan?.study
   const why = plan?.params.mode === 'why'
   return (
@@ -659,6 +671,12 @@ export default function Performance({
                     )
                   )}
                 </div>
+                {plan.study?.state === 'pass' && (
+                  <button className="primary" onClick={() => locate(true)}>
+                    设计定位块
+                    <ArrowRight size={16} />
+                  </button>
+                )}
                 {reviewing && (
                   <small>
                     仅核几何。实际保持、变形和测量不确定度待验证。记录含来源与读数，请妥善保管。

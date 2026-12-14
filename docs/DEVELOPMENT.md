@@ -1,8 +1,8 @@
-# V0.25 开发、隔离运行与恢复
+# V0.26 开发、隔离运行与恢复
 
-修订 r25 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r26 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0062.md) · [受控范围](changes/CHG-0049.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0063.md) · [受控范围](changes/CHG-0050.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v025 .
+docker build -t cad-design-workbench:v026 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v025
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v026
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,34 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.26　从保持方案派生可拆定位试算
+
+[工程操作](LOCATOR.md) · [计算边界](decisions/ADR-0022.md) · [证据与局限](evidence/EV-0063.md)
+
+练习入口为 `POST /api/practice/locator`，项目为 `POST /api/projects/support/incoming/joint/locator`。两者要求 `Content-Type: application/json` 和 `X-Cad-Intent: local-workbench`。由同一服务进程完成一次上游性能复验，取该次的 sha256 作为 source。不要把上游 JSON、路径、STEP 或压缩包作为请求传入。
+
+1. 首次发送 source 和 setup。setup.permission 取 review、removable 或 modify。review 仅分析，modify 指向上游，只有 removable 可进入本分支重建。authority 表示临时占用许可，setup.source 表示能力来源。两者为最多 64 字符的短标签，受原有标签校验约束。space 为临时 X 上界，0 至 99 mm，最多两位小数。spacing 留空自动取值或填 8 至 32，land 取 4 至 10，均最多一位小数。method 取 stock 或 matched。transfer 仅配作计算使用。grind、seat、shift 分别是加工、贴合、紧固及撤离的偏差。四个误差各 0 至 1 mm，最多四位小数。均为十进制字符串，缺项不能推断为零。
+2. 响应含 preview、basis、origins、blocks、issues、budget、bound、capacity、minSpacing、maxSpacing 和 advice。blocks 非空禁止执行。issues 非空可做诊断重建，不能下载。bound 是工艺预算给定时的保持上界，rawBound 仅用原始尺寸项作对照。advice 为 keep、pair 或 hold。仅从当前工位和当前通过的选案取数。分析不触发实体求解。
+3. 保留原参数，另传 run，含 preview 和三项严格布尔 confirmed、trial、preload。前两项必须明确为 true。preload 为 false 时只诊断。只有 conditional 附带 archive 和 sha256，分别为 Base64 ZIP 和解码后字节的摘要。review 保留未证或超限项，fail 表示实体冲突。运行时的 meshes 不写进交接记录。冲突、重启后失去来源、工位变更或已有复验在运行返回 409。请求、输入或确认无效返回 422。缺本机意图头返回 403。
+4. `setting.json` 用 receipt 核对除 receipt 外的规范 JSON，`plan.preview` 同理。保留原始字节，排序和浮点序列化不可改写。包中 manifest.json 为另外九项的 SHA-256。安装件与基座保留原局部坐标。只可在应用内根据原始委托重新生成，没有导入定位 ZIP 后执行脚本的入口。
+
+在已配置开发依赖和 SolidCraft 的环境执行以下命令。读回使用标准库，仅读取已知的四份公开样本。浏览器测试要求已构建 UI，计时要求本机服务已启动且指定的输出文件不存在。最后两行另需本地 v026 Linux 镜像。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_locator
+python -m pytest -q tests/test_launcher.py tests/test_locator.py tests/test_locator_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_locator_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_locator --output .runtime/locator-local.json
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+Linux 隔离重开和 Windows 启动器对临时容器共用 `loopback_port`。按容器 ID 核对 7310/tcp 或 5432/tcp。Docker 还未发布绑定时最多查 12 次，间隔 0.25 秒。非回环、多绑定、格式错误或端口不合法立即失败。仍保留 HTTP 就绪检查和换容器后拒绝旧来源的断言。
+
 ### V0.25　性能委托、条件反求与复验
 
 [操作](PERFORMANCE.md) · [许可与计算](decisions/ADR-0021.md) · [状态机与服务](../server/performance.py) · [整句解析与反求](../server/performance_plan.py) · [比较](../web/src/Performance.tsx) · [读回](../web/src/performanceData.ts) · [实测](evidence/EV-0062.md)

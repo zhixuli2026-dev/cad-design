@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.26 可拆定位](LOCATOR.md) · [CHG-0050 验收](changes/CHG-0050.md) · [ADR-0022 台阶与间距](decisions/ADR-0022.md) · [EV-0063 实测](evidence/EV-0063.md) · [抽出](evidence/data/v026/locator-released.png) · [干涉](evidence/data/v026/locator-clash.png) · [试算包](evidence/data/v026/setting-web.zip)
+
 [V0.25 性能委托](PERFORMANCE.md) · [CHG-0049 验收](changes/CHG-0049.md) · [ADR-0021 反求与权限](decisions/ADR-0021.md) · [EV-0062 实测](evidence/EV-0062.md) · [方案对比](evidence/data/v025/performance-compare.png) · [手选复验](evidence/data/v025/performance-verified.png) · [决策原件](evidence/data/v025/decision.json)
 
 [V0.24 测量姿态](ATTITUDE.md) · [CHG-0048 验收](changes/CHG-0048.md) · [ADR-0020 可装域与射线](decisions/ADR-0020.md) · [EV-0061 实测](evidence/EV-0061.md) · [附加余量反例](evidence/data/v024/attitude-budget.png) · [临界复验](evidence/data/v024/attitude-held.png) · [五案原始数据](evidence/data/v024/attitude-cases.json)
@@ -64,6 +66,7 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 两处定位、装配间距与释放路径 | [ADR-0022](decisions/ADR-0022.md) · [CHG-0050](changes/CHG-0050.md) · [EV-0063](evidence/EV-0063.md) |
 | 性能反求、工艺锁定与决策复验 | [ADR-0021](decisions/ADR-0021.md) · [CHG-0049](changes/CHG-0049.md) · [EV-0062](evidence/EV-0062.md) |
 | 定位保持条件与几何可测性 | [ADR-0020](decisions/ADR-0020.md) · [CHG-0048](changes/CHG-0048.md) · [EV-0061](evidence/EV-0061.md) |
 | 合成练习来源与同源重开 | [ADR-0019](decisions/ADR-0019.md) · [CHG-0047](changes/CHG-0047.md) · [EV-0060](evidence/EV-0060.md) |

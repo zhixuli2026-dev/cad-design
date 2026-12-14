@@ -2770,6 +2770,21 @@ def test_joint_journey(workbench, saved_pair):
     expect(page.locator(".pr-detail")).to_contain_text("实体测距")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     snap("performance-project")
+    btn("设计定位块").click()
+    btn("载入配作试算").click()
+    btn("分析定位方案").click()
+    expect(page.locator(".lc-shell h2")).to_have_text("现有保持条件已够用")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    buttons = page.locator(".lc-shell .at-agree input")
+    buttons.first.check()
+    buttons.last.check()
+    btn("重建并核对定位").click()
+    expect(page.locator(".lc-shell h2")).to_have_text("定位几何已复验", timeout=145000)
+    expect(btn("下载定位试算包")).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("locator-project")
+    btn("返回性能委托").click()
+    expect(btn("下载决策记录")).to_be_enabled()
     btn("返回").click()
     expect(btn("下载核查记录")).to_be_enabled()
     btn("返回改型").click()
@@ -3232,3 +3247,166 @@ def test_performance_journey(workbench, monkeypatch):
     expect(btn("下载决策记录")).to_have_count(0)
     assert state() == before
     (shots / "performance-times.json").write_bytes(encoded(timings))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_locator_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from server import locator
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    times = {}
+    ready, release = Event(), Event()
+    service = locator.study
+
+    def held(req):
+        result = service(req)
+        if req.setup.source == "中断试验":
+            ready.set()
+            assert release.wait(35)
+        return result
+
+    monkeypatch.setattr(locator, "study", held)
+
+    def state():
+        return [
+            page.request.get(base + "/api/projects/" + k).json()
+            for k in ("bracket", "support", "support/incoming/reviews", "support/tasks")
+        ]
+
+    before = state()
+
+    def enter():
+        btn("按性能选方案").click()
+        btn("载入试算依据").click()
+        btn("分析性能委托").click()
+        run = btn("重建并复验")
+        expect(run).to_be_disabled()
+        page.locator(".at-agree input").check()
+        run.click()
+        btn("设计定位块").click(timeout=150000)
+
+    title = page.locator(".lc-shell h2")
+    ask = btn("分析定位方案")
+    run = btn("重建并核对定位")
+    export = btn("下载定位试算包")
+
+    def fill(k, v):
+        page.get_by_label(k, exact=True).fill(v)
+
+    def verify(label, want):
+        expect(run).to_be_disabled()
+        choices = page.locator(".lc-shell .at-agree input")
+        choices.first.check()
+        expect(run).to_be_disabled()
+        choices.last.check()
+        start = time.monotonic()
+        run.click()
+        expect(title).to_have_text(want, timeout=150000)
+        times[label] = round(time.monotonic() - start, 4)
+
+    page.goto(base + "/?practice=1")
+    enter()
+    expect(page.locator(".pr-key")).to_contain_text("WebGL")
+    ask.click()
+    expect(page.locator(".lc-warnings")).to_contain_text("尚未授权")
+    expect(run).to_have_count(0)
+    btn("修改条件").click()
+    btn("载入配作试算").click()
+    snap("locator-input")
+    btn("原公差").click()
+    ask.click()
+    expect(title).to_have_text("暂不建议采用")
+    expect(page.locator(".lc-warnings")).to_contain_text("误差超过")
+    snap("locator-stock")
+    btn("改尺寸").click()
+    btn("配作").click()
+    start = time.monotonic()
+    ask.click()
+    expect(title).to_have_text("建议双点配作找正")
+    expect(page.get_by_label("间距 20 mm", exact=True)).to_be_visible()
+    times["preview"] = round(time.monotonic() - start, 4)
+    expect(page.get_by_label("保持误差对照")).to_contain_text("0.130548")
+    btn("原装配").click()
+    expect(page.locator(".pr-probe")).to_have_count(0)
+    btn("贴合").click()
+    btn("总装").click()
+    snap("locator-whole")
+    btn("定位局部").click()
+    snap("locator-plan")
+    verify("valid", "定位几何已复验")
+    expect(page.locator(".lc-measured")).to_contain_text("506.4")
+    snap("locator-seated")
+    with page.expect_download() as event:
+        export.click()
+    dest = shots / "setting-web.zip"
+    event.value.save_as(dest)
+    assert event.value.suggested_filename == "setting-" + digest(dest.read_bytes())[:12] + ".zip"
+    with ZipFile(dest) as z:
+        doc = json.loads(z.read("setting.json"))
+        assert z.read("setting.json") == encoded(doc)
+        assert doc["state"] == "conditional" and doc["plan"]["spacing"] == 20
+    btn("抽出").click()
+    expect(page.locator(".lc-slide")).to_contain_text("8.0 mm")
+    snap("locator-released")
+    page.get_by_label("向外抽出距离").fill("42")
+    expect(page.locator(".lc-slide")).to_contain_text("4.2 mm")
+    btn("改尺寸").click()
+    expect(export).to_have_count(0)
+    fill("下台肩高度 mm", "9")
+    ask.click()
+    expect(page.locator(".lc-warnings")).to_contain_text("避让区")
+    verify("clash", "定位块发生干涉")
+    expect(page.locator(".lc-measured")).to_contain_text("24.80")
+    expect(export).to_have_count(0)
+    btn("透视干涉").click()
+    expect(page.get_by_label("单处交叠 12.40 mm³", exact=True)).to_be_visible()
+    snap("locator-clash")
+    btn("抽出").click()
+    expect(page.locator(".pr-detail")).to_contain_text("不能采用")
+    btn("调整后再核查").click()
+    fill("能力依据", "中断试验")
+    ask.click()
+    assert ready.wait(30)
+    try:
+        btn("停止等待").click()
+    finally:
+        release.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(export).to_have_count(0)
+    btn("返回性能委托").click()
+    expect(btn("下载决策记录")).to_be_enabled()
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "/?practice=1&cpu")
+    enter()
+    btn("载入配作试算").click()
+    fill("两处间距 mm", "18")
+    fill("下台肩高度 mm", "5")
+    ask.click()
+    verify("cpu", "定位几何已复验")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(page.locator(".lc-measured")).to_contain_text("486.0")
+    expect(page.get_by_label("间距 18 mm", exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for size in (390, 1024, 390):
+        page.set_viewport_size({"width": size, "height": 844})
+        page.wait_for_function("""() => {
+        const c=document.querySelector('.lc-shell canvas')
+        const s=document.querySelector('.lc-shell .pr-probe')
+        if(!s||!c||s.viewBox.baseVal.width!==c.width||s.viewBox.baseVal.height!==c.height)return false
+        return [...s.querySelectorAll('circle')].every(el=>{
+            const p=el.getBoundingClientRect(),r=c.getBoundingClientRect()
+            return p.left>r.left&&p.right<r.right&&p.top>r.top&&p.bottom<r.bottom
+        })}""")
+    snap("locator-cpu")
+    with page.expect_download() as event:
+        export.click()
+    event.value.save_as(shots / "setting-cpu.zip")
+    assert state() == before
+    (shots / "locator-web-times.json").write_bytes(encoded(times))

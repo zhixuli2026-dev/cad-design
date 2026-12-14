@@ -54,6 +54,7 @@ def inspect_part(
     adjustment=None,
     carrier=None,
     chain=None,
+    setting=None,
     fixed=(),
 ):
     attachment = chain or carrier
@@ -88,6 +89,9 @@ def inspect_part(
                 (root / "carrier.step").write_bytes(mount)
                 (root / "base.step").write_bytes(base)
                 job["chain"] = {**spec, "mountSha": digest(mount), "baseSha": digest(base)}
+            if setting is not None:
+                (root / "block.step").write_bytes(setting)
+                job["chain"]["blockSha"] = digest(setting)
             if fixed:
                 for i, data in enumerate(fixed):
                     (root / f"fixed-{i}.step").write_bytes(data)
@@ -119,7 +123,7 @@ def inspect_part(
                 raise ValueError(data["error"])
             if data["basis"] != digest(encoded(job)):
                 raise ValueError("试查依据已改变，不能使用此结果")
-            if chain is not None and "joint" in chain[0]:
+            if chain is not None and "joint" in chain[0] and setting is None:
                 step = root / "F2.step"
                 if (
                     step.is_symlink()

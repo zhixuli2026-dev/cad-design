@@ -1,0 +1,77 @@
+.lc-shell .pr-legend span:nth-child(2):before {
+  background: #92a8bf;
+}
+.lc-shell .pr-legend span:nth-child(3):before {
+  background: #c38934;
+}
+.lc-shell .pr-legend .lc-red:nth-child(3):before {
+  background: #c56336;
+}
+.lc-shell .lc-slide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lc-shell .lc-slide input {
+  padding: 0;
+  max-width: 175px;
+}
+.lc-shell .lc-slide strong {
+  min-width: 91px;
+}
+.lc-shell .lc-modes {
+  display: flex;
+  margin-top: 16px;
+}
+.lc-shell h3 {
+  color: var(--ink);
+  font-size: 14px;
+}
+.lc-shell .lc-raw {
+  align-self: end;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: 6px;
+}
+.lc-shell .lc-measured,
+.lc-shell .lc-warnings {
+  margin-top: 15px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.lc-shell .lc-measured h3:not(.pr-warn) {
+  color: #185d9d;
+}
+.lc-shell .lc-warnings p:first-child {
+  margin: 0;
+}
+.lc-shell .pr-change .pr-link {
+  margin-top: 9px;
+}
+.lc-shell .pr-panel .pr-foot .at-agree {
+  margin-top: 1px;
+}
+.lc-shell .pr-panel small {
+  overflow-wrap: anywhere;
+}
+.lc-shell .pr-strip b {
+  color: var(--ink);
+}
+.lc-shell .pr-foot .primary {
+  gap: 9px;
+}
+@media (max-width: 560px) {
+  .lc-shell .lc-slide {
+    width: 100%;
+  }
+  .lc-shell .lc-slide input {
+    flex: 1;
+    max-width: none;
+  }
+  .lc-shell .pr-strip .pr-row {
+    gap: 10px;
+  }
+  .lc-shell .pr-legend {
+    bottom: 8px;
+  }
+}
