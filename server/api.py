@@ -43,8 +43,10 @@ from . import (
     practice,
     reach_policy,
     retainer,
+    retainer_exports,
     retainer_plan,
     retainer_records,
+    retainer_worker,
     reviews,
     saddle,
     saddle_plan,
@@ -213,10 +215,16 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @asynccontextmanager
     async def lifespan(app):
         projects.initialize()
-        yield
+        runner = retainer_worker.Runner(projects)
+        app.state.exports = runner
+        runner.start()
+        try:
+            yield
+        finally:
+            await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.42.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.43.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -510,6 +518,29 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/records/generate")
     def generate_record(form: retainer_records.Export):
         return retainer_records.generate(projects, form)
+
+    @app.get("/api/practice/exports")
+    def export_list(before: UUID | None = None):
+        return retainer_exports.recent(projects, before)
+
+    @app.get("/api/practice/exports/{identity}")
+    def export_status(identity: UUID):
+        return retainer_exports.status(projects, identity)
+
+    @app.post("/api/practice/exports")
+    def request_export(cmd: retainer_exports.Start):
+        retainer_exports.enqueue(projects, cmd)
+        app.state.exports.wake.set()
+        return retainer_exports.status(projects, cmd.base.id)
+
+    @app.post("/api/practice/exports/cancel")
+    def cancel_export(cmd: retainer_exports.Target):
+        retainer_exports.cancel(projects, cmd)
+        return retainer_exports.status(projects, cmd.base.id)
+
+    @app.post("/api/practice/exports/download")
+    def download_export(cmd: retainer_exports.Download):
+        return retainer_exports.download(projects, cmd)
 
     @app.post("/api/practice/guide/read")
     async def read_practice_guide(request: Request):

@@ -95,3 +95,31 @@ CREATE TABLE IF NOT EXISTS cad_retainer_records (
     CHECK ((id=series) = (revision=1))
 );
 CREATE INDEX IF NOT EXISTS cad_retainer_date ON cad_retainer_records(created_at DESC,id DESC);
+
+-- One immutable engineering input per export attempt. A later revision has its own jobs.
+CREATE TABLE IF NOT EXISTS cad_retainer_exports (
+    id uuid PRIMARY KEY,
+    record_id uuid NOT NULL REFERENCES cad_retainer_records(id),
+    seal text NOT NULL,
+    design text NOT NULL,
+    source_sha text NOT NULL,
+    attempt integer NOT NULL CHECK (attempt > 0),
+    previous uuid REFERENCES cad_retainer_exports(id),
+    runs integer NOT NULL DEFAULT 0 CHECK (runs >= 0),
+    phase text NOT NULL CHECK (phase IN
+        ('queued','original','fence','parts','checking','storing','ready','failed','cancelled')),
+    failure text,
+    receipt bytea,
+    checksum text,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE(record_id,attempt),
+    CHECK ((attempt=1)=(previous IS NULL)),
+    CHECK ((phase='failed')=(failure IS NOT NULL)),
+    CHECK ((phase='ready')=(receipt IS NOT NULL)),
+    CHECK ((phase='ready')=(checksum IS NOT NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS cad_retainer_one_export ON cad_retainer_exports(record_id)
+    WHERE phase NOT IN ('cancelled','failed');
+CREATE INDEX IF NOT EXISTS cad_retainer_export_work ON cad_retainer_exports(created_at,id)
+    WHERE phase NOT IN ('cancelled','failed','ready');

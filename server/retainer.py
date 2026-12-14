@@ -16,7 +16,7 @@ def plan(req):
     return {"report": report, "fingerprint": digest(encoded(report)), "meshes": meshes}
 
 
-def generate(job):
+def generate(job, *, progress=None):
     req = job.request
     report, study, lands = retainer_plan.solve(req)
     if digest(encoded(report)) != job.expected:
@@ -24,10 +24,16 @@ def generate(job):
     if report["issues"]:
         raise ValueError("固定、装入或工具条件未满足，停止出件")
     # Also require a fresh independent regeneration of the untouched source candidate.
+    if progress:
+        progress("fence")
     source = fence.generate(req.parent)
+    if progress:
+        progress("parts")
     with fence.BUSY:
         jaw, jaw_step = retainer_model.jaw(study["reach"])
         pin, pin_step = retainer_model.screw(req.setup.length)
+        if progress:
+            progress("checking")
         checks = retainer_check.prove(study, report, lands, req.setup, pin_step, jaw_step)
     files = {
         "original.zip": base64.b64decode(source["archive"]),

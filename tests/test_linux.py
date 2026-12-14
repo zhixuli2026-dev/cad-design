@@ -20,7 +20,7 @@ from scripts.verify_support import verify
 
 
 @contextmanager
-def service(settings, image, version="0.42.0"):
+def service(settings, image, version="0.43.0"):
     env = {
         "CAD_PG_DSN": settings.dsn.replace("127.0.0.1", "host.docker.internal"),
         "CAD_S3_URL": settings.url.replace("127.0.0.1", "host.docker.internal"),
@@ -104,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1846,7 +1846,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
     from scripts.check_retainer import check_archive
     from server import shaft
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
     target.mkdir(parents=True, exist_ok=True)
     url = local_files.URL
@@ -1907,7 +1907,7 @@ def test_first_station_transferred_twice(tmp_path):
     from scripts.check_retainer import check_archive
     from server.api import create_app
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
     target.mkdir(parents=True, exist_ok=True)
     url = cases.URL
@@ -1992,7 +1992,7 @@ def test_reach_cross_platform(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "reach"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
     legacy = os.environ.get("CAD_PREVIOUS_IMAGE")
     files = cases.samples()
     c, m, d = (files[n] for n in ("C", "shifted", "D"))
@@ -2049,7 +2049,7 @@ def test_reach_cross_platform(tmp_path):
             out,
             "handover.json",
             {
-                "oldVersion": "0.41.0" if legacy else "0.42.0",
+                "oldVersion": "0.41.0" if legacy else "0.43.0",
                 "oldPlatform": "linux" if legacy else os.name,
                 "client": os.name,
                 "amendedOn": "linux",
@@ -2060,5 +2060,96 @@ def test_reach_cross_platform(tmp_path):
                 "deniedOrdinary": 409,
                 "deniedStale": 409,
                 "recordCountAfterRetry": 6,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_background_export_resume(tmp_path):
+    """Resume the identical operation in a fresh Linux container, then cross-download."""
+    from fastapi.testclient import TestClient
+
+    from scripts import export_cases as cases
+    from server.api import create_app
+    from server.projects import Projects
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "exports"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    legacy = os.environ.get("CAD_EXPORT_PREVIOUS_IMAGE")
+    url = cases.URL
+    with isolated(tmp_path / "exports-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=cases.HEADERS)
+
+        with service(settings, legacy, version="0.42.0") if legacy else host() as prior:
+            old, amendment = cases.prepare(prior)
+        if legacy:
+            with Projects(settings).connect() as db:
+                assert (
+                    db.execute("SELECT to_regclass('cad_retainer_exports') AS jobs").fetchone()[
+                        "jobs"
+                    ]
+                    is None
+                )
+
+        request = cases.start(old)
+        with host() as app:
+            assert cases.check(app, old)["job"] is None
+            app.post(url, json=request).raise_for_status()
+            started = cases.wait(app, old, ("original", "fence"))
+            assert started["job"]["runs"] == 1
+        # Lifespan exit while the worker owns the queue, before a usable artifact exists.
+        with service(settings, image) as remote:
+            resumed = cases.wait(remote, old, ("fence", "parts", "checking", "ready"))
+            assert resumed["job"]["id"] == request["operation"] and resumed["job"]["runs"] == 2
+            assert remote.post(url, json=request).json()["job"]["id"] == request["operation"]
+            new = cases.change(remote, amendment)
+            finished = cases.wait(remote, old)
+            assert finished["latest"]["id"] == new["ref"]["id"]
+            assert cases.check(remote, new)["job"] is None
+        with host() as app:
+            assert cases.check(app, old) == finished
+            (out / "shifted.zip").write_bytes(cases.download(app, finished))
+            next_request = cases.start(new)
+            app.post(url, json=next_request).raise_for_status()
+            changed = cases.wait(app, new)
+            assert changed["job"]["runs"] == 1 and changed["job"]["attempt"] == 1
+        with service(settings, image) as remote:
+            assert cases.check(remote, new) == changed
+            assert remote.post(url, json=next_request).json() == changed
+            (out / "D.zip").write_bytes(cases.download(remote, changed))
+            assert cases.download(remote, finished) == (out / "shifted.zip").read_bytes()
+            assert (
+                remote.post(
+                    url + "/download", json=cases.ticket(finished) | {"base": new["ref"]}
+                ).status_code
+                == 409
+            )
+            history = remote.get(url).json()
+            assert [x["ref"] for x in history["items"]] == [new["ref"], old["ref"]]
+        results = {
+            name: cases.verify(out, name, item) for name, item in (("shifted", old), ("D", new))
+        }
+        cases.emit(
+            out,
+            "journal.json",
+            {
+                "oldVersion": "0.42.0" if legacy else "0.43.0",
+                "upgraded": bool(legacy),
+                "started": started,
+                "resumed": resumed,
+                "versions": [old, new],
+                "produced": {"shifted": "linux", "D": os.name},
+                "downloaded": {"shifted": os.name, "D": "linux"},
+                "status": [finished, changed],
+                "history": history,
+                "archives": results,
+                "mixed": 409,
             },
         )

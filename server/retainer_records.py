@@ -362,7 +362,7 @@ def read(projects, identity):
     return describe(row, unpack(row), detail=True)
 
 
-def verify(projects, ref, *, fresh=False):
+def material(projects, ref):
     with projects.connect() as db:
         row = fetch(db, ref.id)
     value = unpack(row)
@@ -381,10 +381,19 @@ def verify(projects, ref, *, fresh=False):
     raw = projects.store.read_review(scope, trial.sha256, value["object"], incoming.MAX_BYTES)
     if digest(raw) != trial.sha256 or (sample is not None and sample != raw):
         raise Conflict("原件与登记样件不一致，不能续改")
-    inspect(trial, raw, fresh=fresh)
+    return row, value, save, raw
+
+
+def recheck(value, save, raw, *, fresh=False):
+    inspect(save.job.request.parent.request.trial, raw, fresh=fresh)
     evidence = calculate(save.job, save.view)
     if any(encoded(v) != encoded(value[k]) for k, v in evidence.items()):
         raise Conflict("当前重算与已存结果不一致，不能沿用原结论")
+
+
+def verify(projects, ref, *, fresh=False):
+    row, value, save, raw = material(projects, ref)
+    recheck(value, save, raw, fresh=fresh)
     return row, value, save.job.request, raw
 
 

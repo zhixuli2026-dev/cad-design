@@ -25,6 +25,7 @@ import {
 } from './retainerStudy'
 import RetainerScene, { objects, type Part } from './RetainerScene'
 import { Impact, SaveEdition } from './RecordControls'
+import { ExportPanel } from './ExportPanel'
 import { scopes, recordURL, type Opened, type Edition, type Delta } from './recordStudy'
 import './retainer.css'
 
@@ -399,6 +400,9 @@ export default function RetainerStage({
                     <p>
                       {scopes[base.control.scope]} · 外伸 {base.control.reach} mm · {base.control.reason}
                     </p>
+                  )}
+                  {!pending && base.fingerprint === design.fingerprint && (
+                    <ExportPanel key={base.ref.id} item={base} />
                   )}
                   {base.todo && <p>待确认　{base.todo}</p>}
                   {delta && base.fingerprint !== design.fingerprint && <Impact delta={delta} />}

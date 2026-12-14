@@ -18,6 +18,7 @@ import {
   type Ref,
 } from './recordStudy'
 import { Impact } from './RecordControls'
+import { ExportList, ExportPanel } from './ExportPanel'
 import { ReachPanel } from './ReachPanel'
 
 const when = (iso: string) =>
@@ -55,11 +56,12 @@ function Preview({
         <h1>{item.title}</h1>
         <span>第 {item.revision} 版</span>
       </div>
-      <p className="rs-meta">{when(item.created)} · 合成工位 M12 · 历史记录，尚未复核</p>
+      <p className="rs-meta">{when(item.created)} · 合成工位 M12 · 历史记录，尚未复核本次编辑条件</p>
       <p className="rs-number">
         方案 {item.series.slice(0, 8).toUpperCase()}
         {item.mode === 'fork' ? ' · 独立另存' : ''}
       </p>
+      <ExportPanel item={item} />
       <ReachPanel item={item} visit={visit} saved={saved} />
       <div className="rs-line">
         <strong className={r.issues.length ? 'rs-error' : 'rs-ok'}>
@@ -155,6 +157,7 @@ function Preview({
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  const [exportsOpen, changePage] = useState(false)
   const [starting, start] = useState(false)
   const [compare, review] = useState<Edition>()
   const [items, set] = useState<Page['items']>([])
@@ -324,67 +327,81 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
       </header>
       <div className="rs-pages">
         <aside aria-label="方案版本">
-          <div className="rs-heading">
-            <h2>已存版本</h2>
-            <button aria-label="刷新方案" disabled={listing} onClick={() => void refresh()}>
-              <RefreshCw size={16} />
+          <div className="ex-switch" role="group" aria-label="工位与出件">
+            <button aria-pressed={!exportsOpen} onClick={() => changePage(false)}>
+              已存版本
+            </button>
+            <button aria-pressed={exportsOpen} onClick={() => changePage(true)}>
+              出件记录
             </button>
           </div>
-          <label className="rs-search">
-            <Search size={16} />
-            <input
-              type="search"
-              aria-label="查找已载入的方案"
-              placeholder="查名称、规格或端面"
-              value={filter}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-          {fail && (
-            <p role="alert" className="rs-error">
-              {fail}
-            </p>
-          )}
-          {shown.map((i) =>
-            'unavailable' in i ? (
-              <p key={i.unavailable} className="rs-error">
-                有一版记录未通过校验
-              </p>
-            ) : (
-              <button
-                className="rs-choice"
-                key={i.ref.id}
-                aria-current={i.ref.id === item?.ref.id}
-                onClick={() => void visit(i.ref)}
-              >
-                <span>
-                  <b>{i.title}</b>
-                  <small>第 {i.revision} 版</small>
-                </span>
-                <span>
-                  <small>
-                    Ø{i.diameter} · {i.land} / {i.datum} · {when(i.created)}
-                  </small>
-                  <small className={i.issues.length ? 'rs-error' : 'rs-ok'}>
-                    {i.issues.length ? '受阻' : '可试装'}
-                  </small>
-                </span>
-                <span className="rs-number">
-                  方案 {i.series.slice(0, 8).toUpperCase()}
-                  {i.scope === 'hard' ? ' · 项目硬点' : i.scope === 'prefer' ? ' · 优先保留' : ''}
-                </span>
-              </button>
-            )
-          )}
-          {listing ? (
-            <p role="status">查找工位方案…</p>
-          ) : !shown.length && !fail ? (
-            <p>{items.length ? '已载入的版本里没有匹配项。' : '尚未保存工位方案。'}</p>
-          ) : null}
-          {more && (
-            <button disabled={listing} className="rs-more" onClick={() => void refresh(true)}>
-              载入更早版本
-            </button>
+          {exportsOpen ? (
+            <ExportList current={item?.ref.id} visit={(ref) => void visit(ref)} />
+          ) : (
+            <>
+              <div className="rs-heading ex-caption">
+                <small>按保存时间排序</small>
+                <button aria-label="刷新方案" disabled={listing} onClick={() => void refresh()}>
+                  <RefreshCw size={16} />
+                </button>
+              </div>
+              <label className="rs-search">
+                <Search size={16} />
+                <input
+                  type="search"
+                  aria-label="查找已载入的方案"
+                  placeholder="查名称、规格或端面"
+                  value={filter}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+              {fail && (
+                <p role="alert" className="rs-error">
+                  {fail}
+                </p>
+              )}
+              {shown.map((i) =>
+                'unavailable' in i ? (
+                  <p key={i.unavailable} className="rs-error">
+                    有一版记录未通过校验
+                  </p>
+                ) : (
+                  <button
+                    className="rs-choice"
+                    key={i.ref.id}
+                    aria-current={i.ref.id === item?.ref.id}
+                    onClick={() => void visit(i.ref)}
+                  >
+                    <span>
+                      <b>{i.title}</b>
+                      <small>第 {i.revision} 版</small>
+                    </span>
+                    <span>
+                      <small>
+                        Ø{i.diameter} · {i.land} / {i.datum} · {when(i.created)}
+                      </small>
+                      <small className={i.issues.length ? 'rs-error' : 'rs-ok'}>
+                        {i.issues.length ? '受阻' : '可试装'}
+                      </small>
+                    </span>
+                    <span className="rs-number">
+                      方案 {i.series.slice(0, 8).toUpperCase()}
+                      {i.scope === 'hard' ? ' · 项目硬点' : i.scope === 'prefer' ? ' · 优先保留' : ''}
+                    </span>
+                  </button>
+                )
+              )}
+              {listing ? (
+                <p role="status">查找工位方案…</p>
+              ) : !shown.length && !fail ? (
+                <p>{items.length ? '已载入的版本里没有匹配项。' : '尚未保存工位方案。'}</p>
+              ) : null}
+              {more && (
+                <button disabled={listing} className="rs-more" onClick={() => void refresh(true)}>
+                  载入更早版本
+                </button>
+              )}
+            </>
           )}
         </aside>
         <main>

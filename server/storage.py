@@ -116,6 +116,28 @@ class ObjectStore:
             raise ObjectUnavailable("评估原件存储与记录不符")
         return self._pinned(f"cad-incoming/v1/{project}/{identity}/part.step", entry)
 
+    def save_export(self, record, operation, raw):
+        self.check_versioning()
+        key = f"cad-retainer/v1/{record}/{operation}/fixed.zip"
+        reply = self.client.put_object(
+            Bucket=self.bucket, Key=key, Body=raw, ContentType="application/zip"
+        )
+        version = reply.get("VersionId")
+        if not version or version == "null":
+            raise ObjectUnavailable("出件未取得独立的存储版本")
+        entry = {"version": version, "sha256": digest(raw), "size": len(raw), "bucket": self.bucket}
+        self._pinned(key, entry)
+        return entry
+
+    def read_export(self, record, operation, entry, limit):
+        if (
+            entry["bucket"] != self.bucket
+            or entry["version"] in ("", "null", None)
+            or not 0 < entry["size"] <= limit
+        ):
+            raise ObjectUnavailable("出件存储与原版本不一致")
+        return self._pinned(f"cad-retainer/v1/{record}/{operation}/fixed.zip", entry)
+
     def _pinned(self, key, entry):
         try:
             response = self.client.get_object(
