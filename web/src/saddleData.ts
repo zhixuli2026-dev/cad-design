@@ -13,6 +13,7 @@ export type Spec = {
   inputs: Inputs
   initial: { nominalWidth: number; spacing: number; land: number; remaining: number }
   width: number
+  guard: number
   depth: number
   minWidth: number
   suggested: number

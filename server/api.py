@@ -30,6 +30,7 @@ from . import (
     joint_plan,
     locator,
     locator_plan,
+    passage,
     performance,
     practice,
     reviews,
@@ -200,7 +201,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.28.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.29.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -334,7 +335,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     def supports_state():
         return supports.current()
 
-    async def incoming_body(request: Request):
+    async def incoming_body(request: Request, *, boundary=False):
         # No filename or local path crosses the API. Bound the body before native parsing.
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "请选择一份 STEP 原件")
@@ -344,10 +345,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        if not data or len(data) > 640:
+        if not data or len(data) > (4096 if boundary else 640):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
-            placement = Placement.model_validate_json(data)
+            placement = (passage.Request if boundary else Placement).model_validate_json(data)
         except ValueError as exc:
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
         buf = bytearray()
@@ -358,6 +359,24 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if len(buf) != int(length):
             raise HTTPException(422, "STEP 未传输完整")
         return placement, bytes(buf)
+
+    @app.post("/api/practice/passage/open")
+    def reopen_exercise_passage(form: passage.Exercise):
+        return passage.reopen(form)
+
+    @app.post("/api/projects/support/incoming/joint/passage/open")
+    def reopen_project_passage(form: passage.Project):
+        return passage.reopen(form, supports)
+
+    @app.post("/api/practice/passage")
+    async def inspect_exercise_passage(request: Request):
+        form, raw = await incoming_body(request, boundary=True)
+        return await run_in_threadpool(passage.inspect, form, raw)
+
+    @app.post("/api/projects/support/incoming/joint/passage")
+    async def inspect_project_passage(request: Request):
+        form, raw = await incoming_body(request, boundary=True)
+        return await run_in_threadpool(passage.inspect, form, raw, supports)
 
     @app.post("/api/projects/support/incoming")
     async def inspect_incoming(request: Request, response: Response):

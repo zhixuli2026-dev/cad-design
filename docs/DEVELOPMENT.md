@@ -1,8 +1,8 @@
-# V0.28 开发、隔离运行与恢复
+# V0.29 开发、隔离运行与恢复
 
-修订 r28 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r29 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0065.md) · [受控范围](changes/CHG-0052.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0066.md) · [受控范围](changes/CHG-0053.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v028 .
+docker build -t cad-design-workbench:v029 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v028
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v029
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,51 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.29　调查现场边界、复验和换件
+
+[试用路径](PASSAGE.md) · [几何与权限](decisions/ADR-0025.md) · [留样与计时](evidence/EV-0066.md)
+
+沿用下文的定位接手与托架接口。工程师已经有一套在当前工位复验的双点定位和允许使用的托架条件。页面从托架结果进入，或使用下面的接手接口。服务只接受同一工位和可重算的方案。工程路径前缀为 `/api/projects/support/incoming/joint`，合成练习为 `/api/practice`。POST 均沿用 `X-Cad-Intent: local-workbench`。
+
+**分析**　向前缀加 `/passage` 发送原始 STEP 字节。Content-Type 为 `application/octet-stream`，需有准确的 Content-Length，不接受压缩。单件 1 到 2,097,152 字节。头 `X-Cad-Placement` 用 ASCII 编码的 JSON，非 ASCII 需转义，最长 4096 字符。前端示例见 [passageData.ts](../web/src/passageData.ts)。以下三个摘要占位符需替换为 64 位小写十六进制值。
+
+```json
+{
+  "source": "<定位接手返回的 source>",
+  "design": {"width":"","depth":"4.5","side":"18","top":"53","owner":"工装 T21"},
+  "parent":"<原托架 plan.preview>",
+  "pose":{"base":1,"sha256":"<STEP 原始字节 SHA-256>","x":47,"y":13.35,"z":19,"rx":0,"ry":0,"rz":0},
+  "owner":"总装","edition":"R1",
+  "instruction":"不动横梁和原孔组，怎样让工装退出",
+  "locked":false,"clearance":"0.1","manual":""
+}
+```
+
+- `pose.base` 是工位修订号，姿态按固定轴 X、Y、Z 依次旋转后平移。平移和角度用 JSON 数字，分别限 ±1000 mm 与 ±360°。边界来源、版次必填，分别最多 64、32 个字符，禁止路径或密钥。尺寸是十进制字符串，净空 0.01 至 2，最多两位小数。手调在当前 minWidth 与原宽之间，最多一位小数。锁定与只检查均禁止手调。
+- 受限委托不超过 96 字，忽略普通空格、中文句号、中英文问号和逗号。只读组支持「只检查装卸」「只检查干涉」「检查退出路径」「只检查能否退出」。允许试宽组支持「不动横梁和原孔组，怎样让工装退出」「保持横梁不动怎样退出」「保留原孔组让托架避开横梁」「只改托翼宽度」「保持硬点让工装退出」。未识别的要求返回 422。
+- `boundary` 含来件字节摘要、局部和总装范围、变换矩阵。范围的前后三元组是最小与最大坐标。矩阵按行列出 3×4，末行隐含 (0,0,0,1)。`before`、`after` 给出整体粗筛、分区扫掠、首触区间、静态复查位和端点。位移从当前阶段起点沿行进方向为正。状态有 clear、margin、contact、interference。分别表示计入预留后满足、仅余量不足、公称接触、公称干涉。
+- `advice` 为 keep、resize、blocked 或 review。`search` 是试宽记录，`proposed` 为自动最大可行值或空，`candidate` 是本次实际试案。手调时以后者为准。`negotiate` 如存在，给出总装 Y 方向的充分让位参考和上一档阻碍。单位 mm。正负号直接表示方向。此接口只证明限定的运动，未复验上游和固定对象。响应还含本次 `preview` 与用于显示的边界网格。
+- 外来文件仅写入独立临时目录。共享单个外来件复核槽，独立子进程不继承服务凭据，单次上限 24 秒，输出限 8 MiB，显示限 8 万三角形。导入继承既有单位与拓扑限制。该机制用于受控环境的资源限制，不能替代外部文件的来源审查。
+
+**复验**　同一地址和 STEP 字节，在原头对象中增加 `"run":{"preview":"<本次边界分析摘要>","confirmed":true,"trial":true,"grip":true}`。重新生成候选并核查最终实体。只检查委托不允许复验。成功沿用托架结果字段，再加 `passage` 和 UTF-8 文本 `ticket`。ZIP 的 `passage.json` 绑定运动、上游、通道及条件，`reopen.json` 只含输入、原定位记录、前次回执引用和校验。包内不携带来件 STEP。错误状态包括 403 缺意图、413 文件长度、415 传输类型、422 输入或几何不满足、409 版本或确认不一致。后台忙时返回可重试提示。服务恢复前，旧版页面可能需要刷新才能识别新入口。
+
+**重开**　向前缀加 `/passage/open` 发送 JSON，含与 `/changes/open` 相同的 `parent` 对象、`confirmed:true` 与 `ticket` 文本，文件上限 48 KiB。接手页解析内层定位记录，服务重新校验整个票据与原工位。返回 session、plan、request、reference。没有现场网格和旧放行。重选来件后再分析。只保留小型接手上下文，不缓存外来几何或放行结论。切换服务进程或来源过期后需重开。服务端允许显式提交其他来件的新分析，交互端默认核对旧摘要并要求明确换件。
+
+**重现**　在项目虚拟环境和既有授权依赖中执行。样件及计时输出都写入新的本地位置。计时脚本需先启动本机 7310 工作台。浏览器与 Linux 测试使用临时隔离数据库和桶，需准备下文对应环境和 v029 镜像。较重测试分组或串行运行。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.check_passage
+python -m scripts.make_passage .runtime/passages-new
+python -m pytest -q tests/test_passage.py tests/test_passage_evidence.py
+python -m scripts.profile_passage --output .runtime/passage-timing.json
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_passage_journey
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
 ### V0.28　可拆托架、夹持与交接
 
 [操作](SADDLE.md) · [几何与动作](decisions/ADR-0024.md) · [实测](evidence/EV-0065.md)
@@ -857,7 +902,7 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 1. width 为沿 Y 总宽 16 至 40，留空采用整毫米建议。depth 为 X 厚度 3 至 8。side 是 Y 绝对值上限，top 是 Z 上限，各 1 至 99，四个数用 mm 的十进制字符串，最多一位小数。owner 是外部占用与工艺来源，缺失时仅预览。响应给出旧版推算依据 initial、继承项 control、剩余边距 edge、退出后余量 reserve、阻断项 issues、预览摘要 preview。输入无效 422，来源失效或跨工程 409，意图头错误 403。输入暂停约 140 ms 后自动请求，拖动作条不请求。
 2. 确认时保持输入不变，加同层 run 对象。传回 preview 以及均为 true 的 confirmed、trial、grip。请求回到原工位逐版复验，在最后一次定位核查进程中同时读托架 STEP。复用的是本次计算中的实体和测量依据。占用其它工位复验、旧 preview 或工位已换版返回 409。确认不完整、超界或核查失败禁止下载。停止等待会取消前端请求，后台可能继续完成只读核查。
 3. 通过时 state 为 conditional。archive 是 Base64 ZIP，sha256 覆盖 ZIP 原字节。沿用原定位包成员，额外包含 `saddle.sc`、`saddle.step`、`saddle-seed.json` 与 `saddle.json`。最后一项记录原件摘要、总装矩阵、外部工具盒、七阶段、量测结果和未证项。上版 `change.json` 可恢复定位来源，托架参数按 plan.inputs 手动恢复。只在应用自行生成的原生件上改参数，不执行外部脚本。
-4. 计时脚本需先启动本机 7310 工作台，输出文件必须尚不存在。读回脚本只针对留样，使用标准库检查冻结输入、原始件、坐标、动作与测量。站内 OCCT 读回另有独立进程。两者都不会签发工艺许可。换容器测试需已准备 V0.28 Linux 镜像。全量测试耗时较长，优先串行或分组运行，避免高负载干扰工位等待时间。
+4. 计时脚本需先启动本机 7310 工作台，输出文件必须尚不存在。读回脚本只针对留样，使用标准库检查冻结输入、原始件、坐标、动作与测量。站内 OCCT 读回另有独立进程。两者都不会签发工艺许可。该版曾使用 v028 镜像，当前换容器测试已随最新版本更新。全量测试耗时较长，优先串行或分组运行，避免高负载干扰工位等待时间。
 
 ```powershell
 npm.cmd --prefix web run build

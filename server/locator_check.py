@@ -141,4 +141,10 @@ def evaluate_setting(job):
         response["saddle"] = inspect_saddle(
             spec, block, base, mount, obstacles, need, motion, control
         )
+        if "passage" in spec:
+            from .passage_check import confirm
+
+            response["saddle"]["boundary"] = confirm(
+                spec, base, mount, obstacles, need, motion, control
+            )
     return response

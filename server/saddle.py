@@ -66,9 +66,11 @@ def matrix(pos):
     return [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z]
 
 
-def rebuild(form, support, plan, req):
+def rebuild(form, support, plan, req, *, passage=None):
     files = saddle_model.build(plan["width"], plan["depth"])
     trial = {"plan": plan, "step": files["saddle.step"]}
+    if passage is not None:
+        trial["passage"] = passage
     parent = changes.Replay(form, support, saddle=trial)
     report = parent.report
     record = parent.record.model_dump(mode="json")
@@ -114,9 +116,15 @@ def rebuild(form, support, plan, req):
     }
     result = {**content, "receipt": changes.identity(content)}
     bundle = {**parent.blocks, **files, "saddle.json": encoded(result)}
+    fields = {}
+    if passage is not None:
+        from .passage import deliver
+
+        fields, members = deliver(passage, verified, result, record, report)
+        bundle.update(members)
     package = locator.package(report, parent.files, bundle, parent.result, handover=record)
     locator.current(support, parent.ctx[0].base)
-    return {**result, "meshes": verified["meshes"], **package}
+    return {**result, "meshes": verified["meshes"], **package, **fields}
 
 
 def study(req, support=None):

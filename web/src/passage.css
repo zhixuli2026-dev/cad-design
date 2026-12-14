@@ -1,0 +1,84 @@
+.ps-shell .pr-legend .ps-bound:before {
+  background: #ae4962;
+}
+.ps-shell .rv-dim.ps-ro {
+  border: 1px solid #a74b60;
+  color: #882740;
+}
+.ps-shell .rv-dim.ps-ro[aria-pressed='true'] {
+  color: white;
+  background: #942b45;
+}
+.ps-shell .ps-axes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ps-shell .ps-measure {
+  font-size: 23px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: #173f70;
+}
+.ps-shell .ps-inc {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 14px 0 8px;
+  color: #334a63;
+  font-variant-numeric: tabular-nums;
+}
+.ps-shell .ps-inc .pr-link {
+  font-weight: 600;
+  text-align: left;
+}
+.ps-shell .ps-hash {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ps-shell .pr-panel fieldset {
+  margin: 0;
+}
+.ps-shell .pr-panel .rv-table td {
+  font-variant-numeric: tabular-nums;
+}
+.ps-shell .pr-foot .pr-options button {
+  font-variant-numeric: tabular-nums;
+}
+.ps-shell .pr-foot .pr-row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ps-shell .pr-foot .pr-row button {
+  white-space: nowrap;
+}
+.ps-shell .pr-foot .primary {
+  flex: 1;
+  width: auto;
+}
+.ps-shell .pr-foot .pr-link {
+  font-size: 13px;
+}
+.ps-shell .pr-foot button:focus-visible,
+.ps-shell .rv-dim:focus-visible {
+  outline: 2px solid #145bb9;
+  outline-offset: 2px;
+}
+.ps-shell .pr-foot button:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 620px) {
+  .ps-shell .pr-foot .pr-row button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .ps-shell .pr-foot {
+    gap: 6px;
+  }
+  .ps-shell .pr-foot .at-agree {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .ps-shell .pr-foot .pr-options button {
+    font-size: 11px;
+  }
+}

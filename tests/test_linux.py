@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.28.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.29.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v028")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v029")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1056,6 +1056,29 @@ def test_linux_cold_reopen(tmp_path):
                 assert report["proof"]["stop"]["area"] == 10
                 return req, report, files
 
+            from test_passage import A, arguments, survey
+
+            def passage_check(path, base_session, rig):
+                import base64
+                from zipfile import ZipFile
+
+                a = rig["plan"]
+                b = base_session["report"]["plan"]["basis"]
+                req = arguments(base_session, a)
+                req["pose"].update(base=b["revision"], x=b["skin"] + 7.25, y=a["width"] / 2 - 0.15)
+                item = survey(api, req, A, path).raise_for_status().json()
+                assert item["advice"] == "resize" and item["after"]["width"] == round(
+                    a["width"] - 0.7, 1
+                )
+                req["run"] = accept_saddle(item)
+                report = survey(api, req, A, path).raise_for_status().json()
+                assert report["passage"]["review"]["after"]["minimum"] == 0.1
+                with ZipFile(BytesIO(base64.b64decode(report["archive"]))) as z:
+                    assert len(z.namelist()) == 17
+                    assert z.read("reopen.json") == report["ticket"].encode()
+                    assert json.loads(z.read("passage.json")) == report["passage"]
+                return req, report["ticket"]
+
             project_tool = joint + "/saddle"
             project_grip, supported, _ = carry(project_tool, retained)
             # This project's carrier lies 1 mm further inboard than the practice example.
@@ -1063,6 +1086,8 @@ def test_linux_cold_reopen(tmp_path):
             assert supported["plan"]["limit"] == 54.05
             assert supported["plan"]["withdrawn"] == 53.05 and supported["plan"]["reserve"] == 1
             assert "leg-3" in supported["proof"]["checks"]
+            project_boundary = joint + "/passage"
+            project_trial, _ = passage_check(project_boundary, retained, supported)
             for depth, slack in (("5.5", 0), ("5.6", -0.1)):
                 probe = (
                     api.post(
@@ -1135,6 +1160,8 @@ def test_linux_cold_reopen(tmp_path):
             saddle_url = "/api/practice/saddle"
             grip, placed, saddle_files = carry(saddle_url, revision, "4")
             assert placed["proof"]["joints"]["setting0"]["area"] == 16
+            boundary = "/api/practice/passage"
+            boundary_trial, passage_ticket = passage_check(boundary, revision, placed)
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1198,6 +1225,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(tool_url, json=tool_case).status_code == 409
             assert api.post(project_tool, json=project_grip).status_code == 409
             assert api.post(saddle_url, json=grip).status_code == 409
+            assert survey(api, project_trial, A, project_boundary).status_code == 409
+            assert survey(api, boundary_trial, A, boundary).status_code == 409
             assert api.post(project_change, json=project_action).status_code == 409
             assert api.post(change_url, json=change).status_code == 409
             assert api.post(project_change + "/open", json=project_input).status_code == 409
@@ -1210,6 +1239,22 @@ def test_linux_cold_reopen(tmp_path):
             assert restored_grip["receipt"] == placed["receipt"]
             for name in ("setting.json", "saddle.step", "saddle.json"):
                 assert saddle_files[name] == new_files[name]
+            reopened_passage = (
+                api.post(
+                    boundary + "/open",
+                    json={"parent": initial["parent"], "ticket": passage_ticket, "confirmed": True},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                reopened_passage["reference"] == json.loads(passage_ticket)["previous"]
+                and "passage" not in reopened_passage
+            )
+            rechecked = (
+                survey(api, reopened_passage["request"], A, boundary).raise_for_status().json()
+            )
+            assert rechecked["advice"] == "keep" and rechecked["before"]["minimum"] == 0.1
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
             restored = api.post(decision_url, json=decision).raise_for_status().json()

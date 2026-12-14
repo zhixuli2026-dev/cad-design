@@ -65,7 +65,7 @@ def check_body(data, width):
     }
     ids = re.findall(r"=VERTEX_POINT\('',#(\d+)\);", text)
     w = width / 2
-    world = {(41.25 + x, y - w, 18 + z) for x, y, z in [points[q] for q in ids]}
+    world = {(41.25 + x, round(y - w, 8), 18 + z) for x, y, z in [points[q] for q in ids]}
     require(
         len(ids) == 16
         and world

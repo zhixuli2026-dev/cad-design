@@ -1,65 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, Download, LoaderCircle, Square, Undo2 } from 'lucide-react'
 import LocatorView from './LocatorView'
-import type { ComparisonLayers, Pose } from './scene'
-import type { XYZ } from './model'
+import type { Pose } from './scene'
+import Passage from './Passage'
+import { assembly } from './saddleLayers'
 import type { SessionView } from './changeData'
-import { preview, download } from './locatorData'
-import {
-  defaults,
-  frame,
-  stops,
-  blockers,
-  crossbar,
-  jaw,
-  type Spec,
-  type Trial,
-  type Inputs,
-} from './saddleData'
+import { download } from './locatorData'
+import { defaults, frame, stops, blockers, type Spec, type Trial, type Inputs } from './saddleData'
 import './saddle.css'
 
 type Props = { brand: ReactNode; session: SessionView; practice?: boolean; back: () => void }
-
-function assembly(
-  session: SessionView,
-  p: Spec,
-  r: Trial | undefined,
-  t: number,
-  compare: boolean
-): ComparisonLayers {
-  const layers: ComparisonLayers = { local: true, chunks: [], outlines: [] }
-  const { x: dx, opening } = frame(t)
-  const shift: XYZ = [dx, 0, 0]
-  const b = session.report
-  for (const key of ['setting0', 'setting1']) {
-    layers.chunks.push({ mesh: b.meshes[key], color: 0xd69b40, shift })
-  }
-  layers.chunks.push({
-    mesh: r?.meshes.saddle ?? crossbar(p),
-    color: p.issues.some((k) => k !== 'authority') ? 0xc96139 : 0x16877b,
-    shift,
-  })
-  for (const [key, box] of Object.entries(p.tools)) {
-    const y = key === 'stop' ? 0 : key === 'jaw0' ? -opening : opening
-    layers.chunks.push({ mesh: r?.meshes[key] ?? jaw(box), color: 0x525e78, shift: [dx, y, 0] })
-  }
-  const front = p.origin[0] + dx
-  layers.probe = [
-    [front + Math.min(p.depth, 4.5), -p.spacing / 2, 22],
-    [front + 2.75, -3 - opening, 46],
-  ]
-  if (compare) {
-    const first = p.initial
-    layers.outlines.push(crossbar(p, first.nominalWidth, 4.5))
-    for (const sign of [-1, 1]) {
-      layers.outlines.push(
-        preview({ ...b.plan, land: first.land }, [b.plan.basis.base, (sign * first.spacing) / 2 + 2, 22])
-      )
-    }
-    layers.outlineShift = shift
-  }
-  return layers
-}
 
 function Labels({
   pose,
@@ -273,6 +223,7 @@ export default function Saddle({ session, brand, practice, back }: Props) {
   const [inputs, set] = useState<Inputs>(defaults)
   const [p, show] = useState<Spec>()
   const [r, deliver] = useState<Trial>()
+  const [boundary, enter] = useState(false)
   const [compare, overlay] = useState(false)
   const [t, move] = useState(11)
   const [focus, select] = useState(0)
@@ -368,6 +319,17 @@ export default function Saddle({ session, brand, practice, back }: Props) {
       </label>
     )
   }
+  if (boundary && r)
+    return (
+      <Passage
+        brand={brand}
+        practice={practice}
+        session={session}
+        plan={r.plan}
+        original={r}
+        back={() => enter(false)}
+      />
+    )
   const revised = p && (p.initial.spacing !== p.spacing || p.initial.land !== p.land)
   return (
     <div className="pr-shell at-shell pf-shell lc-shell rv-shell sd-shell">
@@ -411,7 +373,12 @@ export default function Saddle({ session, brand, practice, back }: Props) {
                 </small>
               </div>
               {r ? (
-                <Results trial={r} session={session} />
+                <>
+                  <button className="rv-file" onClick={() => enter(true)}>
+                    核对现场边界
+                  </button>
+                  <Results trial={r} session={session} />
+                </>
               ) : (
                 <p>
                   定位块固接在同一托翼上。夹指夹住中间抓柄，顶部止挡定高。

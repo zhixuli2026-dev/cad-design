@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "passage" in job:
+        from .passage_check import survey
+
+        return survey(job)
     if "setting" in job.get("chain", {}):
         from .locator_check import evaluate_setting
 
@@ -218,15 +222,7 @@ def hardware(seat_file, state):
     return fixtures
 
 
-def measure(job, path, *, exact=False):
-    pose = job["pose"]
-    state = job["station"]
-    raw = path.read_bytes()
-    seat_file = Path("seat.step")
-    require(
-        digest(raw) == pose["sha256"] and digest(seat_file.read_bytes()) == job["seat"],
-        "文件摘要不符",
-    )
+def external(path, raw, pose):
     local, count = read_part(path, raw)
     local_box = extent(local)
     size = [round(local_box[i + 3] - local_box[i], 6) for i in range(3)]
@@ -240,6 +236,19 @@ def measure(job, path, *, exact=False):
     require(max(map(abs, box)) <= 1000, "外来件超出本次工位坐标范围 ±1000 mm")
     volume = route.volume(part)
     require(volume > 1e-6 and math.isfinite(volume), "外来件体积无效")
+    return part, count, local_box, size, tr, box, volume
+
+
+def measure(job, path, *, exact=False):
+    pose = job["pose"]
+    state = job["station"]
+    raw = path.read_bytes()
+    seat_file = Path("seat.step")
+    require(
+        digest(raw) == pose["sha256"] and digest(seat_file.read_bytes()) == job["seat"],
+        "文件摘要不符",
+    )
+    part, count, local_box, size, tr, box, volume = external(path, raw, pose)
     z = state["shaftZ"]
     fixtures = hardware(seat_file, state)
     installed = {k: relation(shape, part, exact=exact) for k, shape in fixtures.items()}

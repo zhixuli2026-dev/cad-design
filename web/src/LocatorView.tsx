@@ -16,7 +16,13 @@ const colors: Record<string, number> = {
   neighbor: 0xac8e61,
 }
 type Props = {
-  rig?: { blocked: boolean; layers: ComparisonLayers; draw: (pose: Pose) => ReactNode; strip: ReactNode }
+  rig?: {
+    boundary?: boolean
+    blocked: boolean
+    layers: ComparisonLayers
+    draw: (pose: Pose) => ReactNode
+    strip: ReactNode
+  }
   initial: Shapes
   plan?: Plan
   result?: Result
@@ -332,6 +338,7 @@ export default function LocatorView({
                 {rig.blocked ? '托架受限' : '托架'}
               </span>
               <span className="sd-slate">夹持面</span>
+              {rig.boundary && <span className="ps-bound">现场边界</span>}
             </>
           )}
           {compare && !hidden && !whole && !lift && <span className="rv-ghost">原版</span>}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Download, FileUp, LoaderCircle, Square, Undo2 } from 'lucide-react'
 import Saddle from './Saddle'
+import Passage from './Passage'
+import type { Handoff } from './passageData'
 import LocatorView from './LocatorView'
 import { extract } from './performanceData'
 import { fingerprint } from './practiceData'
@@ -197,6 +199,8 @@ export default function Change({ brand, initial, parent, practice, back, current
     source ? { source: current!.source, setup: source.plan.setup, receipt: source.receipt } : undefined
   )
   const [base, setBase] = useState<SessionView>()
+  const [ticket, hold] = useState('')
+  const [restored, reopen] = useState<Handoff>()
   const [rig, setRig] = useState<SessionView>()
   const [form, setForm] = useState<Action>(() =>
     blankAction({ gap: 0, lockLand: false, lockSpacing: false })
@@ -258,6 +262,7 @@ export default function Change({ brand, initial, parent, practice, back, current
     const ctrl = new AbortController()
     active.current = ctrl
     setRecord(undefined)
+    hold('')
     reset()
     wait('检查交接记录')
     try {
@@ -266,15 +271,21 @@ export default function Change({ brand, initial, parent, practice, back, current
         files.some(
           (f) =>
             !f.size ||
-            f.size > (files.length === 1 ? 32768 : 1048576) ||
+            f.size > (files.length === 1 ? 49152 : 1048576) ||
             !f.name.toLowerCase().endsWith('.json')
         )
       )
-        throw Error('请选择 JSON，单份接手记录限 32 KB，旧版两份各限 1 MB')
+        throw Error('请选择 JSON，单份接手记录限 48 KB，旧版两份各限 1 MB')
       const entries = await Promise.all(
         files.map(async (file) => ({ text: await file.text(), sha: await fingerprint(file) }))
       )
-      if (!ctrl.signal.aborted) setRecord(loadRecord(entries, !!practice, extract))
+      if (ctrl.signal.aborted) return
+      const payload = entries.length === 1 ? JSON.parse(entries[0].text) : null
+      if (payload?.format === 'cad-design/passage-input-1') {
+        const fields = [{ text: JSON.stringify(payload.record), sha: entries[0].sha }]
+        setRecord(loadRecord(fields, !!practice, extract))
+        hold(entries[0].text)
+      } else setRecord(loadRecord(entries, !!practice, extract))
     } catch (e) {
       if (!ctrl.signal.aborted)
         warn(
@@ -298,13 +309,17 @@ export default function Change({ brand, initial, parent, practice, back, current
     wait(!base ? '重建并核对原版' : run ? '复核原版与变更副本' : '分析影响')
     try {
       const url = practice ? '/api/practice/changes' : '/api/projects/support/incoming/joint/changes'
-      const res = await fetch(url + (base ? '' : '/open'), {
+      const path =
+        !base && ticket ? url.replace(/changes$/, 'passage/open') : url + (base ? '' : '/open')
+      const res = await fetch(path, {
         method: 'POST',
         signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json', 'X-Cad-Intent': 'local-workbench' },
         body: JSON.stringify(
           !base
-            ? { parent, record, confirmed: agree }
+            ? ticket
+              ? { parent, ticket, confirmed: agree }
+              : { parent, record, confirmed: agree }
             : {
                 source: base.source,
                 action,
@@ -320,7 +335,10 @@ export default function Change({ brand, initial, parent, practice, back, current
       confirm(false)
       showBefore(false)
       panel.current?.scrollTo(0, 0)
-      if (!base) resume(data)
+      if (!base && ticket) {
+        resume(data.session)
+        reopen(data)
+      } else if (!base) resume(data)
       else if (run) deliver(data)
       else {
         setForm(action)
@@ -343,6 +361,17 @@ export default function Change({ brand, initial, parent, practice, back, current
     reset()
     setForm({ ...form, veto: '' })
   }
+  if (restored)
+    return (
+      <Passage
+        brand={brand}
+        practice={practice}
+        saved={restored}
+        session={restored.session}
+        plan={restored.plan}
+        back={() => reopen(undefined)}
+      />
+    )
   if (rig)
     return <Saddle brand={brand} practice={practice} session={rig} back={() => setRig(undefined)} />
   return (
@@ -417,7 +446,7 @@ export default function Change({ brand, initial, parent, practice, back, current
                         {record ? '换一份记录' : '选择接手文件'}
                       </button>
                       <p>
-                        选一份 change.json。上一版的定位试算包请先解压，同时选中 decision.json 和
+                        选 change.json 或边界记录 reopen.json。旧定位包请解压后同时选 decision.json 和
                         setting.json。
                       </p>
                     </>
@@ -436,7 +465,11 @@ export default function Change({ brand, initial, parent, practice, back, current
                         {record.setup.authority} · {record.setup.source}
                       </p>
                       {'updates' in record && <p>{record.decision.brief.instruction}</p>}
-                      <small>以上为原输入。核查完成前不采用旧结论。</small>
+                      <small>
+                        {ticket
+                          ? '含边界位姿，接手后需重选原件。'
+                          : '以上为原输入。核查完成前不采用旧结论。'}
+                      </small>
                     </div>
                   )}
                   <details>

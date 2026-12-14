@@ -6,6 +6,8 @@
 
 ## 当前任务与复核
 
+[V0.29 现场边界与装卸](PASSAGE.md) · [CHG-0053 验收](changes/CHG-0053.md) · [ADR-0025 连续扫掠](decisions/ADR-0025.md) · [EV-0066 实测](evidence/EV-0066.md) · [接手记录](evidence/data/v029/reopen.json)
+
 [V0.28 可拆托架](SADDLE.md) · [CHG-0052 验收](changes/CHG-0052.md) · [ADR-0024 托持与松指](decisions/ADR-0024.md) · [EV-0065 实测](evidence/EV-0065.md) · [示例输入](evidence/data/v028/change.json)
 
 [V0.27 设计变更](CHANGES.md) · [CHG-0051 验收](changes/CHG-0051.md) · [ADR-0023 接手与影响](decisions/ADR-0023.md) · [EV-0064 实测](evidence/EV-0064.md) · [三维叠加](evidence/data/v027/change-plan.png) · [接手记录](evidence/data/v027/web-change.json) · [两次修订的试算包](evidence/data/v027/web-next.zip)

@@ -45,6 +45,7 @@ export type Plan = {
   preview: string
   setup: Setup
   basis: {
+    revision: number
     x: number
     yaw: number
     skin: number

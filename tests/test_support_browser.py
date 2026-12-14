@@ -3737,3 +3737,162 @@ def test_saddle_journey(workbench, monkeypatch):
     snap("saddle-cpu")
     assert page.request.get(base + "/api/projects/support").json() == before
     (shots / "saddle-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_passage_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_passage import DATA
+    from test_saddle import revised
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".ps-shell")
+    accept = form.locator(".at-agree input")
+    results = btn("下载装卸包")
+    confirm = btn("复验工位与装卸")
+    select = page.get_by_label("选择边界 STEP", exact=True)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.endswith("/passage") else None)
+
+    def enter(raw, cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        page.get_by_label("选择定位交接记录", exact=True).set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.monotonic()
+        btn("复验并接手").click()
+        if cpu:
+            form.wait_for(timeout=210000)
+            stats["reopenCpu"] = round(time.monotonic() - t, 4)
+            return
+        btn("设计可拆托架").wait_for(timeout=210000)
+        btn("设计可拆托架").click()
+        page.get_by_label("空间与工艺依据", exact=True).fill("工装 T21")
+        page.locator(".sd-shell .at-agree input").check()
+        btn("复验托架与动作").click()
+        btn("核对现场边界").wait_for(timeout=210000)
+        btn("核对现场边界").click()
+        stats["setup"] = round(time.monotonic() - t, 4)
+
+    def check(name, title):
+        t = time.monotonic()
+        btn("分析装卸路径").click()
+        expect(form.locator("h2").first).to_have_text(title, timeout=55000)
+        stats[name] = round(time.monotonic() - t, 4)
+
+    enter(encoded(revised()), False)
+    btn("定位硬点").click()
+    expect(form.locator(".sd-focus")).to_contain_text("两块间距 21")
+    btn("夹持许可").click()
+    expect(form.locator(".sd-focus")).to_contain_text("工装 T21")
+    select.set_input_files(DATA / "ledge.step")
+    btn("填直梁位姿").click()
+    snap("passage-placement")
+    check("early", "建议收窄托翼")
+    expect(form).to_contain_text("落座 1.25，退出 1.05")
+    expect(confirm).to_be_disabled()
+    snap("passage-clash")
+    runs = len(requests)
+    t = time.monotonic()
+    btn("原版冲突").click()
+    btn("托翼 27 mm").click()
+    for label in ("落座", "拔出", "松指", "交入", "原版首阻"):
+        btn(label).click()
+    page.get_by_role("button", name="定位原版交入", exact=False).click()
+    btn("原版首阻").click()
+    btn("试案 26.3").click()
+    expect(btn("托翼 26.3 mm")).to_be_visible()
+    expect(form.locator(".pr-probe path[stroke-dasharray]")).to_have_count(1)
+    stats["compare"] = round(time.monotonic() - t, 4)
+    assert len(requests) == runs
+    snap("passage-compare")
+    btn("否决试案").click()
+    expect(confirm).to_be_disabled()
+    expect(btn("试案 26.3")).to_be_disabled()
+    btn("改条件或手调").click()
+    page.get_by_label("手调总宽 mm").fill("26.4")
+    check("manual", "当前手调未通过")
+    expect(confirm).to_be_disabled()
+    expect(results).to_have_count(0)
+    btn("改条件或手调").click()
+    page.get_by_label("手调总宽 mm").fill("")
+    page.get_by_label("X mm", exact=True).fill("50")
+    check("handoff", "建议收窄托翼")
+    page.get_by_role("button", name="定位原版交入", exact=False).click()
+    expect(form.locator(".sd-line b")).to_contain_text("交入")
+    expect(form.locator(".sd-motion strong")).to_contain_text("单指 3 mm")
+    snap("passage-handoff")
+    btn("改条件或手调").click()
+    page.get_by_label("X mm", exact=True).fill("47")
+    check("repeat", "建议收窄托翼")
+    btn("试案 26.3").click()
+    accept.check()
+    btn("原宽 27").click()
+    expect(confirm).to_be_disabled()
+    btn("试案 26.3").click()
+    expect(accept).not_to_be_checked()
+    accept.check()
+    t = time.monotonic()
+    confirm.click()
+    results.wait_for(timeout=210000)
+    stats["formal"] = round(time.monotonic() - t, 4)
+    snap("passage-result")
+    btn("原宽 27").click()
+    expect(results).to_be_disabled()
+    btn("试案 26.3").click()
+    expect(results).to_be_enabled()
+    with page.expect_download() as dl:
+        results.click()
+    dest = shots / "web-passage.zip"
+    dl.value.save_as(dest)
+    with ZipFile(dest) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(ticket)["request"]["design"]["width"] == "26.3"
+    with page.expect_download() as dl:
+        btn("单独下载接手记录").click()
+    assert dl.value.path().read_bytes() == ticket
+    btn("改条件或手调").click()
+    expect(results).to_have_count(0)
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(form.locator(".pr-key")).to_contain_text("CPU")
+    expect(results).to_have_count(0)
+    expect(page.get_by_label("Y mm", exact=True)).to_have_value("13.35")
+    select.set_input_files(DATA / "elbow.step")
+    btn("分析装卸路径").click()
+    expect(form.get_by_role("alert")).to_contain_text("摘要与接手原件不一致")
+    select.set_input_files(DATA / "ledge.step")
+    check("recheckCpu", "可以保留原宽")
+    btn("改条件或手调").click()
+    page.get_by_label("按新边界核对").check()
+    select.set_input_files(DATA / "elbow.step")
+    btn("填缺口梁位姿").click()
+    check("notchCpu", "可以保留原宽")
+    expect(form).to_contain_text("总外包盒报警")
+    btn("边界件").click()
+    expect(form.locator(".sd-focus")).to_contain_text("R2")
+    snap("passage-cpu")
+    btn("改条件或手调").click()
+    page.get_by_label("Y mm", exact=True).fill("5")
+    check("blockedCpu", "收窄也无法退出")
+    expect(form).to_contain_text("+1.2 mm")
+    expect(confirm).to_be_disabled()
+    snap("passage-blocked")
+    for w in [1024, 390]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=document.querySelector('.ps-shell canvas');
+            const p=document.querySelector('.ps-shell .pr-probe');
+            return c&&p&&document.documentElement.scrollWidth<=innerWidth&&
+            p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "passage-web-times.json").write_bytes(encoded(stats) + b"\n")
