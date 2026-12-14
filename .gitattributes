@@ -14,6 +14,9 @@ reports/SolidCraft-v0.62.0-report.html -text -diff
 # STEP release digests cover the exact file bytes.
 server/heads/*.step -text
 server/lessons/*.step -text whitespace=cr-at-eol
+# OCCT ends continued GEOMETRIC_REPRESENTATION_CONTEXT lines with a space.
+# Preserve the exact sample bytes used for STEP identity and face keys.
+server/studies/shaft-*.step -text whitespace=-blank-at-eol,cr-at-eol
 docs/evidence/data/v011/*.step -text
 docs/evidence/data/v013/*.step -text
 docs/evidence/data/v015/*.step -text

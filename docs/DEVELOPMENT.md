@@ -1,8 +1,8 @@
-# V0.34 开发、隔离运行与恢复
+# V0.35 开发、隔离运行与恢复
 
-修订 r34 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r35 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0071.md) · [受控范围](changes/CHG-0058.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0072.md) · [受控范围](changes/CHG-0059.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v034 .
+docker build -t cad-design-workbench:v035 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v034
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v035
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,35 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.35　阶梯轴来件、测量段和试定位
+
+[跟做](SHAFT.md) · [几何与边界](decisions/ADR-0031.md) · [实测](evidence/EV-0072.md) · [前端入口](../web/src/ShaftStage.tsx) · [服务](../server/shaft.py) · [隔离读入](../server/shaft_check.py)
+
+从 `/?practice=1&review=1&changeover&stepped` 进入，追加 `&cpu` 可固定 Canvas2D 路径。从换型页进入继承当前规格、孔距、量程试案、交线偏差和挡片，轴向范围由新件给出。通过 `GET /api/practice` 获得 source。所有 POST 用同源及 `X-Cad-Intent: local-workbench`。只在受控本机演练。
+
+| 路由 | 请求与结果 |
+| --- | --- |
+| `GET /api/practice/shaft/sample/{diameter}/{label}` | 仅 20 或 32 与 groove、revision、narrow、shoulder 的组合。发布字节受摘要约束。返回 STEP 附件 |
+| `POST /api/practice/shaft/read` | 未压缩的 application/octet-stream，需 Content-Length，最多 2 MiB。X-Cad-Placement 是仅含 source、diameter、sha256 的 JSON，最后一项为当前字节的 SHA-256。无文件名和本地路径。返回 basis、part、mesh 以及输入元数据 |
+| `POST /api/practice/shaft/solve` | JSON。重用读入的三项和 basis，加 pitch、microns、mode、delta、screen、target、datumKey、offset。前五项按下节换型约定。target 取 part.lands 中的 key 或 null。datumKey 取最左或最右 part.planes 的 key 或 null。offset 是总装 Y 上中点的绝对坐标，有限数值，范围 −8 至 8 mm。用端面输入时，界面先减去该端面的 at。不能传旧 axial、几何数据、成功标志或回执 |
+
+返回 study 与 checksum。study.request 为本次条件，placement 存变换、端面坐标与自由度，support 分开接触、贴边与侵入，rays 按 P01、P02 排列，window.interval 是几何交集，datumRange 是相同窗口的端面坐标。inside 只说明位置是否落在该几何交集。blockers 保存未解决的 screen、range、height。suggested 为中点候选或 null。provisional 固定为 true。服务对 study 作有序紧凑 UTF-8 JSON 摘要，整数形式的浮点数先转整数。见[下载实例](evidence/data/v035/reading.json)。
+
+工作进程通过 `-I -B` 启动，使用单独临时目录和最小环境，限时 24 秒，响应文件最大 8 MiB。与其他来件检查共用一个并发名额。并发占用或形状超限时给出失败，不回用旧模型。身份、缓存失效或来源不一致时返回 409，重新读取后复认。读入与求解须落在同一个服务进程。当前只以单进程服务验证，不保证多副本间共享。隔离子进程未提供操作系统级沙箱，不应开放给不受信任的外部用户。
+
+下列命令在仓库根、现有开发环境运行。浏览器测试要求已构建网页和已安装 Chromium。最后一项需当前服务版本运行在 127.0.0.1 的 7310 端口，输出文件需使用新路径。脚本使用公开合成件，不要把生产来件放进证据目录。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_shaft.py tests/test_shaft_browser.py tests/test_shaft_evidence.py
+python -m scripts.shaft_cases .runtime/new-shaft-cases.json
+python -m scripts.check_shaft .runtime/new-shaft-cases.json docs/evidence/data/v035/reading.json
+python -m scripts.profile_shaft --output .runtime/new-shaft-profile.json
+```
+
+[独立验证](../scripts/check_shaft.py)只认识仓库的八根样轴，重读的是原始 STEP 和支承存档。几何复核不负责身份鉴权。需要调整生成器时先看[生成脚本](../scripts/make_shaft.py)，它会重写八份合成件。复核时运行测试即可在临时目录重建并比较字节，无需改样件。
 
 ### V0.34　固定头换型试算
 

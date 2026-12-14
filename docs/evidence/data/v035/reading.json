@@ -1,0 +1,201 @@
+{
+  "study": {
+    "format": "cad-design/M12-lands-1",
+    "request": {
+      "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+      "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+      "diameter": 32,
+      "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+      "target": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+      "datumKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+      "offset": 4.75,
+      "pitch": 22,
+      "microns": 30,
+      "screen": false,
+      "mode": "extend",
+      "delta": 0
+    },
+    "geometry": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd",
+    "placement": {
+      "localCenter": [
+        7,
+        -4,
+        46
+      ],
+      "rotation": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ],
+      "unit": "mm",
+      "center": [
+        0,
+        4.75,
+        60.002393420183296
+      ],
+      "datumY": -31.25,
+      "freeY": false,
+      "freeSpin": true
+    },
+    "reserve": 0.5,
+    "travel": [
+      -8,
+      8
+    ],
+    "window": {
+      "beam": [
+        1.5,
+        35.5
+      ],
+      "reason": "possible",
+      "interval": [
+        1.5,
+        8
+      ],
+      "datumRange": [
+        -34.5,
+        -28
+      ]
+    },
+    "inside": true,
+    "suggested": null,
+    "support": {
+      "state": "seated",
+      "contacts": [
+        {
+          "name": "L1",
+          "span": [
+            -14,
+            5.75
+          ]
+        },
+        {
+          "name": "L3",
+          "span": [
+            7.25,
+            14
+          ]
+        }
+      ],
+      "intersections": [],
+      "touches": []
+    },
+    "rays": [
+      {
+        "code": "P01",
+        "origin": [
+          22,
+          0,
+          63
+        ],
+        "window": [
+          3,
+          7
+        ],
+        "trial": [
+          3,
+          7
+        ],
+        "band": [
+          -2,
+          2
+        ],
+        "edgeMargin": 5.75,
+        "point": [
+          15.716690325658249,
+          0,
+          63
+        ],
+        "length": 6.283309674341751,
+        "face": 1,
+        "name": "L1",
+        "range": {
+          "margin": 0.7166903256582486,
+          "state": "inside",
+          "side": "far"
+        },
+        "hit": "target",
+        "diameter": 32
+      },
+      {
+        "code": "P02",
+        "origin": [
+          22,
+          2,
+          63
+        ],
+        "window": [
+          6,
+          10
+        ],
+        "trial": [
+          6,
+          10
+        ],
+        "band": [
+          1,
+          3
+        ],
+        "edgeMargin": 3.75,
+        "point": [
+          15.716690325658249,
+          2,
+          63
+        ],
+        "length": 6.283309674341751,
+        "face": 1,
+        "name": "L1",
+        "range": {
+          "margin": 0.28330967434175136,
+          "state": "inside",
+          "side": "near"
+        },
+        "hit": "target",
+        "diameter": 32
+      }
+    ],
+    "target": {
+      "diameter": 32,
+      "face": 1,
+      "high": 1,
+      "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+      "low": -36,
+      "name": "L1"
+    },
+    "datum": {
+      "at": -36,
+      "face": 0,
+      "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+      "name": "F1",
+      "side": "left"
+    },
+    "blockers": [],
+    "provisional": true,
+    "conditionalEnvelope": {
+      "height": 0.001776487310593211,
+      "limits": [
+        [
+          6.11449420456565,
+          6.452848076401105
+        ],
+        [
+          6.11449420456565,
+          6.452848076401105
+        ]
+      ]
+    }
+  },
+  "checksum": "01c320eca5ef8ff844ed9540b7fbdad963f19ba7025daabc789cf74a02fac05c"
+}

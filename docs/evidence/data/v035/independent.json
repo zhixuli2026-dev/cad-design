@@ -1,0 +1,567 @@
+[
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": null,
+    "checksum": "f33210b4ebc3077a2c33254aef82ae3d3da3c4a2e7ea695709155f8823da1e4f"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "2f37cce514eff2897f0ca9c749cf0ef89b8803c70e314878d51d1b468d6b2671"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "9e5f30ac38e1e4180450442055a084b1cadfa297122171a9bf56f314434362b0"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": -0.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "1f0b7040c2120184be25a5671078d5b15b78c7664c66e69474f2f9bf3947bfe2"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": -1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "3d4b9a0a0d7bd8f24c05e8002db75a3eca7eb3a5b40490dfda3c05e2cd3b419f"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "01fad7c4ef6eb9724f1cf42f12b16bce91b86e620d4dc8628e2b7f7275d87a28"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 1.25,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "714b2a74dfd219d6518e4959a99f395946355c297dc23bc7c91a8c79bb022b04"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 1.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "6155bb95935c3ec00d6bac970e91a23fb380c366cc7c66c7a405e86bcdc43fda"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "72c8dadb10bdf1453e17562d72a387a5fae73e7a78096147c02693649975a0d1"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 8,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "5b67716b17b25e72d518cb57d743b17c257afccc797bcca756cbb4509d439d05"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": null,
+    "checksum": "c26433cb8d6b6625393e66cd9724ac51998d0c2849018caa3c5c5db6c74c15b5"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": -5.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -8.0,
+      -3.0
+    ],
+    "checksum": "207343dcbdf5991cc7ce492f242d6a452f445cffd5954211dd6450856066447a"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": [
+      -8.0,
+      -3.0
+    ],
+    "checksum": "e6348cc1566f3a460c8a57fea9aefba4cd33bda73f69dd97601a59c23d79b027"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "88cf906ff0941987db09e776fc911d5a67d5d53fd25533eba2359e433c9f705f"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "f4bb3a2a27c498da77a70cd5ed70608387bc15fd92f3f9b8ce65b67bceb4acc6"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "d19a0fac76a11d7973fba9d265bbcd54db965b53bae95ee9fb6c245def011497"
+  },
+  {
+    "sample": "shaft-20-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "a0478641b618492e7d9010e6920072184e6a66f8ce802662c833b7af6078dfb0"
+  },
+  {
+    "sample": "shaft-20-narrow.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": null,
+    "checksum": "8684bd0c912a173a0fd55eb3b3ced8552b7d8f879b81c70005044e3e35605118"
+  },
+  {
+    "sample": "shaft-20-revision.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 8.881784197001252e-15,
+    "window": [
+      3.0,
+      8.0
+    ],
+    "checksum": "43a025111293d36c300ba0ad5074343682991503a1f1a424aeaa54699ac540dd"
+  },
+  {
+    "sample": "shaft-20-revision.step",
+    "offset": 3,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      3.0,
+      8.0
+    ],
+    "checksum": "27ca94f64b9ac354ff87f8d13642784e624ad8af91a91730c8fa57c64d914546"
+  },
+  {
+    "sample": "shaft-20-revision.step",
+    "offset": -3,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -8.0,
+      -1.5
+    ],
+    "checksum": "577cea6eab3c3c359a0f38ef07c97d8a40c2d062744471f55c20d631a48fae5e"
+  },
+  {
+    "sample": "shaft-20-shoulder.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "d74127c1004c52511b1369bad8a24f2e3b6f664ddc52b4af17bf7666d48d3bae"
+  },
+  {
+    "sample": "shaft-20-shoulder.step",
+    "offset": 0.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "2974a77cd49a2396f47c34f93f9c61bd1bf69d06892ea9ecc98d989ac13ef038"
+  },
+  {
+    "sample": "shaft-20-shoulder.step",
+    "offset": 1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "9220478dc86f67cb3b28799b5b4d79dd01cc7dffe3af8401c98941249f5ea95e"
+  },
+  {
+    "sample": "shaft-20-shoulder.step",
+    "offset": 2,
+    "commonMm3": 12.335636824,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "7e92e36652363f58a65bfb4400986ab6970cdec3d93903ea7d1c3f40df2da273"
+  },
+  {
+    "sample": "shaft-20-shoulder.step",
+    "offset": -8,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 5.329070518200751e-15,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "d74bb98af71139e1d0f9fcfe97cb213fc4a1d430dbf3b97b1157e7560e3cb688"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": null,
+    "checksum": "57beba2b072902f8199ae396941c86076052c4f8719092163e110df7b9b31614"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "6701d737a1abc0857a73c4c33caa1793819ead1342d6a0f8dd63f1272087a507"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "4d7097b9c17f9f64a348ccb62c882026cb20c57aa575fcf0b14643fdc02ed595"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": -0.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "c7aebdd0a8034e11dc61445d3f2a98c210bc08c4c2e70f6cde754a83236c9689"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": -1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "9aec1c22a975e262072250821fa656e0ea6039037fb89c9b10b40b33e5569372"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "914df3546b92a53d09b07311058a5843aace155c9c7348b28ece8d716bf3fd75"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 1.25,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "c39b0a601280fb69f84e54148e74e85ce303f2fda3f1e17ca8351ccc6c142414"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 1.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "87e66732dcf2b0a30dc95e18d4afa91a3df2bef65a4704db9145379a0e937644"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "01c320eca5ef8ff844ed9540b7fbdad963f19ba7025daabc789cf74a02fac05c"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 8,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "53a13de7c9278fe32a92ded1d017681aa9eea498408dd6e76f62902e1eea7db0"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": null,
+    "checksum": "0bc65041fa4773d628184c66c0c7be498b36426acc6f507b18c04da2f6fa580c"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": -5.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -8.0,
+      -3.0
+    ],
+    "checksum": "97373d349b11e7e124aa42883bd9dc8f7626334af264241d7cc1f0caa4392e15"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": [
+      -8.0,
+      -3.0
+    ],
+    "checksum": "5299d88b37964db01c88926a34008663b9c14b7025a174a2b6275fb0421883b3"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "0d608060c7b37b484e3634f66f0faa539b88c5a9477d72f5aba64d09d37b94cc"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "69c09b93943aa62c339c4471eaae26e81c12dde72a736e527450a4023ed4e161"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "01c320eca5ef8ff844ed9540b7fbdad963f19ba7025daabc789cf74a02fac05c"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "df703dc8a12127d428a66b9a20adedc4f03abd00b355527be2e182caaa45c087"
+  },
+  {
+    "sample": "shaft-32-narrow.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": null,
+    "checksum": "c9bc0add568a7af2d77b1c5d23425a16e94e0b18a6ada7c68118edb8261ad030"
+  },
+  {
+    "sample": "shaft-32-revision.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.4210854715202004e-14,
+    "window": [
+      3.0,
+      8.0
+    ],
+    "checksum": "4160b6c7666d4836b82bcd4fa79f22028102b5a946eae4c5b69e566643e03f40"
+  },
+  {
+    "sample": "shaft-32-revision.step",
+    "offset": 3,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      3.0,
+      8.0
+    ],
+    "checksum": "71dc0de52e86c5511c72e19028f026cc685effd906b66cc794b61b5cec17eeb8"
+  },
+  {
+    "sample": "shaft-32-revision.step",
+    "offset": -3,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -8.0,
+      -1.5
+    ],
+    "checksum": "2e311d92b9d1ede6f4fb9becaf3510848faf8b237ccb45c2da3806013996a615"
+  },
+  {
+    "sample": "shaft-32-shoulder.step",
+    "offset": 0,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "b273eaa4bea62063f928a77f17ef5b4adfd9e9f52b6bd10b6320cf0d4bc6c148"
+  },
+  {
+    "sample": "shaft-32-shoulder.step",
+    "offset": 0.5,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "e4291069aef4547085864a1d5707545d2f76553d9f93103c55d0f885429bf6db"
+  },
+  {
+    "sample": "shaft-32-shoulder.step",
+    "offset": 1,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "c152d5762e8ec1b301617537740da0c55fee9403cfb56c1b975a96a3d8f4c4b8"
+  },
+  {
+    "sample": "shaft-32-shoulder.step",
+    "offset": 2,
+    "commonMm3": 15.411277234,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "9d292ee71fcee27e098d7759fa8dafbd99230b5bb2a7803940362790cab78577"
+  },
+  {
+    "sample": "shaft-32-shoulder.step",
+    "offset": -8,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      -7.5,
+      0.5
+    ],
+    "checksum": "4688c3129fb36402926042735fb39cfd396c717e5a8b44826ea676c4ab95fd3d"
+  },
+  {
+    "sample": "shaft-32-groove.step",
+    "offset": 4.75,
+    "commonMm3": 0.0,
+    "maxRayErrorMm": 1.3322676295501878e-14,
+    "window": [
+      1.5,
+      8.0
+    ],
+    "checksum": "01c320eca5ef8ff844ed9540b7fbdad963f19ba7025daabc789cf74a02fac05c"
+  }
+]

@@ -172,6 +172,11 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "shaft" in job:
+        from .shaft_check import inspect
+
+        return inspect(job)
+
     if "guide" in job:
         from .guide_check import inspect
 

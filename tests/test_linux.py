@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.34.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.35.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v034")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v035")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1210,6 +1210,35 @@ def test_linux_cold_reopen(tmp_path):
                 "delta": 0,
             }
             original_mini = api.post(switch_url, json=mini).raise_for_status().json()
+            shaft_url = "/api/practice/shaft"
+            shaft_bytes = api.get(shaft_url + "/sample/32/groove").raise_for_status().content
+            shaft_hash = sha256(shaft_bytes).hexdigest()
+            shaft_meta = {**brief, "diameter": 32, "sha256": shaft_hash}
+            shaft_headers = {
+                "X-Cad-Placement": json.dumps(shaft_meta),
+                "Content-Type": "application/octet-stream",
+            }
+            turned = (
+                api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
+                .raise_for_status()
+                .json()
+            )
+            land_query = {
+                **shaft_meta,
+                "basis": turned["basis"],
+                "pitch": 21,
+                "microns": 30,
+                "screen": False,
+                "mode": "extend",
+                "delta": 0,
+                "target": turned["part"]["lands"][0]["key"],
+                "datumKey": turned["part"]["planes"][0]["key"],
+                "offset": 0,
+            }
+            first_land = api.post(shaft_url + "/solve", json=land_query).raise_for_status().json()
+            assert first_land["study"]["rays"][1]["hit"] == "other"
+            assert first_land["study"]["rays"][1]["range"]["state"] == "inside"
+            assert first_land["study"]["window"]["interval"] == [1.5, 8]
             assert not original_mini["trial"]["inWindow"]
             assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
             assert original_mini["trial"]["other"]["cut"]["margin"] < 0
@@ -1303,6 +1332,23 @@ def test_linux_cold_reopen(tmp_path):
                 .json()
             )
             assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
+            assert api.post(shaft_url + "/solve", json=land_query).status_code == 409
+            restored_land = (
+                api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
+                .raise_for_status()
+                .json()
+            )
+            assert restored_land["basis"] == turned["basis"]
+            assert (
+                api.post(shaft_url + "/solve", json=land_query).raise_for_status().json()
+                == first_land
+            )
+            shifted_land = (
+                api.post(shaft_url + "/solve", json={**land_query, "offset": 4.75})
+                .raise_for_status()
+                .json()
+            )
+            assert all(ray["hit"] == "target" for ray in shifted_land["study"]["rays"])
             assert api.post(switch_url, json=mini).raise_for_status().json() == original_mini
             revise = {**mini, "delta": 5.645, "screen": True}
             mimic = api.post(switch_url, json=revise).raise_for_status().json()

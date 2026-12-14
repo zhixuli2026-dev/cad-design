@@ -41,6 +41,7 @@ from . import (
     reviews,
     saddle,
     saddle_plan,
+    shaft,
 )
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
@@ -206,7 +207,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.34.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.35.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -372,6 +373,26 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if len(buf) != int(length):
             raise HTTPException(422, "STEP 未传输完整")
         return placement, bytes(buf)
+
+    @app.get("/api/practice/shaft/sample/{diameter}/{label}")
+    def shaft_step(diameter: int, label: shaft.Example):
+        raw = shaft.example(diameter, label)
+        return Response(
+            raw,
+            media_type="application/step",
+            headers={
+                "Content-Disposition": f'attachment; filename="shaft-{diameter}-{label}.step"'
+            },
+        )
+
+    @app.post("/api/practice/shaft/read")
+    async def read_shaft(request: Request):
+        form, raw = await incoming_body(request, form_type=shaft.Read)
+        return await run_in_threadpool(shaft.inspect, form, raw)
+
+    @app.post("/api/practice/shaft/solve")
+    def solve_shaft(form: shaft.Trial):
+        return shaft.evaluate(form)
 
     @app.post("/api/practice/guide/read")
     async def read_practice_guide(request: Request):

@@ -34,3 +34,4 @@ third_party/solidcraft/**
 !server/lessons/*.step
 !server/studies/
 !server/studies/*.json
+!server/studies/shaft-*.step
