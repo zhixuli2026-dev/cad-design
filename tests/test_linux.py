@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.24.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.25.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v024")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v025")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -981,6 +981,27 @@ def test_linux_cold_reopen(tmp_path):
             project_held = api.post(joint + "/attitude", json=study).raise_for_status().json()
             assert project_held["state"] == "pass", project_held["reasons"]
             assert project_held["proof"]["clearances"]["carrier-leg-3"]["safe"]
+            from test_performance import BRIEF, vote
+
+            review_url = joint + "/performance"
+            review = {
+                "parent": joint_export,
+                "brief": dict(
+                    BRIEF,
+                    instruction="量程0mm，保持原工艺",
+                    guard="0",
+                    travel="0.01",
+                    yaw="0.05",
+                    bestX="",
+                    bestYaw="",
+                ),
+            }
+            evaluated = api.post(review_url, json=review).raise_for_status().json()
+            assert evaluated["suggested"] == "keep"
+            review["run"] = vote(evaluated, "keep")
+            solid = api.post(review_url, json=review).raise_for_status().json()
+            assert solid["study"]["state"] == "pass"
+            assert solid["study"]["parent"] == project_held["parent"]
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -1007,6 +1028,16 @@ def test_linux_cold_reopen(tmp_path):
                 {k: v for k, v in first.items() if k not in {"meshes", "record"}}
             )
             assert first["proof"]["critical"] == 1 and first["options"][1]["cap"] == 0.095
+            decision_url = "/api/practice/performance"
+            decision = {"parent": held["parent"], "brief": BRIEF}
+            proposal = api.post(decision_url, json=decision).raise_for_status().json()
+            assert proposal["suggested"] == "x" and proposal["limits"]["x"]["guarded"] == 340
+            decision["run"] = vote(proposal, "pair")
+            chosen = api.post(decision_url, json=decision).raise_for_status().json()
+            assert (
+                chosen["study"]["state"] == "pass" and chosen["study"]["control"]["yaw"] == "0.1716"
+            )
+            decision["run"]["expected"] = chosen["sha256"]
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1065,8 +1096,11 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(joint, json=drill).status_code == 409
             assert api.post(joint + "/export", json=joint_export).status_code == 409
             assert api.post(joint + "/attitude", json=study).status_code == 409
+            assert api.post(review_url, json=review).status_code == 409
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
+            restored = api.post(decision_url, json=decision).raise_for_status().json()
+            assert restored["record"] == chosen["record"] and restored["sha256"] == chosen["sha256"]
             controlled = (
                 api.post(attitude_url, json=dict(held, control=dict(CONTROL, yaw="0.095")))
                 .raise_for_status()

@@ -82,6 +82,15 @@ export type Study = {
   }
 }
 
+export type Prediction = Pick<Study['proof'], 'bounds' | 'critical'> & {
+  issues: string[]
+  points: Omit<Point, 'channels'>[]
+  frames: (Omit<Frame, 'rays'> & {
+    rays: (Omit<Ray, 'channels' | 'solidDistance'> & { channels?: never; solidDistance?: never })[]
+  })[]
+}
+export type Estimate = { state: 'preview'; meshes: Shapes; proof: Prediction }
+
 export function moveMesh(mesh: MeshData, m: number[]): MeshData {
   function point(x: number, y: number, z: number): XYZ {
     return [

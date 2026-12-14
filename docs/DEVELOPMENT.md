@@ -1,8 +1,8 @@
-# V0.24 开发、隔离运行与恢复
+# V0.25 开发、隔离运行与恢复
 
-修订 r24 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r25 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0061.md) · [受控范围](changes/CHG-0048.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0062.md) · [受控范围](changes/CHG-0049.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v024 .
+docker build -t cad-design-workbench:v025 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v024
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v025
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,29 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+### V0.25　性能委托、条件反求与复验
+
+[操作](PERFORMANCE.md) · [许可与计算](decisions/ADR-0021.md) · [状态机与服务](../server/performance.py) · [整句解析与反求](../server/performance_plan.py) · [比较](../web/src/Performance.tsx) · [读回](../web/src/performanceData.ts) · [实测](evidence/EV-0062.md)
+
+两个入口分别在 `/api/practice/performance` 和 `/api/projects/support/incoming/joint/performance`。沿用工作台意图头，POST 只读。练习的 parent 使用原装入核查请求。预选时 confirmed 为 false 且不传 expected，复算旧连接时为 true 并传旧回执。项目 parent 使用当前连接的导出参数。输入、输出都不新增持久化字段。
+
+1. 传 parent 和 brief。brief 含 instruction、可选 point、kind、owner、process、travel、yaw、bestX、bestYaw、guard、rejected 与 objections。尺寸按十进制字符串传入，不接受非数、负数、科学计数或默认推断的量程目标。响应 params.needs 非空代表需补项，不读取 rows。完整响应包含预估摘要 preview、候选 rows、单项极限 limits、可能为空的 suggested。偏差、转角、目标和预留在 params、rows 与 limits 中为万分之一单位格点，proof、gap、spare 与三维视图为 mm 或度。
+2. 传回相同 parent 和 brief，追加 run，包含 preview、key、confirmed、trial。原样保持用 keep，收紧 X 用 x，转角用 yaw，共同调整用 pair。可选 expected 校验原文件 SHA-256。study 只证明所选条件，record 为原始 UTF-8 JSON 文本，sha256 对应下载字节。从 JSON 重建对象再序列化会破坏一致性。
+3. 看[接口测试](../tests/test_performance.py)和[浏览器操作](../tests/test_support_browser.py)。403 拒绝非工作台请求，422 拒绝无权、矛盾或无依据条件，409 表示忙、版本冲突或复验不一致。前端取消不杀几何进程。不能将主动取消、网络超时或工艺证据未知标为不通过或通过。
+
+在已配置的开发环境运行以下命令。最后一条另需启动本机服务并指定未占用的输出文件。
+
+```powershell
+python -m scripts.check_performance
+python -m pytest -q tests/test_performance.py tests/test_performance_evidence.py
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_performance_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_performance --output .runtime/decision-profile.json
+```
+
+标准库校验器仅重算公开 M12 样本，不是任意工程的文件认证器。证据不含客户工程、凭证或模型服务请求。若修改了姿态定义、来源或摘要规则，保留原样本，增加新版本实测和兼容性测试。
+
 ### V0.24　装入后的姿态核查
 
 [操作](ATTITUDE.md) · [依据与判定](decisions/ADR-0020.md) · [验收边界](changes/CHG-0048.md) · [实测](evidence/EV-0061.md)

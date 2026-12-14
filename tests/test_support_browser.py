@@ -2757,6 +2757,21 @@ def test_joint_journey(workbench, saved_pair):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     check_narrow_projection(page)
     snap("attitude-project")
+    btn("按性能选方案").click()
+    expect(page.get_by_label("性能委托", exact=True)).to_have_value("量程至少留 0 mm，保持原工艺")
+    fill("另留评审量 mm", "0.001")
+    btn("分析性能委托").click()
+    expect(page.locator(".pf-shell h2")).to_have_text("建议保持现状", timeout=120000)
+    expect(page.locator(".pr-detail")).to_contain_text("解析预估")
+    check_narrow_projection(page)
+    page.locator(".at-agree input").check()
+    btn("重建并复验").click()
+    expect(page.locator(".pf-shell h2")).to_have_text("给定条件下几何可测", timeout=120000)
+    expect(page.locator(".pr-detail")).to_contain_text("实体测距")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("performance-project")
+    btn("返回").click()
+    expect(btn("下载核查记录")).to_be_enabled()
     btn("返回改型").click()
     expect(proof).to_contain_text("连接几何通过")
     btn("修改连接条件").click()
@@ -3066,3 +3081,154 @@ def check_narrow_projection(page):
     }""",
         timeout=10000,
     )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_performance_journey(workbench, monkeypatch):
+    from threading import Event
+
+    from server import performance
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    start = base + "/?practice=1"
+    timings = {}
+    ready, release = Event(), Event()
+    study = performance.study
+
+    def wait(req):
+        answer = study(req)
+        if req.brief.process == "中断试验":
+            ready.set()
+            assert release.wait(45)
+        return answer
+
+    monkeypatch.setattr(performance, "study", wait)
+
+    def state():
+        return [
+            page.request.get(base + "/api/projects/" + k).json()
+            for k in ("bracket", "support", "support/incoming/reviews", "support/tasks")
+        ]
+
+    before = state()
+    page.goto(start)
+    btn("P02").click()
+    page.get_by_label("设计委托", exact=True).fill("量程至少留 0.24 mm，保持转角")
+    btn("分析委托").click()
+    expect(btn("P02")).to_have_attribute("aria-pressed", "true")
+    ask = btn("分析性能委托")
+    run = btn("重建并复验")
+    title = page.locator(".pf-shell h2")
+    brief = page.get_by_label("性能委托", exact=True)
+    ask.click()
+    expect(page.get_by_role("alert")).to_contain_text("目标来源")
+    expect(run).to_have_count(0)
+    btn("载入试算依据").click()
+    expect(brief).to_have_value("量程至少留 0.24 mm，保持转角")
+    snap("performance-form")
+    ask.click()
+    expect(title).to_have_text("建议只收紧 X")
+    expect(btn("查看只收紧转角")).to_have_count(0)
+    expect(page.locator(".pr-detail")).to_contain_text("解析预估")
+    expect(page.locator(".pr-detail")).to_contain_text("遮挡待核")
+    expect(page.locator(".pf-list")).to_contain_text("0.0340")
+    expect(run).to_be_disabled()
+    btn("查看保持现状").click()
+    expect(page.locator(".pr-detail")).to_contain_text("0.235092")
+    btn("公称").click()
+    expect(page.locator(".pr-detail")).to_contain_text("公称")
+    btn("P02 最小余量").click()
+    expect(page.locator(".pr-probe")).to_have_attribute("aria-label", "P02 测距 6.235092 mm")
+    btn("修改委托").click()
+    btn("只问原因").click()
+    ask.click()
+    expect(title).to_have_text("现状分析")
+    expect(run).to_have_count(0)
+    btn("修改委托").click()
+    brief.fill("保持 X，转角不动，量程0.24mm")
+    ask.click()
+    expect(page.get_by_role("alert")).to_contain_text("冲突")
+    btn("比较两项").click()
+    start_at = time.monotonic()
+    ask.click()
+    expect(title).to_have_text("建议只收紧 X")
+    timings["plan"] = round(time.monotonic() - start_at, 3)
+    expect(page.locator(".pr-key")).to_contain_text("WebGL")
+    expect(page.locator(".pf-list button")).to_have_count(4)
+    expect(page.locator(".pf-delta")).to_contain_text("转角及耦合 -0.008218")
+    expect(page.locator(".pf-shell")).to_contain_text("X 60.0%、转角 91.4%")
+    snap("performance-compare")
+    page.get_by_label("否决原因").select_option("capability")
+    btn("否决此案").click()
+    expect(title).to_have_text("建议只收紧转角")
+    expect(page.locator(".pf-vote").last).to_contain_text("工艺做不到")
+    btn("撤销否决").click()
+    expect(title).to_have_text("建议只收紧 X")
+    btn("查看共同调整").click()
+    expect(page.locator(".pf-result")).to_contain_text("共同调整")
+    btn("P01").click()
+    expect(page.locator(".pf-delta")).to_contain_text("P01 现状")
+    expect(page.locator(".pr-detail")).to_contain_text("P01")
+    btn("P02").click()
+
+    def rebuild(label):
+        expect(run).to_be_disabled()
+        page.locator(".at-agree input").check()
+        now = time.monotonic()
+        run.click()
+        expect(title).to_have_text("给定条件下几何可测", timeout=125000)
+        timings[label] = round(time.monotonic() - now, 3)
+        expect(page.locator(".pr-detail")).to_contain_text("实体测距")
+
+    rebuild("rebuild")
+    snap("performance-verified")
+    with page.expect_download() as event:
+        btn("下载决策记录").click()
+    out = shots / "decision.json"
+    event.value.save_as(out)
+    doc = json.loads(out.read_bytes())
+    assert doc["choice"] == "pair" and doc["suggested"] == "x" and doc["brief"]["point"] == "P02"
+    assert doc["held"]["control"]["kind"] == "trial" and out.read_bytes() == encoded(doc)
+    assert event.value.suggested_filename == "decision-" + digest(out.read_bytes())[:12] + ".json"
+    btn("查看只收紧 X").click()
+    expect(btn("下载决策记录")).to_have_count(0)
+    expect(run).to_be_disabled()
+    btn("修改委托").click()
+    page.get_by_label("工艺依据", exact=True).fill("中断试验")
+    ask.click()
+    assert ready.wait(30)
+    try:
+        btn("停止等待").click()
+    finally:
+        release.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(run).to_have_count(0)
+    btn("返回").click()
+    expect(page.get_by_label("设计委托", exact=True)).to_have_value("量程至少留 0.24 mm，保持转角")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(start + "&cpu")
+    btn("按性能选方案").click()
+    open_file = page.get_by_label("选择决策记录", exact=True)
+    open_file.set_input_files(out)
+    expect(page.locator(".pr-foot")).to_contain_text("须复验")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(btn("查看共同调整")).to_have_attribute("aria-pressed", "true")
+    check_narrow_projection(page)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    rebuild("cpu")
+    expect(page.locator(".pr-foot")).to_contain_text("逐字节复验一致")
+    check_narrow_projection(page)
+    snap("performance-cpu")
+    changed = shots / "edited.json"
+    changed.write_bytes(out.read_bytes() + b" ")
+    open_file.set_input_files(changed)
+    expect(page.locator(".pr-foot")).to_contain_text("须复验")
+    page.locator(".at-agree input").check()
+    run.click()
+    expect(page.get_by_role("alert")).to_contain_text("不一致", timeout=125000)
+    expect(btn("下载决策记录")).to_have_count(0)
+    assert state() == before
+    (shots / "performance-times.json").write_bytes(encoded(timings))

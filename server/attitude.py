@@ -141,6 +141,10 @@ def calculate(req, support=None):
             raise Conflict("项目连接已变化，请重新核查")
         basis = req.parent.request.basis
         mode, allow = "project", True
+    return assess(form, limits, prior, ctx, files, basis, mode, allow, support)
+
+
+def assess(form, limits, prior, ctx, files, basis, mode, allow, support):
     if prior["state"] != "pass":
         raise ValueError("须从限定核查通过的连接进入")
     pose, head, seat, state, fixed, spec = ctx
