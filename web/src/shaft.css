@@ -1,0 +1,110 @@
+.co-shell .sh-entry,
+.sh-shell .sr-controls a,
+.sh-shell .sr-controls button,
+.sh-move .sh-try,
+.sh-move .pr-row button {
+  color: var(--blue);
+}
+.sh-shell .sr-controls button,
+.sh-shell .sr-controls a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  font: inherit;
+}
+.sh-shell .sr-controls select {
+  font: inherit;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #adbed5;
+  border-radius: 6px;
+  padding: 6px 4px;
+  max-width: 135px;
+}
+.sh-shell .sr-answer .sr-impact {
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 13px;
+}
+.sh-shell .sh-table > * {
+  grid-template-columns: 0.63fr 1.25fr 1.07fr 1.08fr 0.75fr;
+}
+.sh-move .pr-row button {
+  font-size: 13px;
+}
+.sh-move form {
+  margin: 9px 0;
+}
+.sh-shell .sh-move input {
+  width: 107px;
+}
+.sh-move .sh-try {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  font-weight: 500;
+  background: var(--tint);
+  padding: 7px;
+  border-radius: 6px;
+}
+.sh-shell .sh-strip {
+  padding-block: 12px;
+}
+.sh-profile {
+  position: relative;
+  height: 32px;
+  margin: 13px 0;
+  border-block: 1px solid var(--rule);
+  background: #f3f6fa;
+}
+.sh-profile button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: #d4dfed;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px white;
+}
+.pr-shell.sh-shell .sh-profile button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.sh-profile i {
+  position: absolute;
+  pointer-events: none;
+  top: -7px;
+  bottom: -7px;
+  width: 2px;
+  background: #475c75;
+  box-shadow: 0 0 0 1px white;
+}
+.sh-profile i.selected {
+  background: #a9380c;
+}
+@media (max-width: 950px) {
+  .co-shell header .pr-sub {
+    display: none;
+  }
+}
+@media (max-width: 570px) {
+  .co-shell .sh-entry span {
+    display: none;
+  }
+  .co-shell .pr-actions {
+    gap: 1px;
+  }
+  .co-shell .pr-actions button {
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+  .sh-shell .sr-controls select {
+    max-width: 114px;
+  }
+  .sh-shell .sr-controls .pr-row {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}

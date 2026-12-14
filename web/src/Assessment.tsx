@@ -9,6 +9,7 @@ import { Answer } from './AssessmentAnswer'
 import { components, identify, interpret, responsibility, sameCheck, saveTicket } from './stationReview'
 import type { Board, Component, Diameter, Selection, Topic, Pitch } from './stationReview'
 import './assessment.css'
+import { shaftQuestion } from './shaftStudy'
 import Changeover from './Changeover'
 import { asksChangeover } from './windowStudy'
 
@@ -53,6 +54,7 @@ export default function Assessment({
   other?: string
   enter: (plan: Plan, selection: Selection) => void
 }) {
+  const [stepRequested, requestStep] = useState(new URLSearchParams(location.search).has('stepped'))
   const [study, openStudy] = useState(new URLSearchParams(location.search).has('changeover'))
   const [board, setBoard] = useState<Board>()
   const [pick, setPick] = useState(initial)
@@ -86,7 +88,8 @@ export default function Assessment({
     inspect(responsibility(id), 32, focus, id)
   }
   function ask() {
-    if (asksChangeover(question)) {
+    if (asksChangeover(question) || shaftQuestion(question)) {
+      requestStep(shaftQuestion(question))
       write('')
       refuse(false)
       openStudy(true)
@@ -169,7 +172,18 @@ export default function Assessment({
   const ticket = board?.tickets[pitch + '-' + microns]
   const over = board?.sections[microns].affected.includes('32')
   if (study && board && variant)
-    return <Changeover brand={brand} data={data} initial={pick} back={() => openStudy(false)} />
+    return (
+      <Changeover
+        brand={brand}
+        data={data}
+        initial={pick}
+        startShaft={stepRequested}
+        back={() => {
+          requestStep(false)
+          openStudy(false)
+        }}
+      />
+    )
   const menu = (
     <header>
       {brand}

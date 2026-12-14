@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.35 两束都测到 Ø32，测的却是同一段吗**　[进入轴段定位](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&cpu) · [演练](docs/SHAFT.md) · [同径错段](docs/evidence/data/v035/shaft-same.png) · [实测](docs/evidence/EV-0072.md)
+
+在合成 STEP 轴上点选左侧外圆和左端面，输入端面 Y −36.75 mm。两束都读到 6.283 mm，但其中一束已越过退刀槽。可沿总装 Y 试定位和撤销，检查边距、支承干涉与量程。来件换版要重新认领目标。限同轴整周实心阶梯轴，未生成实际挡止和夹紧机构。
+
 **V0.34 换型后，两束光还能测到目标吗**　[打开换型评审](http://127.0.0.1:7310/?practice=1&review=1&changeover) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&cpu) · [跟做与反例](docs/CHANGEOVER.md) · [下载试算记录](docs/evidence/data/v034/window.json) · [实测](docs/evidence/EV-0071.md)
 
 在同一台合成工位上切换 Ø20 和 Ø32。点选检测头或 P01、P02，检查外圆首点、量程与支承遮挡。试一下只扩大远端、平移量程和加入挡片。试算保留总装硬点，现场工件、仪器精度、换型装卸与制造仍待验证。

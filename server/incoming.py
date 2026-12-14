@@ -71,7 +71,7 @@ def launch(root, job):
     return data
 
 
-def inspect_boundary(raw, inquiry=None, *, guide=None):
+def inspect_boundary(raw, inquiry=None, *, guide=None, shaft=None):
     if not _slot.acquire(blocking=False):
         raise ValueError("已有来件正在复核，请稍后重试")
     try:
@@ -81,6 +81,8 @@ def inspect_boundary(raw, inquiry=None, *, guide=None):
                 (root / "tool.step").write_bytes(raw)
                 return launch(root, {"guide": guide})
             (root / "boundary.step").write_bytes(raw)
+            if shaft is not None:
+                return launch(root, {"shaft": shaft})
             job = {"datum": digest(raw)} if inquiry is None else {"passage": inquiry}
             return launch(root, job)
     except subprocess.TimeoutExpired as exc:

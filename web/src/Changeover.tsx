@@ -12,6 +12,7 @@ import {
   type Result,
   type Trial,
 } from './windowStudy'
+import ShaftStage from './ShaftStage'
 import ChangeScene, { type Part } from './ChangeScene'
 import './changeover.css'
 
@@ -201,13 +202,16 @@ export default function Changeover({
   brand,
   data,
   initial,
+  startShaft,
   back,
 }: {
   brand: ReactNode
   data: Exercise
+  startShaft: boolean
   initial: Selection
   back: () => void
 }) {
+  const [stage, showShaft] = useState(startShaft)
   const [result, set] = useState<Result>()
   const [error, warn] = useState('')
   const [pending, wait] = useState<Conditions>()
@@ -226,7 +230,7 @@ export default function Changeover({
   async function run(mod: Partial<Conditions> = {}) {
     const conditions: Conditions = {
       source: data.source,
-      diameter: 20,
+      diameter: startShaft ? 32 : 20,
       axial: 'proxy72',
       screen: false,
       mode: 'extend',
@@ -262,6 +266,8 @@ export default function Changeover({
   useEffect(() => {
     if (part) answer.current?.scrollTo(0, 0)
   }, [part])
+  if (stage && result)
+    return <ShaftStage brand={brand} data={data} result={result} back={() => showShaft(false)} />
   return (
     <div className="pr-shell sr-shell co-shell">
       <header>
@@ -270,6 +276,14 @@ export default function Changeover({
         <b>换型评审</b>
         <span className="pr-sub">M12 · 孔距 {initial.pitch} mm · 头与基座固定</span>
         <div className="pr-actions">
+          <button
+            className="sh-entry"
+            disabled={!result || busy || !!error}
+            onClick={() => showShaft(true)}
+            aria-label="接手 STEP 轴"
+          >
+            <span>接手</span>STEP 轴
+          </button>
           <button disabled={!result || busy || !!error} onClick={() => result && saveStudy(result)}>
             <Download size={16} />
             导出试算
