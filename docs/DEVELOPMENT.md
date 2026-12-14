@@ -1,8 +1,8 @@
-# V0.36 开发、隔离运行与恢复
+# V0.37 开发、隔离运行与恢复
 
-修订 r36 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r37 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0073.md) · [受控范围](changes/CHG-0060.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0074.md) · [受控范围](changes/CHG-0061.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v036 .
+docker build -t cad-design-workbench:v037 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v036
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v037
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,51 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.37　止挡固定与装卸
+
+[操作演练](RETAINER.md) · [尺寸与假设](decisions/ADR-0033.md) · [数据](evidence/EV-0074.md) · [界面](../web/src/RetainerStage.tsx) · [求解器](../server/retainer_plan.py) · [出件](../server/retainer.py)
+
+在下节的有效止挡方案中点「验证固定」，或直接打开 `/?practice=1&review=1&changeover&stepped&fence&hold`。追加 `&cpu` 强制 Canvas2D。沿用同源请求、`X-Cad-Intent: local-workbench`、单服务进程和 STEP 临时身份。父请求嵌套传递，不接收客户端几何或脚本。两个接口均无原工程写入。
+
+| 路由 | 请求和响应 |
+| --- | --- |
+| `POST /api/practice/retainer/plan` | JSON 含 parent、setup。parent 结构与下节 fence/generate 请求一致，含止挡 request 和 expected 摘要。返回 report、fingerprint、meshes。夹口、底部边界与工具的网格由服务建立，和上一层装配网格组合 |
+| `POST /api/practice/retainer/generate` | JSON 含 request 和 expected，分别取本次 report.request 和 fingerprint。服务先重算定位和止挡。无问题才生成。返回 Base64 的 archive、压缩字节的 sha256、manifest 和 checks。含原止挡源包、一份派生止挡和一份螺钉定义，后者实例化两次 |
+
+setup 的字段均必需，额外字段拒绝。除 spread 外的尺寸用 mm，最多三位小数。它们只定义演练范围。
+
+| 字段 | 类型与范围 | 默认演练 | 含义 |
+| --- | --- | --- | --- |
+| length | 8 至 16 | 11 | 头部顶面到平端的杆长 |
+| diameter | 11 至 18 | 13 | 操作套筒外径 |
+| setback | 0 至 20 | 12 | 工作台从基座两端各退让的距离 |
+| drop | 12 至 50 | 33 | 从基座下表面向下的可达净深 |
+| advance | 0 至 5 | 3 | 可用旋进行程 |
+| spread | 整数 0 至 500 | 200 | 夹口偏差半宽，单位 μm |
+| relief | 0 至 2 | 0.6 | 有效接合两端各扣除的长度 |
+| drive | separate 或 together | separate | 一个工具依次操作或两处同时操作 |
+| thread | 严格布尔值 | true | true 表示仅在派生候选采用同径螺纹包络，false 保留通孔并拒绝生成 |
+
+report.path 依次包含 20 或 12 个位置。slide 为含方向的止挡外移，advance 按实例 A、B 排列，drivers 标记当前使用工具的零基下标，toolSlide 和 withdraw 指工具的侧向和竖直退回量。拆卸反序读。旋进中点采用转过 90° 的等效六角网格，未执行动画插值。checks 逐项记录 actual、required、slack 和 stage。limits 的长度、工具直径和台面条件分别有效。issues 非空时禁止出件。位置或上游版本过期返回 409。字段错误、父研究有问题或生成时条件未满足返回 422。provisional 固定为 true，几何成功不表示载荷或工艺合格。
+
+在仓库根、现有本地开发环境运行。准备 CLI 和网页产物、Chromium，使用未占用的输出路径。不带 --isolated 的计时需服务监听 127.0.0.1 的 7310 端口。两个 --isolated 命令各自启动一个新进程和临时服务，测完释放，不共用进程内的几何缓存。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/retainer-browser-new'
+python -m pytest -q tests/test_retainer.py tests/test_retainer_evidence.py tests/test_retainer_browser.py
+python -m scripts.check_retainer
+python -m scripts.retainer_cases .runtime/retainer-new
+Copy-Item -LiteralPath .runtime/retainer-browser-new/browser-retainer.zip -Destination .runtime/retainer-new
+python -m scripts.check_retainer .runtime/retainer-new
+python -m scripts.profile_retainer --output .runtime/retainer-profile-new.json
+python -m scripts.profile_retainer --isolated webgl --output .runtime/retainer-profile-webgl-new.json
+python -m scripts.profile_retainer --isolated cpu --output .runtime/retainer-profile-cpu-new.json
+```
+
+[取数脚本](../scripts/retainer_cases.py)只使用仓库样件与刚生成的原生文件。[独立检查](../scripts/check_retainer.py)只为这些合成样例设计，不执行归档脚本，不能当作通用 CAD 文件验证服务。换容器需重新读入工件，旧摘要不能直接作为编辑权限。
 
 ### V0.36　端面止挡和轴向尺寸链
 

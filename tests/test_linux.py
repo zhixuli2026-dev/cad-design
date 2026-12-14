@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.36.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.37.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v036")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v037")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1267,6 +1267,25 @@ def test_linux_cold_reopen(tmp_path):
             clip = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
             assert clip["checks"]["topArea"] == 216 and clip["manifest"]["provisional"]
             assert clip["checks"]["placement"]["rotateZ"] == 180
+            hold_url = "/api/practice/retainer"
+            setup = {
+                "length": 11,
+                "diameter": 13,
+                "setback": 12,
+                "drop": 33,
+                "drive": "separate",
+                "advance": 3,
+                "spread": 200,
+                "relief": 0.6,
+                "thread": True,
+            }
+            holding = {"parent": output_req, "setup": setup}
+            clear = api.post(hold_url + "/plan", json=holding).raise_for_status().json()
+            assert clear["report"]["limits"]["length"] == [9.9, 12.7]
+            fastener = {"request": holding, "expected": clear["fingerprint"]}
+            package = api.post(hold_url + "/generate", json=fastener).raise_for_status().json()
+            assert package["manifest"]["screwCount"] == 2 and package["manifest"]["provisional"]
+            assert package["checks"]["screws"][0]["toolToFloor"] == 2.5
             assert not original_mini["trial"]["inWindow"]
             assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
             assert original_mini["trial"]["other"]["cut"]["margin"] < 0
@@ -1362,6 +1381,7 @@ def test_linux_cold_reopen(tmp_path):
             assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
             assert api.post(shaft_url + "/solve", json=land_query).status_code == 409
             assert api.post(fence_url + "/generate", json=output_req).status_code == 409
+            assert api.post(hold_url + "/generate", json=fastener).status_code == 409
             restored_land = (
                 api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
                 .raise_for_status()
@@ -1375,6 +1395,35 @@ def test_linux_cold_reopen(tmp_path):
             )
             rebuilt = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
             assert rebuilt["checks"] == clip["checks"]
+            restored = api.post(hold_url + "/plan", json=holding).raise_for_status().json()
+            assert (
+                restored["report"] == clear["report"]
+                and restored["fingerprint"] == clear["fingerprint"]
+            )
+            replay = api.post(hold_url + "/generate", json=fastener).raise_for_status().json()
+            assert replay["checks"] == package["checks"]
+            for item in ("jaw.step", "screw.step"):
+                assert replay["manifest"]["sha256"][item] == package["manifest"]["sha256"][item]
+            thin = {**holding, "setup": {**setup, "relief": 1}}
+            too_thin = api.post(hold_url + "/plan", json=thin).raise_for_status().json()["report"]
+            assert too_thin["issues"] == ["engagement"]
+            assert too_thin["limits"]["length"] is too_thin["limits"]["suggested"] is None
+            narrow_band = {**holding, "setup": {**setup, "drop": 30.201}}
+            limited = api.post(hold_url + "/plan", json=narrow_band).raise_for_status().json()
+            limits = limited["report"]["limits"]
+            assert limits["length"] == [9.9, 9.901] and limits["suggested"] == 9.9
+            narrow_band["setup"]["length"] = limits["suggested"]
+            fixed = api.post(hold_url + "/plan", json=narrow_band).raise_for_status().json()
+            assert not fixed["report"]["issues"]
+            dual = {**holding, "setup": {**setup, "drive": "together"}}
+            both = api.post(hold_url + "/plan", json=dual).raise_for_status().json()
+            assert both["report"]["issues"] == ["adjacent"]
+            assert (
+                api.post(
+                    hold_url + "/generate", json={"request": dual, "expected": both["fingerprint"]}
+                ).status_code
+                == 422
+            )
             assert (
                 rebuilt["manifest"]["sha256"]["fence.step"]
                 == clip["manifest"]["sha256"]["fence.step"]

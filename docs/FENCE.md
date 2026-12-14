@@ -2,6 +2,8 @@
 
 [进入合成示例](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence) · [无 GPU](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&cpu) · [从 STEP 开始](SHAFT.md) · [计算依据](decisions/ADR-0032.md) · [实测和复跑](evidence/EV-0073.md)
 
+**继续检查固定件**　有可重建候选后点「验证固定」，按[装卸演练](RETAINER.md)查看底部两处压紧接口和工具次序。下文描述的原止挡保留通孔。
+
 在固定检测头和基座之间，为一根带退刀槽的轴设计装配止挡。目标是让 P01 和 P02 在工件每次装入后都落在图样指定的那段外圆。先试会失败的尺寸，再看如何反推形状和位置。全程在临时演练区，现有工位与保存的工程不会被改写。
 
 ## 先确认测什么

@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.36 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.37 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.37 止挡固定与装卸](RETAINER.md) · [CHG-0061 验收](changes/CHG-0061.md) · [ADR-0033 保持和工具](decisions/ADR-0033.md) · [EV-0074 实测](evidence/EV-0074.md) · [网页出件包](evidence/data/v037/browser-retainer.zip)
 
 [V0.36 端面止挡与轴向尺寸链](FENCE.md) · [CHG-0060 验收](changes/CHG-0060.md) · [ADR-0032 有向误差](decisions/ADR-0032.md) · [EV-0073 实测](evidence/EV-0073.md) · [网页下载包](evidence/data/v036/browser-fence.zip)
 

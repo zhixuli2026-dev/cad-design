@@ -40,6 +40,8 @@ from . import (
     passage,
     performance,
     practice,
+    retainer,
+    retainer_plan,
     reviews,
     saddle,
     saddle_plan,
@@ -209,7 +211,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.36.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.37.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -403,6 +405,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/fence/generate")
     def generate_fence(form: fence_plan.Generate):
         return fence.generate(form)
+
+    @app.post("/api/practice/retainer/plan")
+    def plan_retainer(form: retainer_plan.Ask):
+        return retainer.plan(form)
+
+    @app.post("/api/practice/retainer/generate")
+    def generate_retainer(form: retainer_plan.Generate):
+        return retainer.generate(form)
 
     @app.post("/api/practice/guide/read")
     async def read_practice_guide(request: Request):

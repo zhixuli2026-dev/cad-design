@@ -1,0 +1,81 @@
+{
+  "cases": 96,
+  "clear": 36,
+  "files": {
+    "20-left-separate": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.881198,
+      "parent": "b52da9c4b989733f34ee7316af0b34228fc98b61420843e7db9674fc4811315a",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "ab8d9af1076663e773d7461c3c87ed0d3d5dccfbfee59d00470057cb34b73018"
+    },
+    "20-left-together": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.5,
+      "parent": "b52da9c4b989733f34ee7316af0b34228fc98b61420843e7db9674fc4811315a",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "521ecb9f8ba032d9d48df7e8f66b05e99af7ab2fca9f1feb15960d486c38ffb8"
+    },
+    "20-right-separate": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.881198,
+      "parent": "bb1788a14dbcd3522d9c75b4b80926bcf43b25f1e583cf0b7b18132872305024",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "c6ffa60340159ca153de89fb698344fe3cd876b47623ee198257b09e9960ef46"
+    },
+    "20-right-together": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.5,
+      "parent": "bb1788a14dbcd3522d9c75b4b80926bcf43b25f1e583cf0b7b18132872305024",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "cfc80a3b15eeef06ec27d2f8e98641fbebfa1eeceeee671fc7eb3b362ac3a9ef"
+    },
+    "32-left-separate": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.881198,
+      "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "013253380962b8cf376a07bd454c6fa40ec9ddba9ccb6f620b2ff2982d7f911e"
+    },
+    "32-left-together": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.5,
+      "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "fc49145ed2b2a895a61102361f60d23d9c21a24abd27cfb23fc79f8e216779f5"
+    },
+    "32-right-separate": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.881198,
+      "parent": "80b5e1c78b185150228e1d8c530fb743b3aefa3faedf51bb98ce3bbb49c91bf4",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "9aeca4656076fd3041129b4088e1a57a35bbdbf1ebcaa5d6df62d8c9abd25d84"
+    },
+    "32-right-together": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.5,
+      "parent": "80b5e1c78b185150228e1d8c530fb743b3aefa3faedf51bb98ce3bbb49c91bf4",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "8fc8bbcc0eaee1c7e67877d2ec558ca621b46a1c495841194aeb2754534d3f1a"
+    },
+    "browser-retainer": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.881198,
+      "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "458c1114dcda0414d5a95cb573422910abfe2cae17f23e9d4a08e6a5399464bd"
+    },
+    "micron-9.9": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.881198,
+      "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+      "screw": "42a31722cb53d02df293e480f3de309aa1e20368ccbe93472bfde1f2f9104559",
+      "sha256": "d98b98fc4c230a228d98504b3bde2730a3a8482104131393505a342c2edaefe4"
+    }
+  },
+  "frames": 1824,
+  "volumes": {
+    "table": 56.338684,
+    "twoSockets": 40.318195
+  }
+}

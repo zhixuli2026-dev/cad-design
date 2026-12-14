@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.37 止挡装好后，工具还能出来吗**　[进入固定验证](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [无 GPU](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold&cpu) · [演练](docs/RETAINER.md) · [原生件与 STEP](docs/evidence/data/v037/browser-retainer.zip) · [实测](docs/evidence/EV-0074.md)
+
+在「同时操作」里看两把套筒相互干涉，再试用 11.5 mm 外径。切到「拆卸」，沿反向步骤检查两颗螺钉和操作空间。可调整杆长、工具和安装假设，导出止挡副本与两个螺钉实例。只验证合成工况的几何关系，未批准攻丝、压紧或工件夹持。
+
 **V0.36 怎样让工件每次都停在可测位置**　[设计端面止挡](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&cpu) · [操作与图解](docs/FENCE.md) · [可编辑单件与 STEP](docs/evidence/data/v036/browser-fence.zip) · [实测](docs/evidence/EV-0073.md)
 
 先输入 `外伸改为 10.5 mm`，切到「−Y 极限」看 P02 从目标外圆落入槽底。比较左右两端，试用允许区间的中点，核对靠挡和装入，再重建并导出独立止挡。保留原工位。公差和可用空间是合成假设，压紧机构与制造尚待验证。
