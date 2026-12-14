@@ -57,7 +57,7 @@ export const views: Record<View, [number, number]> = {
 export type ComparisonLayers = {
   local: boolean
   probe?: XYZ[]
-  chunks: { mesh: MeshData; color: number; shift?: XYZ; selectable?: boolean }[]
+  chunks: { mesh: MeshData; color: number; shift?: XYZ; selectable?: boolean; instance?: string }[]
   outlines: MeshData[]
   outlineShift?: XYZ
 }
@@ -311,7 +311,8 @@ export class CADScene {
     foot?: number,
     headColor?: number,
     component?: 'stopGuide' | 'stopPin' | 'revision',
-    highlight = false
+    highlight = false,
+    instance?: string
   ) {
     for (const face of data.faces) {
       const g = new BufferGeometry()
@@ -334,6 +335,7 @@ export class CADScene {
         slot,
         face: component ?? (headColor ? 'head' : face.role),
         index: face.id,
+        ...(instance ? { instance } : {}),
         headColor: highlight ? 0xeb7451 : headColor,
       }
       this.scene.add(mesh)
@@ -401,7 +403,9 @@ export class CADScene {
           'single',
           undefined,
           chunk.color,
-          chunk.selectable ? undefined : 'revision'
+          chunk.selectable ? undefined : 'revision',
+          false,
+          chunk.instance
         )
       if (layers.outlines.length) {
         const origin = layers.outlineShift

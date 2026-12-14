@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import (
     adjust,
+    assessment,
     attitude,
     carrier,
     chain,
@@ -204,7 +205,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.32.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.33.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -271,6 +272,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.get("/api/practice")
     def practice_start():
         return practice.start()
+
+    @app.post("/api/practice/assessment")
+    def practice_assessment(form: assessment.Read):
+        return assessment.read(form)
 
     @app.post("/api/practice/plan")
     def practice_plan(form: practice.Ask):

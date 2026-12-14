@@ -64,11 +64,11 @@ def signed(data):
     return sha256(raw).hexdigest()
 
 
-def sample(key, data):
+def sample(key, data, *, authority=None):
     p, length = (22, 16) if key == "original" else (int(key), 13)
     require(signed({k: v for k, v in data.items() if k != "receipt"}) == data["receipt"], "receipt")
     require(data["format"] == "cad-design/practice-M12-1" and data["source"] == SOURCE, "task")
-    require(data["mode"] == ("tool" if key == "22" else "light"), "authority")
+    require(data["mode"] == (authority or ("tool" if key == "22" else "light")), "authority")
     layout, proof = data["layout"], data["proof"]
     choice = data["choice"]
     span = {19: 24, 20: 26, 21: 26, 22: 28}[p]

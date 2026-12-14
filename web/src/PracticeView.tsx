@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, useMemo } from 'react'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { CADScene } from './scene'
+import { components, identify } from './stationReview'
+import type { Component, Pitch } from './stationReview'
 import type { ComparisonLayers, Pose } from './scene'
 import { Compass, Tool } from './Viewport'
 import { angularBound, marginBound } from './practiceData'
@@ -15,7 +17,9 @@ function compose(
   option: Choice | undefined,
   result: Report | undefined,
   focus: Focus,
-  feed: number
+  feed: number,
+  picking: boolean,
+  selected?: Component
 ) {
   const { meshes: station } = data
   const source = option ?? { ...data.original.layout, driver: 16 }
@@ -72,6 +76,31 @@ function compose(
       )
     }
   }
+  if (picking) {
+    const byMesh = new Map([
+      [m.base, 'base'],
+      [m.carrier, 'carrier'],
+      [m.floor, 'floor'],
+      [station.shaft, 'shaft'],
+      [station.seat, 'seat'],
+      [station.head, 'head'],
+      [station.neighbor, 'neighbor'],
+    ])
+    for (const part of pieces) {
+      const side = part.shift && part.shift[1] > 0 ? '1' : '0'
+      const id = identify(
+        part.mesh === m.driver
+          ? 'driver' + side
+          : part.mesh === m.fastener
+            ? 'fastener' + side
+            : byMesh.get(part.mesh)
+      )
+      if (!id) continue
+      part.instance = id
+      part.selectable = true
+      if (selected === id) part.color = 0xec782a
+    }
+  }
   return { layers, bounds, ray, gap, source }
 }
 
@@ -100,6 +129,7 @@ export default function PracticeView({
   showOld,
   setOld,
   look,
+  review,
 }: {
   data: Exercise
   choice?: Choice
@@ -108,22 +138,37 @@ export default function PracticeView({
   showOld: boolean
   setOld: (old: boolean) => void
   look: (v: Focus) => void
+  review?: {
+    selected?: Component
+    pick: (id: Component) => void
+    pitch: Pitch
+    change: (pitch: Pitch) => void
+  }
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<CADScene | null>(null)
   const [pose, setPose] = useState<Pose>()
   const [feed, setFeed] = useState(0)
+  const picking = !!review
+  const selected = review?.selected
+  const onPick = useRef(review?.pick)
+  useLayoutEffect(() => {
+    onPick.current = review?.pick
+  }, [review])
   const option = showOld ? undefined : choice
   const result = showOld ? undefined : report
   const { source, ray, gap, layers, bounds } = useMemo(
-    () => compose(data, option, result, focus, feed),
-    [data, option, result, focus, feed]
+    () => compose(data, option, result, focus, feed, picking, selected),
+    [data, option, result, focus, feed, picking, selected]
   )
   useLayoutEffect(() => {
     const view = new CADScene(
       host.current!,
       setPose,
-      () => {},
+      (s) => {
+        const id = identify(s.instance)
+        if (id) onPick.current?.(id)
+      },
       () => {}
     )
     scene.current = view
@@ -241,7 +286,9 @@ export default function PracticeView({
         {pose && <Compass pose={pose} aim={(v) => scene.current?.aim(v)} />}
         <div className="pr-key">{pose?.cpu ? 'CPU' : 'WebGL'} · mm</div>
         <div className="pr-legend">
-          {focus === '总装' ? (
+          {review ? (
+            <b>{selected ? '已选 · ' + components[selected] : '点选零件查看设计依据'}</b>
+          ) : focus === '总装' ? (
             <>
               <span>安装件</span>
               <span>检测头</span>
@@ -258,7 +305,15 @@ export default function PracticeView({
       </div>
       <div className="pr-strip">
         <div className="pr-row">
-          {choice ? (
+          {review ? (
+            <div className="pr-options" aria-label="对照孔距">
+              {([22, 21] as const).map((p) => (
+                <button key={p} aria-pressed={review.pitch === p} onClick={() => review.change(p)}>
+                  孔距 {p}
+                </button>
+              ))}
+            </div>
+          ) : choice ? (
             <div className="pr-options">
               <button aria-pressed={showOld} onClick={() => setOld(true)}>
                 原案
@@ -271,8 +326,10 @@ export default function PracticeView({
             <strong>原案 · 历史模型</strong>
           )}
           <span>
-            {!option ? '历史' : result ? '本次重建' : '预估'} · 孔距 {source.pitch} · 工具{' '}
-            {source.driver} mm
+            {review
+              ? 'Ø32 · ' + (result ? '本次重建' : '几何预览')
+              : (!option ? '历史' : result ? '本次重建' : '预估') + ' · 孔距 ' + source.pitch}{' '}
+            · 工具 {source.driver} mm
           </span>
         </div>
         {ray ? (

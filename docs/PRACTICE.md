@@ -2,6 +2,8 @@
 
 V0.23 · [工作台](http://127.0.0.1:7310/) · [直接进入](http://127.0.0.1:7310/?practice=1) · [CPU 视图](http://127.0.0.1:7310/?practice=1&cpu) · [实测记录](evidence/EV-0060.md) · [启动说明](DEVELOPMENT.md)
 
+第一次接手设备时，可先从「整站评审」[查看两规格覆盖与孔距影响](STATION_REVIEW.md)。评审 JSON 可以跨浏览器重开，原装入 ZIP 沿用下文的本机恢复方式。
+
 想让助手主动比较多个方向，可从[比选输入](evidence/data/v032/reopen.json)进入[工具空间练习](GUIDE_OPTIONS.md)。
 
 要练习按工程要求试配，先看[导向销能否抽出](GUIDE_PIN.md)。同一原件可比较限定朝向下去料和协商改变方向。

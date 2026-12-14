@@ -80,9 +80,10 @@ function Explanation({ data, locked }: { data: ReturnType<typeof compareStation>
 }
 
 export function Station({ brand }: { brand: ReactNode }) {
-  const [microns, adjust] = useState(30)
+  const query = new URLSearchParams(location.search)
+  const [microns, adjust] = useState(query.get('microns') === '32' ? 32 : 30)
   const [locked, setLocked] = useState(false)
-  const [focus, select] = useState<Diameter>(32)
+  const [focus, select] = useState<Diameter>(query.get('shaft') === '20' ? 20 : 32)
   const deviation = microns / 1000
   const data = compareStation(deviation, locked)
   const cur = data.current.find((row) => row.d === focus)!

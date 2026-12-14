@@ -1,8 +1,8 @@
-# V0.32 开发、隔离运行与恢复
+# V0.33 开发、隔离运行与恢复
 
-修订 r32 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r33 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0069.md) · [受控范围](changes/CHG-0056.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0070.md) · [受控范围](changes/CHG-0057.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v032 .
+docker build -t cad-design-workbench:v033 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v032
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v033
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,41 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.33　双规格检测工位评审
+
+[跟做](STATION_REVIEW.md) · [设计决策](decisions/ADR-0029.md) · [工程复算](evidence/EV-0070.md) · [服务测试](../tests/test_assessment.py) · [界面测试](../tests/test_assessment_browser.py)
+
+从 `/?practice=1&review=1` 进入。追加 `&cpu` 可强制走 CPU 画布。操作同源且无远端模型调用。只读接口不接收项目编号、文件路径、任意 STEP 或执行许可。
+
+| 接口 | 参数与行为 |
+| --- | --- |
+| GET `/api/practice` | 沿用现有练习，取得 source 与三维预览。核对六份原始输入，摘要变化须重新进入 |
+| POST `/api/practice/assessment` | 请求携带 `X-Cad-Intent: local-workbench` 与 JSON 字段 source，可选 ticket 是已下载文件的完整文本。用[服务端实现](../server/assessment.py)计算两个截面条件和两个孔距的评审。禁止额外字段 |
+| POST `/api/practice/plan` | 明确点击转入复验才调用。使用对应的减料试算委托，必须返回与评审相同的 preview 和可查的孔距、工具组合。不发送 confirmed |
+| POST `/api/practice/check` | 在原装入页面重新确认后启动既有独立几何检查。不会将本轮的截面偏差套入原几何。核对对应回执后，评审才显示当次重建一致 |
+
+**响应**　见[实际响应](evidence/data/v033/board.json)。sections 按 30、32 μm 分组，含现有截面极值、受影响规格、满足两规格的共角和条件性建议。variants 按 22、21 mm 孔距返回 choice 与 history。history.state 为 reference 时才返回留样回执、面积、体积、位置、底部净距、量程限制工况与未决项。missing、changed、stale 分别表示读不到文件、文件摘要不对及记录与当前计算不符。此时保留独立部分并暂停签出评审。initial 首次为空，重开时仅返回两个选择。所有来源均指合成练习。
+
+**交接**　tickets 的四个键为两种孔距与两种偏差的组合。保存原始 UTF-8 文本，无需浏览器本地存储。重开只接收与服务端再次生成的同一记录相符的原文，外层空白除外。浏览器文件大小限制 8192 字节，服务器字段上限 8192 字符，实际规范文本远小于两者。来源或 ticket 冲突返回 409，结构错误按原请求校验处理。旧版装入 ZIP 和导向交接格式保持不变。
+
+**重建留样**　[再生成脚本](../scripts/make_assessment.py)在新目录中重建两包，比较报告、原生文档、除特征计时以外的缓存与 STEP 的 DATA 段。也可使用隔离服务和[原任务](../server/lessons/task.json)，采用 `GET /api/practice` 返回的 intents.light 及 source 请求 plan。将 source、instruction、preview、pitch、driver=13 和 confirmed=true 传给 check。分别取 pitch=22 和 21。核对通过后解码 archive 的 Base64，保留原包，提取其中 review.json 的原始字节。对照 [M12-22](../server/studies/M12-22.json) 与 [M12-21](../server/studies/M12-21.json) 和 [检查器](../scripts/check_assessment.py)。ZIP 时间戳和 STEP 文件头可能不同，以报告、清单、实体验证和独立量值为依据。历史报告不放入旧的 lessons 目录，确保原指纹不变。
+
+以下命令沿用上文已隔离的本机环境、可用 CLI 与浏览器。本机时延脚本访问 7310，不会保存工程。输出使用新的路径。
+
+```powershell
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_assessment.py tests/test_assessment_evidence.py tests/test_assessment_browser.py
+npm.cmd --prefix web test
+python -m scripts.check_assessment
+python -m scripts.make_assessment --output .runtime/station-rebuild
+python -m scripts.profile_assessment --output .runtime/station-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v033'
+python -m pytest -q tests/test_linux.py
+```
+
+下节起保留每次交付时的镜像标签。复跑当前 Linux 测试使用本版本的镜像。
 
 ### V0.32　同一工位的导向方案比选
 

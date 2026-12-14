@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.32.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.33.0"
             yield api
     finally:
         if (
@@ -1191,6 +1191,20 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post("/api/practice/check", json={**trial, "depth": 36}).status_code == 422
             exercise = api.post("/api/practice/check", json=trial).raise_for_status().json()
             assert exercise["state"] == "pass" and exercise["archive"]
+            summary_url = "/api/practice/assessment"
+            brief = {"source": lesson["source"]}
+            board = api.post(summary_url, json=brief).raise_for_status().json()
+            assert board["initial"] is None
+            assert board["variants"]["21"]["history"]["receipt"] == exercise["receipt"]
+            assert board["sections"]["32"]["affected"] == ["32"]
+            study_ticket = board["tickets"]["21-32"]
+            comparison22 = (
+                api.post("/api/practice/check", json={**trial, "pitch": 22})
+                .raise_for_status()
+                .json()
+            )
+            assert comparison22["receipt"] == board["variants"]["22"]["history"]["receipt"]
+            assert comparison22["proof"]["contact"] > exercise["proof"]["contact"]
             assert exercise["saved"] == 560.05 and exercise["layout"]["room"] == 1
             held = {"parent": dict(trial, expected=exercise["receipt"]), "control": CONTROL}
             attitude_url = "/api/practice/attitude"
@@ -1265,6 +1279,16 @@ def test_linux_cold_reopen(tmp_path):
             card = api.get(tasks_url).raise_for_status().json()["tasks"][0]
             assert not card["active"] and card["lastUsed"] == 10 and not card["delta"]
         with service(settings, image) as api:
+            reopened_assessment = (
+                api.post(summary_url, json={**brief, "ticket": study_ticket})
+                .raise_for_status()
+                .json()
+            )
+            assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
+            assert (
+                api.post(summary_url, json={**brief, "ticket": study_ticket + "!"}).status_code
+                == 409
+            )
             reopened = api.get(archive + "/" + updated["ref"]["id"]).raise_for_status().json()
             assert reopened["head"] == 11 and reopened["state"]["revision"] == 10
             assert reopened["report"] == ext and reopened["state"]["stop"] == current["stop"]
