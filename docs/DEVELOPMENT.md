@@ -1,8 +1,8 @@
-# V0.30 开发、隔离运行与恢复
+# V0.31 开发、隔离运行与恢复
 
-修订 r30 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r31 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0067.md) · [受控范围](changes/CHG-0054.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0068.md) · [受控范围](changes/CHG-0055.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v030 .
+docker build -t cad-design-workbench:v031 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v030
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v031
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,45 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.31　临时导向销、装卸与工位保护
+
+[试用指南](GUIDE_PIN.md) · [ADR-0027](decisions/ADR-0027.md) · [EV-0068](evidence/EV-0068.md) · [样例构造](../tests/test_guide.py) · [失败用例](../tests/test_guide_refusals.py)
+
+入口沿用 V0.27 变更接手。先用 `changes/open` 接手定位记录并取得 source（将下方前缀末段 guide 替换为 changes/open），或按下表重开导向记录。前缀为练习 `/api/practice/guide` 或工程 `/api/projects/support/incoming/joint/guide`，全部 POST，使用 `X-Cad-Intent: local-workbench`。工程与练习的 parent 结构不同，沿用各自上游定位接手输入。实际路径及初始请求见 [test_changes.py](../tests/test_changes.py) 的 URL、start 和 [test_linux.py](../tests/test_linux.py)。
+
+| 后缀 | 输入 | 响应 |
+| --- | --- | --- |
+| `/open` | JSON 含 parent、ticket 字符串、confirmed=true。ticket 为 `cad-design/guide-input-1` | 原工位复验后返回 session、request、reference、previous。使用 session.source 继续。旧阶段仅作历史信息，网页要求重新确认 |
+| `/read` | STEP 与头字段 source、sha256，可带 reference 指向同一工位的历史 | 当前 tool、mesh、fixed 和可空 history。后者给 state、候选 sides 及唯一匹配时的 links |
+| `/solve` | JSON 含 source、sha256、links。须先 read | 返回 free、slideFree、spinFree、axis、state、issue、matrix、center、clock、bore、side。只重算位姿，partial 和 conflict 都不可提交 |
+| 空后缀 | 原 STEP 与完整任务头，不带 run | 预览返回 review、original、candidate、beam。review 包含输入、外形签名、plan、before、after、neighbor、state 和 preview 摘要 |
+| 空后缀 | 原 STEP 与同一任务，增加 run | 通过正式复验后返回 report、ticket、archive 和 sha256 等。archive 是 Base64 编码的 ZIP |
+
+STEP 请求的正文为 `application/octet-stream`，明确长度、未压缩、最多 2 MiB。头 `X-Cad-Placement` 是 ASCII 转义的 JSON，至多 4096 字符。[输入定义](../server/guide_plan.py)按字段严格解析。完整任务可读[复验记录](evidence/data/v031/reopen.json)的 request，实际调用须重新取得 source、确认阶段并使用本次原件的 SHA-256。
+
+- links 里 pin/bore、shoulder/seat、side/clock 为三对当前面号，缺项可留空。slide 为 −20 至 50 mm，spin 为 ±360° 以内，dx、dy 分量各限 ±5 mm，flip 只用于判断方向。工位内同一工件的轴线、平面、方向不能互换。history.state 可能为 same、matched、changed、ambiguous。
+- 任务含 edition、authority、instruction、phase、travel、length、area、radial、play、clearance、retain。phase 为 unconfirmed、occupied 或 temporary。limits 含 drawing、boreMin、boreMax、pinMin、pinMax。beam 为 owner 和总装系的 lo、hi 三元组，每维至少 0.01 mm。limits 或 beam 为 null 时保留未决。manual 缺省为自动，手填时精度至 0.001 mm。
+- 任务状态 check 表示只检查，review 表示仍有问题，keep、manual、trim 才可能复验。run 必须含当次 preview，且 confirmed、remove、trial 均为真。仅 temporary 可以复验。正式检查仍可因工位冲突拒绝。输入无效或不满足要求一般返回 422，旧版、预览不符、会话淘汰或正在复验一般为 409。
+- 两个进程内小目录各保留至多 16 项。目录丢失时重新选择文件，工位会话丢失时从记录重开。不要把旧许可自动应用到新请求。任何工程 STEP、工位记录和接口头都可能含工程信息，不记录到公开日志。
+
+**复验**　在虚拟环境中使用下文的合成隔离环境。先构建网页，计时前另行启动本机 7310 服务。生成与计时使用新的输出位置。Linux 测试需要与当前代码一致的镜像。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.make_guide .runtime/guide-new
+python -m scripts.check_guide
+python -m pytest -q tests/test_guide.py tests/test_guide_refusals.py tests/test_guide_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_guide_journey
+python -m scripts.profile_guide --output .runtime/guide-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v031'
+python -m pytest -q tests/test_linux.py
+```
+
+[独立核对器](../scripts/check_guide.py)用标准库复读五份固定归档，核对 STEP 顶点、圆柱、变换、搭接、尺寸极限、受阻段、工位对象清单、交接和失效例。仅覆盖本组固定格式，其他交换文件须走隔离几何读入。下节 V0.30 示例对应当时的镜像。当前 Linux 测试跟随最新版本。
 
 ### V0.30　基准定位、换件与装配复查
 

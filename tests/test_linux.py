@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.30.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.31.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v030")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v031")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1103,6 +1103,30 @@ def test_linux_cold_reopen(tmp_path):
             assert "leg-3" in supported["proof"]["checks"]
             project_boundary = joint + "/passage"
             project_trial, _ = passage_check(project_boundary, retained, supported)
+            from test_guide import PIN, SHIFTED
+            from test_guide import approve as allow_guide
+            from test_guide import args as make_guide
+            from test_guide import read as read_guide
+            from test_guide import solve as locate_guide
+
+            def guide_check(url, session):
+                task = make_guide(session["source"])
+                native = read_guide(api, task, PIN, path=url).raise_for_status().json()
+                assert native["fixed"]["bores"][0]["diameter"] == 2.8
+                pose = locate_guide(api, task, task["links"], url).raise_for_status().json()
+                assert pose["free"] == 0
+                preview = survey(api, task, PIN, url).raise_for_status().json()
+                assert (
+                    preview["review"]["state"] == "trim"
+                    and preview["review"]["after"]["reach"] == 4.8
+                )
+                full = {**task, "run": allow_guide(preview)}
+                confirmed = survey(api, full, PIN, url).raise_for_status().json()
+                assert confirmed["report"]["proof"]["omittedDuringSetup"] == ["shank0", "driver0"]
+                assert len(confirmed["report"]["proof"]["channels"]) == 2
+                return full, confirmed["ticket"]
+
+            project_fit, _ = guide_check(joint + "/guide", retained)
             for depth, slack in (("5.5", 0), ("5.6", -0.1)):
                 probe = (
                     api.post(
@@ -1177,6 +1201,8 @@ def test_linux_cold_reopen(tmp_path):
             assert placed["proof"]["joints"]["setting0"]["area"] == 16
             boundary = "/api/practice/passage"
             boundary_trial, passage_ticket = passage_check(boundary, revision, placed)
+            pin_url = "/api/practice/guide"
+            temp_pin, pin_ticket = guide_check(pin_url, revision)
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1240,6 +1266,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(tool_url, json=tool_case).status_code == 409
             assert api.post(project_tool, json=project_grip).status_code == 409
             assert api.post(saddle_url, json=grip).status_code == 409
+            assert survey(api, project_fit, PIN, joint + "/guide").status_code == 409
+            assert survey(api, temp_pin, PIN, pin_url).status_code == 409
             assert survey(api, project_trial, A, project_boundary).status_code == 409
             assert survey(api, boundary_trial, A, boundary).status_code == 409
             assert api.post(project_change, json=project_action).status_code == 409
@@ -1254,6 +1282,25 @@ def test_linux_cold_reopen(tmp_path):
             assert restored_grip["receipt"] == placed["receipt"]
             for name in ("setting.json", "saddle.step", "saddle.json"):
                 assert saddle_files[name] == new_files[name]
+            resumed = (
+                api.post(
+                    pin_url + "/open",
+                    json={"parent": initial["parent"], "confirmed": True, "ticket": pin_ticket},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert "report" not in resumed
+            moved_pin = make_guide(resumed["session"]["source"], SHIFTED, "T02")
+            found = (
+                read_guide(api, moved_pin, SHIFTED, resumed["reference"], pin_url)
+                .raise_for_status()
+                .json()
+            )
+            assert found["history"]["state"] == "matched"
+            moved_pin["links"] = found["history"]["links"]
+            candidate = survey(api, moved_pin, SHIFTED, pin_url).raise_for_status().json()
+            assert candidate["review"]["after"]["rail"]["path"]["lower"] == 0.2
             reopened_passage = (
                 api.post(
                     boundary + "/open",

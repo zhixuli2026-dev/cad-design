@@ -71,12 +71,15 @@ def launch(root, job):
     return data
 
 
-def inspect_boundary(raw, inquiry=None):
+def inspect_boundary(raw, inquiry=None, *, guide=None):
     if not _slot.acquire(blocking=False):
         raise ValueError("已有来件正在复核，请稍后重试")
     try:
         with TemporaryDirectory(prefix="cad-passage-") as folder:
             root = Path(folder).resolve()
+            if guide is not None:
+                (root / "tool.step").write_bytes(raw)
+                return launch(root, {"guide": guide})
             (root / "boundary.step").write_bytes(raw)
             job = {"datum": digest(raw)} if inquiry is None else {"passage": inquiry}
             return launch(root, job)
@@ -101,6 +104,7 @@ def inspect_part(
     chain=None,
     setting=None,
     saddle=None,
+    guide=None,
     fixed=(),
 ):
     attachment = chain or carrier
@@ -138,6 +142,9 @@ def inspect_part(
             if setting is not None:
                 (root / "block.step").write_bytes(setting)
                 job["chain"]["blockSha"] = digest(setting)
+            if guide is not None:
+                (root / "tool.step").write_bytes(guide["raw"])
+                job["chain"]["guide"] = guide["spec"]
             if saddle is not None:
                 raw_saddle = saddle["step"]
                 (root / "saddle.step").write_bytes(raw_saddle)
@@ -153,6 +160,15 @@ def inspect_part(
             (root / "part.step").write_bytes(raw)
             (root / "seat.step").write_bytes(seat)
             data = launch(root, job)
+            if guide is not None:
+                path = root / "fitted.step"
+                if (
+                    path.is_symlink()
+                    or not path.is_file()
+                    or not 0 < path.stat().st_size <= MAX_BYTES
+                ):
+                    raise ValueError("导向销结果文件未返回")
+                data["guideStep"] = path.read_bytes()
             if chain is not None and "joint" in chain[0] and setting is None:
                 step = root / "F2.step"
                 if (

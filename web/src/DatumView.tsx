@@ -46,6 +46,7 @@ function Normal({ pose, planes, id }: { pose: Pose; planes: Plane[]; id: number 
   )
 }
 type Detail = {
+  underside?: boolean
   planes?: Plane[]
   geometry: ComparisonLayers
   bounds: number[]
@@ -54,7 +55,7 @@ type Detail = {
   onPick?: (id: number) => void
   kind: 'part' | 'base' | 'assembly'
 }
-function View({ geometry, bounds, title, id, onPick, kind, planes }: Detail) {
+export function View({ geometry, bounds, title, id, onPick, kind, planes, underside }: Detail) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<CADScene | null>(null)
   const pick = useRef(onPick)
@@ -95,10 +96,10 @@ function View({ geometry, bounds, title, id, onPick, kind, planes }: Detail) {
   function reset(other = false) {
     const s = scene.current!
     s.aim('front')
-    const a = kind === 'part' ? -142 : kind === 'base' ? -35 : 50
-    const b = kind === 'base' ? -27 : 26
+    const a = underside ? 67 : kind === 'part' ? -142 : kind === 'base' ? -35 : 50
+    const b = underside ? -22 : kind === 'base' ? -27 : 26
     s.rotate(a + (other ? 180 : 0), other ? -b : b)
-    s.zoom(local ? 1.47 : host.current!.clientWidth > 550 ? 1.83 : 1.46)
+    s.zoom(underside ? 1.53 : local ? 1.47 : host.current!.clientWidth > 550 ? 1.83 : 1.46)
     turn(other)
   }
   useLayoutEffect(() => {

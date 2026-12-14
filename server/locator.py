@@ -141,7 +141,9 @@ def rebuild(plan, preload, result, ctx, files, support):
     return {**report, "meshes": meshes, **delivery}
 
 
-def measure(plan, preload, result, ctx, files, blocks, *, saddle=None, datums=None):
+def measure(
+    plan, preload, result, ctx, files, blocks, *, saddle=None, datums=None, sockets=None, guide=None
+):
     pose, raw, seat, state, fixed, spec = ctx
     held = result["study"]
     case = {**spec, "setting": plan, "points": held["proof"]["points"]}
@@ -155,10 +157,15 @@ def measure(plan, preload, result, ctx, files, blocks, *, saddle=None, datums=No
         chain=(case, files["carrier.step"], files["base.step"]),
         setting=blocks["block.step"],
         saddle=saddle,
+        guide=guide,
         fixed=fixed,
     )
     if datums is not None:
         datums.update(rec["fixed"])
+        if sockets is not None:
+            sockets.update(rec["sockets"])
+    if guide is not None:
+        guide.update(step=rec["guideStep"], proof=rec["guide"])
     if saddle is not None:
         saddle["verified"] = rec["saddle"]
     proof = rec["proof"]

@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "guide" in job:
+        from .guide_check import inspect
+
+        return inspect(job)
     if "datum" in job:
         from .datum_check import scan
 

@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.31 临时导向销试配**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v031/reopen.json) · [原销 STEP](docs/evidence/data/v031/tab.step) · [跟做](docs/GUIDE_PIN.md) · [改案对照](docs/evidence/data/v031/guide-trim.png)
+
+点「按性能选方案」→「接手定位设计」，选接手记录复验，选原销，点「载入上次对应」。同一根销朝 +X 时，抽出 3 至 6 mm 处受阻。允许缩短手柄可试 4.8 mm，允许换方向则可比较保留原长的 −X。仅用于紧固前临时借用空孔的合成试配。周向摆放还需真实防转、夹持和工艺依据。
+
 **V0.30 按基准定位来件**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v030/reopen.json) · [换坐标系的缺口梁](docs/evidence/data/v030/frame.step) · [跟做](docs/POSITION.md) · [试摆画面](docs/evidence/data/v030/datum-fit.png)
 
 点「按性能选方案」→「接手定位设计」，选接手记录复验。勾「按新边界核对」，填 R3，选上面的 STEP。点「按基准定位」→「载入对应基准」，比较上次确认和试摆，再核对装卸。也可以从头选面，逐步限制自由度。当前只支持一个来件相对固定基座的平面约束。

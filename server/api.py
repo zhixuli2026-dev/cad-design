@@ -27,6 +27,8 @@ from . import (
     change_plan,
     changes,
     datum,
+    guide,
+    guide_plan,
     joint,
     joint_plan,
     locator,
@@ -202,7 +204,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.30.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.31.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -360,6 +362,42 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if len(buf) != int(length):
             raise HTTPException(422, "STEP 未传输完整")
         return placement, bytes(buf)
+
+    @app.post("/api/practice/guide/read")
+    async def read_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide.Inspect)
+        return await run_in_threadpool(guide.inspect, form, raw)
+
+    @app.post("/api/practice/guide/solve")
+    def solve_practice_guide(form: guide_plan.Trial):
+        return guide.solve(form)
+
+    @app.post("/api/practice/guide")
+    async def evaluate_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.Request)
+        return await run_in_threadpool(guide.evaluate, form, raw)
+
+    @app.post("/api/practice/guide/open")
+    def open_practice_guide(form: passage.Exercise):
+        return guide.reopen(form)
+
+    @app.post("/api/projects/support/incoming/joint/guide/read")
+    async def read_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide.Inspect)
+        return await run_in_threadpool(guide.inspect, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/solve")
+    def solve_project_guide(form: guide_plan.Trial):
+        return guide.solve(form, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide")
+    async def evaluate_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.Request)
+        return await run_in_threadpool(guide.evaluate, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/open")
+    def open_project_guide(form: passage.Project):
+        return guide.reopen(form, supports)
 
     @app.post("/api/practice/passage/datum")
     async def inspect_datum(request: Request):

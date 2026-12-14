@@ -148,7 +148,7 @@ def seal(report, change, record, previous, files, old_blocks, blocks):
 class Replay:
     """All native data is built inside this confirmation and discarded afterwards."""
 
-    def __init__(self, form, support, *, saddle=None):
+    def __init__(self, form, support, *, saddle=None, guide=None):
         parent, choice = parent_request(form, support)
         item = form.record
         if item.setup.permission != "removable" or not item.setup.authority:
@@ -165,6 +165,7 @@ class Replay:
         self.first = {"spacing": plan["spacing"], "land": plan["land"]}
         updates = [] if isinstance(item, Session) else item.updates
         self.datums = {}
+        self.sockets = {}
         self.report, self.meshes = locator.measure(
             plan,
             True,
@@ -173,6 +174,8 @@ class Replay:
             files,
             self.blocks,
             datums=self.datums,
+            sockets=self.sockets,
+            guide=None if updates else guide,
             saddle=None if updates else saddle,
         )
         require(self.report["state"] == "conditional", "旧定位方案未通过当前复验")
@@ -194,11 +197,14 @@ class Replay:
             require(checksum == item.first, "原始定位文件与复验结果不同")
             self.record = item.model_copy(update={"updates": []})
             for index, step in enumerate(updates):
-                self.apply(step.action, saddle=saddle if index + 1 == len(updates) else None)
+                last = index + 1 == len(updates)
+                self.apply(
+                    step.action, saddle=saddle if last else None, guide=guide if last else None
+                )
                 require(identity(self.report) == step.checksum, "历史变更与实体不符，请取回原记录")
         locator.current(support, ctx[0].base)
 
-    def apply(self, action, *, saddle=None):
+    def apply(self, action, *, saddle=None, guide=None):
         change = change_plan.propose(self.report, self.control, action)
         require(change["outcome"] != "stop", "原设计受到锁定或上游条件限制")
         blocks = self.blocks
@@ -208,7 +214,7 @@ class Replay:
             blocks = {**self.blocks, "block.sc": native, "block.step": step}
         # Even if the nominal shape stays the same, check the current station and withdrawal.
         report, meshes = locator.measure(
-            plan, True, self.result, self.ctx, self.files, blocks, saddle=saddle
+            plan, True, self.result, self.ctx, self.files, blocks, saddle=saddle, guide=guide
         )
         updated = seal(report, change, self.record, self.report, self.files, self.blocks, blocks)
         new = change_plan.Change(action=action, checksum=identity(updated))
@@ -238,6 +244,7 @@ class Replay:
             "first": self.first,
             "previous": {"plan": report["plan"], "receipt": report["receipt"]},
             "fixed": self.datums,
+            "sockets": self.sockets,
             "control": self.control,
         }
         with _LOCK:

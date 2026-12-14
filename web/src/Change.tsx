@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Download, FileUp, LoaderCircle, Square, Undo2 } from 'lucide-react'
+import Guide from './Guide'
+import type { Restore as GuideRecord } from './guideData'
 import Saddle from './Saddle'
 import Passage from './Passage'
 import type { Handoff } from './passageData'
@@ -201,6 +203,7 @@ export default function Change({ brand, initial, parent, practice, back, current
   const [base, setBase] = useState<SessionView>()
   const [ticket, hold] = useState('')
   const [restored, reopen] = useState<Handoff>()
+  const [guide, fit] = useState<{ session: SessionView; saved?: GuideRecord }>()
   const [rig, setRig] = useState<SessionView>()
   const [form, setForm] = useState<Action>(() =>
     blankAction({ gap: 0, lockLand: false, lockSpacing: false })
@@ -283,7 +286,8 @@ export default function Change({ brand, initial, parent, practice, back, current
       const payload = entries.length === 1 ? JSON.parse(entries[0].text) : null
       if (
         payload?.format === 'cad-design/passage-input-1' ||
-        payload?.format === 'cad-design/passage-input-2'
+        payload?.format === 'cad-design/passage-input-2' ||
+        payload?.format === 'cad-design/guide-input-1'
       ) {
         const fields = [{ text: JSON.stringify(payload.record), sha: entries[0].sha }]
         setRecord(loadRecord(fields, !!practice, extract))
@@ -312,8 +316,11 @@ export default function Change({ brand, initial, parent, practice, back, current
     wait(!base ? '重建并核对原版' : run ? '复核原版与变更副本' : '分析影响')
     try {
       const url = practice ? '/api/practice/changes' : '/api/projects/support/incoming/joint/changes'
+      const pin = !base && ticket && JSON.parse(ticket).format === 'cad-design/guide-input-1'
       const path =
-        !base && ticket ? url.replace(/changes$/, 'passage/open') : url + (base ? '' : '/open')
+        !base && ticket
+          ? url.replace(/changes$/, pin ? 'guide/open' : 'passage/open')
+          : url + (base ? '' : '/open')
       const res = await fetch(path, {
         method: 'POST',
         signal: ctrl.signal,
@@ -340,7 +347,8 @@ export default function Change({ brand, initial, parent, practice, back, current
       panel.current?.scrollTo(0, 0)
       if (!base && ticket) {
         resume(data.session)
-        reopen(data)
+        if (pin) fit({ session: data.session, saved: data })
+        else reopen(data)
       } else if (!base) resume(data)
       else if (run) deliver(data)
       else {
@@ -364,6 +372,16 @@ export default function Change({ brand, initial, parent, practice, back, current
     reset()
     setForm({ ...form, veto: '' })
   }
+  if (guide)
+    return (
+      <Guide
+        brand={brand}
+        practice={practice}
+        session={guide.session}
+        saved={guide.saved}
+        back={() => fit(undefined)}
+      />
+    )
   if (restored)
     return (
       <Passage
@@ -422,9 +440,14 @@ export default function Change({ brand, initial, parent, practice, back, current
                 )}
               </div>
               {base && (!p || after) && (
-                <button className="sd-entry" onClick={() => setRig(after ?? base)}>
-                  设计可拆托架 <ArrowRight size={15} />
-                </button>
+                <div className="gd-actions">
+                  <button className="sd-entry" onClick={() => setRig(after ?? base)}>
+                    设计可拆托架 <ArrowRight size={15} />
+                  </button>
+                  <button className="sd-entry" onClick={() => fit({ session: after ?? base })}>
+                    试配导向销 <ArrowRight size={15} />
+                  </button>
+                </div>
               )}
               {!base ? (
                 <>
@@ -449,8 +472,8 @@ export default function Change({ brand, initial, parent, practice, back, current
                         {record ? '换一份记录' : '选择接手文件'}
                       </button>
                       <p>
-                        选 change.json 或边界记录 reopen.json。旧定位包请解压后同时选 decision.json 和
-                        setting.json。
+                        选 change.json 或导向、边界记录 reopen.json。旧定位包请解压后同时选 decision.json
+                        和 setting.json。
                       </p>
                     </>
                   )}

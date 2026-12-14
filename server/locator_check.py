@@ -139,6 +139,13 @@ def evaluate_setting(job):
         from .datum_check import catalog
 
         response["fixed"] = catalog(base, spec["baseSha"], assembly=True)
+        from .guide_check import sockets
+
+        response["sockets"] = sockets(base, response["fixed"])
+    if "guide" in spec:
+        from .guide_check import verify
+
+        response["guide"] = verify(spec, block, base, mount, obstacles, need, motion, control)
     if "saddle" in spec:
         from .saddle_check import inspect_saddle
 

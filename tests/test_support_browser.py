@@ -4054,3 +4054,151 @@ def test_datum_journey(workbench):
     expect(label("RZ °")).to_be_enabled()
     assert page.request.get(base + "/api/projects/support").json() == before
     (shots / "datum-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_guide_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_guide import ROOT, revised
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    view = page.locator(".gd-shell")
+    next_step = btn("采用位置，填写任务")
+    final = btn("复验并生成导向包")
+    agree = view.locator(".at-agree input")
+
+    def label(t):
+        return page.get_by_label(t, exact=True)
+
+    def enter(raw, cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.perf_counter()
+        btn("复验并接手").click()
+        if not cpu:
+            btn("试配导向销").wait_for(timeout=220000)
+            btn("试配导向销").click()
+        view.wait_for(timeout=220000)
+        stats["reopen" if cpu else "initial"] = round(time.perf_counter() - t, 4)
+
+    def attach(file):
+        t = time.perf_counter()
+        label("选择导向销 STEP").set_input_files(ROOT / file)
+        expect(view).to_contain_text("还剩 6 个自由度", timeout=60000)
+        stats[file] = round(time.perf_counter() - t, 4)
+
+    def evaluate(title):
+        t = time.perf_counter()
+        btn("核对导向与抽出").click()
+        expect(view.locator("h2").first).to_have_text(title, timeout=60000)
+        stats[title] = round(time.perf_counter() - t, 4)
+
+    enter(encoded(revised()))
+    attach("tab.step")
+    snap("guide-setup")
+    canvas = view.locator(".dt-part .dt-canvas")
+    r = canvas.bounding_box()
+    # Orthographic projected middle of this sample's spindle, clear of the handle.
+    canvas.click(position={"x": r["width"] * 0.55, "y": r["height"] * 0.46})
+    expect(label("选择销上基准")).to_have_value("7")
+    label("选择基座基准").select_option("7")
+    expect(view).to_contain_text("还剩 2 个自由度")
+    expect(next_step).to_be_disabled()
+    snap("guide-axial")
+    btn("销肩靠紧底面").click()
+    expect(view).to_contain_text("还剩 1 个自由度")
+    btn("+X").click()
+    expect(view).to_contain_text("位姿已确定")
+    btn("翻转入口").click()
+    expect(view).to_contain_text("方向或范围冲突")
+    expect(next_step).to_be_disabled()
+    btn("撤回上一步").click()
+    expect(next_step).to_be_enabled()
+    snap("guide-seated")
+    next_step.click()
+    btn("填入练习条件").click()
+    expect(agree).not_to_be_checked()
+    evaluate("尚不能确认")
+    expect(view).to_contain_text("借孔阶段未确认")
+    expect(final).to_be_disabled()
+    btn("改条件或手调").click()
+    agree.check()
+    evaluate("建议缩短手柄")
+    expect(view).to_contain_text("抽出 3 至 6 mm")
+    expect(final).to_be_disabled()
+    snap("guide-blocked")
+    btn("试案 4.8 mm").click()
+    expect(view).to_contain_text("全程最小净空 0.2 mm")
+    btn("就位").click()
+    btn("完全抽出").click()
+    btn("原件受阻段").click()
+    snap("guide-trim")
+    agree.check()
+    btn("原件 8 mm").click()
+    expect(final).to_be_disabled()
+    btn("试案 4.8 mm").click()
+    expect(agree).not_to_be_checked()
+    btn("否决试案").click()
+    expect(btn("试案 4.8 mm")).to_be_disabled()
+    btn("改条件或手调").click()
+    label("手调端距 · 可空").fill("4.9")
+    evaluate("尚不能确认")
+    btn("试案 4.9 mm").click()
+    expect(view).to_contain_text("净空不足 0.1 mm")
+    expect(final).to_be_disabled()
+    btn("改条件或手调").click()
+    label("手调端距 · 可空").fill("")
+    evaluate("建议缩短手柄")
+    btn("试案 4.8 mm").click()
+    agree.check()
+    begin = time.perf_counter()
+    final.click()
+    btn("下载导向包").wait_for(timeout=210000)
+    stats["formal"] = round(time.perf_counter() - begin, 4)
+    snap("guide-signed")
+    with page.expect_download() as dl:
+        btn("下载导向包").click()
+    path = shots / "web-guide.zip"
+    dl.value.save_as(path)
+    with ZipFile(path) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(z.read("guide.json"))["review"]["after"]["reach"] == 4.8
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(btn("下载导向包")).to_have_count(0)
+    label("选择导向销 STEP").set_input_files(ROOT / "rotated.step")
+    expect(view.get_by_role("alert")).to_contain_text("请选择原销")
+    label("按新销核对").check()
+    attach("rotated.step")
+    expect(view.locator(".pr-key")).to_contain_text("CPU")
+    btn("载入上次对应").click()
+    expect(view).to_contain_text("位姿已确定")
+    snap("guide-cpu")
+    for w in (390, 1024):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=[...document.querySelectorAll('.gd-shell canvas')];
+        return c.length===3 && document.documentElement.scrollWidth<=innerWidth &&
+        c.every(x=>x.clientWidth>130&&x.clientHeight>150)}""")
+    next_step.click()
+    expect(label("销版次")).to_have_value("")
+    expect(agree).not_to_be_checked()
+    btn("填入练习条件").click()
+    label("销版次").fill("T02")
+    agree.check()
+    evaluate("建议缩短手柄")
+    btn("试案 4.8 mm").click()
+    expect(view).to_contain_text("27.7425")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "guide-web-times.json").write_bytes(encoded(stats) + b"\n")
