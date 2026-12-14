@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.34 换型后，两束光还能测到目标吗**　[打开换型评审](http://127.0.0.1:7310/?practice=1&review=1&changeover) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&cpu) · [跟做与反例](docs/CHANGEOVER.md) · [下载试算记录](docs/evidence/data/v034/window.json) · [实测](docs/evidence/EV-0071.md)
+
+在同一台合成工位上切换 Ø20 和 Ø32。点选检测头或 P01、P02，检查外圆首点、量程与支承遮挡。试一下只扩大远端、平移量程和加入挡片。试算保留总装硬点，现场工件、仪器精度、换型装卸与制造仍待验证。
+
 **V0.33 接手双规格检测工位**　[打开整站评审](http://127.0.0.1:7310/?practice=1&review=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&cpu) · [跟做](docs/STATION_REVIEW.md) · [重开记录](docs/evidence/data/v033/review.json) · [实测](docs/evidence/EV-0070.md)
 
 点选三维轴件或一颗紧固件，问「改它会影响什么？」。切到 ±32 μm 看 Ø32 轴高为何超限，再查改孔距要复验什么。可导出评审，在新浏览器接手。当前为限定中文与合成 M12 工位。两种轴件都有截面试算，只有 Ø32 有三维装入与测线记录。

@@ -9,6 +9,8 @@ import { Answer } from './AssessmentAnswer'
 import { components, identify, interpret, responsibility, sameCheck, saveTicket } from './stationReview'
 import type { Board, Component, Diameter, Selection, Topic, Pitch } from './stationReview'
 import './assessment.css'
+import Changeover from './Changeover'
+import { asksChangeover } from './windowStudy'
 
 const modes: Record<Focus, Topic> = {
   总装: 'all',
@@ -51,6 +53,7 @@ export default function Assessment({
   other?: string
   enter: (plan: Plan, selection: Selection) => void
 }) {
+  const [study, openStudy] = useState(new URLSearchParams(location.search).has('changeover'))
   const [board, setBoard] = useState<Board>()
   const [pick, setPick] = useState(initial)
   const [fresh, setFresh] = useState(!!checked)
@@ -83,6 +86,12 @@ export default function Assessment({
     inspect(responsibility(id), 32, focus, id)
   }
   function ask() {
+    if (asksChangeover(question)) {
+      write('')
+      refuse(false)
+      openStudy(true)
+      return
+    }
     const q = interpret(question, part)
     if (!q) {
       refuse(true)
@@ -159,6 +168,8 @@ export default function Assessment({
   const history = variant?.history
   const ticket = board?.tickets[pitch + '-' + microns]
   const over = board?.sections[microns].affected.includes('32')
+  if (study && board && variant)
+    return <Changeover brand={brand} data={data} initial={pick} back={() => openStudy(false)} />
   const menu = (
     <header>
       {brand}
@@ -317,6 +328,11 @@ export default function Assessment({
             )}
           </div>
           <div className="sr-answer" ref={answer} aria-live="polite">
+            {(topic === 'all' || topic === 'open' || topic === 'support' || topic === 'measure') && (
+              <button className="co-opening" onClick={() => openStudy(true)}>
+                检查 Ø20 换型 <ArrowRight size={15} />
+              </button>
+            )}
             <Answer
               board={board}
               conditions={pick}
@@ -335,8 +351,8 @@ export default function Assessment({
                 与角度。截面试算不改工位。
               </p>
               <p>
-                原件 {data.source.slice(0, 12)} · 方案 {variant.choice.digest.slice(0, 12)}。M12 只有 Ø32
-                几何。两点按 Q08、Q09 分配，短工具为试算条件。
+                原件 {data.source.slice(0, 12)} · 方案 {variant.choice.digest.slice(0, 12)}。原评审对应
+                Ø32 几何，换型另行试算。两点按 Q08、Q09 分配，短工具为试算条件。
               </p>
               {history?.state === 'reference' && (
                 <p>
@@ -345,7 +361,8 @@ export default function Assessment({
                 </p>
               )}
               <p>
-                本地限句查阅。可问「Ø20 能检测吗」「工具会干涉吗」「P02 量程够吗」「材料和工艺定了吗」。
+                本地限句查阅。可问「小轴为什么不能测」「Ø20 能检测吗」「工具会干涉吗」「P02
+                量程够吗」「材料和工艺定了吗」。
               </p>
             </details>
           </div>

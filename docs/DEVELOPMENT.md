@@ -1,8 +1,8 @@
-# V0.33 开发、隔离运行与恢复
+# V0.34 开发、隔离运行与恢复
 
-修订 r33 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r34 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0070.md) · [受控范围](changes/CHG-0057.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0071.md) · [受控范围](changes/CHG-0058.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v033 .
+docker build -t cad-design-workbench:v034 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v033
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v034
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,38 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.34　固定头换型试算
+
+[操作](CHANGEOVER.md) · [几何与极限](decisions/ADR-0030.md) · [复核](evidence/EV-0071.md) · [输入验证](../tests/test_changeover.py) · [浏览器](../tests/test_changeover_browser.py) · [独立反算](../tests/test_changeover_evidence.py)
+
+从 `/?practice=1&review=1&changeover` 进入，可追加 `&cpu`。在整站内进入时沿用当前孔距与偏差，返回时不覆盖原条件。[前端](../web/src/Changeover.tsx) 只向同源发送下表的字段，POST 需沿用工作台意图头。服务端入口为 `POST /api/practice/changeover`。不接受自由文本、项目实体、客户端网格或文件地址。先取 `GET /api/practice` 返回的 source。
+
+| 字段 | 允许输入与语义 |
+|---|---|
+| source | 当前合成 M12 集合的 SHA-256 |
+| pitch | 21 或 22 mm，沿用指定孔距的安装件与基座 |
+| diameter | 20 或 32 mm，选定正在显示的轴件和相切支承 |
+| microns | 30 或 32，单边偏差的 μm 数，独立于装配 X 偏移 |
+| axial | proxy72 以 Y 0 居中演示，unknown 隐藏轴件、撤回外圆首点 |
+| screen | 严格布尔值，只控制合成反例挡片 |
+| mode | extend 仅增加远端，shift 两端同时增加，均沿原测量方向 |
+| delta | 有限数值，0 至 7 mm，表示两束的同一增量。填 0 复原 |
+
+**响应和失败处理**　[服务计算](../server/changeover.py) 返回 trial、checksum 和当前场景需要的额外 meshes。trial.conditions 回显条件，cut 给出当前截面，other 为另一规格的范围比较。rays[].hit 指首个对象，length 与 point 可为空。distance、fixed、trial、coverage 分别表示无遮挡连续外圆的距离范围、原量程结论、假设量程、假设量程的距离结论。inWindow 只记录这组距离是否严格覆盖。遇到挡片、轴件未知或截面失败时，禁止用此字段判定通过。provisional 始终为真。导出的 [JSON](evidence/data/v034/window.json) 不含网格或签字。完整性摘要对 trial 递归将整值浮点数转换为整数，以排序键、紧凑 UTF-8 JSON 计算 SHA-256。摘要不能代替独立核查。
+
+非法字段、猜测授权、负增量与冒用旧凭据返回 422，来源变化、丢失几何或解析命中与实体不一致返回 409。客户端校验回显条件、直径、两束身份与几何组合，失配时禁止导出，重读上次条件。撤销只影响量程。编辑框保留未试数值时，其余结果仍指上次已算条件。离开时取消在途请求。试算不会写 PG、对象存储或浏览器持久化数据。
+
+**复核**　在仓库根目录并启用开发虚拟环境。以下操作只依赖公开样例。几何生成需在独立进程中，默认回归对生成字节与固定文件进行比较。直接执行 `python -m scripts.make_changeover` 会重写仓库中的合成网格，不用于日常查阅。若输入或内核变更，先比对姿态和各点实体命中，确认用途后再更新绑定摘要和证据。
+
+```powershell
+python -m scripts.check_changeover docs/evidence/data/v034/window.json
+python -m pytest -q tests/test_changeover.py tests/test_changeover_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_changeover_browser.py tests/test_assessment_browser.py
+```
+
+在本机 7310 服务就绪后，`python -m scripts.profile_changeover --output <新的输出文件>` 用两条渲染路径测首个可见、正确拾取、调整、换径、撤销和旋转帧。脚本拒绝覆盖已有计时记录。Linux 隔离重开沿用下文部署与 tests/test_linux.py，选择本轮镜像标签 `cad-design-workbench:v034`。
+
 ### V0.33　双规格检测工位评审
 
 [跟做](STATION_REVIEW.md) · [设计决策](decisions/ADR-0029.md) · [工程复算](evidence/EV-0070.md) · [服务测试](../tests/test_assessment.py) · [界面测试](../tests/test_assessment_browser.py)
@@ -870,7 +902,7 @@ python -m scripts.check_assessment
 python -m scripts.make_assessment --output .runtime/station-rebuild
 python -m scripts.profile_assessment --output .runtime/station-sample.json
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v033'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v034'
 python -m pytest -q tests/test_linux.py
 ```
 

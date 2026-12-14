@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.33.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.34.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v032")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v034")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1198,6 +1198,24 @@ def test_linux_cold_reopen(tmp_path):
             assert board["variants"]["21"]["history"]["receipt"] == exercise["receipt"]
             assert board["sections"]["32"]["affected"] == ["32"]
             study_ticket = board["tickets"]["21-32"]
+            switch_url = "/api/practice/changeover"
+            mini = {
+                **brief,
+                "pitch": 21,
+                "diameter": 20,
+                "microns": 32,
+                "axial": "proxy72",
+                "screen": False,
+                "mode": "extend",
+                "delta": 0,
+            }
+            original_mini = api.post(switch_url, json=mini).raise_for_status().json()
+            assert not original_mini["trial"]["inWindow"]
+            assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
+            assert original_mini["trial"]["other"]["cut"]["margin"] < 0
+            assert "shaft" in original_mini["meshes"]
+            bypass = api.post(switch_url, json={**mini, "ticket": study_ticket})
+            assert bypass.status_code == 422
             comparison22 = (
                 api.post("/api/practice/check", json={**trial, "pitch": 22})
                 .raise_for_status()
@@ -1285,6 +1303,12 @@ def test_linux_cold_reopen(tmp_path):
                 .json()
             )
             assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
+            assert api.post(switch_url, json=mini).raise_for_status().json() == original_mini
+            revise = {**mini, "delta": 5.645, "screen": True}
+            mimic = api.post(switch_url, json=revise).raise_for_status().json()
+            assert mimic["trial"]["inWindow"] and mimic["trial"]["other"]["inWindow"]
+            assert mimic["trial"]["rays"][1]["hit"] == "screen"
+            assert api.post(switch_url, json={**mini, "moveHead": 6}).status_code == 422
             assert (
                 api.post(summary_url, json={**brief, "ticket": study_ticket + "!"}).status_code
                 == 409

@@ -77,7 +77,7 @@ export function Answer({ board, conditions, topic, dia, part, live, view, impact
             {limited
               ? 'Ø32 的轴高上限越界，先核对支承条件。Ø20 的截面仍满足。'
               : '两种轴件都满足支承截面要求。'}{' '}
-            只有 Ø32 有工位三维模型，Ø20 缺装入和测量依据。两者都还不能承诺检测精度。
+            原工位按 Ø32 复验，Ø20 需另查量程和装卸。两者都还不能承诺检测精度。
           </p>
           <div className="sr-seats">
             <div>
@@ -99,7 +99,7 @@ export function Answer({ board, conditions, topic, dia, part, live, view, impact
                     {short(Math.abs(s.margin) * 1000)} μm
                   </strong>
                   <span>
-                    {d === 20 ? '仅截面' : live ? '局部已复验' : proof ? '历史待复验' : '缺记录'}
+                    {d === 20 ? '待查换型' : live ? '局部已复验' : proof ? '历史待复验' : '缺记录'}
                   </span>
                   <ChevronRight size={14} />
                 </button>
