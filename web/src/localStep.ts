@@ -29,7 +29,7 @@ export function fileHeader(body: object) {
 }
 
 export async function postPart<T>(
-  action: 'compare' | 'adopt' | 'plan' | 'create',
+  action: 'compare' | 'adopt' | 'amend' | 'plan' | 'create',
   file: LocalPart | undefined,
   signal: AbortSignal,
   body: Query | { query: Query } | Inquiry | Approval

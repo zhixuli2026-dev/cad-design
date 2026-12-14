@@ -8,11 +8,13 @@ from uuid import UUID
 from pydantic import Field, field_validator, model_validator
 
 from . import changeover, fence, fence_check, incoming, practice, retainer, retainer_model, shaft
+from . import reach_policy as reach
 from . import retainer_plan as rp
 from .chain_plan import Input
-from .datum import Sha, get
+from .datum import get
 from .engine import VERSION, digest, encoded
 from .projects import Conflict
+from .reach_policy import Ref
 from .storage import ObjectUnavailable
 
 FORMAT = "cad-design/M12-history-1"
@@ -20,11 +22,6 @@ SCOPE = "M12-retainer"
 LOCAL = "workpiece.step"
 _reading = Lock()
 Part = Literal["A", "B", "toolA", "toolB", "base", "table", "floor", "jaw", "shaft"]
-
-
-class Ref(Input):
-    id: UUID
-    seal: Sha
 
 
 class View(Input):
@@ -189,7 +186,9 @@ def difference(old, new):
     }
 
 
-def request_key(save, change, start=None):
+def request_key(save, change, start=None, control=None):
+    if control is not None:
+        return digest(encoded({"save": save, "change": change, "control": control}))
     if start is not None:
         return digest(encoded({"save": save, "start": start}))
     # Keep the V0.38 hash for ordinary records, bind a replacement to its receipt.
@@ -274,16 +273,19 @@ def unpack(row):
             and value["revision"] == row["revision"]
             and save.operation == row["id"]
             and (save.base.id if save.base else None) == row["parent"]
-            and request_key(value["save"], value.get("change"), value.get("start"))
+            and request_key(
+                value["save"], value.get("change"), value.get("start"), value.get("control")
+            )
             == row["request_hash"]
             and valid_change(value.get("change"), save)
+            and reach.validate(value, save)
             and local_object(value, save.job.request.parent.request.trial)
             and digest(encoded(value["report"])) == save.job.expected
             and rp.Ask.model_validate(value["report"]["request"]) == save.job.request
             and value["object"]["sha256"] == save.job.request.parent.request.trial.sha256
         ):
             raise ValueError
-    except (KeyError, ValueError, TypeError) as exc:
+    except (KeyError, ValueError, TypeError, AttributeError, Conflict) as exc:
         raise ObjectUnavailable("方案格式或来源不符，不能按这版继续") from exc
     return value
 
@@ -303,6 +305,11 @@ def describe(row, value, *, detail=False):
         "datum": report["datum"],
         "issues": report["issues"],
     }
+    if "control" in value:
+        if detail:
+            head["control"] = value["control"]
+        else:
+            head["scope"] = value["control"]["scope"]
     if detail:
         head.update(
             {k: value[k] for k in ("format", "report", "location", "dependencies", "delta")}
@@ -428,14 +435,38 @@ def replay(row, key):
     return {"record": describe(row, value, detail=True), "replayed": True}
 
 
+def declare(projects, action: reach.Declare):
+    with projects.connect() as db:
+        parent = unpack(fetch(db, action.base.id))
+    original = Save.model_validate(parent["save"])
+    form = original.model_copy(
+        update={
+            "operation": action.operation,
+            "mode": "append",
+            "base": action.base,
+            "reason": action.reason,
+        }
+    )
+    return save(projects, form, directive=action)
+
+
 @shaft.record_session()
-def save(projects, form, *, change=None, upload=None, start=None):
+def save(projects, form, *, change=None, upload=None, start=None, directive=None):
     request = form.model_dump(mode="json")
     if start is not None and (change is not None or form.base or upload is None):
         raise Conflict("新建工位必须从本次来件及委托开始")
-    key = request_key(request, change, start)
+    control = None
     with projects.connect() as db:
+        if form.base:
+            source = fetch(db, form.base.id)
+            prior = unpack(source)
+            if source["seal"] != form.base.seal:
+                raise Conflict("来源已变，请按原版重新确认")
+            control = reach.transition(prior, form, change, directive)
+        elif directive:
+            raise Conflict("请先保存明确的工位版本")
         existing = fetch(db, form.operation)
+    key = request_key(request, change, start, control)
     if existing:
         return replay(existing, key)
 
@@ -525,6 +556,7 @@ def save(projects, form, *, change=None, upload=None, start=None):
                 "delta": delta,
                 **({"change": change} if change is not None else {}),
                 **({"start": start} if start is not None else {}),
+                **({"control": control} if control is not None else {}),
                 **result,
             }
         )

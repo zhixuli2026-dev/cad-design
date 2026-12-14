@@ -11,6 +11,7 @@ from pydantic import Field
 
 from . import changeover, fence, fence_check, incoming, practice, shaft
 from . import fence_plan as fp
+from . import reach_policy as policy
 from . import retainer_plan as rp
 from . import retainer_records as records
 from .assembly import relation
@@ -30,6 +31,7 @@ class Selection(Input):
 
 
 class Query(Input):
+    strategy: Literal["nearest"] | None = None
     base: records.Ref
     sample: Literal["groove", "revision", "shoulder", "narrow", "translated"]
     selection: Selection | None
@@ -46,6 +48,7 @@ class Adopt(Input):
 
 
 class FileQuery(Input):
+    strategy: Literal["nearest"] | None = None
     base: records.Ref
     sample: Literal["local"]
     sha256: Sha
@@ -55,6 +58,15 @@ class FileQuery(Input):
 
 
 class FileAdopt(Adopt):
+    query: FileQuery
+
+
+class Amend(Adopt):
+    decision: Literal["amend-reach"]
+    amendment: policy.Amendment
+
+
+class FileAmend(Amend):
     query: FileQuery
 
 
@@ -179,7 +191,7 @@ def result_for(trial):
     )
 
 
-def candidate(req, current, reading, end, reach):
+def candidate(req, current, reading, end, reach, strategy=None):
     # Keep the existing stop whenever every original constraint survives. Only seek a
     # different projection if a real geometric or tolerance condition prevents reuse.
     ask = req.parent.request.model_copy(
@@ -204,7 +216,15 @@ def candidate(req, current, reading, end, reach):
     if original["issues"]:
         if opt["suggested"] is None:
             return limits, None, None
-        ask = ask.model_copy(update={"reach": opt["suggested"]})
+        suggested = opt["suggested"]
+        if strategy == "nearest":
+            band = policy.window(opt["window"], fp.direction(end))
+            if not band:
+                raise Conflict("当前窗口没有可用外伸")
+            suggested = policy.nearest(band, reach)
+        ask = ask.model_copy(update={"reach": suggested})
+    elif strategy:
+        raise Conflict("原外伸已可沿用，无需改动")
     solved, _ = fp.solve(ask)
     if solved["issues"]:
         return limits, None, None
@@ -254,6 +274,9 @@ def assess(projects, query, *, display=True, upload=None):
     elif upload is not None:
         raise ValueError("登记样件不能附带替换文件")
     _, stored, req, raw = records.verify(projects, query.base)
+    rule = policy.active(stored)
+    if query.strategy and (not rule or not query.selection):
+        raise Conflict("请先核对外伸条件并选择测量目标")
     prior = stored["report"]
     trial = req.parent.request.trial
     pos = stored["location"]["midY"]
@@ -290,7 +313,7 @@ def assess(projects, query, *, display=True, upload=None):
     outcome = "same" if same else "choose"
     limits = proposal = solution = job = proposed = None
     if pick:
-        limits, solution, job = candidate(req, now, reading, end, reach)
+        limits, solution, job = candidate(req, now, reading, end, reach, query.strategy)
         if not same:
             outcome = "blocked"
     with fence.BUSY, TemporaryDirectory(prefix="cad-replacement-") as tmp:
@@ -343,7 +366,10 @@ def assess(projects, query, *, display=True, upload=None):
         {
             "format": FORMAT,
             "provisional": True,
-            "query": query.model_dump(mode="json"),
+            "query": query.model_dump(
+                mode="json", exclude={"strategy"} if query.strategy is None else set()
+            ),
+            **policy.comparison(rule, limits, proposal, outcome),
             "old": geometry(old),
             "new": geometry(new),
             "changes": changed,
@@ -398,4 +424,10 @@ def adopt(projects, form, *, upload=None):
         job=job,
         view=records.View(index=len(fixed["path"]) - 1, mode=1, picked="shaft", reverse=False),
     )
-    return records.save(projects, request, change=result, upload=upload)
+    return records.save(
+        projects,
+        request,
+        change=result,
+        upload=upload,
+        directive=form.amendment if isinstance(form, Amend) else None,
+    )

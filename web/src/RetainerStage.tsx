@@ -25,7 +25,7 @@ import {
 } from './retainerStudy'
 import RetainerScene, { objects, type Part } from './RetainerScene'
 import { Impact, SaveEdition } from './RecordControls'
-import { recordURL, type Opened, type Edition, type Delta } from './recordStudy'
+import { scopes, recordURL, type Opened, type Edition, type Delta } from './recordStudy'
 import './retainer.css'
 
 function inspect(id: Part, s: Setup) {
@@ -395,6 +395,11 @@ export default function RetainerStage({
                           : '已复核原件和定位'}{' '}
                     · {base.reason}
                   </p>
+                  {base.control && (
+                    <p>
+                      {scopes[base.control.scope]} · 外伸 {base.control.reach} mm · {base.control.reason}
+                    </p>
+                  )}
                   {base.todo && <p>待确认　{base.todo}</p>}
                   {delta && base.fingerprint !== design.fingerprint && <Impact delta={delta} />}
                 </div>

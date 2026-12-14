@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.42 换件时保留项目硬点**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/REACH_CONTROL.md) · [换件对比图](docs/evidence/data/v042/web/conflict.png) · [工程实测](docs/evidence/EV-0079.md)
+
+用下节工件 C 建立外伸 17.2 mm 的工位。打开版本，点「设定外伸约束」，按工程依据标为试值、优先保留或项目硬点。试试先改螺钉，再换[仅移动原点的 C](docs/evidence/data/v041/shifted.step)。左端定位面仍在总装 Y = −41.2 mm。换 D 测 L2 时，原位两条测线落到 L4。可在同一装配中比较最小改动和优先余量，拒绝调整或明确变更后保存。硬点跟随该工位后继版本，跨部门协调仍由工程师负责。
+
 **V0.41 从一份 STEP 新建检测工位**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/STATION_START.md) · [试件 C](docs/evidence/data/v041/C.step) · [新版 D](docs/evidence/data/v041/D.step) · [工程实测](docs/evidence/EV-0078.md)
 
 点「从 STEP 新建」，输入“测 Ø32，左端定位，两把套筒同时操作”，选 C.step。在[三维工件](docs/evidence/data/v041/gl/first-choose.png)点 L4，试算两端止挡，按实际接口修改外伸。确认并保存后可换浏览器继续设计、导出原生零件和 STEP，或换 D 复核。当前适用于 72 mm 实心同轴阶梯轴与既定 M12 工位。委托按有限中文短句在本地解析。

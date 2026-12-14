@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, Undo2, Download, RefreshCw, FolderOpen } from 'lucide-react'
 import { api } from './practiceData'
-import { assertComparison, assertAdoption, type Edition } from './recordStudy'
+import { assertComparison, assertAdoption, amendmentFor, type Edition } from './recordStudy'
+import { ReachImpact } from './ReachPanel'
 import { samples, type Land, type Study } from './shaftStudy'
 import ShaftScene from './ShaftScene'
 import type { Assessment, Incoming, Query, Review } from './replacementStudy'
@@ -251,6 +252,7 @@ export default function WorkpieceChange({
   const [reason, note] = useState('')
   const [todo, pending] = useState(base.todo)
   const [saving, setSaving] = useState(false)
+  const [amendment, explain] = useState('')
   const active = useRef<AbortController | null>(null)
   const attempt = useRef({ id: '', key: '' })
   const panel = useRef<HTMLDivElement>(null)
@@ -264,13 +266,20 @@ export default function WorkpieceChange({
     tell('')
     setSaving(false)
     note('')
+    explain('')
   }
-  async function inspect(replacement: Incoming, land?: Land, file?: File) {
+  async function inspect(replacement: Incoming, land?: Land, file?: File, near = false) {
     active.current?.abort()
     const c = new AbortController()
     active.current = c
     fail('')
     tell('')
+    if (land && answer) {
+      commit(undefined)
+      show('新件原位')
+      explain('')
+      note('')
+    }
     if (!land) {
       start(undefined)
       reset()
@@ -308,6 +317,7 @@ export default function WorkpieceChange({
       } else {
         q = { base: base.ref, sample: replacement, selection }
       }
+      if (near) q.strategy = 'nearest'
       const y =
         q.sample === 'local'
           ? await postPart<Assessment>('compare', selected, c.signal, q)
@@ -349,10 +359,14 @@ export default function WorkpieceChange({
   async function accept(event: FormEvent) {
     event.preventDefault()
     if (!answer || busy || !saving) return
+    const hard = answer.report.impact?.requiresChange
+    if (hard && !amendment.trim()) return
     const body = {
       query: answer.report.query,
       expected: answer.fingerprint,
-      decision: 'adopt',
+      ...(hard
+        ? { decision: 'amend-reach', amendment: amendmentFor(answer.report, amendment) }
+        : { decision: 'adopt' }),
       title: title.trim(),
       reason: reason.trim(),
       todo: todo.trim(),
@@ -367,8 +381,8 @@ export default function WorkpieceChange({
     try {
       const data =
         cmd.query.sample === 'local'
-          ? await postPart<{ record: Edition }>('adopt', local, c.signal, cmd)
-          : await api<{ record: Edition }>('/records/adopt', c.signal, cmd)
+          ? await postPart<{ record: Edition }>(hard ? 'amend' : 'adopt', local, c.signal, cmd)
+          : await api<{ record: Edition }>(hard ? '/records/amend' : '/records/adopt', c.signal, cmd)
       if (c.signal.aborted) return
       assertAdoption(base, answer, data.record, cmd)
       close(data.record)
@@ -382,6 +396,7 @@ export default function WorkpieceChange({
     revised = view === '调整后'
   const scene = x && (old ? x.oldStudy : revised ? x.nextStudy : x.newStudy)
   const measured = r && (old ? r.before : revised ? r.proposal?.geometry : r.after)
+  const hard = !!r?.impact?.requiresChange
   const canAdopt = r && (r.outcome === 'keep' || r.outcome === 'rebuild')
   const heading = !r
     ? '核对原位'
@@ -544,7 +559,16 @@ export default function WorkpieceChange({
             {r && x && scene && measured && (
               <>
                 <h1>{heading}</h1>
-                <Advice r={r} />
+                <ReachImpact
+                  report={r}
+                  disabled={saving || !!busy}
+                  change={(near) => void inspect(sample, target, undefined, near)}
+                />
+                {r.outcome === 'rebuild' && r.control ? (
+                  <p>基座、立座与测头保持。靠紧与装配条件仍需实物复核。</p>
+                ) : (
+                  <Advice r={r} />
+                )}
                 {r.outcome === 'rebuild' && base.start?.report.requirements.reach != null && (
                   <p className="wc-bad">
                     首版指定外伸 {mm(r.reach)}。新版需调整这项尺寸，请先确认变更许可。
@@ -623,7 +647,7 @@ export default function WorkpieceChange({
                 )}
                 {canAdopt && (
                   <button className="primary" disabled={!!busy} onClick={() => setSaving(true)}>
-                    采纳换件…
+                    {hard ? '变更硬点并换件…' : '采纳换件…'}
                   </button>
                 )}
                 <button disabled={!!busy} onClick={() => close()}>
@@ -645,10 +669,30 @@ export default function WorkpieceChange({
                     </label>
                   </section>
                 )}
+                {hard && r?.proposal && (
+                  <>
+                    <label>
+                      硬点变更依据
+                      <input
+                        type="text"
+                        placeholder="协调结论、接口编号等"
+                        value={amendment}
+                        maxLength={180}
+                        required
+                        disabled={!!busy}
+                        onChange={(e) => explain(e.target.value)}
+                      />
+                    </label>
+                    <label className="reach-ack">
+                      <input type="checkbox" disabled={!!busy} required />
+                      确认将外伸硬点从 {r.reach} 改为 {r.proposal.reach} mm，新版继续锁定
+                    </label>
+                  </>
+                )}
                 <label>
                   方案名称
                   <input
-                    autoFocus
+                    autoFocus={!hard}
                     disabled={!!busy}
                     required
                     maxLength={48}
@@ -682,6 +726,7 @@ export default function WorkpieceChange({
                     disabled={!!busy}
                     onClick={() => {
                       setSaving(false)
+                      explain('')
                       fail('')
                     }}
                   >
@@ -690,9 +735,9 @@ export default function WorkpieceChange({
                   <button
                     className="primary"
                     type="submit"
-                    disabled={!!busy || !reason.trim() || !title.trim()}
+                    disabled={!!busy || !reason.trim() || !title.trim() || (hard && !amendment.trim())}
                   >
-                    确认采纳并保存
+                    {hard ? '确认变更并保存' : '确认采纳并保存'}
                   </button>
                 </div>
               </form>

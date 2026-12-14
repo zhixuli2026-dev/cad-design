@@ -18,6 +18,7 @@ import {
   type Ref,
 } from './recordStudy'
 import { Impact } from './RecordControls'
+import { ReachPanel } from './ReachPanel'
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('zh-CN', {
@@ -30,7 +31,15 @@ const when = (iso: string) =>
 const message = (e: unknown) => (e instanceof Error ? e.message : '未能取得记录，请重新查阅。')
 type Page = { items: (Item | { unavailable: string })[]; more: boolean }
 
-function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) {
+function Preview({
+  item,
+  visit,
+  saved,
+}: {
+  item: Edition
+  visit: (ref: Ref) => void
+  saved: (entry: Edition) => void
+}) {
   const r = item.report,
     v = item.view,
     q = r.request.parent.request,
@@ -51,6 +60,7 @@ function Preview({ item, visit }: { item: Edition; visit: (ref: Ref) => void }) 
         方案 {item.series.slice(0, 8).toUpperCase()}
         {item.mode === 'fork' ? ' · 独立另存' : ''}
       </p>
+      <ReachPanel item={item} visit={visit} saved={saved} />
       <div className="rs-line">
         <strong className={r.issues.length ? 'rs-error' : 'rs-ok'}>
           {r.issues.length ? r.issues.map((k) => reasons[k]).join('，') : '当时可试装'}
@@ -359,7 +369,10 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
                     {i.issues.length ? '受阻' : '可试装'}
                   </small>
                 </span>
-                <span className="rs-number">方案 {i.series.slice(0, 8).toUpperCase()}</span>
+                <span className="rs-number">
+                  方案 {i.series.slice(0, 8).toUpperCase()}
+                  {i.scope === 'hard' ? ' · 项目硬点' : i.scope === 'prefer' ? ' · 优先保留' : ''}
+                </span>
               </button>
             )
           )}
@@ -377,7 +390,19 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
         <main>
           <div ref={reader} className="rs-reader">
             {item ? (
-              <Preview item={item} visit={(r) => void visit(r)} />
+              <Preview
+                key={item.ref.id}
+                item={item}
+                visit={(r) => void visit(r)}
+                saved={(entry) => {
+                  if (chosen.current?.id !== item.ref.id) return
+                  chosen.current = entry.ref
+                  history.replaceState(null, '', recordURL(entry.ref.id))
+                  view(entry)
+                  reader.current?.scrollTo(0, 0)
+                  void refresh(false, entry.ref)
+                }}
+              />
             ) : loading || listing ? (
               <p role="status">{loading || '加载中…'}</p>
             ) : !error && !fail ? (

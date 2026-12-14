@@ -3,10 +3,11 @@ import type { End, Land, Sample, Shaft, Study } from './shaftStudy'
 import type { Setup } from './retainerStudy'
 import type { Exercise } from './practiceData'
 import type { Result } from './windowStudy'
-import type { Ref } from './recordStudy'
+import type { Ref, Control } from './recordStudy'
 
 export type Incoming = Sample | 'translated' | 'local'
 export type Query = {
+  strategy?: 'nearest'
   base: Ref
   selection: { basis: string; target: string; end: string } | null
 } & (
@@ -44,6 +45,13 @@ type Projection = {
   fixedIssues: string[]
 }
 export type Review = {
+  control?: Control
+  impact?: {
+    available: number[] | null
+    nearest: number | null
+    delta: number | null
+    requiresChange: boolean
+  }
   format: string
   provisional: true
   query: Query

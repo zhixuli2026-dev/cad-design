@@ -9,7 +9,40 @@ import type { Result } from './windowStudy'
 
 export type Ref = { id: string; seal: string }
 export type Cursor = { mode: number; index: number; reverse: boolean; picked: Part | null }
+export type Scope = 'trial' | 'prefer' | 'hard'
+export const scopes: Record<Scope, string> = { trial: '本版试值', prefer: '优先保留', hard: '项目硬点' }
+export type Control = {
+  format: 'cad-design/M12-reach-1'
+  scope: Scope
+  side: 'left' | 'right'
+  reach: number
+  datumY: number
+  unit: 'mm'
+  source: string
+  origin: string
+  updated: string
+  event: 'declare' | 'release' | 'amend' | 'adjust'
+  base: Ref
+  prior: { rule: string; scope: Scope; reach: number } | null
+  reason: string
+}
+export type Declaration = {
+  operation: string
+  base: Ref
+  decision: 'declare' | 'release'
+  previous: string | null
+  side: 'left' | 'right'
+  reach: number
+  scope: Scope
+  reason: string
+}
+export type Amendment = { rule: string; before: number; after: number; reason: string }
+export function applicable(e?: Edition) {
+  const value = e?.control
+  return value?.scope === 'trial' ? undefined : value
+}
 export type Item = {
+  scope?: Scope
   ref: Ref
   created: string
   revision: number
@@ -21,6 +54,7 @@ export type Item = {
   issues: Report['issues']
 }
 export type Edition = Item & {
+  control?: Control
   start?: FirstReceipt
   change?: Receipt
   format: string
@@ -213,7 +247,143 @@ export function assertCreated(saved: Edition, cmd: Approval, x: FirstReceipt) {
     throw Error('首版回执与采纳内容不一致，请先查阅列表。')
 }
 
+function prior(c: Control | undefined) {
+  return c ? { rule: c.updated, scope: c.scope, reach: c.reach } : null
+}
+export function declaration(e: Edition, scope: Scope, reason: string, operation: string): Declaration {
+  return {
+    operation,
+    base: e.ref,
+    decision: e.control?.scope === 'hard' ? 'release' : 'declare',
+    previous: e.control?.updated ?? null,
+    side: e.report.sign < 0 ? 'left' : 'right',
+    reach: e.report.reach,
+    scope,
+    reason: reason.trim(),
+  }
+}
+export function assertDeclared(base: Edition, cmd: Declaration, result: Edition) {
+  assertEdition(result, cmd.operation)
+  const c = result.control
+  if (
+    !c ||
+    !same(cmd, declaration(base, cmd.scope, cmd.reason, cmd.operation)) ||
+    c.updated !== cmd.operation ||
+    c.origin !== cmd.operation ||
+    c.event !== cmd.decision ||
+    c.source !== cmd.reason ||
+    c.reason !== cmd.reason ||
+    c.scope !== cmd.scope ||
+    !same(c.prior, prior(base.control)) ||
+    !same(c.base, cmd.base) ||
+    !same(result.base, base.ref) ||
+    result.mode !== 'append' ||
+    result.change ||
+    result.series !== base.series ||
+    result.revision !== base.revision + 1 ||
+    result.title !== base.title ||
+    result.reason !== cmd.reason ||
+    result.todo !== base.todo ||
+    !same(result.view, base.view) ||
+    !same(result.location, base.location) ||
+    !same(result.dependencies, base.dependencies) ||
+    !same(result.report, base.report) ||
+    result.fingerprint !== base.fingerprint
+  )
+    throw Error('外伸依据或引用版本不符，请先查阅列表。')
+}
+function checkImpact(r: Review, expected: Control | undefined) {
+  const c = r.control,
+    i = r.impact
+  if (!same(c, expected) || !!i !== !!c || (!c && r.query.strategy)) return false
+  if (!c || !i) return true
+  const sign = c.side === 'left' ? -1 : 1
+  const limits = r.limits?.window?.map((y) => 12 + sign * y).sort((a, b) => a - b)
+  let band: number[] | null = null
+  if (limits) {
+    const a = Math.ceil(limits[0] * 1000 - 1e-6) / 1000,
+      b = Math.floor(limits[1] * 1000 + 1e-6) / 1000
+    if (a <= b) band = [a, b]
+  }
+  const nearest = band ? Math.max(band[0], Math.min(band[1], c.reach)) : null
+  const p = r.proposal
+  return (
+    c.scope !== 'trial' &&
+    c.side === r.current.end.side &&
+    c.reach === r.reach &&
+    same(i.available, band) &&
+    i.nearest === nearest &&
+    i.requiresChange === (r.outcome === 'rebuild' && c.scope === 'hard') &&
+    (p
+      ? i.delta != null &&
+        Math.abs(i.delta - (p.reach - r.reach)) < 1e-6 &&
+        Math.abs(p.y - sign * (p.reach - 12)) < 1e-6 &&
+        (!r.query.strategy || p.reach === nearest)
+      : i.delta === null)
+  )
+}
+function checkControl(e: Edition) {
+  const c = e.control,
+    r = e.change?.report
+  if (!c) return !r?.control && !r?.impact && !r?.query.strategy
+  if (
+    !e.base ||
+    e.start ||
+    c.format !== 'cad-design/M12-reach-1' ||
+    !Object.hasOwn(scopes, c.scope) ||
+    !c.source.trim() ||
+    !c.reason.trim() ||
+    !c.updated ||
+    !c.origin ||
+    !c.base?.seal ||
+    c.unit !== 'mm' ||
+    c.side !== (e.report.sign < 0 ? 'left' : 'right') ||
+    c.reach !== e.report.reach ||
+    !Number.isFinite(c.datumY) ||
+    Math.abs(c.datumY - e.report.sign * (24 + c.reach)) > 1e-6 ||
+    Math.abs(c.datumY - e.location.midY - e.report.sign * 36) > 1e-6
+  )
+    return false
+  const local = c.updated === e.ref.id
+  if (local && (!same(c.base, e.base) || e.mode !== 'append')) return false
+  if (!r) {
+    if (!local) return c.scope !== 'trial'
+    return (
+      c.origin === e.ref.id &&
+      c.reason === e.reason &&
+      c.source === c.reason &&
+      (!c.prior || (c.prior.scope !== c.scope && c.prior.reach === c.reach)) &&
+      c.event === (c.prior?.scope === 'hard' ? 'release' : 'declare')
+    )
+  }
+  const old = r.control
+  if (!old || !checkImpact(r, old)) return false
+  if (r.outcome === 'keep') return !local && same(old, c)
+  return (
+    r.outcome === 'rebuild' &&
+    local &&
+    c.origin === old.origin &&
+    c.scope === old.scope &&
+    c.source === old.source &&
+    same(c.prior, prior(old)) &&
+    c.reach !== old.reach &&
+    (c.scope === 'hard' ? c.event === 'amend' : c.event === 'adjust' && c.reason === e.reason)
+  )
+}
+export function amendmentFor(r: Review, why: string): Amendment {
+  if (
+    r.outcome !== 'rebuild' ||
+    r.control?.scope !== 'hard' ||
+    !r.proposal ||
+    !r.impact?.requiresChange ||
+    !why.trim()
+  )
+    throw Error('请先核对硬点冲突并填写变更依据。')
+  return { rule: r.control.updated, before: r.reach, after: r.proposal.reach, reason: why.trim() }
+}
+
 export function assertEdition(e: Edition, id: string) {
+  if (!checkControl(e)) throw Error('外伸要求与本版装配或变更记录不一致。')
   const r = e.report,
     t = r.request.parent.request.trial
   const view = e.view,
@@ -331,10 +501,12 @@ export function assertSave(
     todo: string
     view: Cursor
   },
-  d: Design
+  d: Design,
+  from?: Edition
 ) {
   assertEdition(e, command.operation)
   if (
+    !same(e.control, applicable(from)) ||
     e.title !== command.title ||
     e.mode !== command.mode ||
     e.reason !== command.reason ||
@@ -358,6 +530,7 @@ export function assertComparison(base: Edition, q: Query, x: Assessment) {
   const ok = r.outcome === 'keep' || r.outcome === 'rebuild'
   const trial = base.report.request.parent.request.trial
   if (
+    !checkImpact(r, applicable(base)) ||
     r.format !== 'cad-design/M12-replacement-1' ||
     !r.provisional ||
     !same(r.query, q) ||
@@ -457,10 +630,15 @@ export function assertAdoption(
   base: Edition,
   x: Assessment,
   e: Edition,
-  cmd: { operation: string; title: string; reason: string; todo: string }
+  cmd: { operation: string; title: string; reason: string; todo: string; amendment?: Amendment }
 ) {
   assertEdition(e, cmd.operation)
+  const expected = x.report.impact?.requiresChange
+    ? amendmentFor(x.report, e.control?.reason ?? '')
+    : undefined
   if (
+    !same(cmd.amendment, expected) ||
+    !checkImpact(x.report, applicable(base)) ||
     !same(e.base, base.ref) ||
     e.mode !== 'append' ||
     e.series !== base.series ||

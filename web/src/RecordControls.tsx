@@ -104,7 +104,7 @@ export function SaveEdition({
     warn('')
     try {
       const response = await api<{ record: Edition }>('/records', new AbortController().signal, cmd)
-      assertSave(response.record, cmd, design)
+      assertSave(response.record, cmd, design, base)
       saved(response.record)
     } catch (e) {
       warn(e instanceof Error ? e.message : '未取得回执，请重试。')

@@ -41,6 +41,7 @@ from . import (
     passage,
     performance,
     practice,
+    reach_policy,
     retainer,
     retainer_plan,
     retainer_records,
@@ -215,7 +216,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.41.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.42.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -367,7 +368,12 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        maximum = 6144 if form_type in (workpiece_change.FileAdopt, station_start.Accept) else 4096
+        maximum = (
+            6144
+            if form_type
+            in (workpiece_change.FileAdopt, workpiece_change.FileAmend, station_start.Accept)
+            else 4096
+        )
         if not data or len(data) > (640 if form_type is Placement else maximum):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
@@ -377,7 +383,11 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 raise HTTPException(
                     422, "请检查委托、来件、选面和数值范围。尺寸最多三位小数"
                 ) from exc
-            if form_type in (workpiece_change.FileQuery, workpiece_change.FileAdopt):
+            if form_type in (
+                workpiece_change.FileQuery,
+                workpiece_change.FileAdopt,
+                workpiece_change.FileAmend,
+            ):
                 raise HTTPException(422, "请核对方案版本、来件摘要、选面和确认信息") from exc
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
         buf = bytearray()
@@ -438,6 +448,19 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/records")
     def save_record(form: retainer_records.Save):
         return retainer_records.save(projects, form)
+
+    @app.post("/api/practice/records/reach")
+    def set_reach(form: reach_policy.Declare):
+        return retainer_records.declare(projects, form)
+
+    @app.post("/api/practice/records/amend")
+    def amend_reach(form: workpiece_change.Amend):
+        return workpiece_change.adopt(projects, form)
+
+    @app.post("/api/practice/records/files/amend")
+    async def amend_file(request: Request):
+        form, raw = await replacement_body(request, workpiece_change.FileAmend)
+        return await run_in_threadpool(workpiece_change.adopt, projects, form, upload=raw)
 
     @app.post("/api/practice/records/compare")
     def compare_workpiece(form: workpiece_change.Query):

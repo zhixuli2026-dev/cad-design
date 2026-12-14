@@ -1,0 +1,293 @@
+{
+  "version": "0.42.0",
+  "base": "8b08eca",
+  "linuxPlatform": 1,
+  "linuxReach": 1,
+  "linuxFirstStation": 1,
+  "windowsDistinct": 1530,
+  "windowsNodeSha256": "8ec538df7d7aa5c1cce419aecbde6af2ba96fc8b5a75372536ca762517bd4cad",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 123,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:723e75b064eb9c73862a6e0193aae90fa0f7b854ab476178ab81bbb8610bf75c",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 128,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [
+        "tests/test_support_browser.py::test_review_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1169.215,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 259.71,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2026.031,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1652.806,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 279.757,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 51.545,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 132.829,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1222.679,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 409.253,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 98.417,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 97.763,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 267.951,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux",
+      "cases": 3,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1737.099,
+      "nodes": "ca4cc4ac10506d7e3b71d60a8560574b446b84f87fba713582dee2190bf5681d"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 232.438,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "micron-rerun",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 116.526,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [
+        "tests/test_retainer.py::test_api_and_readback"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 111.03,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 970.993,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1927.394,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "platform",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 234.728,
+      "nodes": "e0792b852a74a2213c66b8ef9fbbe1482cdb54e98f0763e0b47f864b7eb85ed3"
+    },
+    {
+      "suite": "policy",
+      "cases": 14,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 304.183,
+      "nodes": "e5cc88828a36aa6947bf29c4b0822ef6b736c0729092e6fdd84188c00b6663c9"
+    },
+    {
+      "suite": "proof-recheck",
+      "cases": 21,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 4.333,
+      "nodes": "c30ca2ec5fea480c6ef3563b6c82a48f5de8a9a259fc9aba326cf7429b2adb7a"
+    },
+    {
+      "suite": "proof",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.038,
+      "nodes": "48c40518c42e43521f706e5b0e18a835720a7ca1b16fbb8b2559799460280ab5"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 61.745,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 187.022,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "review-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 69.252,
+      "nodes": "7072aa5be4d3a52da5005a242633f923c4dc33c1893af228fabee4b3c80d57d7"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 146.58,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 148.555,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 91.451,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "0",
+      "reason": "Review reopen marker absent within the default 5 second browser assertion after reload. Rechecked the same journey with no timing or assertion changes.",
+      "cases": 12,
+      "failures": [
+        "tests/test_support_browser.py::test_review_journey"
+      ],
+      "resolvedIn": "review-repeat"
+    },
+    {
+      "first": "micron",
+      "reason": "WinError 10053 on the final project GET after local checks, no failed geometry assertion. Fresh isolated suite with original assertions.",
+      "cases": 59,
+      "failures": [
+        "tests/test_retainer.py::test_api_and_readback"
+      ],
+      "resolvedIn": "micron-rerun"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-# V0.41 开发、隔离运行与恢复
+# V0.42 开发、隔离运行与恢复
 
-修订 r41 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
+修订 r42 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0078.md) · [受控范围](changes/CHG-0065.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0079.md) · [受控范围](changes/CHG-0066.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v041 .
+docker build -t cad-design-workbench:v042 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v041
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v042
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,64 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.42　外伸范围、继承和显式变更
+
+[工位操作](REACH_CONTROL.md) · [工程决策与坐标约定](decisions/ADR-0038.md) · [服务证据](evidence/EV-0079.md) · [条件与迁移](../server/reach_policy.py) · [存档](../server/retainer_records.py) · [换件计算](../server/workpiece_change.py) · [声明与比较](../web/src/ReachPanel.tsx) · [回执核对](../web/src/recordStudy.ts)
+
+沿用原数据库和版本化对象引用，无新增表。前端和服务需一起更新。旧版本的读写程序不了解 control，不能用旧服务写入含新约束的库。升级前保留可配对的数据库与对象版本备份。本次从旧版读取后继续设计，未验证带新记录的原地降级。
+
+#### 接口与调用顺序
+
+下表为 POST，根路径 `/api/practice/records`，均要求 `X-Cad-Intent: local-workbench`。登记件命令与声明使用 JSON。本地文件沿用原始 STEP 正文和 ASCII JSON 请求头，详见下节。不要记录文件内容、输入依据和请求头。
+
+| 相对路径 | 命令 | 用途 |
+| --- | --- | --- |
+| `/reach` | Declare | 基于已保存版补录、改变范围或明确解除硬点。追加同一几何版本 |
+| `/compare`、`/files/compare` | Query、FileQuery | 显式选面后复核条件、原位、建议和影响，不写入 |
+| `/adopt`、`/files/adopt` | Adopt、FileAdopt | 可沿用的硬点及无硬点冲突的普通采纳 |
+| `/amend`、`/files/amend` | Amend、FileAmend | 仅用于换件确需调整生效硬点，并在新值上继续锁定 |
+
+- Declare 传 operation、base、decision、previous、scope、side、reach、reason。operation 为本次新 UUID。base 为当前记录的 ref，含 id 和 seal。previous 必填，取当前 control.updated，没有时为 null。scope 取 trial、prefer、hard。原范围为 hard 时仅允许 release 并降低范围，其他情况用 declare。不能重复声明相同范围。side 取 left 或 right。reach 为当前外伸的 mm 数值。不得借声明另行传参。reason 为 1 至 180 字符的单行非空说明。
+- 比较保留原 Query 和 FileQuery 字段。默认省略 strategy。需要比较最小改动时，不改轴向、选面和基版，加 `"strategy":"nearest"` 再提交。只有生效的 hard 或 prefer 可进入。默认报告没有额外的空策略字段，历史评估可重算。已可保持的方案不允许强行指定最近点。
+- 生效时 report.control 描述原约束。report.impact.available 是可用外伸闭区间，nearest 为最接近旧值的格点。窗口未形成或没有格点时两者为 null。delta 为建议值减旧值，没有建议时为 null。requiresChange 仅在硬点冲突且形成可行重建提案时为真。仍需结合 outcome 判定，不能把 false 解读成允许保存。
+- Amend 保留 operation、query、expected、title、reason、todo。query 使用最后一次明确确认的完整比较请求。expected 用该次响应的 fingerprint。decision 必须为 amend-reach。新增 amendment 对象，rule 为当前生效 control.updated，before 和 after 为原值及本次明确选择的建议值，reason 为独立变更依据。顶层 reason 仍说明测量职责。文件接口使用 `Content-Type: application/octet-stream`，正文为 1 字节至 2 MiB 的原始文件。X-Cad-Placement 头比较最多 4096 字符，采纳或变更最多 6144 字符。
+- 写入响应为 record 和 replayed。先核对实际返回的操作标识、父版、装配、选面、来源及变化，成功才切换版本。操作结果不明时，可保持内容与操作标识原样重试。已存在后继、过期、动作错误或串用条件会冲突，错误字段可被校验层拒绝。不要自动重取最新头后覆盖提交。列表只给 scope，详情含 control。普通接续和另存不接受客户端指定 control。
+
+#### 重现本次验证
+
+使用本节开头所列隔离运行条件和已构建的本版 UI。以下在仓库根目录、已激活的虚拟环境中执行。复核已归档的合成包不需要在线模型。原生改参命令固定了两份已验证的输出摘要，不能对用户输入直接执行。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_reach
+python -m scripts.rebuild_reach_transfer
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/reach-new/rules'
+python -m pytest -q tests/test_reach_policy.py tests/test_reach_evidence.py tests/test_reach_browser.py
+```
+
+全新采集使用单独的输出目录。首个命令产生 service 的两包和完整决策链。第二个脚本单独观察第 4 版导出与第 5 版变更交叠，记录请求时序，核对两版实际包，并在混用定位依据时检查拒绝。后两次浏览器操作各自建立新系列。测试用临时 PG、版本化对象存储和合成件，不要指向日常库或桶。下列两个镜像均须已构建并通过本机运行检查，两个版本通过同一组临时服务交接。未设置 CAD_PREVIOUS_IMAGE 时仅能验证同版往返。
+
+```powershell
+$run = '.runtime/reach-new/run'
+if (Test-Path -LiteralPath $run) { throw 'Choose a new run directory' }
+python -m scripts.reach_cases $run
+python -m scripts.time_reach_export '.runtime/reach-new/overlap'
+python -m scripts.profile_reach "$run/web"
+python -m scripts.profile_reach "$run/cpu" --cpu
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v042'
+$env:CAD_PREVIOUS_IMAGE='cad-design-workbench:v041'
+$env:CAD_SCREENSHOTS='.runtime/reach-new/linux'
+python -m pytest -q tests/test_linux.py::test_reach_cross_platform
+if ($LASTEXITCODE -or (Test-Path "$run/transfer")) { throw 'Check the transfer run' }
+Copy-Item -LiteralPath "$env:CAD_SCREENSHOTS/reach" -Destination "$run/transfer" -Recurse
+python -m scripts.check_reach $run
+```
+
+只复算首组时加 `--service-only`。完整检查要同时有三个独立采集目录 web、cpu、transfer。使用仓库内 V0.41 原 STEP 和首版证据，按当前几何再认面、枚举 16001 个格点、复查不动位置及建议，核对六个固定件包。独立比较 UUID 关系及实际几何，不要求新旧运行生成相同 UUID 或缓存内容。测试输出目录不要与旧组复用。
+
 ### V0.41　工件与委托驱动的首版
 
 [试用](STATION_START.md) · [技术决策](decisions/ADR-0037.md) · [证据](evidence/EV-0078.md) · [服务](../server/station_start.py) · [三维交互](../web/src/StationStart.tsx) · [请求类型](../web/src/startStudy.ts) · [响应一致性](../web/src/recordStudy.ts)
@@ -890,7 +948,7 @@ python -m scripts.station_cases .runtime/station-new/run
 python -m scripts.profile_station .runtime/station-new/run/gl
 python -m scripts.profile_station .runtime/station-new/run/cpu --cpu
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v041'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v042'
 $env:CAD_SCREENSHOTS='.runtime/station-new/linux'
 python -m pytest -q tests/test_linux.py
 ```
@@ -971,7 +1029,7 @@ python -m scripts.check_local_shaft .runtime/local-step-new
 
 ```powershell
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v041'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v042'
 $env:CAD_SCREENSHOTS='.runtime/local-step-linux-new'
 python -m pytest -q tests/test_linux.py
 ```

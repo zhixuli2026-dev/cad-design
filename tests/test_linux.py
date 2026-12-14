@@ -20,7 +20,7 @@ from scripts.verify_support import verify
 
 
 @contextmanager
-def service(settings, image):
+def service(settings, image, version="0.42.0"):
     env = {
         "CAD_PG_DSN": settings.dsn.replace("127.0.0.1", "host.docker.internal"),
         "CAD_S3_URL": settings.url.replace("127.0.0.1", "host.docker.internal"),
@@ -63,7 +63,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.41.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == version
             yield api
     finally:
         if (
@@ -104,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1846,7 +1846,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
     from scripts.check_retainer import check_archive
     from server import shaft
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
     target.mkdir(parents=True, exist_ok=True)
     url = local_files.URL
@@ -1897,7 +1897,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
 
 @pytest.mark.skipif(
     os.environ.get("CAD_LINUX_TEST") != "1",
-    reason="Requires the local Linux V0.41 image and Docker Desktop",
+    reason="Requires the local Linux image and Docker Desktop",
 )
 def test_first_station_transferred_twice(tmp_path):
     """Commit the Windows proposal on Linux. Reopen by reference in another container."""
@@ -1907,7 +1907,7 @@ def test_first_station_transferred_twice(tmp_path):
     from scripts.check_retainer import check_archive
     from server.api import create_app
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v041")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
     target.mkdir(parents=True, exist_ok=True)
     url = cases.URL
@@ -1976,3 +1976,89 @@ def test_first_station_transferred_twice(tmp_path):
             "artifacts": results,
         },
     )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_reach_cross_platform(tmp_path):
+    """Use the V0.41 first edition when the previous QA image is available."""
+    from fastapi.testclient import TestClient
+
+    from scripts import reach_cases as cases
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "reach"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v042")
+    legacy = os.environ.get("CAD_PREVIOUS_IMAGE")
+    files = cases.samples()
+    c, m, d = (files[n] for n in ("C", "shifted", "D"))
+    with isolated(tmp_path / "reach-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers={"X-Cad-Intent": "local-workbench"})
+
+        with service(settings, legacy, version="0.41.0") if legacy else host() as first:
+            old = cases.first(first, c)
+            assert "control" not in old
+        with host() as web:
+            cases.reopen(web, old)
+            cmd = cases.declare(old)
+            locked = cases.post(web, cmd, "/reach")
+            branch = cases.post(web, cases.copy_command(locked))
+            assert branch["control"] == locked["control"] and branch["series"] != locked["series"]
+        with service(settings, image) as api:
+            assert cases.post(api, cmd, "/reach") == locked
+            cases.reopen(api, branch)
+            edited = cases.revise(api, locked)
+            assert edited["control"] == locked["control"]
+            comp = cases.compare(api, edited, m, "L4")
+            kept = (
+                cases.send(api, m, cases.adoption(comp), "adopt")
+                .raise_for_status()
+                .json()["record"]
+            )
+            assert kept["control"] == locked["control"]
+            (out / "shifted.zip").write_bytes(cases.package(api, kept))
+        with host() as web:
+            cases.reopen(web, kept)
+            assessment = cases.compare(web, kept, d, "L2")
+            close = cases.compare(web, kept, d, "L2", near=True)
+            assert close["report"]["proposal"]["reach"] == 7.6
+            assert cases.send(web, d, cases.adoption(assessment), "adopt").status_code == 409
+            change = cases.amend(assessment)
+        with service(settings, image) as api:
+            changed = cases.send(api, d, change, "amend").raise_for_status().json()["record"]
+            assert changed["revision"] == 5 and changed["control"]["source"] == cases.SOURCE
+            assert changed["control"]["event"] == "amend" and changed["control"]["reach"] == 6.3
+            assert cases.send(api, d, cases.amend(close), "amend").status_code == 409
+            assert cases.post(api, cmd, "/reach") == locked
+            cases.reopen(api, old)
+        with host() as web:
+            assert cases.send(web, d, change, "amend").json() == {
+                "record": changed,
+                "replayed": True,
+            }
+            cases.reopen(web, changed)
+            assert len(web.get(cases.URL).json()["items"]) == 6
+            (out / "D.zip").write_bytes(cases.package(web, changed))
+        cases.emit(
+            out,
+            "handover.json",
+            {
+                "oldVersion": "0.41.0" if legacy else "0.42.0",
+                "oldPlatform": "linux" if legacy else os.name,
+                "client": os.name,
+                "amendedOn": "linux",
+                "exported": {"shifted": "linux", "D": os.name},
+                "versions": [old, locked, edited, kept, changed],
+                "fork": branch,
+                "nearest": close,
+                "deniedOrdinary": 409,
+                "deniedStale": 409,
+                "recordCountAfterRetry": 6,
+            },
+        )
