@@ -2,6 +2,7 @@ import type { MeshData, XYZ } from './model'
 
 export type Mode = 'read' | 'tool' | 'light'
 export type Choice = {
+  axis: number
   pitch: number
   driver: number
   span: number
@@ -13,6 +14,7 @@ export type Choice = {
 }
 type Bodies = Record<'carrier' | 'base' | 'driver' | 'fastener' | 'floor', MeshData>
 export type Exercise = {
+  mount: number
   source: string
   original: { layout: Omit<Choice, 'driver' | 'saved'>; volume: number }
   intents: Record<Mode, string>

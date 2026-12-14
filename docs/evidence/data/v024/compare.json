@@ -1,0 +1,331 @@
+{
+  "width": 1008,
+  "height": 717,
+  "total": 26018496,
+  "points": [
+    {
+      "angle": 0,
+      "frame": 0,
+      "scale": 8,
+      "edges": true,
+      "hash": "472ad4c4c2b2b5344aaca49e89329c1a9edff0f29760cce306efa07662d4e918",
+      "before": 102.41,
+      "after": 58.43
+    },
+    {
+      "angle": 10,
+      "frame": 1,
+      "scale": 14,
+      "edges": false,
+      "hash": "f531433cca3e4e375c1f8deb884d9623fac81a8b6f9d2f303e8c66a4b0dd5731",
+      "before": 316.43,
+      "after": 78.99
+    },
+    {
+      "angle": 20,
+      "frame": 2,
+      "scale": 25,
+      "edges": true,
+      "hash": "4879aa0c750bf7975e0dc4d1708b80ac2a4d4ee1cc08c091f81ced32a5d329f1",
+      "before": 393.06,
+      "after": 56.97
+    },
+    {
+      "angle": 30,
+      "frame": 3,
+      "scale": 8,
+      "edges": false,
+      "hash": "e261ca5ee4b8a7f8b75fdc0c6577971d3611890edb097901f170994efefc5604",
+      "before": 239.09,
+      "after": 17.23
+    },
+    {
+      "angle": 40,
+      "frame": 4,
+      "scale": 14,
+      "edges": true,
+      "hash": "4bf86cc4d2ad86c26a620be2aac5cab73fca8ba1cdf7d12f31d86b6eec99ed0b",
+      "before": 374.9,
+      "after": 58.85
+    },
+    {
+      "angle": 50,
+      "frame": 5,
+      "scale": 25,
+      "edges": false,
+      "hash": "c515c133ce63540bc05abf4bd02cf7a23cdedd62026940d3e0cabbaf7079ab4f",
+      "before": 200.18,
+      "after": 35.21
+    },
+    {
+      "angle": 60,
+      "frame": 6,
+      "scale": 8,
+      "edges": true,
+      "hash": "2f340913453ac3d33513156f57cdcb9b10ca6eff6373580431789d2be7b2796d",
+      "before": 80.16,
+      "after": 22.03
+    },
+    {
+      "angle": 70,
+      "frame": 0,
+      "scale": 14,
+      "edges": false,
+      "hash": "6d7f1d72ab9fcd89b8f0c92d40927b294316844257b2a10883881396a1e8fb7e",
+      "before": 316.15,
+      "after": 19.94
+    },
+    {
+      "angle": 80,
+      "frame": 1,
+      "scale": 25,
+      "edges": true,
+      "hash": "a57812042a6b154db615fbc19c2239be292a1be36628f3aeadbe16a2c495de5c",
+      "before": 213.6,
+      "after": 85.37
+    },
+    {
+      "angle": 90,
+      "frame": 2,
+      "scale": 8,
+      "edges": false,
+      "hash": "8d694be8c7d59b26572709abba9755f139b149ff0fe8514d4ef01a2021987889",
+      "before": 40.98,
+      "after": 15.9
+    },
+    {
+      "angle": 100,
+      "frame": 3,
+      "scale": 14,
+      "edges": true,
+      "hash": "b78933b5cf491e48ffbdae6d67f9158baae9be2618fd46746f157d5bf7ce8bb0",
+      "before": 61.09,
+      "after": 15.29
+    },
+    {
+      "angle": 110,
+      "frame": 4,
+      "scale": 25,
+      "edges": false,
+      "hash": "d99282ad89c3c391481e42569bd9233d9a674a31920e22f70e9eb1c42c0403b3",
+      "before": 212.23,
+      "after": 24.14
+    },
+    {
+      "angle": 120,
+      "frame": 5,
+      "scale": 8,
+      "edges": true,
+      "hash": "9de40260bbbbd0b4ed8253208e89c15fde1fb23f1fb2658e80c4d5c184f020fe",
+      "before": 112.11,
+      "after": 46.59
+    },
+    {
+      "angle": 130,
+      "frame": 6,
+      "scale": 14,
+      "edges": false,
+      "hash": "ac339f1cabe1cc36fb400b4723b0aac36c304f0a12902f84e78cff10bf173bba",
+      "before": 325.56,
+      "after": 21.57
+    },
+    {
+      "angle": 140,
+      "frame": 0,
+      "scale": 25,
+      "edges": true,
+      "hash": "5931b36989fdf2d9cb406995e6c0da4899bd6f1dfd8862facd146b99fe0d6b4d",
+      "before": 560.73,
+      "after": 73.53
+    },
+    {
+      "angle": 150,
+      "frame": 1,
+      "scale": 8,
+      "edges": false,
+      "hash": "ab24cd9bbbf6950f62c6b0b120dd3b9e0d00c7aaed2d9e99132fab741aff8662",
+      "before": 60.05,
+      "after": 11
+    },
+    {
+      "angle": 160,
+      "frame": 2,
+      "scale": 14,
+      "edges": true,
+      "hash": "fa0be6210c91908c7cefbb74d37a101487d04b63618fdc27bab43576405a88b0",
+      "before": 225.21,
+      "after": 21.4
+    },
+    {
+      "angle": 170,
+      "frame": 3,
+      "scale": 25,
+      "edges": false,
+      "hash": "945efd4cc372cc08d146b522b53b50401e7128899a522de88e25d7215aa90170",
+      "before": 345.84,
+      "after": 66.6
+    },
+    {
+      "angle": 180,
+      "frame": 4,
+      "scale": 8,
+      "edges": true,
+      "hash": "bf6194423650cb55e33b278dd1da261572c0f99fa88d2b681cffce8498e7a301",
+      "before": 44.64,
+      "after": 15.1
+    },
+    {
+      "angle": 190,
+      "frame": 5,
+      "scale": 14,
+      "edges": false,
+      "hash": "2464b5c4cd23a89d007bb0844a875c285170f05d2690e224183de1e4ce771d32",
+      "before": 158.52,
+      "after": 19.8
+    },
+    {
+      "angle": 200,
+      "frame": 6,
+      "scale": 25,
+      "edges": true,
+      "hash": "35d9add21d9baa55dc0dd94e42ef26beb31e6092f968ed8fea4e5208da6f0b3e",
+      "before": 209.58,
+      "after": 106.03
+    },
+    {
+      "angle": 210,
+      "frame": 0,
+      "scale": 8,
+      "edges": false,
+      "hash": "b3669f203803cbdb158896532f26aaf93a4a300e44aec64a8c0907b148aca1de",
+      "before": 77.85,
+      "after": 11.95
+    },
+    {
+      "angle": 220,
+      "frame": 1,
+      "scale": 14,
+      "edges": true,
+      "hash": "c39ac60598ac6c4739c463a34c0f98e5d61c556397a6b67d0198a1b7e055f487",
+      "before": 294.12,
+      "after": 66.01
+    },
+    {
+      "angle": 230,
+      "frame": 2,
+      "scale": 25,
+      "edges": false,
+      "hash": "b399bfe50f3f48cb0edbd446bf5d00fbfc195bf2a6785818783d8d46f483ecd3",
+      "before": 415.46,
+      "after": 30.81
+    },
+    {
+      "angle": 240,
+      "frame": 3,
+      "scale": 8,
+      "edges": true,
+      "hash": "02d52f40a8302f8489533272a91a5d7a35a963b366b4859ff19477ae8936450a",
+      "before": 130.73,
+      "after": 12.69
+    },
+    {
+      "angle": 250,
+      "frame": 4,
+      "scale": 14,
+      "edges": false,
+      "hash": "7dfc2d21fb63bc867eeec9478fe91375479c326fff1b2fec00e1864483c30acd",
+      "before": 61.12,
+      "after": 13.91
+    },
+    {
+      "angle": 260,
+      "frame": 5,
+      "scale": 25,
+      "edges": true,
+      "hash": "5d799f9ded58cb45fd5e539f4924a1fb0d2b26a0f47939c794192e5419ff3d96",
+      "before": 116.62,
+      "after": 52.72
+    },
+    {
+      "angle": 270,
+      "frame": 6,
+      "scale": 8,
+      "edges": false,
+      "hash": "4b3341bf2fd75e17c59cea16a277f91d86e70aaacad1f37297764c13d75c3137",
+      "before": 21.81,
+      "after": 9.2
+    },
+    {
+      "angle": 280,
+      "frame": 0,
+      "scale": 14,
+      "edges": true,
+      "hash": "c3ab17ab6d860569ac69f7760e82dc7bfb2a991a0c6534eae0b557f1a158fe83",
+      "before": 130.17,
+      "after": 20.18
+    },
+    {
+      "angle": 290,
+      "frame": 1,
+      "scale": 25,
+      "edges": false,
+      "hash": "b68e00d2d4b8fb5498e4646ca604cc59926e4f3bb97e9e0bcd3052178285d5c1",
+      "before": 249.88,
+      "after": 23.92
+    },
+    {
+      "angle": 300,
+      "frame": 2,
+      "scale": 8,
+      "edges": true,
+      "hash": "026b660a391a11372c547681dc43e150b9fa8d381b7bdf1974e690f24ad91750",
+      "before": 30.36,
+      "after": 10.8
+    },
+    {
+      "angle": 310,
+      "frame": 3,
+      "scale": 14,
+      "edges": false,
+      "hash": "6c0c63930a4da383e567418c68453f85053334d7462825f84f6c009f9c5d3a66",
+      "before": 169.55,
+      "after": 17.95
+    },
+    {
+      "angle": 320,
+      "frame": 4,
+      "scale": 25,
+      "edges": true,
+      "hash": "94eb0e8d41284d3ac5ee7af8dafcb8686a2ac56d46ea85f453692b49da44c69d",
+      "before": 422.94,
+      "after": 27
+    },
+    {
+      "angle": 330,
+      "frame": 5,
+      "scale": 8,
+      "edges": false,
+      "hash": "87b3530dc5007893b44f7dbe3e82d4ce70e8bc93627bdaf7a656509f18c3a917",
+      "before": 123.81,
+      "after": 11.91
+    },
+    {
+      "angle": 340,
+      "frame": 6,
+      "scale": 14,
+      "edges": true,
+      "hash": "3b6411f6aaa160d144740c64e302a58212be88b596fdc6d8bafcba0aa90f2c96",
+      "before": 205.61,
+      "after": 40.53
+    },
+    {
+      "angle": 350,
+      "frame": 0,
+      "scale": 25,
+      "edges": false,
+      "hash": "b32b706781349b6e498898f663ca61390ab90b12f318be39677fde2a775b19fe",
+      "before": 142.49,
+      "after": 25.19
+    }
+  ]
+}

@@ -4,6 +4,8 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.24 装好后还能测到吗**　[打开双测点练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/ATTITUDE.md) · [三维反例](docs/evidence/data/v024/attitude-budget.png) · [临界复验](docs/evidence/data/v024/attitude-held.png) · [下载记录样本](docs/evidence/data/v024/held-sight.json)。确认重建后点「核查测量姿态」。先看同一孔组的偏移与转角能否共存，再复核射线落点、量程、工作带和遮挡。默认无定位假设。项目当前连接也可进入。只核查限定几何，尚未验证定位保持能力或计量精度。
+
 **V0.23 从一条委托开始改型**　[打开设计练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/PRACTICE.md) · [定位冲突](docs/evidence/data/v023/practice-conflict.png) · [手调并复验](docs/evidence/data/v023/practice-result.png) · [原生件和 STEP](docs/evidence/data/v023/practice-web.zip)。空白工位也可以开始。保留两个测点与下方 30 mm 硬边界，找出原工具装入时的 2 mm 冲突，比较换工具、改孔距对余隙和转角的影响。只在合成工位内试算，有限中文委托，不接触正式工程数据。工具、工艺、承载及计量适用性待核。
 
 **V0.22 底脚贴得住，工具能进去吗？** [打开 STEP 评估](http://127.0.0.1:7310/?support=1&incoming=1) · [连接练习](docs/JOINT.md) · [装入受阻](docs/evidence/data/v022/joint-block.png) · [孔组与轴肩](docs/evidence/data/v022/joint-fastener.png) · [两件源件与三份 STEP](docs/evidence/data/v022/joint-web.zip)。原件上装空间还差 2.20 mm。在许可范围内加宽安装件并从下方装入，复核原支承带、孔位偏差、轴肩、防转上界和整段工具进给。同版可重开继续改孔距。限已声明的几何条件，实际螺纹、定位保持和预紧性能仍需验证。
@@ -56,7 +58,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0060.md) · [变更与回退](docs/changes/CHG-0047.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0061.md) · [变更与回退](docs/changes/CHG-0048.md)
 
 ## 从性能目标推到支承几何
 

@@ -2746,6 +2746,19 @@ def test_joint_journey(workbench, saved_pair):
     expect(page.get_by_label("工具到下方边界")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     snap("joint-cpu")
+    btn("核查测量姿态").click()
+    btn("载入定位试算").click()
+    expect(btn("核查测量姿态")).to_be_disabled()
+    fill("附加余量 mm", "0")
+    page.locator(".at-agree input").check()
+    btn("核查测量姿态").click()
+    expect(page.locator(".at-shell h2")).to_have_text("给定条件下几何可测", timeout=110000)
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    check_narrow_projection(page)
+    snap("attitude-project")
+    btn("返回改型").click()
+    expect(proof).to_contain_text("连接几何通过")
     btn("修改连接条件").click()
     expect(page.get_by_label("孔距", exact=True)).to_have_value("22")
     fill("孔距", "20")
@@ -2919,4 +2932,137 @@ def test_practice_journey(workbench, monkeypatch):
     assert not errors
     (shots / "practice-times.json").write_text(
         json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_attitude_journey(workbench, monkeypatch):
+    from threading import Event
+
+    from server import attitude
+
+    page, base, shots, btn, snap, _ = workbench
+    timings = {}
+    ready, release = Event(), Event()
+    study = attitude.study
+
+    def hold(req):
+        result = study(req)
+        if req.control.source == "中断试验":
+            ready.set()
+            assert release.wait(45)
+        return result
+
+    monkeypatch.setattr(attitude, "study", hold)
+
+    def state():
+        return [
+            page.request.get(base + "/api/projects/" + k).json()
+            for k in ("bracket", "support", "support/incoming/reviews", "support/tasks")
+        ]
+
+    before = state()
+    page.goto(base + "/?practice=1")
+    btn("分析委托").click()
+    btn("确认重建并核查 · 孔距 21，工具 13 mm").click()
+    run = btn("核查测量姿态")
+    run.click(timeout=90000)
+    expect(run).to_be_disabled()
+    expect(page.locator(".pr-key")).to_contain_text("WebGL")
+    expect(page.locator(".pr-detail")).to_contain_text("定位保持条件未知")
+    btn("载入定位试算").click()
+    expect(run).to_be_disabled()
+    snap("attitude-form")
+
+    def check(label, status):
+        page.locator(".at-agree input").check()
+        start = time.monotonic()
+        run.click()
+        expect(page.locator(".at-shell h2")).to_have_text(status, timeout=115000)
+        timings[label] = round(time.monotonic() - start, 3)
+        snap("attitude-" + label)
+
+    check("budget", "附加余量不足")
+    expect(page.locator(".pr-probe")).to_have_attribute("aria-label", "P02 测距 6.235092 mm")
+    expect(page.locator(".pr-detail")).to_contain_text("原量程余量 0.235092")
+    btn("公称").click()
+    expect(page.locator(".pr-detail")).to_contain_text("公称")
+    btn("P02 最小余量").click()
+    page.get_by_label("同一姿态").select_option("3")
+    btn("P01").click()
+    expect(page.locator(".pr-detail")).to_contain_text("P01")
+    btn("总装").click()
+    snap("attitude-station")
+    btn("P02").click()
+    with page.expect_download() as event:
+        btn("下载核查记录").click()
+    out = shots / "held-sight.json"
+    event.value.save_as(out)
+    record = json.loads(out.read_bytes())
+    assert record["state"] == "fail" and "meshes" not in record
+    reference = Path("docs/evidence/data/v024/attitude-cases.json")
+    from server.engine import encoded
+
+    assert out.read_bytes() == encoded(json.loads(reference.read_bytes())["reserve"])
+    btn("试用 ±0.095°").click()
+    expect(run).to_be_disabled()
+    expect(page.get_by_label("绕 Z ± °", exact=True)).to_have_value("0.095")
+    expect(btn("下载核查记录")).to_have_count(0)
+    check("held", "给定条件下几何可测")
+    btn("修改定位条件").click()
+    page.get_by_label("绕 Z ± °", exact=True).fill("1.39")
+    check("review", "证据不足，需复核")
+    btn("修改定位条件").click()
+    page.get_by_label("定位依据", exact=True).fill("中断试验")
+    page.locator(".at-agree input").check()
+    run.click()
+    assert ready.wait(100)
+    try:
+        btn("停止等待").click()
+    finally:
+        release.set()
+    expect(page.get_by_role("alert")).to_contain_text("忽略旧结果")
+    expect(btn("下载核查记录")).to_have_count(0)
+    btn("返回改型").click()
+    expect(btn("下载原生件和 STEP")).to_be_enabled()
+    btn("孔距 20 mm").click()
+    expect(run).to_have_count(0)
+    page.goto(base + "/?practice=1&cpu")
+    page.set_viewport_size({"width": 390, "height": 844})
+    btn("只换工具").click()
+    btn("分析委托").click()
+    btn("确认重建并核查 · 孔距 22，工具 13 mm").click()
+    run.click(timeout=90000)
+    btn("载入定位试算").click()
+    check("cpu", "附加余量不足")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(page.locator(".at-shell tbody tr")).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    check_narrow_projection(page)
+    page.set_viewport_size({"width": 1024, "height": 768})
+    expect(page.locator(".pr-dock .model-view canvas")).to_have_attribute("width", "650")
+    page.set_viewport_size({"width": 390, "height": 844})
+    check_narrow_projection(page)
+    assert state() == before
+    (shots / "attitude-times.json").write_text(json.dumps(timings), encoding="utf-8")
+
+
+def check_narrow_projection(page):
+    # The end of the ray must remain on the projecting tip, also after
+    # reflow from the two-column joint layout to the narrow attitude layout.
+    page.wait_for_function(
+        """() => {
+        const svg=document.querySelector('.at-shell .pr-probe')
+        const canvas=document.querySelector('.at-shell canvas')
+        if(!svg || !canvas || !svg.viewBox.baseVal.width) return false
+        const v=svg.viewBox.baseVal, c=canvas.getBoundingClientRect()
+        const pt=svg.querySelector('circle').getBoundingClientRect()
+        const x=(pt.left+pt.width/2-c.left)/c.width
+        const y=(pt.top+pt.height/2-c.top)/c.height
+        return c.width===390 && v.width===canvas.width && v.height===canvas.height &&
+            x>0.47 && x<0.50 && y>0.44 && y<0.48
+    }""",
+        timeout=10000,
     )

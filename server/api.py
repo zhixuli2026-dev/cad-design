@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import adjust, carrier, chain, chain_plan, joint, joint_plan, practice, reviews
+from . import adjust, attitude, carrier, chain, chain_plan, joint, joint_plan, practice, reviews
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -183,7 +183,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.23.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.24.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -258,6 +258,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/check")
     def practice_check(form: practice.Check):
         return practice.check(form)
+
+    @app.post("/api/practice/attitude")
+    def exercise_attitude(form: attitude.Exercise):
+        return attitude.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/attitude")
+    def project_attitude(form: attitude.Project):
+        return attitude.study(form, supports)
 
     @app.get("/api/projects/pair/withdrawal/{revision}")
     def withdrawal(revision: int):

@@ -70,6 +70,7 @@ def start():
         "intents": INTENTS,
         "rays": task["rays"],
         "values": plan["proposal"],
+        "mount": plan["inputs"]["mount"],
         "meshes": json.loads(files["workcell.json"]),
         **json.loads(files["previews.json"]),
     }
@@ -138,7 +139,7 @@ def plan(req):
     return propose(req, load(req.source)[0])
 
 
-def check(req):
+def check(req, *, with_context=False):
     task, files = load(req.source)
     p = propose(req, task)
     if req.preview != p["preview"]:
@@ -151,7 +152,7 @@ def check(req):
     if not BUSY.acquire(blocking=False):
         raise Conflict("上一项几何复核仍在运行，完成后可再试")
     try:
-        return rebuild(req, task, files, row, p["mode"])
+        return rebuild(req, task, files, row, p["mode"], with_context=with_context)
     finally:
         BUSY.release()
 
@@ -174,7 +175,7 @@ def complete(proof, *, parent):
     )
 
 
-def rebuild(req, task, files, row, mode):
+def rebuild(req, task, files, row, mode, *, with_context=False):
     plan = stack(task)
     value = plan["proposal"]
     pose = Placement.model_validate(task["pose"])
@@ -264,6 +265,16 @@ def rebuild(req, task, files, row, mode):
     receipt = digest(encoded(report))
     if req.expected is not None and (req.expected != receipt or report["state"] != "pass"):
         raise Conflict("本次结果与原包不一致，不能恢复")
+    if with_context:
+        context = (
+            pose,
+            files["head.step"],
+            files["seat.step"],
+            state,
+            [files["neighbor.step"]],
+            spec,
+        )
+        return {**report, "receipt": receipt}, context, parts
     response = {**report, "receipt": receipt, "meshes": result["meshes"]}
     if report["state"] == "pass":
         parts["F2.step"] = result["fastener"]

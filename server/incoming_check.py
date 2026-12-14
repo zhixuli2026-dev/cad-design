@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "attitude" in job.get("chain", {}):
+        from .attitude_check import evaluate_attitude
+
+        return evaluate_attitude(job)
     if "joint" in job.get("chain", {}):
         from .joint_check import evaluate_joint
 
