@@ -1,12 +1,46 @@
-# CAD Design V0.24 本地工作台使用手册
+# CAD Design V0.34 本地工作台使用手册
 
-修订 r24 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r34 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0048.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0058.md) · [换型实测](evidence/EV-0071.md) · [双规格评审实测](evidence/EV-0070.md) · [方向比选实测](evidence/EV-0069.md) · [导向销试配实测](evidence/EV-0068.md) · [定位与换件实测](evidence/EV-0067.md) · [托架试装实测](evidence/EV-0065.md) · [交接与变更实测](evidence/EV-0064.md) · [可拆定位实测](evidence/EV-0063.md) · [定位方案实测](evidence/EV-0062.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 初次试用
 
+想判断小轴能否沿用原检测头，点「整站评审 → 检查 Ø20 换型」。按[换型演练](CHANGEOVER.md)切换轴径、点选两束测线，试算量程变化。关闭轴长假设可以查清仅凭截面能判断到哪一步。
+
+接手一台设备时，点「设计练习」→「整站评审」。先查[两规格覆盖](STATION_REVIEW.md)，点三维工件，问「改它会影响什么？」。从孔距影响页转回装入复验。新同事可用[评审记录](evidence/data/v033/review.json)在另一浏览器重开，需要另行确认几何复验。
+
 从[工作台](http://127.0.0.1:7310/)右上角点「设计练习」，打开[双测点工位](PRACTICE.md)。练习内置原件、硬点和测量职责，无需先保存评估。保留委托点「分析委托」看原案冲突。选「改型预览」或手调孔距，再确认重建。通过后可下载，在同一浏览器和地址重开。停止等待或关闭页面后原工程仍在。正式工程的导入与评估继续使用下方流程。
+
+## 让助手先比较，再决定要不要改手柄
+
+使用[比选输入](evidence/data/v032/reopen.json)和[原销](evidence/data/v031/tab.step)。从「按性能选方案」→「接手定位设计」进入，载入上次对应后核对委托和借孔许可。按[比选指南](GUIDE_OPTIONS.md)试着改朝向权限、窗口下限或行程下限，查看推荐、受限原因和工具最近处。切换选择后需重新确认。
+
+## 能放进去的销，还能抽出来吗
+
+用[导向销记录](evidence/data/v031/reopen.json)和[原销](evidence/data/v031/tab.step)进入「接手定位设计」。[试配指南](GUIDE_PIN.md)给出从头选轴、补止靠、对照手柄和接回新件的两条路径。借孔许可须重新确认。试案核对行程后，还要复验工位和测线。
+
+## 横梁到底装在哪儿
+
+按[装配基准指南](POSITION.md)用[接手记录](evidence/data/v030/reopen.json)和[换过局部坐标的横梁](evidence/data/v030/frame.step)试一次。载入对应基准，分别看原输入、上次确认和试摆。若方向不唯一，按现场基准重新选择。回到装卸页仍须正式复验。
+
+## 工装能不能从横梁旁退出
+
+按[装卸试用指南](PASSAGE.md)选[带位姿的接手记录](evidence/data/v029/reopen.json)，再选[缺口梁](evidence/data/v029/elbow.step)。可以重查原件或换[直梁](evidence/data/v029/ledge.step)。首触定位、原宽与候选在同一窗口对照。预览满足后仍需单独确认复验工位。边界件由来件方掌握，接手记录里只带摘要、条件和位姿。
+
+## 设计双点托架
+
+打开[两次变更后的定位记录](evidence/data/v028/change.json)，按[接手步骤](SADDLE.md)复验后点「设计可拆托架」。选中托底查看单侧余边，选夹持面核对定高与松开。用「试厚 6 mm」观察静态可用而退出超界。调整后复验，下载包含原生件、总装矩阵和运动依据的副本。夹持工具只表示局部占用，实物承载与接管仍待核。
+
+## 接手已完成的定位试算
+
+[接手与变更](CHANGES.md)从原连接进入。手中有上次交接资料时，在「按性能选方案」里点「接手定位设计」。刚刚完成定位复验时可直接点「变更当前版」。先核对原工位与原案，再输入新的要求和来源。用「原版」「建议版」对照，锁定或否决冲突项。确认后的副本可继续变更。退出前请保存接手记录和所需的模型包。
+
+## 先给性能要求
+
+在练习内选「按性能选方案」，或选 P02 再写「量程至少留 0.24 mm，保持转角」。按[性能委托](PERFORMANCE.md)补工艺来源与评审预留，比较现状和允许的方案，确认后重新核查。已有连接从「核查测量姿态」进入，需处于原工位当前版。
+
+完成性能复验后，选「设计定位块」检查复位要求。按[可拆定位](LOCATOR.md)核对原公差、工艺能力与临时空间。用「贴合」和「抽出」看接触与释放，发生冲突时用「透视干涉」查看第一处位置。改尺寸会使旧结论和确认失效。
 
 ## 从连接继续核查测量
 

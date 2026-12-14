@@ -32,3 +32,5 @@ third_party/solidcraft/**
 !server/lessons/
 !server/lessons/*.json
 !server/lessons/*.step
+!server/studies/
+!server/studies/*.json

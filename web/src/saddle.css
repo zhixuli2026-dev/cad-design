@@ -1,0 +1,135 @@
+.rv-shell .sd-entry {
+  margin: 14px 0 0;
+  padding: 7px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.sd-shell .pr-panel fieldset {
+  min-width: 0;
+}
+.sd-shell .sd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sd-shell .pr-panel label {
+  min-width: 0;
+}
+.sd-shell .pr-panel input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  background: #f8fafd;
+  color: var(--ink);
+  border: 1px solid #bdcadd;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.sd-shell .pr-panel input[type='text']:focus {
+  outline: 2px solid #155aca;
+  outline-offset: -1px;
+}
+.sd-shell .sd-history,
+.sd-shell .sd-focus {
+  border-left: 2px solid #5c8cbb;
+  padding-left: 12px;
+  margin: 14px 0;
+  color: #294b70;
+  line-height: 1.75;
+  font-size: 13px;
+}
+.sd-shell .pr-strip input {
+  width: 100%;
+  accent-color: var(--blue);
+  margin: 0;
+  cursor: pointer;
+}
+.sd-motion {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sd-motion strong {
+  font-size: 12px;
+  font-weight: 530;
+  font-variant-numeric: tabular-nums;
+}
+.sd-line {
+  line-height: 1.5;
+}
+.sd-shell .sd-bad {
+  color: #9c3b15;
+  font-weight: 650;
+}
+.sd-shell .sd-line b {
+  color: var(--ink);
+}
+.sd-shell .sd-line b.pr-warn {
+  color: #993817;
+}
+.sd-shell .pr-legend .sd-green:before {
+  background: #16877b;
+}
+.sd-shell .pr-legend .sd-slate:before {
+  background: #525e78;
+}
+.sd-shell .pr-panel [role='status'] > svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.sd-shell .pr-foot .at-agree {
+  margin-top: 0;
+}
+.sd-shell .pr-tools {
+  z-index: 1;
+}
+.sd-shell .rv-dim[aria-pressed='true'] {
+  color: white;
+  background: #195caa;
+}
+@media (max-width: 620px) {
+  .sd-shell .pr-legend {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .sd-shell .pr-legend span:before {
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+  }
+  .sd-shell .pr-strip {
+    gap: 6px;
+  }
+  .sd-shell .sd-motion .pr-options {
+    width: 100%;
+  }
+  .sd-shell .sd-motion button {
+    padding-inline: 2px;
+  }
+  .sd-shell .sd-motion strong {
+    font-size: 11px;
+  }
+  .sd-shell .rv-dim {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+
+.sd-shell .pr-legend .sd-bad-part:before {
+  background: #c96139;
+}
+.sd-shell .sd-line b {
+  margin-right: 8px;
+}
+.sd-shell .sd-line {
+  min-height: 21px;
+}
+.sd-shell .pr-legend {
+  max-width: calc(100% - 75px);
+  flex-wrap: wrap;
+}
+.sd-shell .pr-legend span {
+  white-space: nowrap;
+}

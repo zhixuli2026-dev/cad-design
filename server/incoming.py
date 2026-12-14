@@ -43,6 +43,54 @@ def request_data(placement, seat, station, other=None, comparison=None):
     return job
 
 
+def launch(root, job):
+    (root / "job.json").write_bytes(encoded(job))
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(Path(__file__).with_name("incoming_worker.py").resolve()),
+        ],
+        cwd=root,
+        env=environment(root),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=TIMEOUT,
+        check=False,
+    )
+    out = root / "result.json"
+    if completed.returncode or not out.is_file() or not 0 < out.stat().st_size <= MAX_REPLY:
+        raise ValueError("独立复核未完成或超出资源限制，不能判定")
+    data = json.loads(out.read_bytes())
+    if "error" in data:
+        raise ValueError(data["error"])
+    if data["basis"] != digest(encoded(job)):
+        raise ValueError("试查依据已改变，不能使用此结果")
+    return data
+
+
+def inspect_boundary(raw, inquiry=None, *, guide=None):
+    if not _slot.acquire(blocking=False):
+        raise ValueError("已有来件正在复核，请稍后重试")
+    try:
+        with TemporaryDirectory(prefix="cad-passage-") as folder:
+            root = Path(folder).resolve()
+            if guide is not None:
+                (root / "tool.step").write_bytes(raw)
+                return launch(root, {"guide": guide})
+            (root / "boundary.step").write_bytes(raw)
+            job = {"datum": digest(raw)} if inquiry is None else {"passage": inquiry}
+            return launch(root, job)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("边界核查超时，不能判定") from exc
+    except (OSError, KeyError, json.JSONDecodeError) as exc:
+        raise ValueError("未能读回完整的边界结果") from exc
+    finally:
+        _slot.release()
+
+
 def inspect_part(
     placement,
     raw,
@@ -54,6 +102,9 @@ def inspect_part(
     adjustment=None,
     carrier=None,
     chain=None,
+    setting=None,
+    saddle=None,
+    guide=None,
     fixed=(),
 ):
     attachment = chain or carrier
@@ -88,6 +139,19 @@ def inspect_part(
                 (root / "carrier.step").write_bytes(mount)
                 (root / "base.step").write_bytes(base)
                 job["chain"] = {**spec, "mountSha": digest(mount), "baseSha": digest(base)}
+            if setting is not None:
+                (root / "block.step").write_bytes(setting)
+                job["chain"]["blockSha"] = digest(setting)
+            if guide is not None:
+                (root / "tool.step").write_bytes(guide["raw"])
+                job["chain"]["guide"] = guide["spec"]
+            if saddle is not None:
+                raw_saddle = saddle["step"]
+                (root / "saddle.step").write_bytes(raw_saddle)
+                job["chain"].update(saddle=saddle["plan"], saddleSha=digest(raw_saddle))
+                if passage := saddle.get("passage"):
+                    (root / "boundary.step").write_bytes(passage["raw"])
+                    job["chain"]["passage"] = passage["inquiry"]
             if fixed:
                 for i, data in enumerate(fixed):
                     (root / f"fixed-{i}.step").write_bytes(data)
@@ -95,31 +159,17 @@ def inspect_part(
                 (root / "after.step").write_bytes(other)
             (root / "part.step").write_bytes(raw)
             (root / "seat.step").write_bytes(seat)
-            (root / "job.json").write_bytes(encoded(job))
-            completed = subprocess.run(
-                [
-                    sys.executable,
-                    "-I",
-                    "-B",
-                    str(Path(__file__).with_name("incoming_worker.py").resolve()),
-                ],
-                cwd=root,
-                env=environment(root),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=TIMEOUT,
-                check=False,
-            )
-            out = root / "result.json"
-            if completed.returncode or not out.is_file() or not 0 < out.stat().st_size <= MAX_REPLY:
-                raise ValueError("独立复核未完成或超出资源限制，不能判定")
-            data = json.loads(out.read_bytes())
-            if "error" in data:
-                raise ValueError(data["error"])
-            if data["basis"] != digest(encoded(job)):
-                raise ValueError("试查依据已改变，不能使用此结果")
-            if chain is not None and "joint" in chain[0]:
+            data = launch(root, job)
+            if guide is not None:
+                path = root / "fitted.step"
+                if (
+                    path.is_symlink()
+                    or not path.is_file()
+                    or not 0 < path.stat().st_size <= MAX_BYTES
+                ):
+                    raise ValueError("导向销结果文件未返回")
+                data["guideStep"] = path.read_bytes()
+            if chain is not None and "joint" in chain[0] and setting is None:
                 step = root / "F2.step"
                 if (
                     step.is_symlink()

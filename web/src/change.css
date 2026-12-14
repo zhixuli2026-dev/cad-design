@@ -1,0 +1,184 @@
+.rv-entry {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.rv-shell .rv-dim {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #24528e;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 630;
+  white-space: nowrap;
+  color: #16427b;
+  background: white;
+  box-shadow: 0 1px 4px #163d681c;
+}
+.rv-shell .pr-legend .rv-ghost:before {
+  background: transparent;
+  border: 1px dashed #254779;
+  border-radius: 1px;
+}
+.rv-shell .rv-input {
+  margin-top: 24px;
+}
+.rv-shell .rv-field {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+}
+.rv-shell .rv-field input,
+.rv-shell .rv-manual input {
+  min-width: 0;
+  color: var(--ink);
+  background: #f9fbfe;
+  font-size: 14px;
+  padding: 9px 10px;
+  border: 1px solid #bbc9dc;
+  border-radius: 7px;
+  font-weight: 400;
+}
+.rv-shell .rv-manual input {
+  max-width: 78px;
+  padding: 7px 8px;
+}
+.rv-shell .rv-field input:focus,
+.rv-shell .rv-manual input:focus {
+  outline: 2px solid #155aca;
+  outline-offset: -1px;
+}
+.rv-shell .rv-locks {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.rv-shell .rv-locks label,
+.rv-shell .rv-check,
+.rv-shell .rv-manual label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.rv-shell .rv-locks input,
+.rv-shell .rv-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+}
+.rv-shell .rv-file {
+  margin: 22px 0 7px;
+  display: flex;
+  width: 100%;
+  padding: 14px;
+  border: 1px dashed #859dbb;
+  border-radius: 8px;
+  justify-content: center;
+  gap: 8px;
+  color: #124886;
+  background: #f7faff;
+}
+.rv-shell .rv-cause {
+  margin: 15px 0 17px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.rv-table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rv-table :is(th, td) {
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 2px;
+}
+.rv-table :is(th, td):first-child {
+  text-align: left;
+}
+.rv-table th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.rv-table .rv-diff {
+  color: #0c58af;
+  font-weight: 650;
+}
+.rv-shell .rv-impact {
+  margin-top: 13px;
+}
+.rv-shell .rv-impact p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.rv-shell .pr-foot .secondary {
+  flex-shrink: 0;
+}
+.rv-shell .pr-panel p {
+  overflow-wrap: anywhere;
+}
+.rv-shell details {
+  margin-top: 14px;
+}
+.rv-shell .pr-foot .at-agree {
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 540px) {
+  .rv-shell header {
+    gap: 5px;
+  }
+  .rv-shell header b {
+    font-size: 14px;
+  }
+  .rv-shell .pr-actions button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .rv-shell .pr-tabs {
+    white-space: nowrap;
+  }
+  .rv-shell .pr-legend {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .rv-shell .pr-foot {
+    padding: 12px 14px;
+  }
+  .rv-shell .pr-key {
+    top: 54px;
+  }
+}
+.rv-shell .pr-panel .rv-locks label,
+.rv-shell .pr-panel .rv-check,
+.rv-shell .pr-panel .rv-manual label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+.rv-shell .rv-locks input,
+.rv-shell .rv-check input {
+  margin: 0;
+}
+.rv-shell .pr-panel .rv-manual input {
+  margin: 0;
+}
+.rv-shell .pr-tabs button:last-child {
+  border-left: 1px solid var(--rule);
+}
+.rv-shell .rv-dim:focus-visible {
+  outline: 3px solid #2064be;
+  outline-offset: 3px;
+}
+@media (max-width: 410px) {
+  .rv-shell .rv-manual label {
+    gap: 3px;
+    font-size: 12px;
+  }
+}

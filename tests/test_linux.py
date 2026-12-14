@@ -14,7 +14,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from dev import docker, isolated
+from dev import docker, isolated, loopback_port
 from scripts.verify_support import verify
 
 
@@ -46,7 +46,7 @@ def service(settings, image):
         extra=env,
     )
     try:
-        port = int(docker("port", cid, "7310/tcp").split(":")[-1])
+        port = loopback_port(cid, 7310)
         with httpx.Client(
             base_url=f"http://127.0.0.1:{port}",
             trust_env=False,
@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.24.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.34.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v024")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v034")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -981,6 +981,201 @@ def test_linux_cold_reopen(tmp_path):
             project_held = api.post(joint + "/attitude", json=study).raise_for_status().json()
             assert project_held["state"] == "pass", project_held["reasons"]
             assert project_held["proof"]["clearances"]["carrier-leg-3"]["safe"]
+            from test_performance import BRIEF, vote
+
+            review_url = joint + "/performance"
+            review = {
+                "parent": joint_export,
+                "brief": dict(
+                    BRIEF,
+                    instruction="量程0mm，保持原工艺",
+                    guard="0",
+                    travel="0.01",
+                    yaw="0.05",
+                    bestX="",
+                    bestYaw="",
+                ),
+            }
+            evaluated = api.post(review_url, json=review).raise_for_status().json()
+            assert evaluated["suggested"] == "keep"
+            review["run"] = vote(evaluated, "keep")
+            solid = api.post(review_url, json=review).raise_for_status().json()
+            assert solid["study"]["state"] == "pass"
+            assert solid["study"]["parent"] == project_held["parent"]
+            from test_locator import SETUP, approve, members
+
+            live_url = joint + "/locator"
+            live_case = {
+                "source": solid["sha256"],
+                "setup": dict(SETUP, transfer="0.001", grind="0.001", seat="0.001", shift="0.001"),
+            }
+            live_plan = api.post(live_url, json=live_case).raise_for_status().json()
+            assert live_plan["basis"]["revision"] == project_held["revision"]
+            assert live_plan["advice"] == "keep"
+            live_case["run"] = approve(live_plan)
+            live_tool = api.post(live_url, json=live_case).raise_for_status().json()
+            assert "block.sc" in members(live_tool)
+            assert "leg-3" in live_tool["proof"]["placements"][0]["checks"]
+            from test_changes import notice
+            from test_changes import verify as verify_change
+
+            project_change = joint + "/changes"
+            project_input = {
+                "parent": joint_export,
+                "confirmed": True,
+                "record": {
+                    "source": solid["sha256"],
+                    "setup": live_case["setup"],
+                    "receipt": live_tool["receipt"],
+                },
+            }
+            project_prior = (
+                api.post(project_change + "/open", json=project_input).raise_for_status().json()
+            )
+            project_action = {
+                "source": project_prior["source"],
+                "action": notice("临时 X 上限 54.05 mm"),
+            }
+            retain = api.post(project_change, json=project_action).raise_for_status().json()
+            assert retain["outcome"] == "keep"
+            project_action["run"] = approve(retain)
+            retained = api.post(project_change, json=project_action).raise_for_status().json()
+            assert "change.json" in verify_change(retained)
+            from test_saddle import DESIGN, readback
+            from test_saddle import run as accept_saddle
+
+            def carry(url, current, depth="4.5"):
+                req = {"source": current["source"], "design": {**DESIGN, "depth": depth}}
+                preview = api.post(url, json=req).raise_for_status().json()
+                assert not preview["issues"]
+                req["run"] = accept_saddle(preview)
+                report = api.post(url, json=req).raise_for_status().json()
+                files = readback(report)
+                assert report["plan"]["parent"] == current["report"]["receipt"]
+                assert files["change.json"] == current["record"].encode()
+                assert report["proof"]["stop"]["area"] == 10
+                return req, report, files
+
+            from test_datum import LEDGE, discover, solve
+            from test_datum import accept as bind_position
+            from test_passage import A, arguments, survey
+
+            def passage_check(path, base_session, rig):
+                import base64
+                from zipfile import ZipFile
+
+                a = rig["plan"]
+                b = base_session["report"]["plan"]["basis"]
+                req = arguments(base_session, a)
+                req["pose"].update(base=b["revision"], x=b["skin"] + 7.25, y=a["width"] / 2 - 0.15)
+                rough = {**req, "pose": {**req["pose"], "x": 70, "y": 24, "z": 31, "rz": 12}}
+                planes = discover(api, rough, A, path=path).raise_for_status().json()
+                pairs = [
+                    dict(LEDGE[0], rule=f"反向偏置 {req['pose']['x'] - b['base']:.4f} mm"),
+                    dict(LEDGE[1], rule=f"反向偏置 {req['pose']['y'] - 24:.4f} mm"),
+                    LEDGE[2],
+                ]
+                located = solve(api, rough, planes, pairs, path).raise_for_status().json()
+                assert located["state"] == "located" and all(
+                    abs(located["pose"][k] - req["pose"][k]) < 1e-7 for k in located["pose"]
+                )
+                req = bind_position(rough, located)
+                item = survey(api, req, A, path).raise_for_status().json()
+                assert item["registration"]["result"] == located
+                assert item["advice"] == "resize" and item["after"]["width"] == round(
+                    a["width"] - 0.7, 1
+                )
+                req["run"] = accept_saddle(item)
+                report = survey(api, req, A, path).raise_for_status().json()
+                assert report["passage"]["review"]["after"]["minimum"] == 0.1
+                with ZipFile(BytesIO(base64.b64decode(report["archive"]))) as z:
+                    assert len(z.namelist()) == 17
+                    assert z.read("reopen.json") == report["ticket"].encode()
+                    assert json.loads(z.read("passage.json")) == report["passage"]
+                return req, report["ticket"]
+
+            project_tool = joint + "/saddle"
+            project_grip, supported, _ = carry(project_tool, retained)
+            # This project's carrier lies 1 mm further inboard than the practice example.
+            assert retained["report"]["plan"]["space"] == 53.05
+            assert supported["plan"]["limit"] == 54.05
+            assert supported["plan"]["withdrawn"] == 53.05 and supported["plan"]["reserve"] == 1
+            assert "leg-3" in supported["proof"]["checks"]
+            project_boundary = joint + "/passage"
+            project_trial, _ = passage_check(project_boundary, retained, supported)
+            from test_guide import PIN, SHIFTED
+            from test_guide import approve as allow_guide
+            from test_guide import args as make_guide
+            from test_guide import read as read_guide
+            from test_guide import solve as locate_guide
+
+            def guide_check(url, session):
+                task = make_guide(session["source"])
+                native = read_guide(api, task, PIN, path=url).raise_for_status().json()
+                assert native["fixed"]["bores"][0]["diameter"] == 2.8
+                pose = locate_guide(api, task, task["links"], url).raise_for_status().json()
+                assert pose["free"] == 0
+                preview = survey(api, task, PIN, url).raise_for_status().json()
+                assert (
+                    preview["review"]["state"] == "trim"
+                    and preview["review"]["after"]["reach"] == 4.8
+                )
+                full = {**task, "run": allow_guide(preview)}
+                confirmed = survey(api, full, PIN, url).raise_for_status().json()
+                assert confirmed["report"]["proof"]["omittedDuringSetup"] == ["shank0", "driver0"]
+                assert len(confirmed["report"]["proof"]["channels"]) == 2
+                return full, confirmed["ticket"]
+
+            from test_guide_choices import accept as select_direction
+            from test_guide_choices import job as direction_task
+
+            def compare_directions(url, session):
+                params = direction_task(session["source"])
+                study = survey(api, params, PIN, url).raise_for_status().json()["comparison"]
+                assert study["recommended"] == "-X" and study["order"][0] == "-X"
+                variants = {row["axis"]: row for row in study["rows"]}
+                assert variants["+X"]["review"]["after"]["reach"] == 4.4
+                if url.startswith("/api/practice/"):
+                    # Pitch 21 puts this socket at Y=-10.5. The fixed window is asymmetric here.
+                    assert variants["-Y"]["review"]["plan"]["placement"]["center"][1] == -10.5
+                    assert variants["-Y"]["review"]["after"]["reach"] == 4.9
+                    assert "window" in variants["+Y"]["issues"]
+                    assert study["order"] == ["-X", "-Y", "+X"]
+                else:
+                    assert study["order"][1] == "+X"
+                full = {**params, "run": select_direction(study, "-X")}
+                delivered = survey(api, full, PIN, url).raise_for_status().json()
+                proof = delivered["report"]["proof"]
+                assert proof["choice"] == full["run"]["witness"]
+                assert set(proof["channels"]["P01"]) == {"sweep", "beam", "grip"}
+                # The project includes additional protected hardware absent from the exercise.
+                fixed = set(session["report"]["proof"]["placements"][0]["checks"]) | {
+                    "carrier",
+                    "setting0",
+                    "setting1",
+                }
+                assert set(proof["checks"]["beam"]) == fixed
+                assert proof["omittedDuringSetup"] == ["shank0", "driver0"]
+                expected = fixed - {"shank0", "driver0"}
+                assert set(proof["checks"]["grip"]) == set(proof["checks"]["sweep"]) == expected
+                assert len(expected) == (10 if url.startswith("/api/practice/") else 16)
+                return full, delivered["ticket"]
+
+            project_fit, _ = guide_check(joint + "/guide", retained)
+            project_options = joint + "/guide/compare"
+            project_selected, _ = compare_directions(project_options, retained)
+            for depth, slack in (("5.5", 0), ("5.6", -0.1)):
+                probe = (
+                    api.post(
+                        project_tool,
+                        json={"source": retained["source"], "design": {**DESIGN, "depth": depth}},
+                    )
+                    .raise_for_status()
+                    .json()
+                )
+                assert probe["reserve"] == slack and probe["issues"] == (
+                    [] if slack == 0 else ["travel"]
+                )
             # Practice has its own immutable inputs, unrelated to this V10 project.
             lesson = api.get("/api/practice").raise_for_status().json()
             ask = {"source": lesson["source"], "instruction": lesson["intents"]["light"]}
@@ -996,6 +1191,38 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post("/api/practice/check", json={**trial, "depth": 36}).status_code == 422
             exercise = api.post("/api/practice/check", json=trial).raise_for_status().json()
             assert exercise["state"] == "pass" and exercise["archive"]
+            summary_url = "/api/practice/assessment"
+            brief = {"source": lesson["source"]}
+            board = api.post(summary_url, json=brief).raise_for_status().json()
+            assert board["initial"] is None
+            assert board["variants"]["21"]["history"]["receipt"] == exercise["receipt"]
+            assert board["sections"]["32"]["affected"] == ["32"]
+            study_ticket = board["tickets"]["21-32"]
+            switch_url = "/api/practice/changeover"
+            mini = {
+                **brief,
+                "pitch": 21,
+                "diameter": 20,
+                "microns": 32,
+                "axial": "proxy72",
+                "screen": False,
+                "mode": "extend",
+                "delta": 0,
+            }
+            original_mini = api.post(switch_url, json=mini).raise_for_status().json()
+            assert not original_mini["trial"]["inWindow"]
+            assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
+            assert original_mini["trial"]["other"]["cut"]["margin"] < 0
+            assert "shaft" in original_mini["meshes"]
+            bypass = api.post(switch_url, json={**mini, "ticket": study_ticket})
+            assert bypass.status_code == 422
+            comparison22 = (
+                api.post("/api/practice/check", json={**trial, "pitch": 22})
+                .raise_for_status()
+                .json()
+            )
+            assert comparison22["receipt"] == board["variants"]["22"]["history"]["receipt"]
+            assert comparison22["proof"]["contact"] > exercise["proof"]["contact"]
             assert exercise["saved"] == 560.05 and exercise["layout"]["room"] == 1
             held = {"parent": dict(trial, expected=exercise["receipt"]), "control": CONTROL}
             attitude_url = "/api/practice/attitude"
@@ -1007,6 +1234,46 @@ def test_linux_cold_reopen(tmp_path):
                 {k: v for k, v in first.items() if k not in {"meshes", "record"}}
             )
             assert first["proof"]["critical"] == 1 and first["options"][1]["cap"] == 0.095
+            decision_url = "/api/practice/performance"
+            decision = {"parent": held["parent"], "brief": BRIEF}
+            proposal = api.post(decision_url, json=decision).raise_for_status().json()
+            assert proposal["suggested"] == "x" and proposal["limits"]["x"]["guarded"] == 340
+            decision["run"] = vote(proposal, "pair")
+            chosen = api.post(decision_url, json=decision).raise_for_status().json()
+            assert (
+                chosen["study"]["state"] == "pass" and chosen["study"]["control"]["yaw"] == "0.1716"
+            )
+            decision["run"]["expected"] = chosen["sha256"]
+            tool_url = "/api/practice/locator"
+            tool_case = {"source": chosen["sha256"], "setup": SETUP}
+            tool_plan = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert tool_plan["basis"]["pitch"] == 21 and tool_plan["advice"] == "pair"
+            tool_case["run"] = approve(tool_plan)
+            tool = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert "block.step" in members(tool)
+            change_url = "/api/practice/changes"
+            initial = {
+                "parent": decision["parent"],
+                "record": {"source": chosen["sha256"], "setup": SETUP, "receipt": tool["receipt"]},
+                "confirmed": True,
+            }
+            baseline = api.post(change_url + "/open", json=initial).raise_for_status().json()
+            change = {"source": baseline["source"], "action": notice()}
+            proposal = api.post(change_url, json=change).raise_for_status().json()
+            assert proposal["outcome"] == "reshape"
+            change["run"] = approve(proposal)
+            revision = api.post(change_url, json=change).raise_for_status().json()
+            assert "change.json" in verify_change(revision)
+            assert revision["report"]["revision"]["room"] == 2.5
+            saddle_url = "/api/practice/saddle"
+            grip, placed, saddle_files = carry(saddle_url, revision, "4")
+            assert placed["proof"]["joints"]["setting0"]["area"] == 16
+            boundary = "/api/practice/passage"
+            boundary_trial, passage_ticket = passage_check(boundary, revision, placed)
+            pin_url = "/api/practice/guide"
+            temp_pin, pin_ticket = guide_check(pin_url, revision)
+            options = pin_url + "/compare"
+            selected, direction_ticket = compare_directions(options, revision)
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1030,6 +1297,22 @@ def test_linux_cold_reopen(tmp_path):
             card = api.get(tasks_url).raise_for_status().json()["tasks"][0]
             assert not card["active"] and card["lastUsed"] == 10 and not card["delta"]
         with service(settings, image) as api:
+            reopened_assessment = (
+                api.post(summary_url, json={**brief, "ticket": study_ticket})
+                .raise_for_status()
+                .json()
+            )
+            assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
+            assert api.post(switch_url, json=mini).raise_for_status().json() == original_mini
+            revise = {**mini, "delta": 5.645, "screen": True}
+            mimic = api.post(switch_url, json=revise).raise_for_status().json()
+            assert mimic["trial"]["inWindow"] and mimic["trial"]["other"]["inWindow"]
+            assert mimic["trial"]["rays"][1]["hit"] == "screen"
+            assert api.post(switch_url, json={**mini, "moveHead": 6}).status_code == 422
+            assert (
+                api.post(summary_url, json={**brief, "ticket": study_ticket + "!"}).status_code
+                == 409
+            )
             reopened = api.get(archive + "/" + updated["ref"]["id"]).raise_for_status().json()
             assert reopened["head"] == 11 and reopened["state"]["revision"] == 10
             assert reopened["report"] == ext and reopened["state"]["stop"] == current["stop"]
@@ -1065,8 +1348,118 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(joint, json=drill).status_code == 409
             assert api.post(joint + "/export", json=joint_export).status_code == 409
             assert api.post(joint + "/attitude", json=study).status_code == 409
+            assert api.post(review_url, json=review).status_code == 409
+            assert api.post(live_url, json=live_case).status_code == 409
+            assert api.post(tool_url, json=tool_case).status_code == 409
+            assert api.post(project_tool, json=project_grip).status_code == 409
+            assert api.post(saddle_url, json=grip).status_code == 409
+            assert survey(api, project_fit, PIN, joint + "/guide").status_code == 409
+            assert survey(api, temp_pin, PIN, pin_url).status_code == 409
+            assert survey(api, project_selected, PIN, project_options).status_code == 409
+            assert survey(api, selected, PIN, options).status_code == 409
+            assert survey(api, project_trial, A, project_boundary).status_code == 409
+            assert survey(api, boundary_trial, A, boundary).status_code == 409
+            assert api.post(project_change, json=project_action).status_code == 409
+            assert api.post(change_url, json=change).status_code == 409
+            assert api.post(project_change + "/open", json=project_input).status_code == 409
+            resume = {**initial, "record": json.loads(revision["record"])}
+            revisited = api.post(change_url + "/open", json=resume).raise_for_status().json()
+            assert revisited["source"] == revision["source"]
+            assert revisited["report"]["receipt"] == revision["report"]["receipt"]
+            assert "archive" not in revisited["report"]
+            _, restored_grip, new_files = carry(saddle_url, revisited, "4")
+            assert restored_grip["receipt"] == placed["receipt"]
+            for name in ("setting.json", "saddle.step", "saddle.json"):
+                assert saddle_files[name] == new_files[name]
+            resumed = (
+                api.post(
+                    pin_url + "/open",
+                    json={"parent": initial["parent"], "confirmed": True, "ticket": pin_ticket},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert "report" not in resumed
+            moved_pin = make_guide(resumed["session"]["source"], SHIFTED, "T02")
+            found = (
+                read_guide(api, moved_pin, SHIFTED, resumed["reference"], pin_url)
+                .raise_for_status()
+                .json()
+            )
+            assert found["history"]["state"] == "matched"
+            moved_pin["links"] = found["history"]["links"]
+            candidate = survey(api, moved_pin, SHIFTED, pin_url).raise_for_status().json()
+            assert candidate["review"]["after"]["rail"]["path"]["lower"] == 0.2
+            restored = (
+                api.post(
+                    pin_url + "/open",
+                    json={
+                        "parent": initial["parent"],
+                        "ticket": direction_ticket,
+                        "confirmed": True,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert "report" not in restored and restored["last"] == "-X"
+            next_params = direction_task(restored["session"]["source"], SHIFTED)
+            refs = (
+                read_guide(api, next_params, SHIFTED, restored["reference"], pin_url)
+                .raise_for_status()
+                .json()
+            )
+            assert refs["history"]["state"] == "matched"
+            next_params["links"] = refs["history"]["links"]
+            next_params["edition"] = "T02"
+            follow = (
+                survey(api, next_params, SHIFTED, options).raise_for_status().json()["comparison"]
+            )
+            assert follow["recommended"] == "-X"
+            assert follow["preview"] != selected["run"]["preview"]
+            reopened_passage = (
+                api.post(
+                    boundary + "/open",
+                    json={"parent": initial["parent"], "ticket": passage_ticket, "confirmed": True},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                reopened_passage["reference"] == json.loads(passage_ticket)["previous"]
+                and "passage" not in reopened_passage
+            )
+            old = reopened_passage["datum"]
+            restored_input = reopened_passage["request"]
+            current = (
+                discover(api, restored_input, A, old["reference"], boundary)
+                .raise_for_status()
+                .json()
+            )
+            assert current["history"]["state"] == "same"
+            aligned = (
+                solve(
+                    api,
+                    restored_input,
+                    current,
+                    current["history"]["options"][0]["pairs"],
+                    boundary,
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert aligned["state"] == "located"
+            updated = bind_position(restored_input, aligned, old["reference"])
+            rechecked = survey(api, updated, A, boundary).raise_for_status().json()
+            assert rechecked["registration"]["history"] == current["history"]
+            assert rechecked["advice"] == "keep" and rechecked["before"]["minimum"] == 0.1
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]
+            restored = api.post(decision_url, json=decision).raise_for_status().json()
+            assert restored["record"] == chosen["record"] and restored["sha256"] == chosen["sha256"]
+            setting = api.post(tool_url, json=tool_case).raise_for_status().json()
+            assert setting["receipt"] == tool["receipt"]
+            assert setting["proof"] == tool["proof"] and "block.sc" in members(setting)
             controlled = (
                 api.post(attitude_url, json=dict(held, control=dict(CONTROL, yaw="0.095")))
                 .raise_for_status()

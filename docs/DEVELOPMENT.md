@@ -1,8 +1,8 @@
-# V0.24 开发、隔离运行与恢复
+# V0.34 开发、隔离运行与恢复
 
-修订 r24 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r34 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0061.md) · [受控范围](changes/CHG-0048.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0071.md) · [受控范围](changes/CHG-0058.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v024 .
+docker build -t cad-design-workbench:v034 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v024
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v034
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,344 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.34　固定头换型试算
+
+[操作](CHANGEOVER.md) · [几何与极限](decisions/ADR-0030.md) · [复核](evidence/EV-0071.md) · [输入验证](../tests/test_changeover.py) · [浏览器](../tests/test_changeover_browser.py) · [独立反算](../tests/test_changeover_evidence.py)
+
+从 `/?practice=1&review=1&changeover` 进入，可追加 `&cpu`。在整站内进入时沿用当前孔距与偏差，返回时不覆盖原条件。[前端](../web/src/Changeover.tsx) 只向同源发送下表的字段，POST 需沿用工作台意图头。服务端入口为 `POST /api/practice/changeover`。不接受自由文本、项目实体、客户端网格或文件地址。先取 `GET /api/practice` 返回的 source。
+
+| 字段 | 允许输入与语义 |
+|---|---|
+| source | 当前合成 M12 集合的 SHA-256 |
+| pitch | 21 或 22 mm，沿用指定孔距的安装件与基座 |
+| diameter | 20 或 32 mm，选定正在显示的轴件和相切支承 |
+| microns | 30 或 32，单边偏差的 μm 数，独立于装配 X 偏移 |
+| axial | proxy72 以 Y 0 居中演示，unknown 隐藏轴件、撤回外圆首点 |
+| screen | 严格布尔值，只控制合成反例挡片 |
+| mode | extend 仅增加远端，shift 两端同时增加，均沿原测量方向 |
+| delta | 有限数值，0 至 7 mm，表示两束的同一增量。填 0 复原 |
+
+**响应和失败处理**　[服务计算](../server/changeover.py) 返回 trial、checksum 和当前场景需要的额外 meshes。trial.conditions 回显条件，cut 给出当前截面，other 为另一规格的范围比较。rays[].hit 指首个对象，length 与 point 可为空。distance、fixed、trial、coverage 分别表示无遮挡连续外圆的距离范围、原量程结论、假设量程、假设量程的距离结论。inWindow 只记录这组距离是否严格覆盖。遇到挡片、轴件未知或截面失败时，禁止用此字段判定通过。provisional 始终为真。导出的 [JSON](evidence/data/v034/window.json) 不含网格或签字。完整性摘要对 trial 递归将整值浮点数转换为整数，以排序键、紧凑 UTF-8 JSON 计算 SHA-256。摘要不能代替独立核查。
+
+非法字段、猜测授权、负增量与冒用旧凭据返回 422，来源变化、丢失几何或解析命中与实体不一致返回 409。客户端校验回显条件、直径、两束身份与几何组合，失配时禁止导出，重读上次条件。撤销只影响量程。编辑框保留未试数值时，其余结果仍指上次已算条件。离开时取消在途请求。试算不会写 PG、对象存储或浏览器持久化数据。
+
+**复核**　在仓库根目录并启用开发虚拟环境。以下操作只依赖公开样例。几何生成需在独立进程中，默认回归对生成字节与固定文件进行比较。直接执行 `python -m scripts.make_changeover` 会重写仓库中的合成网格，不用于日常查阅。若输入或内核变更，先比对姿态和各点实体命中，确认用途后再更新绑定摘要和证据。
+
+```powershell
+python -m scripts.check_changeover docs/evidence/data/v034/window.json
+python -m pytest -q tests/test_changeover.py tests/test_changeover_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_changeover_browser.py tests/test_assessment_browser.py
+```
+
+在本机 7310 服务就绪后，`python -m scripts.profile_changeover --output <新的输出文件>` 用两条渲染路径测首个可见、正确拾取、调整、换径、撤销和旋转帧。脚本拒绝覆盖已有计时记录。Linux 隔离重开沿用下文部署与 tests/test_linux.py，选择本轮镜像标签 `cad-design-workbench:v034`。
+
+### V0.33　双规格检测工位评审
+
+[跟做](STATION_REVIEW.md) · [设计决策](decisions/ADR-0029.md) · [工程复算](evidence/EV-0070.md) · [服务测试](../tests/test_assessment.py) · [界面测试](../tests/test_assessment_browser.py)
+
+从 `/?practice=1&review=1` 进入。追加 `&cpu` 可强制走 CPU 画布。操作同源且无远端模型调用。只读接口不接收项目编号、文件路径、任意 STEP 或执行许可。
+
+| 接口 | 参数与行为 |
+| --- | --- |
+| GET `/api/practice` | 沿用现有练习，取得 source 与三维预览。核对六份原始输入，摘要变化须重新进入 |
+| POST `/api/practice/assessment` | 请求携带 `X-Cad-Intent: local-workbench` 与 JSON 字段 source，可选 ticket 是已下载文件的完整文本。用[服务端实现](../server/assessment.py)计算两个截面条件和两个孔距的评审。禁止额外字段 |
+| POST `/api/practice/plan` | 明确点击转入复验才调用。使用对应的减料试算委托，必须返回与评审相同的 preview 和可查的孔距、工具组合。不发送 confirmed |
+| POST `/api/practice/check` | 在原装入页面重新确认后启动既有独立几何检查。不会将本轮的截面偏差套入原几何。核对对应回执后，评审才显示当次重建一致 |
+
+**响应**　见[实际响应](evidence/data/v033/board.json)。sections 按 30、32 μm 分组，含现有截面极值、受影响规格、满足两规格的共角和条件性建议。variants 按 22、21 mm 孔距返回 choice 与 history。history.state 为 reference 时才返回留样回执、面积、体积、位置、底部净距、量程限制工况与未决项。missing、changed、stale 分别表示读不到文件、文件摘要不对及记录与当前计算不符。此时保留独立部分并暂停签出评审。initial 首次为空，重开时仅返回两个选择。所有来源均指合成练习。
+
+**交接**　tickets 的四个键为两种孔距与两种偏差的组合。保存原始 UTF-8 文本，无需浏览器本地存储。重开只接收与服务端再次生成的同一记录相符的原文，外层空白除外。浏览器文件大小限制 8192 字节，服务器字段上限 8192 字符，实际规范文本远小于两者。来源或 ticket 冲突返回 409，结构错误按原请求校验处理。旧版装入 ZIP 和导向交接格式保持不变。
+
+**重建留样**　[再生成脚本](../scripts/make_assessment.py)在新目录中重建两包，比较报告、原生文档、除特征计时以外的缓存与 STEP 的 DATA 段。也可使用隔离服务和[原任务](../server/lessons/task.json)，采用 `GET /api/practice` 返回的 intents.light 及 source 请求 plan。将 source、instruction、preview、pitch、driver=13 和 confirmed=true 传给 check。分别取 pitch=22 和 21。核对通过后解码 archive 的 Base64，保留原包，提取其中 review.json 的原始字节。对照 [M12-22](../server/studies/M12-22.json) 与 [M12-21](../server/studies/M12-21.json) 和 [检查器](../scripts/check_assessment.py)。ZIP 时间戳和 STEP 文件头可能不同，以报告、清单、实体验证和独立量值为依据。历史报告不放入旧的 lessons 目录，确保原指纹不变。
+
+以下命令沿用上文已隔离的本机环境、可用 CLI 与浏览器。本机时延脚本访问 7310，不会保存工程。输出使用新的路径。
+
+```powershell
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_assessment.py tests/test_assessment_evidence.py tests/test_assessment_browser.py
+npm.cmd --prefix web test
+python -m scripts.check_assessment
+python -m scripts.make_assessment --output .runtime/station-rebuild
+python -m scripts.profile_assessment --output .runtime/station-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v034'
+python -m pytest -q tests/test_linux.py
+```
+
+下节起保留每次交付时的镜像标签。复跑当前 Linux 测试使用本版本的镜像。
+
+### V0.32　同一工位的导向方案比选
+
+[跟做](GUIDE_OPTIONS.md) · [工程决策](decisions/ADR-0028.md) · [实测与边界](evidence/EV-0069.md) · [接口样例](../tests/test_guide_choices.py) · [约束与反例](../tests/test_guide_options.py)
+
+沿用下一节的工位接手、选件和定位流程。练习和工程的 `/guide` 前缀、意图头和原件限制不变。两个前缀均新增 POST 后缀 `/compare`。不写入工程，不修改原有定位与旧版单向核对。
+
+| 调用 | 必需内容 | 结果与动作 |
+| --- | --- | --- |
+| `/open` | 仍传对应 parent、confirmed=true 和 ticket 字符串。支持 `cad-design/guide-input-1` 和 `cad-design/guide-input-2` | 新版另返回 last 作为历史选择，request.links 仍指起始方向。重开不返回已签发结果或可用许可 |
+| `/read` 与 `/solve` | 沿用原件摘要、session.source、历史 reference 和当前 links | 只采用本次实际读入的面号。先由工程师确认起始朝向、止靠和借孔，再继续 |
+| `/compare` 预览 | 原销字节，`X-Cad-Placement` 载下述任务，不传 run | 返回 comparison、按方向索引的 models 和局部 beam。模型中 original、candidate、grip 分别用于对照、展示和随行程平移 |
+| `/compare` 复验 | 原字节、同一任务，增加 run | 重算比较，整站仅重演选中方向。返回 report、ticket、archive 等。proof.checks 和每条测线均覆盖 sweep、beam、grip |
+
+**请求**　看[输入留样](evidence/data/v032/reopen.json)中的 request。沿用下一节的 Task 字段，manual 留空，替换 instruction，追加 directions、axial、grip。字段按 [Pydantic 模型](../server/guide_plan.py)严格校验。STEP 原件与当前 SHA-256 必须一致。
+
+- instruction 允许「沿用原孔」或「保留原孔」，可跟「优先不改料」或「尽量保留原件」，再明确「方向固定」「换向需协商」「方向可选」之一，最后明确「仅保留原件」「不许改料」「必要时只许缩短手柄」之一。不得靠识别一个关键词放宽权限。详见 [parse](../server/guide_choices.py)。
+- directions 是一至四个不重复的方向值 `+X`、`-X`、`+Y`、`-Y`，包含起始方向。固定时仅限当前一个。轴向和朝向含义沿用下节。
+- axial 为 drawing、stroke 来源文字，pinMin、pinMax 为轴伸两端，plateMin、plateMax 为板厚两端，travelMin、travelMax 为行程两端，recess 为最小销顶内缩。这些 pin 字段属于轴向组，原有 limits.pinMin 和 limits.pinMax 仍表示直径。
+- grip 为 owner、bite、width、drop、overhang 和 window。window 顺序为总装系的 X 下限、Y 下限、X 上限、Y 上限。每组来源和数值齐全或整组用 null。窗口、工具位置和所有线性量均为 mm。无依据不提供推荐。
+- comparison 中的 rules 保存起始方向、朝向权限和缩短许可。rows 各有 axis、state、issues、review、axial、grip、sweep、beforeGaps、adjacent、removed、margin、witness。order 只列可复验项，recommended 为可空首选，discuss 为待协商方向。局部 ready 仍须整站复验，ask 和 blocked 不可确认。
+- run 需传 comparison.preview、实际选中方向 pick、该行 witness、本轮明确否决的方向数组 veto 及 confirmed、trial、remove 三个真值。不能用推荐行的摘要代替选中行，也不能沿用上版的 run。选择不符或过期通常返回 409，越权和条件未满足通常返回 422。不要自动变更被否决的方向、改输入重试或回退到旧流程。
+- 新报告格式为 `cad-design/guide-2`。comparison.request 保留完整工程委托。行内 review.request 是转换后的单方向几何任务。guide.step 为总装系就位副本，工具只保留包络与扫掠证据。比较摘要及行摘要用于一致性校验，不提供身份认证。
+
+**复现**　需下文的合成隔离依赖与匹配版本的本机服务。计时输出指定新文件。检查脚本不执行模型文件，固定样件不能替代实际交换件的几何校核。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.check_guide
+python -m scripts.check_options
+python -m pytest -q tests/test_guide_choices.py tests/test_guide_options.py tests/test_guide_station.py tests/test_options_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_direction_journey
+python -m scripts.profile_options --output .runtime/options-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v032'
+python -m pytest -q tests/test_linux.py
+```
+
+下节保留 V0.31 当时的镜像标签。当前服务和换容器测试跟随最新版本。
+
+### V0.31　临时导向销、装卸与工位保护
+
+[试用指南](GUIDE_PIN.md) · [ADR-0027](decisions/ADR-0027.md) · [EV-0068](evidence/EV-0068.md) · [样例构造](../tests/test_guide.py) · [失败用例](../tests/test_guide_refusals.py)
+
+入口沿用 V0.27 变更接手。先用 `changes/open` 接手定位记录并取得 source（将下方前缀末段 guide 替换为 changes/open），或按下表重开导向记录。前缀为练习 `/api/practice/guide` 或工程 `/api/projects/support/incoming/joint/guide`，全部 POST，使用 `X-Cad-Intent: local-workbench`。工程与练习的 parent 结构不同，沿用各自上游定位接手输入。实际路径及初始请求见 [test_changes.py](../tests/test_changes.py) 的 URL、start 和 [test_linux.py](../tests/test_linux.py)。
+
+| 后缀 | 输入 | 响应 |
+| --- | --- | --- |
+| `/open` | JSON 含 parent、ticket 字符串、confirmed=true。ticket 为 `cad-design/guide-input-1` | 原工位复验后返回 session、request、reference、previous。使用 session.source 继续。旧阶段仅作历史信息，网页要求重新确认 |
+| `/read` | STEP 与头字段 source、sha256，可带 reference 指向同一工位的历史 | 当前 tool、mesh、fixed 和可空 history。后者给 state、候选 sides 及唯一匹配时的 links |
+| `/solve` | JSON 含 source、sha256、links。须先 read | 返回 free、slideFree、spinFree、axis、state、issue、matrix、center、clock、bore、side。只重算位姿，partial 和 conflict 都不可提交 |
+| 空后缀 | 原 STEP 与完整任务头，不带 run | 预览返回 review、original、candidate、beam。review 包含输入、外形签名、plan、before、after、neighbor、state 和 preview 摘要 |
+| 空后缀 | 原 STEP 与同一任务，增加 run | 通过正式复验后返回 report、ticket、archive 和 sha256 等。archive 是 Base64 编码的 ZIP |
+
+STEP 请求的正文为 `application/octet-stream`，明确长度、未压缩、最多 2 MiB。头 `X-Cad-Placement` 是 ASCII 转义的 JSON，至多 4096 字符。[输入定义](../server/guide_plan.py)按字段严格解析。完整任务可读[复验记录](evidence/data/v031/reopen.json)的 request，实际调用须重新取得 source、确认阶段并使用本次原件的 SHA-256。
+
+- links 里 pin/bore、shoulder/seat、side/clock 为三对当前面号，缺项可留空。slide 为 −20 至 50 mm，spin 为 ±360° 以内，dx、dy 分量各限 ±5 mm，flip 只用于判断方向。工位内同一工件的轴线、平面、方向不能互换。history.state 可能为 same、matched、changed、ambiguous。
+- 任务含 edition、authority、instruction、phase、travel、length、area、radial、play、clearance、retain。phase 为 unconfirmed、occupied 或 temporary。limits 含 drawing、boreMin、boreMax、pinMin、pinMax。beam 为 owner 和总装系的 lo、hi 三元组，每维至少 0.01 mm。limits 或 beam 为 null 时保留未决。manual 缺省为自动，手填时精度至 0.001 mm。
+- 任务状态 check 表示只检查，review 表示仍有问题，keep、manual、trim 才可能复验。run 必须含当次 preview，且 confirmed、remove、trial 均为真。仅 temporary 可以复验。正式检查仍可因工位冲突拒绝。输入无效或不满足要求一般返回 422，旧版、预览不符、会话淘汰或正在复验一般为 409。
+- 两个进程内小目录各保留至多 16 项。目录丢失时重新选择文件，工位会话丢失时从记录重开。不要把旧许可自动应用到新请求。任何工程 STEP、工位记录和接口头都可能含工程信息，不记录到公开日志。
+
+**复验**　在虚拟环境中使用下文的合成隔离环境。先构建网页，计时前另行启动本机 7310 服务。生成与计时使用新的输出位置。Linux 测试需要与当前代码一致的镜像。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.make_guide .runtime/guide-new
+python -m scripts.check_guide
+python -m pytest -q tests/test_guide.py tests/test_guide_refusals.py tests/test_guide_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_guide_journey
+python -m scripts.profile_guide --output .runtime/guide-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v031'
+python -m pytest -q tests/test_linux.py
+```
+
+[独立核对器](../scripts/check_guide.py)用标准库复读五份固定归档，核对 STEP 顶点、圆柱、变换、搭接、尺寸极限、受阻段、工位对象清单、交接和失效例。仅覆盖本组固定格式，其他交换文件须走隔离几何读入。下节 V0.30 示例对应当时的镜像。当前 Linux 测试跟随最新版本。
+
+### V0.30　基准定位、换件与装配复查
+
+[试用指南](POSITION.md) · [ADR-0026](decisions/ADR-0026.md) · [EV-0067](evidence/EV-0067.md)
+
+通过下节取得会话、原工位和托架方案。以下路径前缀为练习 `/api/practice/passage` 或工程 `/api/projects/support/incoming/joint/passage`。均为 POST，沿用本地工作台意图头 `X-Cad-Intent: local-workbench`。每轮核查要求当前工位版次和可用会话一致。完整构造可查 [test_datum.py](../tests/test_datum.py) 和 [test_linux.py](../tests/test_linux.py)。
+
+| 后缀 | 请求 | 返回与用途 |
+| --- | --- | --- |
+| `/open` | JSON 含 parent、ticket 字符串、confirmed。ticket 支持 `cad-design/passage-input-1` 和 `-2` | 回放上游、复算旧输入自洽性。版次 2 另带 `datum.reference` 和 `datum.selection`。不恢复可下载结果 |
+| `/datum` | STEP 原字节。头 `X-Cad-Placement` 中传 source、pose 和可选 reference | 提取 part、fixed、basis、本次局部 mesh 及可选 history。旧件 reference 取接手响应中的 datum.reference |
+| `/solve` | JSON 含 source、basis、seed、pairs | seed 取本次 pose。允许空列表。返回 selection、pose、matrix、rank、free、dof、issues、rows、state 与 solution。无原件传输 |
+| 空后缀 | 与 V0.29 相同的二进制请求，头内可增加 alignment 和 reference。正式请求再传 run | 预览只查当前输入。正式请求仍需装卸预览摘要与第二次确认。出包后依据见 `passage.json → review.registration` |
+
+`pose` 含工位版次 base、原件 SHA-256 及 x/y/z/rx/ry/rz。一个配合项可写为 `{"part":4,"base":5,"rule":"反向偏置 10.35 mm"}`，这里的 base 是基座面编号。使用求解返回的原始 selection（seed、pairs），加上同次 basis、solution 和 confirmed=true 得到 alignment。把求得的六个数合入原 pose，不要覆盖原件摘要、版次，也不要改写 seed。切换来件后只转交历史 reference，不得复用上次 solution。保留原有字段 `request.parent` 指向托架预览，和装卸 `run.preview` 分开管理。
+
+二进制请求要求 `application/octet-stream`、明确长度、无压缩、至多 2 MiB。使用 ASCII 转义 JSON 头，限 4096 字符。接手记录在生成时限 49152 字节。平面位于 OCCT 服务返回的 1 至 240 面编号空间内，每件限 1 至 24 张可选平面。来件外形每轴不超过 500 mm，局部边界绝对值不超过 2000 mm，体积大于 1e−6 mm³，三角形最多 80000。文件本身还须通过先前的单件、单位和拓扑检查。
+
+- `partial` 可视但不允许确认。零自由度且无冲突才是 `located`。`conflict` 应定位到 issues 中的约束行，索引从零开始，−1 表示整体超出范围。网页行号从一开始。
+- `same`、`frame`、`equivalent` 在唯一对应下允许明确载入。`ambiguous`、`changed`、`unknown` 需要重选。每次都重新确认。试摆与装卸确认是不同的用户动作。
+- 参数、对象、朝向或确认不合法通常返回 422。会话淘汰、换基版、过期预览或来源不同通常返回 409。不要自动用手填、旧预览或新工位重试。没有新增持久表或桶。
+- 目录过期后重新选件，进程迁移后重新调用 open。接手记录、约束和目录亦可能含工程信息。不可在外部日志或远程模型中复用。
+
+**复现**　在虚拟环境中使用项目既有工具。浏览器计时需本机服务已运行。为输出指定新目录或新文件名。浏览器和 Linux 测试使用项目的隔离依赖。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.make_datum .runtime/datum-new
+python -m scripts.check_datum
+python -m pytest -q tests/test_registration.py tests/test_datum.py tests/test_datum_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_datum_journey
+python -m scripts.profile_datum --output .runtime/datum-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v030'
+python -m pytest -q tests/test_linux.py
+```
+
+仓库内的原始 STEP 与归档仅用于合成例子。独立核对器从文本重读单环平面件，核对顶点、直边、法向、总装坐标、历史与上游几何。该工具不接受任意客户交换文件。
+
+### V0.29　调查现场边界、复验和换件
+
+[试用路径](PASSAGE.md) · [几何与权限](decisions/ADR-0025.md) · [留样与计时](evidence/EV-0066.md)
+
+沿用下文的定位接手与托架接口。工程师已经有一套在当前工位复验的双点定位和允许使用的托架条件。页面从托架结果进入，或使用下面的接手接口。服务只接受同一工位和可重算的方案。工程路径前缀为 `/api/projects/support/incoming/joint`，合成练习为 `/api/practice`。POST 均沿用 `X-Cad-Intent: local-workbench`。
+
+**分析**　向前缀加 `/passage` 发送原始 STEP 字节。Content-Type 为 `application/octet-stream`，需有准确的 Content-Length，不接受压缩。单件 1 到 2,097,152 字节。头 `X-Cad-Placement` 用 ASCII 编码的 JSON，非 ASCII 需转义，最长 4096 字符。前端示例见 [passageData.ts](../web/src/passageData.ts)。以下三个摘要占位符需替换为 64 位小写十六进制值。
+
+```json
+{
+  "source": "<定位接手返回的 source>",
+  "design": {"width":"","depth":"4.5","side":"18","top":"53","owner":"工装 T21"},
+  "parent":"<原托架 plan.preview>",
+  "pose":{"base":1,"sha256":"<STEP 原始字节 SHA-256>","x":47,"y":13.35,"z":19,"rx":0,"ry":0,"rz":0},
+  "owner":"总装","edition":"R1",
+  "instruction":"不动横梁和原孔组，怎样让工装退出",
+  "locked":false,"clearance":"0.1","manual":""
+}
+```
+
+- `pose.base` 是工位修订号，姿态按固定轴 X、Y、Z 依次旋转后平移。平移和角度用 JSON 数字，分别限 ±1000 mm 与 ±360°。边界来源、版次必填，分别最多 64、32 个字符，禁止路径或密钥。尺寸是十进制字符串，净空 0.01 至 2，最多两位小数。手调在当前 minWidth 与原宽之间，最多一位小数。锁定与只检查均禁止手调。
+- 受限委托不超过 96 字，忽略普通空格、中文句号、中英文问号和逗号。只读组支持「只检查装卸」「只检查干涉」「检查退出路径」「只检查能否退出」。允许试宽组支持「不动横梁和原孔组，怎样让工装退出」「保持横梁不动怎样退出」「保留原孔组让托架避开横梁」「只改托翼宽度」「保持硬点让工装退出」。未识别的要求返回 422。
+- `boundary` 含来件字节摘要、局部和总装范围、变换矩阵。范围的前后三元组是最小与最大坐标。矩阵按行列出 3×4，末行隐含 (0,0,0,1)。`before`、`after` 给出整体粗筛、分区扫掠、首触区间、静态复查位和端点。位移从当前阶段起点沿行进方向为正。状态有 clear、margin、contact、interference。分别表示计入预留后满足、仅余量不足、公称接触、公称干涉。
+- `advice` 为 keep、resize、blocked 或 review。`search` 是试宽记录，`proposed` 为自动最大可行值或空，`candidate` 是本次实际试案。手调时以后者为准。`negotiate` 如存在，给出总装 Y 方向的充分让位参考和上一档阻碍。单位 mm。正负号直接表示方向。此接口只证明限定的运动，未复验上游和固定对象。响应还含本次 `preview` 与用于显示的边界网格。
+- 外来文件仅写入独立临时目录。共享单个外来件复核槽，独立子进程不继承服务凭据，单次上限 24 秒，输出限 8 MiB，显示限 8 万三角形。导入继承既有单位与拓扑限制。该机制用于受控环境的资源限制，不能替代外部文件的来源审查。
+
+**复验**　同一地址和 STEP 字节，在原头对象中增加 `"run":{"preview":"<本次边界分析摘要>","confirmed":true,"trial":true,"grip":true}`。重新生成候选并核查最终实体。只检查委托不允许复验。成功沿用托架结果字段，再加 `passage` 和 UTF-8 文本 `ticket`。ZIP 的 `passage.json` 绑定运动、上游、通道及条件，`reopen.json` 只含输入、原定位记录、前次回执引用和校验。包内不携带来件 STEP。错误状态包括 403 缺意图、413 文件长度、415 传输类型、422 输入或几何不满足、409 版本或确认不一致。后台忙时返回可重试提示。服务恢复前，旧版页面可能需要刷新才能识别新入口。
+
+**重开**　向前缀加 `/passage/open` 发送 JSON，含与 `/changes/open` 相同的 `parent` 对象、`confirmed:true` 与 `ticket` 文本，文件上限 48 KiB。接手页解析内层定位记录，服务重新校验整个票据与原工位。返回 session、plan、request、reference。没有现场网格和旧放行。重选来件后再分析。只保留小型接手上下文，不缓存外来几何或放行结论。切换服务进程或来源过期后需重开。服务端允许显式提交其他来件的新分析，交互端默认核对旧摘要并要求明确换件。
+
+**重现**　在项目虚拟环境和既有授权依赖中执行。样件及计时输出都写入新的本地位置。计时脚本需先启动本机 7310 工作台。浏览器与 Linux 测试使用临时隔离数据库和桶，此版本使用 v029 镜像。当前换容器测试跟随最新版本。较重测试分组或串行运行。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.check_passage
+python -m scripts.make_passage .runtime/passages-new
+python -m pytest -q tests/test_passage.py tests/test_passage_evidence.py
+python -m scripts.profile_passage --output .runtime/passage-timing.json
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_passage_journey
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+### V0.28　可拆托架、夹持与交接
+
+[操作](SADDLE.md) · [几何与动作](decisions/ADR-0024.md) · [实测](evidence/EV-0065.md)
+
+先通过下节的接手接口复验初版或修订版，取得 source。使用 POST，沿用相同意图头。练习路径 `/api/practice/saddle`，工程路径 `/api/projects/support/incoming/joint/saddle`。
+
+```json
+{
+  "source": "<已复验的 64 位 source>",
+  "design": {"width":"","depth":"4.5","side":"18","top":"53","owner":"工装 T21"}
+}
+```
+
+1. width 为沿 Y 总宽 16 至 40，留空采用整毫米建议。depth 为 X 厚度 3 至 8。side 是 Y 绝对值上限，top 是 Z 上限，各 1 至 99，四个数用 mm 的十进制字符串，最多一位小数。owner 是外部占用与工艺来源，缺失时仅预览。响应给出旧版推算依据 initial、继承项 control、剩余边距 edge、退出后余量 reserve、阻断项 issues、预览摘要 preview。输入无效 422，来源失效或跨工程 409，意图头错误 403。输入暂停约 140 ms 后自动请求，拖动作条不请求。
+2. 确认时保持输入不变，加同层 run 对象。传回 preview 以及均为 true 的 confirmed、trial、grip。请求回到原工位逐版复验，在最后一次定位核查进程中同时读托架 STEP。复用的是本次计算中的实体和测量依据。占用其它工位复验、旧 preview 或工位已换版返回 409。确认不完整、超界或核查失败禁止下载。停止等待会取消前端请求，后台可能继续完成只读核查。
+3. 通过时 state 为 conditional。archive 是 Base64 ZIP，sha256 覆盖 ZIP 原字节。沿用原定位包成员，额外包含 `saddle.sc`、`saddle.step`、`saddle-seed.json` 与 `saddle.json`。最后一项记录原件摘要、总装矩阵、外部工具盒、七阶段、量测结果和未证项。上版 `change.json` 可恢复定位来源，托架参数按 plan.inputs 手动恢复。只在应用自行生成的原生件上改参数，不执行外部脚本。
+4. 计时脚本需先启动本机 7310 工作台，输出文件必须尚不存在。读回脚本只针对留样，使用标准库检查冻结输入、原始件、坐标、动作与测量。站内 OCCT 读回另有独立进程。两者都不会签发工艺许可。该版曾使用 v028 镜像，当前换容器测试已随最新版本更新。全量测试耗时较长，优先串行或分组运行，避免高负载干扰工位等待时间。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_saddle
+python -m scripts.profile_saddle --output .runtime/saddle-local.json
+python -m pytest -q tests/test_saddle.py tests/test_saddle_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_saddle_journey
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+### V0.27　定位接手与逐版复验
+
+[操作](CHANGES.md) · [设计计算](decisions/ADR-0023.md) · [实测](evidence/EV-0064.md)
+
+变更根路径取 `/api/practice/changes` 或 `/api/projects/support/incoming/joint/changes`。每次均以 JSON 发送 POST 并带 `X-Cad-Intent: local-workbench`。以下字段大小写与代码一致。
+
+1. 在根路径后加 `/open`。发送当前性能父案 parent、严格布尔 confirmed 和 record。parent 必须由同入口现有工位选择提供。刚核查的定位通过 source、setup 和 receipt 在原服务进程恢复。旧包在浏览器本地读取原始 decision 和 setting 两份 JSON，仅提取受限输入与摘要。新版只需要 `cad-design/change-1` 记录。重建通过后返回 source、原样下载文本 record、当前约束 control、带两块网格的 report、原装配网格 initial。重开不返回可下载副本。
+2. 在根路径发送 source 与 action。instruction 是单项带单位的中文短句，owner 是要求来源，lockLand 和 lockSpacing 为严格布尔。manual 可填手调尺寸字符串，veto 取空串、reuse、process 或 pending。收到 outcome 为 keep、reshape、move 或 stop。preview 只绑定本提案，含原回执和上一版摘要。服务以进程内最近 16 个已接手的输入重算，不接收客户端几何判定。
+3. 传回相同 source 和 action，加 run，含 preview、confirmed、preload、trial。三个布尔值必须同时为 true。服务从源工位开始逐代复验，再改当前副本。仅复验成功返回 report.archive 和 report.sha256。下载 change.json 时使用原样文本，不能用浏览器重新序列化替代。保存原版本可以从原版再次分支。
+4. 形式或许可无效返回 422。意图头不符返回 403。原工位改变、回执不符、来源消失或正在核算返回 409。用户选择「停止等待」后前端忽略迟到响应。报错保留原记录，不能把旧确认沿用到新提案。一次接手最多 8 个已确认更新，达到上限后可只读复验。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_changes
+python -m pytest -q tests/test_changes.py tests/test_change_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_change_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_changes --output .runtime/change-local.json
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+读回检查只需 Python 标准库和仓库内留样。其余命令按本页配置 CLI、依赖和隔离服务。profile 要求本机 7310 服务已启动，目标文件尚不存在。该版使用 v027 镜像并真实更换容器，当前测试已随最新版本更新。大范围并发测试时建议分开做人工等待计时。
+
+### V0.26　从保持方案派生可拆定位试算
+
+[工程操作](LOCATOR.md) · [计算边界](decisions/ADR-0022.md) · [证据与局限](evidence/EV-0063.md)
+
+练习入口为 `POST /api/practice/locator`，项目为 `POST /api/projects/support/incoming/joint/locator`。两者要求 `Content-Type: application/json` 和 `X-Cad-Intent: local-workbench`。由同一服务进程完成一次上游性能复验，取该次的 sha256 作为 source。不要把上游 JSON、路径、STEP 或压缩包作为请求传入。
+
+1. 首次发送 source 和 setup。setup.permission 取 review、removable 或 modify。review 仅分析，modify 指向上游，只有 removable 可进入本分支重建。authority 表示临时占用许可，setup.source 表示能力来源。两者为最多 64 字符的短标签，受原有标签校验约束。space 为临时 X 上界，0 至 99 mm，最多两位小数。spacing 留空自动取值或填 8 至 32，land 取 4 至 10，均最多一位小数。method 取 stock 或 matched。transfer 仅配作计算使用。grind、seat、shift 分别是加工、贴合、紧固及撤离的偏差。四个误差各 0 至 1 mm，最多四位小数。均为十进制字符串，缺项不能推断为零。
+2. 响应含 preview、basis、origins、blocks、issues、budget、bound、capacity、minSpacing、maxSpacing 和 advice。blocks 非空禁止执行。issues 非空可做诊断重建，不能下载。bound 是工艺预算给定时的保持上界，rawBound 仅用原始尺寸项作对照。advice 为 keep、pair 或 hold。仅从当前工位和当前通过的选案取数。分析不触发实体求解。
+3. 保留原参数，另传 run，含 preview 和三项严格布尔 confirmed、trial、preload。前两项必须明确为 true。preload 为 false 时只诊断。只有 conditional 附带 archive 和 sha256，分别为 Base64 ZIP 和解码后字节的摘要。review 保留未证或超限项，fail 表示实体冲突。运行时的 meshes 不写进交接记录。冲突、重启后失去来源、工位变更或已有复验在运行返回 409。请求、输入或确认无效返回 422。缺本机意图头返回 403。
+4. `setting.json` 用 receipt 核对除 receipt 外的规范 JSON，`plan.preview` 同理。保留原始字节，排序和浮点序列化不可改写。包中 manifest.json 为另外九项的 SHA-256。安装件与基座保留原局部坐标。只可在应用内根据原始委托重新生成，没有导入定位 ZIP 后执行脚本的入口。
+
+在已配置开发依赖和 SolidCraft 的环境执行以下命令。读回使用标准库，仅读取已知的四份公开样本。浏览器测试要求已构建 UI，计时要求本机服务已启动且指定的输出文件不存在。最后两行另需本地 v026 Linux 镜像。
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web test
+python -m scripts.check_locator
+python -m pytest -q tests/test_launcher.py tests/test_locator.py tests/test_locator_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_locator_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_locator --output .runtime/locator-local.json
+$env:CAD_LINUX_TEST='1'
+python -m pytest -q tests/test_linux.py
+```
+
+Linux 隔离重开和 Windows 启动器对临时容器共用 `loopback_port`。按容器 ID 核对 7310/tcp 或 5432/tcp。Docker 还未发布绑定时最多查 12 次，间隔 0.25 秒。非回环、多绑定、格式错误或端口不合法立即失败。仍保留 HTTP 就绪检查和换容器后拒绝旧来源的断言。
+
+### V0.25　性能委托、条件反求与复验
+
+[操作](PERFORMANCE.md) · [许可与计算](decisions/ADR-0021.md) · [状态机与服务](../server/performance.py) · [整句解析与反求](../server/performance_plan.py) · [比较](../web/src/Performance.tsx) · [读回](../web/src/performanceData.ts) · [实测](evidence/EV-0062.md)
+
+两个入口分别在 `/api/practice/performance` 和 `/api/projects/support/incoming/joint/performance`。沿用工作台意图头，POST 只读。练习的 parent 使用原装入核查请求。预选时 confirmed 为 false 且不传 expected，复算旧连接时为 true 并传旧回执。项目 parent 使用当前连接的导出参数。输入、输出都不新增持久化字段。
+
+1. 传 parent 和 brief。brief 含 instruction、可选 point、kind、owner、process、travel、yaw、bestX、bestYaw、guard、rejected 与 objections。尺寸按十进制字符串传入，不接受非数、负数、科学计数或默认推断的量程目标。响应 params.needs 非空代表需补项，不读取 rows。完整响应包含预估摘要 preview、候选 rows、单项极限 limits、可能为空的 suggested。偏差、转角、目标和预留在 params、rows 与 limits 中为万分之一单位格点，proof、gap、spare 与三维视图为 mm 或度。
+2. 传回相同 parent 和 brief，追加 run，包含 preview、key、confirmed、trial。原样保持用 keep，收紧 X 用 x，转角用 yaw，共同调整用 pair。可选 expected 校验原文件 SHA-256。study 只证明所选条件，record 为原始 UTF-8 JSON 文本，sha256 对应下载字节。从 JSON 重建对象再序列化会破坏一致性。
+3. 看[接口测试](../tests/test_performance.py)和[浏览器操作](../tests/test_support_browser.py)。403 拒绝非工作台请求，422 拒绝无权、矛盾或无依据条件，409 表示忙、版本冲突或复验不一致。前端取消不杀几何进程。不能将主动取消、网络超时或工艺证据未知标为不通过或通过。
+
+在已配置的开发环境运行以下命令。最后一条另需启动本机服务并指定未占用的输出文件。
+
+```powershell
+python -m scripts.check_performance
+python -m pytest -q tests/test_performance.py tests/test_performance_evidence.py
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_performance_journey tests/test_support_browser.py::test_joint_journey
+python -m scripts.profile_performance --output .runtime/decision-profile.json
+```
+
+标准库校验器仅重算公开 M12 样本，不是任意工程的文件认证器。证据不含客户工程、凭证或模型服务请求。若修改了姿态定义、来源或摘要规则，保留原样本，增加新版本实测和兼容性测试。
+
 ### V0.24　装入后的姿态核查
 
 [操作](ATTITUDE.md) · [依据与判定](decisions/ADR-0020.md) · [验收边界](changes/CHG-0048.md) · [实测](evidence/EV-0061.md)

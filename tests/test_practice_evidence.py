@@ -71,7 +71,12 @@ def test_reedit(tmp_path, name):
     key, expected = ARCHIVES[name]
     path = DATA / name
     assert sha256(path.read_bytes()).hexdigest() == expected
-    half = int(key) / 2
+    check_native_pair(tmp_path, path, int(key), 26)
+
+
+def check_native_pair(tmp_path, path, pitch, span):
+    half = pitch / 2
+    center = -span / 2
     with ZipFile(path) as pkg:
         mount, base = pkg.read("carrier.sc"), pkg.read("base.sc")
 
@@ -88,16 +93,19 @@ def test_reedit(tmp_path, name):
             base, step = resize(base, length)
             solid = read(plate, 13)
             platform = read(step, 8)
-            assert extent(solid) == pytest.approx([0, -26, 0, 5.75 + toe, 0, 46], abs=1e-6)
+            assert extent(solid) == pytest.approx([0, -span, 0, 5.75 + toe, 0, 46], abs=1e-6)
             assert volume(solid) == pytest.approx(
-                26 * 5.75 * (46 + toe) - pi * (5.75 * 6.25 + 8), abs=1e-6
+                span * 5.75 * (46 + toe) - pi * (5.75 * 6.25 + 8), abs=1e-6
             )
             assert extent(platform) == pytest.approx([0, 0, 0, length, 48, 10], abs=1e-6)
             assert volume(platform) == pytest.approx(480 * length - pi * 1.4**2 * 20, abs=1e-6)
             holes(
                 solid,
-                [("z", 1, [4.75, y - 1, 0, 6.75, y + 1, 4]) for y in (-13 - half, -13 + half)],
-                ("x", 2.5, [0, -15.5, 34.5, 5.75, -10.5, 39.5]),
+                [
+                    ("z", 1, [4.75, y - 1, 0, 6.75, y + 1, 4])
+                    for y in (center - half, center + half)
+                ],
+                ("x", 2.5, [0, center - 2.5, 34.5, 5.75, center + 2.5, 39.5]),
             )
             holes(
                 platform,

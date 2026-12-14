@@ -17,3 +17,6 @@ server/lessons/*.step -text whitespace=cr-at-eol
 docs/evidence/data/v011/*.step -text
 docs/evidence/data/v013/*.step -text
 docs/evidence/data/v015/*.step -text
+docs/evidence/data/v029/*.step -text
+docs/evidence/data/v030/*.step -text
+docs/evidence/data/v031/*.step -text

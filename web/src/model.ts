@@ -13,7 +13,7 @@ export type Face =
   | 'stopPin'
   | 'slope'
   | 'surface'
-export type Selection = { slot: Slot; face: Face; index?: number }
+export type Selection = { slot: Slot; face: Face; index?: number; instance?: string }
 export type Report = {
   ok: boolean
   samples: number[]

@@ -1190,7 +1190,12 @@ def test_review_journey(workbench):
         )
 
     def check():
-        btn("检查装卸").click()
+        # Wait for the bounded OCCT request, then check presentation separately.
+        with page.expect_response(
+            lambda r: r.url == root + "/incoming" and r.request.method == "POST", timeout=35000
+        ) as result:
+            btn("检查装卸").click()
+        assert result.value.ok
         expect(summary).to_be_visible()
 
     upload("bridge.step")
@@ -2757,6 +2762,54 @@ def test_joint_journey(workbench, saved_pair):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     check_narrow_projection(page)
     snap("attitude-project")
+    btn("按性能选方案").click()
+    expect(page.get_by_label("性能委托", exact=True)).to_have_value("量程至少留 0 mm，保持原工艺")
+    fill("另留评审量 mm", "0.001")
+    btn("分析性能委托").click()
+    expect(page.locator(".pf-shell h2")).to_have_text("建议保持现状", timeout=120000)
+    expect(page.locator(".pr-detail")).to_contain_text("解析预估")
+    check_narrow_projection(page)
+    page.locator(".at-agree input").check()
+    btn("重建并复验").click()
+    expect(page.locator(".pf-shell h2")).to_have_text("给定条件下几何可测", timeout=120000)
+    expect(page.locator(".pr-detail")).to_contain_text("实体测距")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("performance-project")
+    btn("设计定位块").click()
+    btn("载入配作试算").click()
+    btn("分析定位方案").click()
+    expect(page.locator(".lc-shell h2")).to_have_text("现有保持条件已够用")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    buttons = page.locator(".lc-shell .at-agree input")
+    buttons.first.check()
+    buttons.last.check()
+    btn("重建并核对定位").click()
+    expect(page.locator(".lc-shell h2")).to_have_text("定位几何已复验", timeout=145000)
+    expect(btn("下载定位试算包")).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    snap("locator-project")
+    btn("变更当前版").click()
+    expect(btn("复验并接手")).to_be_disabled()
+    page.locator(".rv-shell .at-agree input").check()
+    btn("复验并接手").click()
+    command = page.get_by_label("变更要求", exact=True)
+    command.wait_for(timeout=160000)
+    command.fill("台肩让位至少 2.5 mm")
+    page.get_by_label("要求来源", exact=True).fill("装配 T13")
+    btn("分析变更影响").click()
+    expect(page.locator(".rv-shell h2")).to_have_text("只改下台肩")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator(".rv-shell .at-agree input").check()
+    btn("重建变更副本").click()
+    expect(btn("下载变更包")).to_be_enabled(timeout=180000)
+    snap("change-project")
+    btn("返回定位").click()
+    expect(btn("下载定位试算包")).to_be_enabled()
+    btn("返回性能委托").click()
+    expect(btn("下载决策记录")).to_be_enabled()
+    btn("返回").click()
+    expect(btn("下载核查记录")).to_be_enabled()
     btn("返回改型").click()
     expect(proof).to_contain_text("连接几何通过")
     btn("修改连接条件").click()
@@ -3066,3 +3119,1208 @@ def check_narrow_projection(page):
     }""",
         timeout=10000,
     )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_performance_journey(workbench, monkeypatch):
+    from threading import Event
+
+    from server import performance
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    start = base + "/?practice=1"
+    timings = {}
+    ready, release = Event(), Event()
+    study = performance.study
+
+    def wait(req):
+        answer = study(req)
+        if req.brief.process == "中断试验":
+            ready.set()
+            assert release.wait(45)
+        return answer
+
+    monkeypatch.setattr(performance, "study", wait)
+
+    def state():
+        return [
+            page.request.get(base + "/api/projects/" + k).json()
+            for k in ("bracket", "support", "support/incoming/reviews", "support/tasks")
+        ]
+
+    before = state()
+    page.goto(start)
+    btn("P02").click()
+    page.get_by_label("设计委托", exact=True).fill("量程至少留 0.24 mm，保持转角")
+    btn("分析委托").click()
+    expect(btn("P02")).to_have_attribute("aria-pressed", "true")
+    ask = btn("分析性能委托")
+    run = btn("重建并复验")
+    title = page.locator(".pf-shell h2")
+    brief = page.get_by_label("性能委托", exact=True)
+    ask.click()
+    expect(page.get_by_role("alert")).to_contain_text("目标来源")
+    expect(run).to_have_count(0)
+    btn("载入试算依据").click()
+    expect(brief).to_have_value("量程至少留 0.24 mm，保持转角")
+    snap("performance-form")
+    ask.click()
+    expect(title).to_have_text("建议只收紧 X")
+    expect(btn("查看只收紧转角")).to_have_count(0)
+    expect(page.locator(".pr-detail")).to_contain_text("解析预估")
+    expect(page.locator(".pr-detail")).to_contain_text("遮挡待核")
+    expect(page.locator(".pf-list")).to_contain_text("0.0340")
+    expect(run).to_be_disabled()
+    btn("查看保持现状").click()
+    expect(page.locator(".pr-detail")).to_contain_text("0.235092")
+    btn("公称").click()
+    expect(page.locator(".pr-detail")).to_contain_text("公称")
+    btn("P02 最小余量").click()
+    expect(page.locator(".pr-probe")).to_have_attribute("aria-label", "P02 测距 6.235092 mm")
+    btn("修改委托").click()
+    btn("只问原因").click()
+    ask.click()
+    expect(title).to_have_text("现状分析")
+    expect(run).to_have_count(0)
+    btn("修改委托").click()
+    brief.fill("保持 X，转角不动，量程0.24mm")
+    ask.click()
+    expect(page.get_by_role("alert")).to_contain_text("冲突")
+    btn("比较两项").click()
+    start_at = time.monotonic()
+    ask.click()
+    expect(title).to_have_text("建议只收紧 X")
+    timings["plan"] = round(time.monotonic() - start_at, 3)
+    expect(page.locator(".pr-key")).to_contain_text("WebGL")
+    expect(page.locator(".pf-list button")).to_have_count(4)
+    expect(page.locator(".pf-delta")).to_contain_text("转角及耦合 -0.008218")
+    expect(page.locator(".pf-shell")).to_contain_text("X 60.0%、转角 91.4%")
+    snap("performance-compare")
+    page.get_by_label("否决原因").select_option("capability")
+    btn("否决此案").click()
+    expect(title).to_have_text("建议只收紧转角")
+    expect(page.locator(".pf-vote").last).to_contain_text("工艺做不到")
+    btn("撤销否决").click()
+    expect(title).to_have_text("建议只收紧 X")
+    btn("查看共同调整").click()
+    expect(page.locator(".pf-result")).to_contain_text("共同调整")
+    btn("P01").click()
+    expect(page.locator(".pf-delta")).to_contain_text("P01 现状")
+    expect(page.locator(".pr-detail")).to_contain_text("P01")
+    btn("P02").click()
+
+    def rebuild(label):
+        expect(run).to_be_disabled()
+        page.locator(".at-agree input").check()
+        now = time.monotonic()
+        run.click()
+        expect(title).to_have_text("给定条件下几何可测", timeout=125000)
+        timings[label] = round(time.monotonic() - now, 3)
+        expect(page.locator(".pr-detail")).to_contain_text("实体测距")
+
+    rebuild("rebuild")
+    snap("performance-verified")
+    with page.expect_download() as event:
+        btn("下载决策记录").click()
+    out = shots / "decision.json"
+    event.value.save_as(out)
+    doc = json.loads(out.read_bytes())
+    assert doc["choice"] == "pair" and doc["suggested"] == "x" and doc["brief"]["point"] == "P02"
+    assert doc["held"]["control"]["kind"] == "trial" and out.read_bytes() == encoded(doc)
+    assert event.value.suggested_filename == "decision-" + digest(out.read_bytes())[:12] + ".json"
+    btn("查看只收紧 X").click()
+    expect(btn("下载决策记录")).to_have_count(0)
+    expect(run).to_be_disabled()
+    btn("修改委托").click()
+    page.get_by_label("工艺依据", exact=True).fill("中断试验")
+    ask.click()
+    assert ready.wait(30)
+    try:
+        btn("停止等待").click()
+    finally:
+        release.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(run).to_have_count(0)
+    btn("返回").click()
+    expect(page.get_by_label("设计委托", exact=True)).to_have_value("量程至少留 0.24 mm，保持转角")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(start + "&cpu")
+    btn("按性能选方案").click()
+    open_file = page.get_by_label("选择决策记录", exact=True)
+    open_file.set_input_files(out)
+    expect(page.locator(".pr-foot")).to_contain_text("须复验")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(btn("查看共同调整")).to_have_attribute("aria-pressed", "true")
+    check_narrow_projection(page)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    rebuild("cpu")
+    expect(page.locator(".pr-foot")).to_contain_text("逐字节复验一致")
+    check_narrow_projection(page)
+    snap("performance-cpu")
+    changed = shots / "edited.json"
+    changed.write_bytes(out.read_bytes() + b" ")
+    open_file.set_input_files(changed)
+    expect(page.locator(".pr-foot")).to_contain_text("须复验")
+    page.locator(".at-agree input").check()
+    run.click()
+    expect(page.get_by_role("alert")).to_contain_text("不一致", timeout=125000)
+    expect(btn("下载决策记录")).to_have_count(0)
+    assert state() == before
+    (shots / "performance-times.json").write_bytes(encoded(timings))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_locator_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from server import locator
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    times = {}
+    ready, release = Event(), Event()
+    service = locator.study
+
+    def held(req):
+        result = service(req)
+        if req.setup.source == "中断试验":
+            ready.set()
+            assert release.wait(35)
+        return result
+
+    monkeypatch.setattr(locator, "study", held)
+
+    def state():
+        return [
+            page.request.get(base + "/api/projects/" + k).json()
+            for k in ("bracket", "support", "support/incoming/reviews", "support/tasks")
+        ]
+
+    before = state()
+
+    def enter():
+        btn("按性能选方案").click()
+        btn("载入试算依据").click()
+        btn("分析性能委托").click()
+        run = btn("重建并复验")
+        expect(run).to_be_disabled()
+        page.locator(".at-agree input").check()
+        run.click()
+        btn("设计定位块").click(timeout=150000)
+
+    title = page.locator(".lc-shell h2")
+    ask = btn("分析定位方案")
+    run = btn("重建并核对定位")
+    export = btn("下载定位试算包")
+
+    def fill(k, v):
+        page.get_by_label(k, exact=True).fill(v)
+
+    def verify(label, want):
+        expect(run).to_be_disabled()
+        choices = page.locator(".lc-shell .at-agree input")
+        choices.first.check()
+        expect(run).to_be_disabled()
+        choices.last.check()
+        start = time.monotonic()
+        run.click()
+        expect(title).to_have_text(want, timeout=150000)
+        times[label] = round(time.monotonic() - start, 4)
+
+    page.goto(base + "/?practice=1")
+    enter()
+    expect(page.locator(".pr-key")).to_contain_text("WebGL")
+    ask.click()
+    expect(page.locator(".lc-warnings")).to_contain_text("尚未授权")
+    expect(run).to_have_count(0)
+    btn("修改条件").click()
+    btn("载入配作试算").click()
+    snap("locator-input")
+    btn("原公差").click()
+    ask.click()
+    expect(title).to_have_text("暂不建议采用")
+    expect(page.locator(".lc-warnings")).to_contain_text("误差超过")
+    snap("locator-stock")
+    btn("改尺寸").click()
+    btn("配作").click()
+    start = time.monotonic()
+    ask.click()
+    expect(title).to_have_text("建议双点配作找正")
+    expect(page.get_by_label("间距 20 mm", exact=True)).to_be_visible()
+    times["preview"] = round(time.monotonic() - start, 4)
+    expect(page.get_by_label("保持误差对照")).to_contain_text("0.130548")
+    btn("原装配").click()
+    expect(page.locator(".pr-probe")).to_have_count(0)
+    btn("贴合").click()
+    btn("总装").click()
+    snap("locator-whole")
+    btn("定位局部").click()
+    snap("locator-plan")
+    verify("valid", "定位几何已复验")
+    expect(page.locator(".lc-measured")).to_contain_text("506.4")
+    snap("locator-seated")
+    with page.expect_download() as event:
+        export.click()
+    dest = shots / "setting-web.zip"
+    event.value.save_as(dest)
+    assert event.value.suggested_filename == "setting-" + digest(dest.read_bytes())[:12] + ".zip"
+    with ZipFile(dest) as z:
+        doc = json.loads(z.read("setting.json"))
+        assert z.read("setting.json") == encoded(doc)
+        assert doc["state"] == "conditional" and doc["plan"]["spacing"] == 20
+    btn("抽出").click()
+    expect(page.locator(".lc-slide")).to_contain_text("8.0 mm")
+    snap("locator-released")
+    page.get_by_label("向外抽出距离").fill("42")
+    expect(page.locator(".lc-slide")).to_contain_text("4.2 mm")
+    btn("改尺寸").click()
+    expect(export).to_have_count(0)
+    fill("下台肩高度 mm", "9")
+    ask.click()
+    expect(page.locator(".lc-warnings")).to_contain_text("避让区")
+    verify("clash", "定位块发生干涉")
+    expect(page.locator(".lc-measured")).to_contain_text("24.80")
+    expect(export).to_have_count(0)
+    btn("透视干涉").click()
+    expect(page.get_by_label("单处交叠 12.40 mm³", exact=True)).to_be_visible()
+    snap("locator-clash")
+    btn("抽出").click()
+    expect(page.locator(".pr-detail")).to_contain_text("不能采用")
+    btn("调整后再核查").click()
+    fill("能力依据", "中断试验")
+    ask.click()
+    assert ready.wait(30)
+    try:
+        btn("停止等待").click()
+    finally:
+        release.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(export).to_have_count(0)
+    btn("返回性能委托").click()
+    expect(btn("下载决策记录")).to_be_enabled()
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "/?practice=1&cpu")
+    enter()
+    btn("载入配作试算").click()
+    fill("两处间距 mm", "18")
+    fill("下台肩高度 mm", "5")
+    ask.click()
+    verify("cpu", "定位几何已复验")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(page.locator(".lc-measured")).to_contain_text("486.0")
+    expect(page.get_by_label("间距 18 mm", exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for size in (390, 1024, 390):
+        page.set_viewport_size({"width": size, "height": 844})
+        page.wait_for_function("""() => {
+        const c=document.querySelector('.lc-shell canvas')
+        const s=document.querySelector('.lc-shell .pr-probe')
+        if(!s||!c||s.viewBox.baseVal.width!==c.width||s.viewBox.baseVal.height!==c.height)return false
+        return [...s.querySelectorAll('circle')].every(el=>{
+            const p=el.getBoundingClientRect(),r=c.getBoundingClientRect()
+            return p.left>r.left&&p.right<r.right&&p.top>r.top&&p.bottom<r.bottom
+        })}""")
+    snap("locator-cpu")
+    with page.expect_download() as event:
+        export.click()
+    event.value.save_as(shots / "setting-cpu.zip")
+    assert state() == before
+    (shots / "locator-web-times.json").write_bytes(encoded(times))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_change_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from server import changes
+    from server.engine import digest, encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    source = Path(__file__).resolve().parents[1] / "docs/evidence/data/v026"
+    with ZipFile(source / "setting-web.zip") as z:
+        pair = [
+            {"name": n, "mimeType": "application/json", "buffer": z.read(n)}
+            for n in ("setting.json", "decision.json")
+        ]
+    durations = {}
+    hold, complete = Event(), Event()
+    original = changes.change
+
+    def pause(form):
+        result = original(form)
+        if form.action.owner == "暂停 T14":
+            hold.set()
+            assert complete.wait(35)
+        return result
+
+    monkeypatch.setattr(changes, "change", pause)
+
+    def status():
+        return [
+            page.request.get(base + "/api/projects/" + q).json()
+            for q in ("support", "support/tasks", "support/incoming/reviews", "bracket", "pair")
+        ]
+
+    def enter(cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+
+    choose = page.get_by_label("选择定位交接记录", exact=True)
+    submit = btn("复验并接手")
+    agree = page.locator(".rv-shell .at-agree input")
+    analyze = btn("分析变更影响")
+    title = page.locator(".rv-shell h2")
+    owner = page.get_by_label("要求来源", exact=True)
+    command = page.get_by_label("变更要求", exact=True)
+    apply = btn("重建变更副本")
+    download = btn("下载变更包")
+
+    def restore(source, label):
+        begin = time.monotonic()
+        choose.set_input_files(source)
+        expect(agree).to_be_enabled(timeout=10000)
+        expect(submit).to_be_disabled()
+        if label == "open":
+            snap("change-import")
+        agree.check()
+        submit.click()
+        command.wait_for(timeout=160000)
+        durations[label] = round(time.monotonic() - begin, 4)
+
+    def commit(label):
+        expect(apply).to_be_disabled()
+        agree.check()
+        begin = time.monotonic()
+        apply.click()
+        expect(download).to_be_enabled(timeout=160000)
+        durations[label] = round(time.monotonic() - begin, 4)
+
+    def save(button, name):
+        with page.expect_download() as event:
+            button.click()
+        dest = shots / name
+        event.value.save_as(dest)
+        assert digest(dest.read_bytes())[:12] in event.value.suggested_filename
+        return dest
+
+    enter()
+    before = status()
+    choose.set_input_files([pair[0]])
+    expect(page.get_by_role("alert")).to_contain_text("记录")
+    expect(submit).to_be_disabled()
+    restore(pair, "open")
+    snap("change-baseline")
+    btn("净距 2.0 mm").click()
+    expect(command).to_have_value("台肩让位至少 2.5 mm")
+    owner.fill("装配 T13")
+    page.get_by_label("锁定台肩", exact=True).check()
+    analyze.click()
+    expect(title).to_have_text("保留原版，暂不更改")
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("锁定")
+    expect(apply).to_have_count(0)
+    snap("change-lock")
+    btn("返回修改").click()
+    page.get_by_label("锁定台肩", exact=True).uncheck()
+    begin = time.monotonic()
+    analyze.click()
+    expect(title).to_have_text("只改下台肩")
+    expect(btn("净距 2.6 mm")).to_be_visible()
+    durations["preview"] = round(time.monotonic() - begin, 4)
+    expect(page.get_by_label("变更前后")).to_contain_text("5.4")
+    snap("change-plan")
+    btn("原版").click()
+    expect(btn("净距 2.0 mm")).to_be_visible()
+    btn("建议版").click()
+    expect(btn("净距 2.6 mm")).to_be_visible()
+    btn("否决建议").click()
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("已否决")
+    expect(apply).to_have_count(0)
+    btn("返回修改").click()
+    analyze.click()
+    commit("change")
+    snap("change-result")
+    package = save(download, "web-reshape.zip")
+    ticket = save(btn("接手记录"), "web-change.json")
+    with ZipFile(package) as z:
+        assert z.read("change.json") == ticket.read_bytes()
+        assert json.loads(z.read("setting.json"))["revision"]["room"] == 2.5
+    btn("继续变更").click()
+    btn("空间收窄").click()
+    owner.fill("装配 T14")
+    analyze.click()
+    expect(page.locator(".rv-shell .lc-warnings")).to_contain_text("54.05")
+    expect(download).to_have_count(0)
+    btn("返回修改").click()
+    btn("配作能力").click()
+    owner.fill("暂停 T14")
+    analyze.click()
+    assert hold.wait(15)
+    try:
+        btn("停止等待").click()
+    finally:
+        complete.set()
+    expect(page.get_by_role("alert")).to_contain_text("已停止等待")
+    expect(apply).to_have_count(0)
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(True)
+    restore(ticket, "restore")
+    expect(page.locator(".pr-key")).to_contain_text("CPU")
+    expect(page.locator(".rv-shell .pr-scroll")).to_contain_text("已要求让位至少 2.5 mm")
+    btn("配作能力").click()
+    owner.fill("配作 Q19")
+    analyze.click()
+    expect(title).to_have_text("只移两个实例")
+    expect(page.get_by_label("间距 20.2 mm", exact=True)).to_be_visible()
+    page.get_by_label("手调间距 mm", exact=True).fill("21")
+    expect(apply).to_have_count(0)
+    btn("重新分析").click()
+    expect(page.get_by_label("间距 21 mm", exact=True)).to_be_visible()
+    for w in (390, 1024, 390):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""() => {const c=document.querySelector('.rv-shell canvas')
+        const p=document.querySelector('.rv-shell .pr-probe')
+        return c&&p&&document.documentElement.scrollWidth<=innerWidth&&p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    commit("next")
+    snap("change-cpu")
+    second = save(download, "web-next.zip")
+    with ZipFile(second) as z:
+        result = json.loads(z.read("setting.json"))
+        assert result["revision"]["index"] == 2
+        assert result["revision"]["control"] == {"gap": 2.5, "lockLand": False, "lockSpacing": True}
+    assert status() == before
+    (shots / "change-web-times.json").write_bytes(encoded(durations))
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_saddle_journey(workbench, monkeypatch):
+    from threading import Event
+    from zipfile import ZipFile
+
+    from test_saddle import readback, revised
+
+    from server import saddle
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".sd-shell")
+    check = form.locator(".at-agree input")
+    owner = page.get_by_label("空间与工艺依据", exact=True)
+    confirm = btn("复验托架与动作")
+    download = btn("下载托架包")
+    hold, done = Event(), Event()
+    service = saddle.study
+
+    def delay(req):
+        if req.run and req.design.owner == "延迟 T22":
+            hold.set()
+            assert done.wait(30)
+        return service(req) if not hold.is_set() or req.run is None else {}
+
+    monkeypatch.setattr(saddle, "study", delay)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.endswith("/saddle") else None)
+
+    def enter(cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        start = time.monotonic()
+        page.get_by_label("选择定位交接记录", exact=True).set_input_files(
+            {"name": "change.json", "mimeType": "application/json", "buffer": encoded(revised())}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        btn("复验并接手").click()
+        btn("设计可拆托架").wait_for(timeout=210000)
+        stats["openCpu" if cpu else "open"] = round(time.monotonic() - start, 4)
+        start = time.monotonic()
+        btn("设计可拆托架").click()
+        btn("托底 27 mm").wait_for(timeout=12000)
+        stats["previewCpu" if cpu else "preview"] = round(time.monotonic() - start, 4)
+        expect(form).to_contain_text("锁定")
+        expect(check).to_be_disabled()
+
+    enter(False)
+    snap("saddle-start")
+    btn("夹持面").click()
+    expect(form.locator(".sd-focus")).to_contain_text("顶面 Z 50")
+    btn("托底 27 mm").click()
+    page.get_by_label("叠加初版推算轮廓").check()
+    start = time.monotonic()
+    btn("试用初版宽度").click()
+    expect(form).to_contain_text("托翼总宽至少 26.2")
+    stats["edge"] = round(time.monotonic() - start, 4)
+    expect(check).to_be_disabled()
+    snap("saddle-edge")
+    btn("用建议尺寸").click()
+    btn("托底 27 mm").wait_for()
+    btn("试厚 6 mm").click()
+    expect(form).to_contain_text("退出超过许可 0.55")
+    expect(download).to_have_count(0)
+    expect(confirm).to_be_disabled()
+    snap("saddle-travel")
+    btn("用建议尺寸").click()
+    owner.fill("工装 T21")
+    expect(check).to_be_enabled()
+    runs = len(requests)
+    start = time.monotonic()
+    for title in ("交入", "夹持", "靠紧", "紧固", "卸载", "退出", "松指"):
+        btn(title).click()
+        expect(form.locator(".sd-line b")).to_have_text(title)
+    stats["steps"] = round(time.monotonic() - start, 4)
+    page.get_by_label("托架动作进度").press("ArrowLeft")
+    expect(form.locator(".sd-motion strong")).to_contain_text("2.9")
+    btn("松指").click()
+    btn("总装").click()
+    btn("托架局部").click()
+    assert runs == len(requests)
+    snap("saddle-open")
+    btn("靠紧").click()
+    check.check()
+    start = time.monotonic()
+    with page.expect_response("**/api/practice/saddle", timeout=210000) as reply:
+        confirm.click()
+    result = reply.value.json()
+    files = readback(result)
+    download.wait_for(timeout=30000)
+    stats["commit"] = round(time.monotonic() - start, 4)
+    expect(form).to_contain_text("托架几何已复验")
+    expect(form).to_contain_text("4.330 mm")
+    expect(form).to_contain_text("1.030 mm")
+    expect(form).to_contain_text("3.0 mm 后脱离")
+    snap("saddle-result")
+    with page.expect_download() as receipt:
+        download.click()
+    dest = shots / "web-saddle.zip"
+    receipt.value.save_as(dest)
+    with ZipFile(dest) as z:
+        assert all(z.read(k) == v for k, v in files.items())
+    btn("改尺寸").click()
+    expect(download).to_have_count(0)
+    owner.fill("延迟 T22")
+    check.check()
+    confirm.click()
+    assert hold.wait(20)
+    try:
+        btn("停止等待").click()
+    finally:
+        done.set()
+    expect(form.get_by_role("alert")).to_contain_text("已停止")
+    btn("返回变更").click()
+    expect(btn("设计可拆托架")).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(True)
+    expect(form.locator(".pr-key")).to_contain_text("CPU")
+    btn("夹持面").click()
+    btn("退出").click()
+    for w in [1024, 390]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=document.querySelector('.sd-shell canvas');
+            const p=document.querySelector('.sd-shell .pr-probe');
+            return c&&p&&document.documentElement.scrollWidth<=innerWidth&&
+            p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    snap("saddle-cpu")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "saddle-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_passage_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_passage import DATA
+    from test_saddle import revised
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".ps-shell")
+    accept = form.locator(".at-agree input")
+    results = btn("下载装卸包")
+    confirm = btn("复验工位与装卸")
+    select = page.get_by_label("选择边界 STEP", exact=True)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.endswith("/passage") else None)
+
+    def enter(raw, cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        page.get_by_label("选择定位交接记录", exact=True).set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.monotonic()
+        btn("复验并接手").click()
+        if cpu:
+            form.wait_for(timeout=210000)
+            stats["reopenCpu"] = round(time.monotonic() - t, 4)
+            return
+        btn("设计可拆托架").wait_for(timeout=210000)
+        btn("设计可拆托架").click()
+        page.get_by_label("空间与工艺依据", exact=True).fill("工装 T21")
+        page.locator(".sd-shell .at-agree input").check()
+        btn("复验托架与动作").click()
+        btn("核对现场边界").wait_for(timeout=210000)
+        btn("核对现场边界").click()
+        stats["setup"] = round(time.monotonic() - t, 4)
+
+    def check(name, title):
+        t = time.monotonic()
+        btn("分析装卸路径").click()
+        expect(form.locator("h2").first).to_have_text(title, timeout=55000)
+        stats[name] = round(time.monotonic() - t, 4)
+
+    enter(encoded(revised()), False)
+    btn("定位硬点").click()
+    expect(form.locator(".sd-focus")).to_contain_text("两块间距 21")
+    btn("夹持许可").click()
+    expect(form.locator(".sd-focus")).to_contain_text("工装 T21")
+    select.set_input_files(DATA / "ledge.step")
+    btn("填直梁位姿").click()
+    snap("passage-placement")
+    check("early", "建议收窄托翼")
+    expect(form).to_contain_text("落座 1.25，退出 1.05")
+    expect(confirm).to_be_disabled()
+    snap("passage-clash")
+    runs = len(requests)
+    t = time.monotonic()
+    btn("原版冲突").click()
+    btn("托翼 27 mm").click()
+    for label in ("落座", "拔出", "松指", "交入", "原版首阻"):
+        btn(label).click()
+    page.get_by_role("button", name="定位原版交入", exact=False).click()
+    btn("原版首阻").click()
+    btn("试案 26.3").click()
+    expect(btn("托翼 26.3 mm")).to_be_visible()
+    expect(form.locator(".pr-probe path[stroke-dasharray]")).to_have_count(1)
+    stats["compare"] = round(time.monotonic() - t, 4)
+    assert len(requests) == runs
+    snap("passage-compare")
+    btn("否决试案").click()
+    expect(confirm).to_be_disabled()
+    expect(btn("试案 26.3")).to_be_disabled()
+    btn("改条件或手调").click()
+    page.get_by_label("手调总宽 mm").fill("26.4")
+    check("manual", "当前手调未通过")
+    expect(confirm).to_be_disabled()
+    expect(results).to_have_count(0)
+    btn("改条件或手调").click()
+    page.get_by_label("手调总宽 mm").fill("")
+    page.get_by_label("X mm", exact=True).fill("50")
+    check("handoff", "建议收窄托翼")
+    page.get_by_role("button", name="定位原版交入", exact=False).click()
+    expect(form.locator(".sd-line b")).to_contain_text("交入")
+    expect(form.locator(".sd-motion strong")).to_contain_text("单指 3 mm")
+    snap("passage-handoff")
+    btn("改条件或手调").click()
+    page.get_by_label("X mm", exact=True).fill("47")
+    check("repeat", "建议收窄托翼")
+    btn("试案 26.3").click()
+    accept.check()
+    btn("原宽 27").click()
+    expect(confirm).to_be_disabled()
+    btn("试案 26.3").click()
+    expect(accept).not_to_be_checked()
+    accept.check()
+    t = time.monotonic()
+    confirm.click()
+    results.wait_for(timeout=210000)
+    stats["formal"] = round(time.monotonic() - t, 4)
+    snap("passage-result")
+    btn("原宽 27").click()
+    expect(results).to_be_disabled()
+    btn("试案 26.3").click()
+    expect(results).to_be_enabled()
+    with page.expect_download() as dl:
+        results.click()
+    dest = shots / "web-passage.zip"
+    dl.value.save_as(dest)
+    with ZipFile(dest) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(ticket)["request"]["design"]["width"] == "26.3"
+    with page.expect_download() as dl:
+        btn("单独下载接手记录").click()
+    assert dl.value.path().read_bytes() == ticket
+    btn("改条件或手调").click()
+    expect(results).to_have_count(0)
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(form.locator(".pr-key")).to_contain_text("CPU")
+    expect(results).to_have_count(0)
+    expect(page.get_by_label("Y mm", exact=True)).to_have_value("13.35")
+    select.set_input_files(DATA / "elbow.step")
+    btn("分析装卸路径").click()
+    expect(form.get_by_role("alert")).to_contain_text("摘要与接手原件不一致")
+    select.set_input_files(DATA / "ledge.step")
+    check("recheckCpu", "可以保留原宽")
+    btn("改条件或手调").click()
+    page.get_by_label("按新边界核对").check()
+    select.set_input_files(DATA / "elbow.step")
+    btn("填缺口梁位姿").click()
+    check("notchCpu", "可以保留原宽")
+    expect(form).to_contain_text("总外包盒报警")
+    btn("边界件").click()
+    expect(form.locator(".sd-focus")).to_contain_text("R2")
+    snap("passage-cpu")
+    btn("改条件或手调").click()
+    page.get_by_label("Y mm", exact=True).fill("5")
+    check("blockedCpu", "收窄也无法退出")
+    expect(form).to_contain_text("+1.2 mm")
+    expect(confirm).to_be_disabled()
+    snap("passage-blocked")
+    for w in [1024, 390]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=document.querySelector('.ps-shell canvas');
+            const p=document.querySelector('.ps-shell .pr-probe');
+            return c&&p&&document.documentElement.scrollWidth<=innerWidth&&
+            p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "passage-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_datum_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_datum import DATA, ELBOW, ROOT
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".ps-shell")
+    view = page.locator(".dt-shell")
+    accept = btn("采用试摆位置")
+
+    def label(t):
+        return page.get_by_label(t, exact=True)
+
+    def enter(raw, cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.monotonic()
+        btn("复验并接手").click()
+        form.wait_for(timeout=210000)
+        stats["reopenCpu" if cpu else "oldHandoff"] = round(time.monotonic() - t, 4)
+
+    def attach(path):
+        label("选择边界 STEP").set_input_files(path)
+        btn("按基准定位").click()
+        expect(view).to_contain_text("还剩 6 个自由度", timeout=65000)
+        expect(accept).to_be_disabled()
+
+    def add(p, title):
+        label("来件基准").select_option(str(p["part"]))
+        label("基座基准").select_option(str(p["base"]))
+        label("定位要求").fill(p["rule"])
+        btn("添加约束").click()
+        expect(view.locator("h2").first).to_have_text(title, timeout=10000)
+        expect(accept).to_be_disabled()
+
+    def select_faces():
+        for name, target in [("part", "来件基准"), ("base", "基座基准")]:
+            canvas = page.locator(".dt-" + name + " .dt-canvas")
+            rect = canvas.bounding_box()
+            canvas.click(position={"x": rect["width"] * 0.50, "y": rect["height"] * 0.5 - 16})
+            expect(label(target)).not_to_have_value("")
+            stats[target + str(page.viewport_size["width"])] = int(label(target).input_value())
+
+    enter((DATA / "reopen.json").read_bytes(), False)
+    for k, v in zip(("X mm", "Y mm", "Z mm", "RZ °"), ("70", "24", "31", "0")):
+        label(k).fill(v)
+    t = time.monotonic()
+    attach(DATA / "elbow.step")
+    stats["load"] = round(time.monotonic() - t, 4)
+    snap("datum-select")
+    select_faces()
+    btn("翻转法向要求").click()
+    expect(label("定位要求")).to_have_value("同向贴合")
+    label("基准偏置 mm").fill("-2")
+    expect(label("定位要求")).to_have_value("同向偏置 -2 mm")
+    expect(view.locator(".dt-normal")).to_have_count(2)
+    snap("datum-selected")
+    t = time.monotonic()
+    add(ELBOW[0], "还剩 3 个自由度")
+    add(ELBOW[1], "还剩 1 个自由度")
+    snap("datum-slide")
+    add(dict(ELBOW[0], rule="反向偏置 10 mm"), "基准冲突")
+    snap("datum-conflict")
+    btn("删除第 3 对").click()
+    expect(view).to_contain_text("还剩 1 个自由度")
+    add(ELBOW[2], "位置已确定")
+    stats["solveAndCorrect"] = round(time.monotonic() - t, 4)
+    expect(view).to_contain_text("48.2 / 7 / 30")
+    btn("否决并返回").click()
+    expect(label("X mm")).to_have_value("70")
+    expect(btn("分析装卸路径")).to_be_disabled()
+    attach(DATA / "elbow.step")
+    for p, title in zip(ELBOW, ["还剩 3 个自由度", "还剩 1 个自由度", "位置已确定"]):
+        add(p, title)
+    agree = view.locator(".at-agree input")
+    agree.check()
+    btn("原输入").click()
+    expect(view).to_contain_text("70 / 24 / 31")
+    expect(accept).to_be_disabled()
+    btn("试摆").click()
+    expect(agree).not_to_be_checked()
+    btn("编辑第 1 对").click()
+    expect(agree).to_have_count(0)
+    btn("应用修改").click()
+    agree.check()
+    snap("datum-fit")
+    accept.click()
+    expect(label("X mm")).to_have_value("48.2")
+    expect(label("RZ °")).to_be_disabled()
+    t = time.monotonic()
+    btn("分析装卸路径").click()
+    expect(form).to_contain_text("可以保留原宽", timeout=85000)
+    form.locator(".at-agree input").check()
+    btn("复验工位与装卸").click()
+    results = btn("下载装卸包")
+    results.wait_for(timeout=240000)
+    stats["formal"] = round(time.monotonic() - t, 4)
+    with page.expect_download() as dl:
+        results.click()
+    dest = shots / "web-datum.zip"
+    dl.value.save_as(dest)
+    with ZipFile(dest) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(ticket)["datum"]["binding"]["pairs"] == ELBOW
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(results).to_have_count(0)
+    label("按新边界核对").check()
+    label("来件版次").fill("R3")
+    attach(ROOT / "frame.step")
+    expect(view.locator(".pr-key")).to_contain_text("CPU")
+    expect(view).to_contain_text("坐标系改变")
+    select_faces()
+    btn("载入对应基准").click()
+    expect(view).to_contain_text("位置已确定")
+    expect(view).to_contain_text("36.2 / 12 / 28")
+    expect(view).to_contain_text("与上次确认相比")
+    btn("上次确认").click()
+    expect(view).to_contain_text("旧局部系")
+    expect(view).to_contain_text("48.2 / 7 / 30")
+    expect(accept).to_be_disabled()
+    btn("试摆").click()
+    snap("datum-cpu")
+    for w in [390, 1024]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=[...document.querySelectorAll('.dt-shell canvas')];
+            return c.length===3 && document.documentElement.scrollWidth<=innerWidth &&
+             c.every(x=>x.clientWidth>130&&x.clientHeight>150)}""")
+    agree.check()
+    accept.click()
+    btn("分析装卸路径").click()
+    expect(form).to_contain_text("可以保留原宽", timeout=85000)
+    btn("改条件或手调").click()
+    attach(ROOT / "delta.step")
+    expect(view).to_contain_text("未能重合")
+    expect(btn("载入对应基准")).to_have_count(0)
+    expect(accept).to_be_disabled()
+    snap("datum-delta")
+    btn("否决并返回").click()
+    expect(btn("分析装卸路径")).to_be_disabled()
+    btn("放弃基准，手填位姿").click()
+    expect(label("RZ °")).to_be_enabled()
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "datum-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_guide_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_guide import ROOT, revised
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    view = page.locator(".gd-shell")
+    next_step = btn("采用位置，填写任务")
+    final = btn("复验并生成导向包")
+    agree = view.locator(".at-agree input")
+
+    def label(t):
+        return page.get_by_label(t, exact=True)
+
+    def enter(raw, cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.perf_counter()
+        btn("复验并接手").click()
+        if not cpu:
+            btn("试配导向销").wait_for(timeout=220000)
+            btn("试配导向销").click()
+        view.wait_for(timeout=220000)
+        stats["reopen" if cpu else "initial"] = round(time.perf_counter() - t, 4)
+
+    def attach(file):
+        t = time.perf_counter()
+        label("选择导向销 STEP").set_input_files(ROOT / file)
+        expect(view).to_contain_text("还剩 6 个自由度", timeout=60000)
+        stats[file] = round(time.perf_counter() - t, 4)
+
+    def evaluate(title):
+        t = time.perf_counter()
+        btn("核对导向与抽出").click()
+        expect(view.locator("h2").first).to_have_text(title, timeout=60000)
+        stats[title] = round(time.perf_counter() - t, 4)
+
+    enter(encoded(revised()))
+    attach("tab.step")
+    snap("guide-setup")
+    canvas = view.locator(".dt-part .dt-canvas")
+    r = canvas.bounding_box()
+    # Orthographic projected middle of this sample's spindle, clear of the handle.
+    canvas.click(position={"x": r["width"] * 0.55, "y": r["height"] * 0.46})
+    expect(label("选择销上基准")).to_have_value("7")
+    label("选择基座基准").select_option("7")
+    expect(view).to_contain_text("还剩 2 个自由度")
+    expect(next_step).to_be_disabled()
+    snap("guide-axial")
+    btn("销肩靠紧底面").click()
+    expect(view).to_contain_text("还剩 1 个自由度")
+    btn("+X").click()
+    expect(view).to_contain_text("位姿已确定")
+    btn("翻转入口").click()
+    expect(view).to_contain_text("方向或范围冲突")
+    expect(next_step).to_be_disabled()
+    btn("撤回上一步").click()
+    expect(next_step).to_be_enabled()
+    snap("guide-seated")
+    next_step.click()
+    btn("填入练习条件").click()
+    expect(agree).not_to_be_checked()
+    evaluate("尚不能确认")
+    expect(view).to_contain_text("借孔阶段未确认")
+    expect(final).to_be_disabled()
+    btn("改条件或手调").click()
+    agree.check()
+    evaluate("建议缩短手柄")
+    expect(view).to_contain_text("抽出 3 至 6 mm")
+    expect(final).to_be_disabled()
+    snap("guide-blocked")
+    btn("试案 4.8 mm").click()
+    expect(view).to_contain_text("全程最小净空 0.2 mm")
+    btn("就位").click()
+    btn("完全抽出").click()
+    btn("原件受阻段").click()
+    snap("guide-trim")
+    agree.check()
+    btn("原件 8 mm").click()
+    expect(final).to_be_disabled()
+    btn("试案 4.8 mm").click()
+    expect(agree).not_to_be_checked()
+    btn("否决试案").click()
+    expect(btn("试案 4.8 mm")).to_be_disabled()
+    btn("改条件或手调").click()
+    label("手调端距 · 可空").fill("4.9")
+    evaluate("尚不能确认")
+    btn("试案 4.9 mm").click()
+    expect(view).to_contain_text("净空不足 0.1 mm")
+    expect(final).to_be_disabled()
+    btn("改条件或手调").click()
+    label("手调端距 · 可空").fill("")
+    evaluate("建议缩短手柄")
+    btn("试案 4.8 mm").click()
+    agree.check()
+    begin = time.perf_counter()
+    final.click()
+    btn("下载导向包").wait_for(timeout=210000)
+    stats["formal"] = round(time.perf_counter() - begin, 4)
+    snap("guide-signed")
+    with page.expect_download() as dl:
+        btn("下载导向包").click()
+    path = shots / "web-guide.zip"
+    dl.value.save_as(path)
+    with ZipFile(path) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(z.read("guide.json"))["review"]["after"]["reach"] == 4.8
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(btn("下载导向包")).to_have_count(0)
+    label("选择导向销 STEP").set_input_files(ROOT / "rotated.step")
+    expect(view.get_by_role("alert")).to_contain_text("请选择原销")
+    label("按新销核对").check()
+    attach("rotated.step")
+    expect(view.locator(".pr-key")).to_contain_text("CPU")
+    btn("载入上次对应").click()
+    expect(view).to_contain_text("位姿已确定")
+    snap("guide-cpu")
+    for w in (390, 1024):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=[...document.querySelectorAll('.gd-shell canvas')];
+        return c.length===3 && document.documentElement.scrollWidth<=innerWidth &&
+        c.every(x=>x.clientWidth>130&&x.clientHeight>150)}""")
+    next_step.click()
+    expect(label("销版次")).to_have_value("")
+    expect(agree).not_to_be_checked()
+    btn("填入练习条件").click()
+    label("销版次").fill("T02")
+    agree.check()
+    evaluate("建议缩短手柄")
+    btn("试案 4.8 mm").click()
+    expect(view).to_contain_text("27.7425")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "guide-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_direction_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_guide import ROOT
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    requests = []
+    page.on(
+        "request", lambda r: requests.append(r.url) if r.url.endswith("/guide/compare") else None
+    )
+    group = page.locator(".gd-shell")
+    agree = group.locator(".at-agree input")
+    finish = btn("复验所选方案")
+    times = {}
+
+    def label(name):
+        return page.get_by_label(name, exact=True)
+
+    def enter(ticket, cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "reopen.json", "mimeType": "application/json", "buffer": ticket}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.perf_counter()
+        btn("复验并接手").click()
+        group.wait_for(timeout=210000)
+        times["v2" if cpu else "v1"] = round(time.perf_counter() - t, 4)
+        label("选择导向销 STEP").set_input_files(ROOT / "tab.step")
+        btn("载入上次对应").click()
+        btn("采用位置，填写任务").click()
+        expect(agree).not_to_be_checked()
+
+    def analyze(key, title):
+        t = time.perf_counter()
+        btn("比较导向方案").click()
+        expect(group.locator("h2").first).to_have_text(title, timeout=80000)
+        times[key] = round(time.perf_counter() - t, 4)
+
+    enter((ROOT / "reopen.json").read_bytes())
+    btn("让助手比选").click()
+    btn("填入比选示例").click()
+    btn("换向需协商").click()
+    expect(label("比选委托")).to_have_value("沿用原孔，优先不改料，换向需协商，必要时只许缩短手柄")
+    agree.check()
+    snap("options-input")
+    analyze("ask", "建议 +X")
+    expect(group).to_contain_text("能否允许转到 -X")
+    btn("查看 -X").click()
+    expect(finish).to_be_disabled()
+    snap("options-ask")
+    btn("修改比选条件").click()
+    btn("方向可选").click()
+    analyze("open", "建议 -X")
+    expect(group).to_contain_text("通道余量 1.8 mm")
+    expect(btn("查看 -X")).to_have_attribute("aria-pressed", "true")
+    snap("options-recommend")
+    agree.check()
+    t = time.perf_counter()
+    btn("查看 +X").click()
+    expect(agree).not_to_be_checked()
+    expect(group).to_contain_text("若保留到 4.5 mm")
+    expect(finish).to_be_disabled()
+    times["switch"] = round(time.perf_counter() - t, 4)
+    btn("工具最近处").click()
+    expect(group).to_contain_text("向下抽出 2.75 mm")
+    snap("options-tool")
+    btn("查看 -X").click()
+    btn("否决 -X").click()
+    expect(finish).to_be_disabled()
+    expect(group).to_contain_text("建议 +X")
+    btn("恢复 -X").click()
+    expect(agree).not_to_be_checked()
+    btn("完全抽出").click()
+    btn("就位").click()
+    assert len(requests) == 2
+    agree.check()
+    t = time.perf_counter()
+    finish.click()
+    btn("下载导向包").wait_for(timeout=210000)
+    times["verify"] = round(time.perf_counter() - t, 4)
+    assert len(requests) == 3
+    expect(group).to_contain_text("复验通过 · -X")
+    snap("options-done")
+    with page.expect_download() as bundle:
+        btn("下载导向包").click()
+    path = shots / "web-options.zip"
+    bundle.value.save_as(path)
+    with ZipFile(path) as z:
+        ticket = z.read("reopen.json")
+        report = json.loads(z.read("guide.json"))
+        assert report["confirmation"]["pick"] == "-X" and report["review"]["after"]["reach"] == 8
+        assert len(report["proof"]["checks"]["grip"]) == 10
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(btn("下载导向包")).to_have_count(0)
+    expect(group).to_contain_text("上次选择 -X")
+    expect(group.locator(".pr-key")).to_contain_text("CPU")
+    group.get_by_text("轴向极限 · 轴向 T1", exact=True).click()
+    label("行程下限").fill("8.29")
+    agree.check()
+    analyze("stroke", "暂无可采用方案")
+    expect(group).to_contain_text("最短行程不能")
+    expect(finish).to_be_disabled()
+    expect(group).not_to_contain_text("刚好达到要求")
+    snap("options-cpu")
+    for w in (390, 1024):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>document.documentElement.scrollWidth<=innerWidth&&
+        document.querySelector('.gd-shell canvas').clientHeight>140""")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "option-browser.json").write_bytes(encoded(times) + b"\n")

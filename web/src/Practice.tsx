@@ -11,6 +11,9 @@ import {
   RotateCcw,
   Square,
 } from 'lucide-react'
+import Performance from './Performance'
+import Assessment from './Assessment'
+import type { Selection } from './stationReview'
 import Attitude from './Attitude'
 import PracticeView from './PracticeView'
 import type { Focus } from './PracticeView'
@@ -226,7 +229,11 @@ export default function Practice({ brand }: { brand: ReactNode }) {
   const [choice, setChoice] = useState<Choice>()
   const [report, setReport] = useState<Report>()
   const [expected, expect] = useState<string>()
+  const [performance, startPerformance] = useState<{ parent: object; text: string; pitch: number }>()
   const [held, openHeld] = useState(false)
+  const [fromBoard, setFromBoard] = useState(false)
+  const [review, openReview] = useState(url.has('review'))
+  const [selection, remember] = useState<Selection>({ pitch: 22, microns: 30 })
   const [old, setOld] = useState(true)
   const [focus, look] = useState<Focus>('总装')
   const [busy, work] = useState('')
@@ -278,6 +285,7 @@ export default function Practice({ brand }: { brand: ReactNode }) {
       return
     }
     setReport(undefined)
+    setFromBoard(false)
     expect(undefined)
     setChoice(next)
     setOld(!next)
@@ -289,8 +297,31 @@ export default function Practice({ brand }: { brand: ReactNode }) {
     setPlan(undefined)
     write(value)
   }
+  function comparePerformance(original: string) {
+    if (!data) return
+    task('正在核对原孔距与工具', async (signal) => {
+      const instruction = plan ? text : data.intents.tool
+      const p = plan ?? (await api<Plan>('/plan', signal, { source: data.source, instruction }))
+      const chosen = choice ?? p.suggested
+      if (!chosen || chosen.misses.length) throw Error('请先选用可装入的方案')
+      if (!signal.aborted)
+        startPerformance({
+          text: original,
+          pitch: chosen.pitch,
+          parent: {
+            source: data.source,
+            instruction,
+            preview: p.preview,
+            pitch: chosen.pitch,
+            driver: chosen.driver,
+            confirmed: false,
+          },
+        })
+    })
+  }
   function analyze(input?: File) {
     if (!data) return
+    if (!input && /量程|余量|为什么/.test(text)) return comparePerformance(text)
     select()
     setPlan(undefined)
     task(input ? '正在比对本机摘要' : '正在分析委托', async (signal) => {
@@ -349,6 +380,59 @@ export default function Practice({ brand }: { brand: ReactNode }) {
     if (url.has('entry') && history.length === 1) window.close()
     else location.assign('/' + (url.has('cpu') ? '?cpu' : '') + location.hash)
   }
+  if (review && data) {
+    const supported = choice?.driver === 13 && (choice.pitch === 21 || choice.pitch === 22)
+    return (
+      <Assessment
+        brand={brand}
+        data={data}
+        back={() => openReview(false)}
+        checked={supported && !old ? report : undefined}
+        other={
+          choice && !supported
+            ? '练习选中孔距 ' +
+              choice.pitch +
+              '、工具 ' +
+              choice.driver +
+              ' mm，超出本次对照范围。以下另看 13 mm 工具。'
+            : undefined
+        }
+        initial={{
+          ...selection,
+          pitch: supported && choice?.pitch === 21 ? 21 : supported ? 22 : selection.pitch,
+        }}
+        enter={(next, pick) => {
+          remember(pick)
+          setFromBoard(true)
+          setReport(undefined)
+          expect(undefined)
+          setPlan(next)
+          setChoice(choiceOf(next.rows, pick.pitch, 13))
+          write(data.intents.light)
+          look('装入过程')
+          setOld(false)
+          warn('')
+          tell('')
+          openReview(false)
+        }}
+      />
+    )
+  }
+  if (performance && data)
+    return (
+      <Performance
+        brand={brand}
+        practice
+        early
+        initial={{ ...data.meshes, ...data.shapes[performance.pitch] }}
+        parent={performance.parent}
+        text={performance.text}
+        point={focus.startsWith('P') ? focus : ''}
+        pitch={performance.pitch}
+        codes={data.rays.map((v) => v.code)}
+        back={() => startPerformance(undefined)}
+      />
+    )
   if (held && data && plan && choice && report?.state === 'pass' && !old)
     return (
       <Attitude
@@ -381,6 +465,9 @@ export default function Practice({ brand }: { brand: ReactNode }) {
         <b>设计练习</b>
         <span className="pr-sub">M12 · 合成工位，独立于项目</span>
         <div className="pr-actions">
+          <button disabled={!data || !!busy} className="sr-entry" onClick={() => openReview(true)}>
+            整站评审
+          </button>
           <input
             aria-label="选择原练习包"
             type="file"
@@ -474,7 +561,7 @@ export default function Practice({ brand }: { brand: ReactNode }) {
                       分析委托
                       <ArrowRight size={16} />
                     </button>
-                    <small>本地规则仅识别示例及相近表达。分析不会改件。</small>
+                    <small>本地规则识别装入与量程委托。分析不会改件。</small>
                   </form>
                 </>
               ) : (
@@ -513,10 +600,30 @@ export default function Practice({ brand }: { brand: ReactNode }) {
                   )}
                 </>
               )}
+              {(!plan || (!report && !expected && choice && !choice.misses.length)) && (
+                <div className="pr-change pr-row">
+                  <h3>装好后还够量程吗</h3>
+                  <button
+                    className="pr-link"
+                    disabled={!!busy}
+                    onClick={() =>
+                      comparePerformance(!plan && /量程|余量|为什么/.test(text) ? text : '')
+                    }
+                  >
+                    按性能选方案 <ArrowRight size={15} />
+                  </button>
+                </div>
+              )}
               <Brief data={data} look={look} />
             </div>
             {(!!busy || warning || note || choice) && (
               <div className="pr-foot">
+                {fromBoard && (
+                  <p className={selection.microns === 32 ? 'pr-warn' : undefined}>
+                    {selection.microns === 32 ? '评审中 Ø32 轴高仍超限。' : '来自整站评审。'}此处只核 Ø32
+                    原几何，不复验截面偏差。
+                  </p>
+                )}
                 {warning && (
                   <p className="pr-warn" role="alert">
                     {warning}

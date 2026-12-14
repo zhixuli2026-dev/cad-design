@@ -1,0 +1,112 @@
+.gd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.gd-empty,
+.gd-stage.gd-large {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(340px, 1fr) auto;
+}
+.gd-empty .dt-caption {
+  border-top: 1px solid var(--stroke);
+}
+.gd-shell .pr-panel fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.gd-shell .pr-scroll fieldset > .pr-options,
+.gd-shell .pr-scroll .gd-links .pr-options {
+  margin: 8px 0 12px;
+}
+.gd-shell .pr-scroll fieldset > h3 {
+  margin: 20px 0 10px;
+}
+.gd-shell .pr-scroll fieldset > .sd-grid {
+  margin: 12px 0;
+}
+.gd-shell .pr-scroll .gd-dof {
+  background: #eef6fb;
+  border-left: 2px solid #387fb2;
+  margin: 12px 0 14px;
+  padding: 10px 14px;
+}
+.gd-shell .pr-scroll .gd-dof p {
+  margin: 2px 0 0;
+}
+.gd-shell .pr-scroll .gd-links > div:not(.pr-options) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--stroke);
+  padding-top: 11px;
+}
+.gd-links > div span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.gd-shell .pr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gd-shell .gd-links > .pr-link {
+  margin: 9px 0 14px;
+}
+.gd-shell .pr-scroll .gd-links .pr-options button {
+  flex: 1;
+}
+.gd-shell .pr-scroll input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #bbcadd;
+  border-radius: 6px;
+  padding: 8px;
+}
+.gd-motion {
+  display: grid;
+  gap: 10px;
+  padding: 12px 20px;
+}
+.gd-motion input {
+  accent-color: var(--blue);
+  width: 100%;
+  cursor: pointer;
+}
+.gd-motion .pr-options {
+  margin: 0;
+  justify-self: start;
+}
+.gd-number {
+  display: block;
+  font-weight: 590;
+  color: #126855;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.gd-number.gd-red {
+  color: #9a472a;
+}
+.gd-shell .pr-foot .pr-row .primary {
+  width: auto;
+}
+.gd-shell .pr-foot small {
+  display: block;
+  margin-bottom: 8px;
+}
+.gd-shell .pr-scroll fieldset[disabled] {
+  opacity: 0.72;
+}
+@media (max-width: 820px) {
+  .gd-empty,
+  .gd-stage.gd-large {
+    grid-template-rows: clamp(360px, 56dvh, 640px) auto;
+  }
+  .gd-empty .dt-caption {
+    line-height: 1.7;
+  }
+}

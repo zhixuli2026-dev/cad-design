@@ -4,6 +4,46 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.34 换型后，两束光还能测到目标吗**　[打开换型评审](http://127.0.0.1:7310/?practice=1&review=1&changeover) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&cpu) · [跟做与反例](docs/CHANGEOVER.md) · [下载试算记录](docs/evidence/data/v034/window.json) · [实测](docs/evidence/EV-0071.md)
+
+在同一台合成工位上切换 Ø20 和 Ø32。点选检测头或 P01、P02，检查外圆首点、量程与支承遮挡。试一下只扩大远端、平移量程和加入挡片。试算保留总装硬点，现场工件、仪器精度、换型装卸与制造仍待验证。
+
+**V0.33 接手双规格检测工位**　[打开整站评审](http://127.0.0.1:7310/?practice=1&review=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&cpu) · [跟做](docs/STATION_REVIEW.md) · [重开记录](docs/evidence/data/v033/review.json) · [实测](docs/evidence/EV-0070.md)
+
+点选三维轴件或一颗紧固件，问「改它会影响什么？」。切到 ±32 μm 看 Ø32 轴高为何超限，再查改孔距要复验什么。可导出评审，在新浏览器接手。当前为限定中文与合成 M12 工位。两种轴件都有截面试算，只有 Ø32 有三维装入与测线记录。
+
+**V0.32 让助手比选导向方案**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v032/reopen.json) · [原销 STEP](docs/evidence/data/v031/tab.step) · [跟做](docs/GUIDE_OPTIONS.md) · [方案对照](docs/evidence/data/v032/options-recommend.png)
+
+点「按性能选方案」→「接手定位设计」，选择记录，复验并接手。选原销，载入上次对应，采用位置，填写任务。确认练习中的临时借孔，点「比较导向方案」。同一套工具下，+X 只能留 4.4 mm，改为 −X 可保留 8 mm。换向待协商时，助手会问能否放开方向，未经确认无法采用。当前仅支持合成工位上的限定委托与矩形工具包络。
+
+**V0.31 临时导向销试配**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v031/reopen.json) · [原销 STEP](docs/evidence/data/v031/tab.step) · [跟做](docs/GUIDE_PIN.md) · [改案对照](docs/evidence/data/v031/guide-trim.png)
+
+点「按性能选方案」→「接手定位设计」，选接手记录复验，选原销，点「载入上次对应」。同一根销朝 +X 时，抽出 3 至 6 mm 处受阻。允许缩短手柄可试 4.8 mm，允许换方向则可比较保留原长的 −X。仅用于紧固前临时借用空孔的合成试配。周向摆放还需真实防转、夹持和工艺依据。
+
+**V0.30 按基准定位来件**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v030/reopen.json) · [换坐标系的缺口梁](docs/evidence/data/v030/frame.step) · [跟做](docs/POSITION.md) · [试摆画面](docs/evidence/data/v030/datum-fit.png)
+
+点「按性能选方案」→「接手定位设计」，选接手记录复验。勾「按新边界核对」，填 R3，选上面的 STEP。点「按基准定位」→「载入对应基准」，比较上次确认和试摆，再核对装卸。也可以从头选面，逐步限制自由度。当前只支持一个来件相对固定基座的平面约束。
+
+**V0.29 用现场边界验证装卸路径**　[本机练习](http://127.0.0.1:7310/?practice=1) · [接手文件](docs/evidence/data/v029/reopen.json) · [直梁](docs/evidence/data/v029/ledge.step) · [缺口梁](docs/evidence/data/v029/elbow.step) · [跟做](docs/PASSAGE.md) · [同镜头对照](docs/evidence/data/v029/passage-compare.png)
+
+点「按性能选方案」→「接手定位设计」，选上面的接手文件复验。勾「按新边界核对」，选直梁再点「填直梁位姿」。查清为什么两端都有间隙，中途却会相撞。可以否决收窄建议、手调或复验出包。只验证指定工位的几何，完整执行器、受力与制造仍需核实。
+
+**V0.28 设计可拆托架，检查装得进也退得出**　[打开练习](http://127.0.0.1:7310/?practice=1) · [两次修订后的记录](docs/evidence/data/v028/change.json) · [试用指南](docs/SADDLE.md) · [三维复验](docs/evidence/data/v028/saddle-result.png)
+
+点「按性能选方案」→「接手定位设计」，选上面的记录，复验后点「设计可拆托架」。试用初版宽度，再试 6 mm 厚度。拖动查看夹持、靠紧、整套退出和松指，查明哪一个动作需要额外空间。支持 CPU 模式。限本例的几何与外部工具工作面，真实夹持能力仍待证。
+
+**V0.27 接手定位设计，分析上游变更**　[打开工位](http://127.0.0.1:7310/?practice=1) · [操作指南](docs/CHANGES.md) · [三维前后对照](docs/evidence/data/v027/change-plan.png) · [可接手记录](docs/evidence/data/v027/web-change.json)
+
+在练习中点「按性能选方案」→「接手定位设计」。选择本页的接手记录，复验后试试「配作残差改为 0.0215 mm」。给出来源，查看只移两个实例的建议。也可以从上版的定位试算包开始，先处理台肩让位，再接着改间距。输入限于本地三类变更，工程原件保持不变。
+
+**V0.26 设计可拆定位块**　[本机练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/LOCATOR.md) · [贴合](docs/evidence/data/v026/locator-seated.png) · [干涉反例](docs/evidence/data/v026/locator-clash.png) · [原生件与 STEP](docs/evidence/data/v026/setting-web.zip)
+
+从性能委托完成一次复验，点「设计定位块」。用「载入配作试算」比较原公差和配作，改动两块间距或下台肩高度，再查看装入和抽出。试试把 6 mm 改到 9 mm，抽出后看似分离，落座时两处共侵入安装件 24.8 mm³。仅限合成工位几何试算，支承、预紧及实际重复性尚待验证。
+
+**V0.25 从性能要求选定位方案**　[打开三维练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/PERFORMANCE.md) · [比较](docs/evidence/data/v025/performance-compare.png) · [实体复验](docs/evidence/data/v025/performance-verified.png)
+
+点「按性能选方案」和「载入试算依据」，试试「量程至少留 0.24 mm，转角不动」。锁住一项反求另一项，或允许比较两项。可以否决、手选和重开记录。当前使用本地受控短句，限定在原工位核查，不代替工装可制造性与测量精度验证。
+
 **V0.24 装好后还能测到吗**　[打开双测点练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/ATTITUDE.md) · [三维反例](docs/evidence/data/v024/attitude-budget.png) · [临界复验](docs/evidence/data/v024/attitude-held.png) · [下载记录样本](docs/evidence/data/v024/held-sight.json)。确认重建后点「核查测量姿态」。先看同一孔组的偏移与转角能否共存，再复核射线落点、量程、工作带和遮挡。默认无定位假设。项目当前连接也可进入。只核查限定几何，尚未验证定位保持能力或计量精度。
 
 **V0.23 从一条委托开始改型**　[打开设计练习](http://127.0.0.1:7310/?practice=1) · [跟做](docs/PRACTICE.md) · [定位冲突](docs/evidence/data/v023/practice-conflict.png) · [手调并复验](docs/evidence/data/v023/practice-result.png) · [原生件和 STEP](docs/evidence/data/v023/practice-web.zip)。空白工位也可以开始。保留两个测点与下方 30 mm 硬边界，找出原工具装入时的 2 mm 冲突，比较换工具、改孔距对余隙和转角的影响。只在合成工位内试算，有限中文委托，不接触正式工程数据。工具、工艺、承载及计量适用性待核。
@@ -58,7 +98,7 @@
 2. 对比原版与候选，展开 **几何复核**。采用后重开，分别从 8 试改 7 和 9。可导出原件、交换模型或完整交接包。
 3. 从顶栏项目菜单进入[双支架装配](http://127.0.0.1:7310/#pair)、[拆出检查](http://127.0.0.1:7310/?withdraw=1#pair)或[工位截面试算](http://127.0.0.1:7310/?station=1)。退出时双击 [Stop-CAD.cmd](Stop-CAD.cmd)。
 
-[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0061.md) · [变更与回退](docs/changes/CHG-0048.md)
+[使用手册](docs/WORKBENCH.md) · [环境与测试](docs/DEVELOPMENT.md) · [本轮实测及限制](docs/evidence/EV-0064.md) · [变更与回退](docs/changes/CHG-0051.md)
 
 ## 从性能目标推到支承几何
 

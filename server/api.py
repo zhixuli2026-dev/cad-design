@@ -18,7 +18,30 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import adjust, attitude, carrier, chain, chain_plan, joint, joint_plan, practice, reviews
+from . import (
+    adjust,
+    assessment,
+    attitude,
+    carrier,
+    chain,
+    chain_plan,
+    change_plan,
+    changeover,
+    changes,
+    datum,
+    guide,
+    guide_plan,
+    joint,
+    joint_plan,
+    locator,
+    locator_plan,
+    passage,
+    performance,
+    practice,
+    reviews,
+    saddle,
+    saddle_plan,
+)
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
 from .brief import Conditions
@@ -183,7 +206,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.24.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.34.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -251,6 +274,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     def practice_start():
         return practice.start()
 
+    @app.post("/api/practice/assessment")
+    def practice_assessment(form: assessment.Read):
+        return assessment.read(form)
+
+    @app.post("/api/practice/changeover")
+    def study_changeover(form: changeover.Study):
+        return changeover.evaluate(form)
+
     @app.post("/api/practice/plan")
     def practice_plan(form: practice.Ask):
         return practice.plan(form)
@@ -258,6 +289,46 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/check")
     def practice_check(form: practice.Check):
         return practice.check(form)
+
+    @app.post("/api/practice/saddle")
+    def exercise_saddle(form: saddle_plan.Request):
+        return saddle.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/saddle")
+    def project_saddle(form: saddle_plan.Request):
+        return saddle.study(form, supports)
+
+    @app.post("/api/practice/changes/open")
+    def open_exercise(form: changes.Exercise):
+        return changes.start(form)
+
+    @app.post("/api/projects/support/incoming/joint/changes/open")
+    def open_project(form: changes.Project):
+        return changes.start(form, supports)
+
+    @app.post("/api/practice/changes")
+    def change_exercise(form: change_plan.Request):
+        return changes.change(form)
+
+    @app.post("/api/projects/support/incoming/joint/changes")
+    def change_project(form: change_plan.Request):
+        return changes.change(form, supports)
+
+    @app.post("/api/practice/locator")
+    def exercise_locator(form: locator_plan.Request):
+        return locator.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/locator")
+    def project_locator(form: locator_plan.Request):
+        return locator.study(form, supports)
+
+    @app.post("/api/practice/performance")
+    def exercise_performance(form: performance.Exercise):
+        return performance.study(form)
+
+    @app.post("/api/projects/support/incoming/joint/performance")
+    def project_performance(form: performance.Project):
+        return performance.study(form, supports)
 
     @app.post("/api/practice/attitude")
     def exercise_attitude(form: attitude.Exercise):
@@ -277,7 +348,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     def supports_state():
         return supports.current()
 
-    async def incoming_body(request: Request):
+    async def incoming_body(request: Request, *, form_type=Placement):
         # No filename or local path crosses the API. Bound the body before native parsing.
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "请选择一份 STEP 原件")
@@ -287,10 +358,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        if not data or len(data) > 640:
+        if not data or len(data) > (640 if form_type is Placement else 4096):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
-            placement = Placement.model_validate_json(data)
+            placement = form_type.model_validate_json(data)
         except ValueError as exc:
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
         buf = bytearray()
@@ -301,6 +372,88 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if len(buf) != int(length):
             raise HTTPException(422, "STEP 未传输完整")
         return placement, bytes(buf)
+
+    @app.post("/api/practice/guide/read")
+    async def read_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide.Inspect)
+        return await run_in_threadpool(guide.inspect, form, raw)
+
+    @app.post("/api/practice/guide/solve")
+    def solve_practice_guide(form: guide_plan.Trial):
+        return guide.solve(form)
+
+    @app.post("/api/practice/guide")
+    async def evaluate_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.Request)
+        return await run_in_threadpool(guide.evaluate, form, raw)
+
+    @app.post("/api/practice/guide/compare")
+    async def compare_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.ComparisonRequest)
+        return await run_in_threadpool(guide.evaluate, form, raw)
+
+    @app.post("/api/practice/guide/open")
+    def open_practice_guide(form: passage.Exercise):
+        return guide.reopen(form)
+
+    @app.post("/api/projects/support/incoming/joint/guide/read")
+    async def read_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide.Inspect)
+        return await run_in_threadpool(guide.inspect, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/solve")
+    def solve_project_guide(form: guide_plan.Trial):
+        return guide.solve(form, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide")
+    async def evaluate_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.Request)
+        return await run_in_threadpool(guide.evaluate, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/compare")
+    async def compare_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.ComparisonRequest)
+        return await run_in_threadpool(guide.evaluate, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/open")
+    def open_project_guide(form: passage.Project):
+        return guide.reopen(form, supports)
+
+    @app.post("/api/practice/passage/datum")
+    async def inspect_datum(request: Request):
+        form, raw = await incoming_body(request, form_type=datum.Inspect)
+        return await run_in_threadpool(datum.inspect, form, raw)
+
+    @app.post("/api/projects/support/incoming/joint/passage/datum")
+    async def inspect_project_datum(request: Request):
+        form, raw = await incoming_body(request, form_type=datum.Inspect)
+        return await run_in_threadpool(datum.inspect, form, raw, supports)
+
+    @app.post("/api/practice/passage/solve")
+    def solve_datum(form: datum.Suggest):
+        return datum.suggest(form)
+
+    @app.post("/api/projects/support/incoming/joint/passage/solve")
+    def solve_project_datum(form: datum.Suggest):
+        return datum.suggest(form, supports)
+
+    @app.post("/api/practice/passage/open")
+    def reopen_exercise_passage(form: passage.Exercise):
+        return passage.reopen(form)
+
+    @app.post("/api/projects/support/incoming/joint/passage/open")
+    def reopen_project_passage(form: passage.Project):
+        return passage.reopen(form, supports)
+
+    @app.post("/api/practice/passage")
+    async def inspect_exercise_passage(request: Request):
+        form, raw = await incoming_body(request, form_type=passage.Request)
+        return await run_in_threadpool(passage.inspect, form, raw)
+
+    @app.post("/api/projects/support/incoming/joint/passage")
+    async def inspect_project_passage(request: Request):
+        form, raw = await incoming_body(request, form_type=passage.Request)
+        return await run_in_threadpool(passage.inspect, form, raw, supports)
 
     @app.post("/api/projects/support/incoming")
     async def inspect_incoming(request: Request, response: Response):

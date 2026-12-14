@@ -1,0 +1,104 @@
+.pf-shell fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.pf-shell .pr-foot .at-agree,
+.pf-shell .pr-foot small {
+  margin: 0;
+}
+.pf-shell .pr-foot .at-agree span {
+  display: inline;
+}
+.pf-shell .pr-row .primary {
+  max-width: 65%;
+}
+.pf-zone,
+.pf-vote {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pf-shell .pr-panel input[aria-invalid='true'] {
+  border-color: #a33b17;
+}
+.pf-shell .pf-list {
+  margin: 14px 0 0;
+}
+.pf-list > * {
+  grid-template-columns: 1.2fr 1fr 1fr 1.25fr;
+  font-size: 12px;
+  padding-inline: 6px;
+}
+.pf-list button span:first-child,
+.pf-list div span:first-child {
+  justify-content: flex-start;
+  text-align: left;
+}
+.pf-list button {
+  border-bottom: 1px solid var(--rule);
+  line-height: 35px;
+}
+.pf-shell .pr-panel .pf-result {
+  color: var(--ink);
+  margin-top: 15px;
+}
+.pf-shell .pr-panel .pf-cause {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--rule);
+}
+.pf-shell .pr-panel p {
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.pf-shell .pf-vote {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pf-vote select {
+  color: var(--ink);
+  border: 1px solid #bccada;
+  padding: 7px 9px;
+  font: inherit;
+  border-radius: 6px;
+  background: white;
+}
+.pf-shell [disabled] .pr-options button,
+.pf-shell [disabled] textarea {
+  cursor: wait;
+}
+.pf-shell .at-fields {
+  gap: 10px;
+}
+.pf-shell .pr-panel .pr-options button {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.pf-shell textarea::placeholder {
+  color: #53677d;
+}
+@media (max-width: 440px) {
+  .pf-shell .pr-actions button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pf-shell header,
+  .pf-shell .pr-actions {
+    gap: 3px;
+  }
+  .pf-shell .pr-panel .pr-options button {
+    padding: 6px;
+  }
+  .pf-shell .pr-panel h2 {
+    font-size: 17px;
+  }
+  .pf-shell .pr-scroll {
+    padding: 16px;
+  }
+  .pf-shell .pr-foot {
+    padding: 14px 16px;
+  }
+}

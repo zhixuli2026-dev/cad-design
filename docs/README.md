@@ -1,10 +1,30 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.25 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.34 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.34 换型测线与量程](CHANGEOVER.md) · [CHG-0058 验收](changes/CHG-0058.md) · [ADR-0030 几何与接口](decisions/ADR-0030.md) · [EV-0071 实测](evidence/EV-0071.md) · [试算记录](evidence/data/v034/window.json)
+
+[V0.33 双规格工位评审与接手](STATION_REVIEW.md) · [CHG-0057 验收](changes/CHG-0057.md) · [ADR-0029 证据范围](decisions/ADR-0029.md) · [EV-0070 实测](evidence/EV-0070.md) · [评审记录](evidence/data/v033/review.json)
+
+[V0.32 工具空间与方向比选](GUIDE_OPTIONS.md) · [CHG-0056 验收](changes/CHG-0056.md) · [ADR-0028 选择与权限](decisions/ADR-0028.md) · [EV-0069 实测](evidence/EV-0069.md) · [接手记录](evidence/data/v032/reopen.json) · [原销](evidence/data/v031/tab.step)
+
+[V0.31 导向销试配](GUIDE_PIN.md) · [CHG-0055 验收](changes/CHG-0055.md) · [ADR-0027 阶段与扫掠](decisions/ADR-0027.md) · [EV-0068 实测](evidence/EV-0068.md) · [接手记录](evidence/data/v031/reopen.json) · [原销](evidence/data/v031/tab.step)
+
+[V0.30 基准定位](POSITION.md) · [CHG-0054 验收](changes/CHG-0054.md) · [ADR-0026 刚体与引用](decisions/ADR-0026.md) · [EV-0067 实测](evidence/EV-0067.md) · [接手记录](evidence/data/v030/reopen.json)
+
+[V0.29 现场边界与装卸](PASSAGE.md) · [CHG-0053 验收](changes/CHG-0053.md) · [ADR-0025 连续扫掠](decisions/ADR-0025.md) · [EV-0066 实测](evidence/EV-0066.md) · [接手记录](evidence/data/v029/reopen.json)
+
+[V0.28 可拆托架](SADDLE.md) · [CHG-0052 验收](changes/CHG-0052.md) · [ADR-0024 托持与松指](decisions/ADR-0024.md) · [EV-0065 实测](evidence/EV-0065.md) · [示例输入](evidence/data/v028/change.json)
+
+[V0.27 设计变更](CHANGES.md) · [CHG-0051 验收](changes/CHG-0051.md) · [ADR-0023 接手与影响](decisions/ADR-0023.md) · [EV-0064 实测](evidence/EV-0064.md) · [三维叠加](evidence/data/v027/change-plan.png) · [接手记录](evidence/data/v027/web-change.json) · [两次修订的试算包](evidence/data/v027/web-next.zip)
+
+[V0.26 可拆定位](LOCATOR.md) · [CHG-0050 验收](changes/CHG-0050.md) · [ADR-0022 台阶与间距](decisions/ADR-0022.md) · [EV-0063 实测](evidence/EV-0063.md) · [抽出](evidence/data/v026/locator-released.png) · [干涉](evidence/data/v026/locator-clash.png) · [试算包](evidence/data/v026/setting-web.zip)
+
+[V0.25 性能委托](PERFORMANCE.md) · [CHG-0049 验收](changes/CHG-0049.md) · [ADR-0021 反求与权限](decisions/ADR-0021.md) · [EV-0062 实测](evidence/EV-0062.md) · [方案对比](evidence/data/v025/performance-compare.png) · [手选复验](evidence/data/v025/performance-verified.png) · [决策原件](evidence/data/v025/decision.json)
 
 [V0.24 测量姿态](ATTITUDE.md) · [CHG-0048 验收](changes/CHG-0048.md) · [ADR-0020 可装域与射线](decisions/ADR-0020.md) · [EV-0061 实测](evidence/EV-0061.md) · [附加余量反例](evidence/data/v024/attitude-budget.png) · [临界复验](evidence/data/v024/attitude-held.png) · [五案原始数据](evidence/data/v024/attitude-cases.json)
 
@@ -62,6 +82,9 @@
 
 | 评审问题 | 依据 |
 |---|---|
+| 旧版恢复、改件与移实例 | [ADR-0023](decisions/ADR-0023.md) · [CHG-0051](changes/CHG-0051.md) · [EV-0064](evidence/EV-0064.md) |
+| 两处定位、装配间距与释放路径 | [ADR-0022](decisions/ADR-0022.md) · [CHG-0050](changes/CHG-0050.md) · [EV-0063](evidence/EV-0063.md) |
+| 性能反求、工艺锁定与决策复验 | [ADR-0021](decisions/ADR-0021.md) · [CHG-0049](changes/CHG-0049.md) · [EV-0062](evidence/EV-0062.md) |
 | 定位保持条件与几何可测性 | [ADR-0020](decisions/ADR-0020.md) · [CHG-0048](changes/CHG-0048.md) · [EV-0061](evidence/EV-0061.md) |
 | 合成练习来源与同源重开 | [ADR-0019](decisions/ADR-0019.md) · [CHG-0047](changes/CHG-0047.md) · [EV-0060](evidence/EV-0060.md) |
 | 安装件草案归属与历史包复核 | [ADR-0018](decisions/ADR-0018.md) · [CHG-0044](changes/CHG-0044.md) · [EV-0057](evidence/EV-0057.md) |
