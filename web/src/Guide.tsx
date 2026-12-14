@@ -5,6 +5,18 @@ import type { ComparisonLayers } from './scene'
 import { View } from './DatumView'
 import { fmt, direction } from './datumData'
 import GuideView from './GuideView'
+import { Options, OptionsResult } from './Options'
+import {
+  begin,
+  eligible as allowed,
+  view,
+  taskFor,
+  choose as selection,
+  type Study,
+  type Board,
+  type Axis,
+  type Variant,
+} from './guideOptions'
 import { fingerprint } from './practiceData'
 import { header } from './passageData'
 import { download } from './locatorData'
@@ -53,7 +65,7 @@ function Empty({ session }: { session: SessionView }) {
   )
 }
 type InputProps = { value: Fields; update: (patch: Partial<Fields>) => void }
-function Conditions({ value, update }: InputProps) {
+function Conditions({ value, update, options }: InputProps & { options?: ReactNode }) {
   function field(k: keyof Fields, name: string, text = false) {
     return (
       <label>
@@ -76,18 +88,25 @@ function Conditions({ value, update }: InputProps) {
         {field('edition', '销版次', true)}
         {field('authority', '任务与许可来源', true)}
       </div>
-      {field('instruction', '功能委托', true)}
-      <div className="pr-options">
-        <button aria-pressed={value.instruction === instruction} onClick={() => update({ instruction })}>
-          只许缩短手柄
-        </button>
-        <button
-          aria-pressed={value.instruction === inspectOnly}
-          onClick={() => update({ instruction: inspectOnly, manual: '' })}
-        >
-          只检查
-        </button>
-      </div>
+      {options ?? (
+        <>
+          {field('instruction', '功能委托', true)}
+          <div className="pr-options">
+            <button
+              aria-pressed={value.instruction === instruction}
+              onClick={() => update({ instruction })}
+            >
+              只许缩短手柄
+            </button>
+            <button
+              aria-pressed={value.instruction === inspectOnly}
+              onClick={() => update({ instruction: inspectOnly, manual: '' })}
+            >
+              只检查
+            </button>
+          </div>
+        </>
+      )}
       <h3>功能要求 · mm</h3>
       <div className="sd-grid">
         {field('length', '最短导向')}
@@ -97,7 +116,7 @@ function Conditions({ value, update }: InputProps) {
         {field('travel', '抽出量')}
         {field('clearance', '通道净空')}
         {field('retain', '最短保留端距')}
-        {field('manual', '手调端距 · 可空')}
+        {!options && field('manual', '手调端距 · 可空')}
       </div>
       <p>端距从轴线量到所选手柄端面。留空时在许可内按 0.1 mm 步长试算。</p>
       <details>
@@ -282,7 +301,14 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
   const [changed, replace] = useState(false)
   const [busy, wait] = useState('')
   const [message, warn] = useState('')
-  const [result, show] = useState<Result>()
+  const [comparing, compare] = useState(!!saved?.last)
+  const [draft, write] = useState(() => begin(saved?.last ? (saved.request as Study) : undefined))
+  const [board, analyze] = useState<Board>()
+  const [focus, look] = useState<Axis>()
+  const [denied, deny] = useState<Axis[]>([])
+  const [legacy, show] = useState<Result>()
+  const current = board?.comparison.rows.find((row) => row.axis === focus)
+  const result = board && current ? view(board, current) : legacy
   const [after, choose] = useState(false)
   const [travel, move] = useState(0)
   const [veto, reject] = useState(false)
@@ -294,9 +320,12 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
   const url = practice ? '/api/practice/guide' : '/api/projects/support/incoming/joint/guide'
   const source = session.source
   const data = work?.data
+  const directionVector = data?.fixed.directions.find((d) => d.id === links.clock)?.n
+  const ref = (directionVector ? direction(directionVector).replace('−', '-') : '+X') as Axis
   const active = !!data && !conditions
   const different = result && result.review.before.reach !== result.review.after.reach
   const eligible =
+    (!board || allowed(current, denied)) &&
     !!result &&
     result.review.state !== 'check' &&
     result.review.state !== 'review' &&
@@ -330,6 +359,9 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
     deliver(undefined)
     confirm(false)
     show(undefined)
+    analyze(undefined)
+    look(undefined)
+    deny([])
     move(0)
     choose(false)
     reject(false)
@@ -355,6 +387,17 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
     clear()
     edit({ ...form, ...patch })
   }
+  function switchTo(row: Variant) {
+    if (busy || done) return
+    look(row.axis)
+    confirm(false)
+    warn('')
+  }
+  function rejectCurrent(a: Axis) {
+    confirm(false)
+    warn('')
+    deny(denied.includes(a) ? denied.filter((k) => k !== a) : [...denied, a])
+  }
   function top() {
     panel.current?.scrollTo(0, 0)
   }
@@ -377,7 +420,15 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
     const c = new AbortController()
     task.current = c
     warn('')
-    wait(raw ? '识别外圆与通孔' : run ? '复验工位、测线与导向副本' : '核对轮廓、配合与扫掠')
+    wait(
+      raw
+        ? '识别外圆与通孔'
+        : run
+          ? '复验工位、测线与导向副本'
+          : comparing
+            ? '比较手柄、工具与尺寸极限'
+            : '核对轮廓、配合与扫掠'
+    )
     try {
       if (raw) reset()
       if (!/\.ste?p$/i.test(selectedFile.name) || selectedFile.size > 2097152 || !selectedFile.size)
@@ -385,15 +436,23 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
       const sha256 = await fingerprint(selectedFile)
       if (c.signal.aborted) return
       if (saved && !changed && sha256 !== saved.request.sha256) throw Error('请选择原销或勾选换件')
+      const analyzeOptions = !raw && comparing
+      const taskInput = () =>
+        makeTask(source, sha256, links, analyzeOptions ? { ...form, manual: '' } : form, phase)
       const request = raw
         ? { source, sha256, reference: saved?.reference }
-        : {
-            ...makeTask(source, sha256, links, form, phase),
-            run: run
-              ? { preview: result!.review.preview, confirmed: true, remove: true, trial: true }
-              : undefined,
-          }
-      const res = await fetch(url + (raw ? '/read' : ''), {
+        : analyzeOptions
+          ? {
+              ...taskFor(taskInput(), draft, ref),
+              run: run && board && current ? selection(board, current, denied) : undefined,
+            }
+          : {
+              ...taskInput(),
+              run: run
+                ? { preview: result!.review.preview, confirmed: true, remove: true, trial: true }
+                : undefined,
+            }
+      const res = await fetch(url + (raw ? '/read' : analyzeOptions ? '/compare' : ''), {
         method: 'POST',
         signal: c.signal,
         headers: {
@@ -413,11 +472,27 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
       } else if (run) {
         if (
           value.report?.review?.preview !== result?.review.preview ||
+          (board && value.report.proof?.choice !== current?.witness) ||
           !value.archive ||
           value.report.state !== 'conditional'
         )
           throw Error('报告未对应当前试案')
         deliver(value)
+      } else if (analyzeOptions) {
+        const { comparison: c, models } = value as Board
+        if (
+          c?.request.sha256 !== sha256 ||
+          c.request.source !== source ||
+          c.rules.reference !== ref ||
+          !c.rows.some((row) => row.axis === ref) ||
+          !c.rows.every((row) => models[row.axis]?.candidate && row.review.request.sha256 === sha256)
+        )
+          throw Error('比选与当前来件或参考方向不符')
+        analyze(value)
+        look(c.recommended ?? c.rules.reference)
+        choose(true)
+        const blocked = c.rows.find((row) => row.axis === ref)?.review.before.rail?.intervals[0]
+        move(blocked ? (blocked.exit[0] + blocked.exit[1]) / 2 : 0)
       } else {
         if (value.review?.request?.sha256 !== sha256) throw Error('返回的试案与原件不符')
         show(value)
@@ -500,6 +575,10 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                           reset()
                           replace(e.target.checked)
                           edit(e.target.checked ? fields() : fields(saved.request))
+                          write(
+                            begin(!e.target.checked && saved.last ? (saved.request as Study) : undefined)
+                          )
+                          compare(!!saved.last)
                         }}
                       />
                       按新销核对
@@ -687,6 +766,27 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                   <p>
                     B{center?.id}　Ø{center?.diameter} / 销 Ø{data?.tool.diameter} · 当前按基座下方进出
                   </p>
+                  <div className="pr-options op-mode">
+                    <button
+                      aria-pressed={!comparing}
+                      onClick={() => {
+                        compare(false)
+                        update({ instruction: saved?.last ? inspectOnly : form.instruction })
+                      }}
+                    >
+                      当前方向
+                    </button>
+                    <button
+                      aria-pressed={comparing}
+                      onClick={() => {
+                        clear()
+                        compare(true)
+                      }}
+                    >
+                      让助手比选
+                    </button>
+                  </div>
+                  {saved?.last && !changed && <p>上次选择 {saved.last}，重新核对后才可采用。</p>}
                   {practice && (
                     <button
                       className="pr-link"
@@ -695,17 +795,45 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                       填入练习条件
                     </button>
                   )}
-                  <Conditions value={form} update={update} />
+                  <Conditions
+                    value={form}
+                    update={update}
+                    options={
+                      comparing ? (
+                        <Options
+                          value={draft}
+                          edit={(d) => {
+                            clear()
+                            write(d)
+                          }}
+                          reference={ref}
+                          practice={practice}
+                        />
+                      ) : undefined
+                    }
+                  />
                 </>
               )}
-              {result && <Outcome value={result} after={after} choose={select} veto={veto} />}
+              {board && current && (
+                <OptionsResult
+                  locked={!!done}
+                  board={board}
+                  current={current}
+                  denied={denied}
+                  switchTo={switchTo}
+                />
+              )}
+              {!board && result && <Outcome value={result} after={after} choose={select} veto={veto} />}
               {done && (
                 <div className="dt-history">
                   <h3>工位复验通过 · 试配副本</h3>
                   <p>
                     抽出扫掠核对 {Object.keys(done.report.proof.checks.sweep).length} 项，横梁核对{' '}
-                    {Object.keys(done.report.proof.checks.beam).length} 项，测线{' '}
-                    {Object.keys(done.report.proof.channels).join('、')}。
+                    {Object.keys(done.report.proof.checks.beam).length} 项，
+                    {done.report.proof.checks.grip
+                      ? '工具 ' + Object.keys(done.report.proof.checks.grip).length + ' 项，'
+                      : ''}
+                    测线 {Object.keys(done.report.proof.channels).join('、')}。
                   </p>
                   <p>
                     导出 guide.step 使用总装坐标。重新接手用 reopen.json
@@ -764,7 +892,7 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                     回到定位
                   </button>
                   <button className="primary" onClick={() => void execute()}>
-                    核对导向与抽出
+                    {comparing ? '比较导向方案' : '核对导向与抽出'}
                   </button>
                 </div>
               </>
@@ -778,9 +906,14 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                       top()
                     }}
                   >
-                    改条件或手调
+                    {board ? '修改比选条件' : '改条件或手调'}
                   </button>
-                  {!done && different && !veto && (
+                  {board && current && !done && (
+                    <button className="pr-link" onClick={() => rejectCurrent(current.axis)}>
+                      {denied.includes(current.axis) ? '恢复' : '否决'} {current.axis}
+                    </button>
+                  )}
+                  {!board && !done && different && !veto && (
                     <button
                       className="pr-link"
                       onClick={() => {
@@ -809,7 +942,11 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                           checked={agree}
                           onChange={(e) => confirm(e.target.checked)}
                         />
-                        确认当前试案。紧固前移除导向销，受力与制造另核。
+                        确认
+                        {current
+                          ? current.axis + ' · 端距 ' + current.review.after.reach + ' mm'
+                          : '当前试案'}
+                        。紧固前移除导向销，受力与制造另核。
                       </label>
                     ) : (
                       <small>
@@ -824,7 +961,7 @@ export default function Guide({ session, brand, practice, saved, back }: Props) 
                       onClick={() => void execute(undefined, true)}
                     >
                       <Check size={16} />
-                      复验并生成导向包
+                      {board ? '复验所选方案' : '复验并生成导向包'}
                     </button>
                   </>
                 )}

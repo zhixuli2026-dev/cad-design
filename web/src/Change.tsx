@@ -287,7 +287,8 @@ export default function Change({ brand, initial, parent, practice, back, current
       if (
         payload?.format === 'cad-design/passage-input-1' ||
         payload?.format === 'cad-design/passage-input-2' ||
-        payload?.format === 'cad-design/guide-input-1'
+        payload?.format === 'cad-design/guide-input-1' ||
+        payload?.format === 'cad-design/guide-input-2'
       ) {
         const fields = [{ text: JSON.stringify(payload.record), sha: entries[0].sha }]
         setRecord(loadRecord(fields, !!practice, extract))
@@ -316,7 +317,10 @@ export default function Change({ brand, initial, parent, practice, back, current
     wait(!base ? '重建并核对原版' : run ? '复核原版与变更副本' : '分析影响')
     try {
       const url = practice ? '/api/practice/changes' : '/api/projects/support/incoming/joint/changes'
-      const pin = !base && ticket && JSON.parse(ticket).format === 'cad-design/guide-input-1'
+      const pin =
+        !base &&
+        ticket &&
+        ['cad-design/guide-input-1', 'cad-design/guide-input-2'].includes(JSON.parse(ticket).format)
       const path =
         !base && ticket
           ? url.replace(/changes$/, pin ? 'guide/open' : 'passage/open')

@@ -1,8 +1,8 @@
-# V0.31 开发、隔离运行与恢复
+# V0.32 开发、隔离运行与恢复
 
-修订 r31 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r32 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0068.md) · [受控范围](changes/CHG-0055.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0069.md) · [受控范围](changes/CHG-0056.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v031 .
+docker build -t cad-design-workbench:v032 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v031
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v032
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,47 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.32　同一工位的导向方案比选
+
+[跟做](GUIDE_OPTIONS.md) · [工程决策](decisions/ADR-0028.md) · [实测与边界](evidence/EV-0069.md) · [接口样例](../tests/test_guide_choices.py) · [约束与反例](../tests/test_guide_options.py)
+
+沿用下一节的工位接手、选件和定位流程。练习和工程的 `/guide` 前缀、意图头和原件限制不变。两个前缀均新增 POST 后缀 `/compare`。不写入工程，不修改原有定位与旧版单向核对。
+
+| 调用 | 必需内容 | 结果与动作 |
+| --- | --- | --- |
+| `/open` | 仍传对应 parent、confirmed=true 和 ticket 字符串。支持 `cad-design/guide-input-1` 和 `cad-design/guide-input-2` | 新版另返回 last 作为历史选择，request.links 仍指起始方向。重开不返回已签发结果或可用许可 |
+| `/read` 与 `/solve` | 沿用原件摘要、session.source、历史 reference 和当前 links | 只采用本次实际读入的面号。先由工程师确认起始朝向、止靠和借孔，再继续 |
+| `/compare` 预览 | 原销字节，`X-Cad-Placement` 载下述任务，不传 run | 返回 comparison、按方向索引的 models 和局部 beam。模型中 original、candidate、grip 分别用于对照、展示和随行程平移 |
+| `/compare` 复验 | 原字节、同一任务，增加 run | 重算比较，整站仅重演选中方向。返回 report、ticket、archive 等。proof.checks 和每条测线均覆盖 sweep、beam、grip |
+
+**请求**　看[输入留样](evidence/data/v032/reopen.json)中的 request。沿用下一节的 Task 字段，manual 留空，替换 instruction，追加 directions、axial、grip。字段按 [Pydantic 模型](../server/guide_plan.py)严格校验。STEP 原件与当前 SHA-256 必须一致。
+
+- instruction 允许「沿用原孔」或「保留原孔」，可跟「优先不改料」或「尽量保留原件」，再明确「方向固定」「换向需协商」「方向可选」之一，最后明确「仅保留原件」「不许改料」「必要时只许缩短手柄」之一。不得靠识别一个关键词放宽权限。详见 [parse](../server/guide_choices.py)。
+- directions 是一至四个不重复的方向值 `+X`、`-X`、`+Y`、`-Y`，包含起始方向。固定时仅限当前一个。轴向和朝向含义沿用下节。
+- axial 为 drawing、stroke 来源文字，pinMin、pinMax 为轴伸两端，plateMin、plateMax 为板厚两端，travelMin、travelMax 为行程两端，recess 为最小销顶内缩。这些 pin 字段属于轴向组，原有 limits.pinMin 和 limits.pinMax 仍表示直径。
+- grip 为 owner、bite、width、drop、overhang 和 window。window 顺序为总装系的 X 下限、Y 下限、X 上限、Y 上限。每组来源和数值齐全或整组用 null。窗口、工具位置和所有线性量均为 mm。无依据不提供推荐。
+- comparison 中的 rules 保存起始方向、朝向权限和缩短许可。rows 各有 axis、state、issues、review、axial、grip、sweep、beforeGaps、adjacent、removed、margin、witness。order 只列可复验项，recommended 为可空首选，discuss 为待协商方向。局部 ready 仍须整站复验，ask 和 blocked 不可确认。
+- run 需传 comparison.preview、实际选中方向 pick、该行 witness、本轮明确否决的方向数组 veto 及 confirmed、trial、remove 三个真值。不能用推荐行的摘要代替选中行，也不能沿用上版的 run。选择不符或过期通常返回 409，越权和条件未满足通常返回 422。不要自动变更被否决的方向、改输入重试或回退到旧流程。
+- 新报告格式为 `cad-design/guide-2`。comparison.request 保留完整工程委托。行内 review.request 是转换后的单方向几何任务。guide.step 为总装系就位副本，工具只保留包络与扫掠证据。比较摘要及行摘要用于一致性校验，不提供身份认证。
+
+**复现**　需下文的合成隔离依赖与匹配版本的本机服务。计时输出指定新文件。检查脚本不执行模型文件，固定样件不能替代实际交换件的几何校核。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.check_guide
+python -m scripts.check_options
+python -m pytest -q tests/test_guide_choices.py tests/test_guide_options.py tests/test_guide_station.py tests/test_options_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_direction_journey
+python -m scripts.profile_options --output .runtime/options-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v032'
+python -m pytest -q tests/test_linux.py
+```
+
+下节保留 V0.31 当时的镜像标签。当前服务和换容器测试跟随最新版本。
 
 ### V0.31　临时导向销、装卸与工位保护
 

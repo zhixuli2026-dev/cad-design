@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.32 让助手比选导向方案**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v032/reopen.json) · [原销 STEP](docs/evidence/data/v031/tab.step) · [跟做](docs/GUIDE_OPTIONS.md) · [方案对照](docs/evidence/data/v032/options-recommend.png)
+
+点「按性能选方案」→「接手定位设计」，选择记录，复验并接手。选原销，载入上次对应，采用位置，填写任务。确认练习中的临时借孔，点「比较导向方案」。同一套工具下，+X 只能留 4.4 mm，改为 −X 可保留 8 mm。换向待协商时，助手会问能否放开方向，未经确认无法采用。当前仅支持合成工位上的限定委托与矩形工具包络。
+
 **V0.31 临时导向销试配**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v031/reopen.json) · [原销 STEP](docs/evidence/data/v031/tab.step) · [跟做](docs/GUIDE_PIN.md) · [改案对照](docs/evidence/data/v031/guide-trim.png)
 
 点「按性能选方案」→「接手定位设计」，选接手记录复验，选原销，点「载入上次对应」。同一根销朝 +X 时，抽出 3 至 6 mm 处受阻。允许缩短手柄可试 4.8 mm，允许换方向则可比较保留原长的 −X。仅用于紧固前临时借用空孔的合成试配。周向摆放还需真实防转、夹持和工艺依据。

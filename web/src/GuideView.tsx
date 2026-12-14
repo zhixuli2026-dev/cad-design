@@ -110,6 +110,7 @@ export default function GuideView(props: Props) {
   const { base, data, place, result, active, after, travel, move } = props
   const p = place?.center ?? data.fixed.bounds
   const bore = place?.bore ?? data.fixed.bores[0]
+  const limit = result?.maxTravel ?? result?.review.request.travel ?? 0
   const row = result && selected(result, after)
   const layers = useMemo<ComparisonLayers>(() => {
     const scene: ComparisonLayers = {
@@ -124,7 +125,11 @@ export default function GuideView(props: Props) {
         color: after ? 0x088876 : 0xa44b5b,
         shift: [0, 0, -travel],
       })
-      if (after && result.review.before.reach !== result.review.after.reach) {
+      if (result.grip) scene.chunks.push({ mesh: result.grip, color: 0x7752ac, shift: [0, 0, -travel] })
+      if (result.ghost) {
+        scene.outlines.push(result.ghost)
+        scene.outlineShift = [0, 0, -travel]
+      } else if (after && result.review.before.reach !== result.review.after.reach) {
         scene.outlines.push(result.original)
         scene.outlineShift = [0, 0, -travel]
       }
@@ -139,15 +144,8 @@ export default function GuideView(props: Props) {
   const bounds = useMemo(() => {
     const z = data.fixed.bottom
     const size = Math.max(12, data.tool.depth + 2, ...data.tool.sides.map((s) => s.span[0] + 1))
-    return [
-      bore.x - size,
-      bore.y - size,
-      z - size - (result?.review.request.travel ?? 0),
-      bore.x + size,
-      bore.y + size,
-      z + size,
-    ]
-  }, [bore, data, result])
+    return [bore.x - size, bore.y - size, z - size - limit, bore.x + size, bore.y + size, z + size]
+  }, [bore, data, limit])
   const event = result?.review.before.rail?.intervals[0]
   return (
     <main className={'dt-stage gd-stage' + (active ? '' : ' gd-large')}>
@@ -166,24 +164,27 @@ export default function GuideView(props: Props) {
               <small>
                 {row?.rail?.intervals.some((hit) => hit.exit[0] <= travel && travel <= hit.exit[1])
                   ? '接触区段'
-                  : '行程 ' + result.review.request.travel + ' mm'}
+                  : (result.maxTravel ? '最大行程 ' : '行程 ') + limit + ' mm'}
               </small>
             </div>
             <input
               type="range"
               min={0}
-              max={result.review.request.travel}
+              max={limit}
               step=".01"
               aria-label="抽出行程"
               value={travel}
               onChange={(e) => move(+e.target.value)}
             />
-            <div className="pr-options">
+            <div className="pr-options gd-stops">
               <button onClick={() => move(0)}>就位</button>
               {event && (
                 <button onClick={() => move((event.exit[0] + event.exit[1]) / 2)}>原件受阻段</button>
               )}
-              <button onClick={() => move(result.review.request.travel)}>完全抽出</button>
+              {result.toolStation != null && (
+                <button onClick={() => move(result.toolStation!)}>工具最近处</button>
+              )}
+              <button onClick={() => move(limit)}>完全抽出</button>
             </div>
           </div>
         ) : (
@@ -201,7 +202,9 @@ export default function GuideView(props: Props) {
       </section>
       <div className="dt-caption">
         {result
-          ? '铜色为横梁 · 虚线为原手柄 · 反向拖动查看装入'
+          ? result.grip
+            ? '紫色为工具 · 铜色为横梁 · 虚线对照起始原件'
+            : '铜色为横梁 · 虚线为原手柄 · 反向拖动查看装入'
           : '拖动旋转 · Shift 平移 · 滚轮缩放 · 按 0 复位'}
         　仅显示接口附近的几何
       </div>

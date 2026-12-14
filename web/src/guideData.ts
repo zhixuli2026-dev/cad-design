@@ -68,7 +68,7 @@ export type Placement = {
   side: Side
   bore: Bore
 }
-type Task = {
+export type Task = {
   source: string
   sha256: string
   edition: string
@@ -121,7 +121,16 @@ type Review = {
   before: Stage
   after: Stage
 }
-export type Result = { review: Review; original: MeshData; candidate: MeshData; beam?: MeshData }
+export type Result = {
+  review: Review
+  original: MeshData
+  candidate: MeshData
+  beam?: MeshData
+  grip?: MeshData
+  ghost?: MeshData
+  toolStation?: number
+  maxTravel?: number
+}
 export type Delivery = {
   archive: string
   sha256: string
@@ -132,12 +141,23 @@ export type Delivery = {
     review: Review
     proof: {
       step: string
-      checks: { sweep: Record<string, Evidence>; beam: Record<string, Evidence> }
+      choice?: string
+      checks: {
+        grip?: Record<string, Evidence>
+        sweep: Record<string, Evidence>
+        beam: Record<string, Evidence>
+      }
       channels: Record<string, unknown>
     }
   }
 }
-export type Restore = { session: SessionView; request: Task; reference: string; previous: string }
+export type Restore = {
+  session: SessionView
+  request: Task
+  last?: import('./guideOptions').Axis
+  reference: string
+  previous: string
+}
 export const errors: Record<string, string> = {
   phase: '借孔阶段未确认或孔已占用。先取得工艺许可。',
   limits: '极限配合不满足径向净空或最大游隙要求，请核对配合。',

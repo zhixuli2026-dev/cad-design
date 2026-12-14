@@ -204,7 +204,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.31.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.32.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -377,6 +377,11 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         form, raw = await incoming_body(request, form_type=guide_plan.Request)
         return await run_in_threadpool(guide.evaluate, form, raw)
 
+    @app.post("/api/practice/guide/compare")
+    async def compare_practice_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.ComparisonRequest)
+        return await run_in_threadpool(guide.evaluate, form, raw)
+
     @app.post("/api/practice/guide/open")
     def open_practice_guide(form: passage.Exercise):
         return guide.reopen(form)
@@ -393,6 +398,11 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/projects/support/incoming/joint/guide")
     async def evaluate_project_guide(request: Request):
         form, raw = await incoming_body(request, form_type=guide_plan.Request)
+        return await run_in_threadpool(guide.evaluate, form, raw, supports)
+
+    @app.post("/api/projects/support/incoming/joint/guide/compare")
+    async def compare_project_guide(request: Request):
+        form, raw = await incoming_body(request, form_type=guide_plan.ComparisonRequest)
         return await run_in_threadpool(guide.evaluate, form, raw, supports)
 
     @app.post("/api/projects/support/incoming/joint/guide/open")

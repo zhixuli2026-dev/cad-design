@@ -286,9 +286,9 @@ def stage(q, p, tool, base, beam, reach):
     )
 
 
-def evaluate(task, fixed, base=None):
+def evaluate(task, fixed, base=None, *, known=None, proposed=None):
     q = plan.Task.model_validate_json(encoded(task))
-    original, tool = read_tool()
+    original, tool = known if known is not None else read_tool()
     require(q.sha256 == tool["sha256"], "来件已变")
     p = plan.design(q.model_dump(), fixed, tool)
     if base is None:
@@ -300,7 +300,14 @@ def evaluate(task, fixed, base=None):
     chosen = installed
     origin_issues = set(before["issues"])
     trial = None
-    if q.manual is not None or origin_issues == {"rail"}:
+    if proposed is not None:
+        require(
+            proposed == p["reach"]
+            or (p["mode"] == "trim" and p["minimum"] <= proposed < p["reach"]),
+            "候选超出缩短许可",
+        )
+        trial = proposed
+    elif q.manual is not None or origin_issues == {"rail"}:
         trial = plan.shorten(q, p, tool)
     if trial is not None and trial != p["reach"]:
         after, chosen, path = stage(q, p, tool, base, beam, trial)
@@ -325,7 +332,7 @@ def evaluate(task, fixed, base=None):
         else "keep"
     )
     neighbor = None
-    if why == "trim":
+    if why == "trim" and proposed is None:
         larger = min(p["reach"], round(trial + 0.1, 8))
         other, _, _ = stage(q, p, tool, base, beam, larger)
         require("rail" in other["issues"], "相邻端距也能通过，需复核最小改动")
@@ -346,6 +353,10 @@ def evaluate(task, fixed, base=None):
 def inspect(job):
     query = job["guide"]
     result = {"basis": reg.identity(job)}
+    if "comparison" in query:
+        from .guide_screen import compare
+
+        return {**result, **compare(query["comparison"], query["fixed"])}
     if "task" not in query:
         item, tool = read_tool()
         require(tool["sha256"] == query["sha256"], "原件摘要不符")
@@ -364,11 +375,17 @@ def verify(spec, block, base, mount, obstacles, need, motion, control):
     q = spec["guide"]
     fixed = sockets(base, catalog(base, spec["baseSha"], assembly=True))
     require(fixed == q["fixed"], "原孔位置或基座外形有变")
-    review, _, chosen, path, beam = evaluate(q["task"], fixed, base)
+    if "selection" in q:
+        from .guide_screen import selected
+
+        review, chosen, bodies = selected(q, fixed, base)
+    else:
+        review, _, chosen, path, beam = evaluate(q["task"], fixed, base)
+        bodies = {"sweep": path, "beam": beam}
     require(
         review["preview"] == q["preview"]
         and review["state"] in ("manual", "keep", "trim")
-        and beam is not None,
+        and bodies["beam"] is not None,
         "原件、工位或预览已变，请重算",
     )
     clearance = q["task"]["clearance"]
@@ -386,12 +403,11 @@ def verify(spec, block, base, mount, obstacles, need, motion, control):
     h = extent(mount)
     radius = max(hypot(x - b["axis"], y) for x in (h[0], h[3]) for y in (h[1], h[4]))
     shifts = {"head": motion, "carrier": b["x"] + 2 * radius * sin(radians(b["yaw"]) / 2)}
-    bodies = {"sweep": path, "beam": beam}
     checks = {}
     for name, body_ in bodies.items():
         checks[name] = {}
         for key, other in others.items():
-            if name == "sweep" and key in excluded:
+            if name in {"sweep", "grip"} and key in excluded:
                 continue
             result = evidence(
                 relation(body_, other, exact=True),
@@ -420,6 +436,7 @@ def verify(spec, block, base, mount, obstacles, need, motion, control):
     same(chosen, roundtrip)
     return {
         "preview": review["preview"],
+        **({"choice": q["selection"]["witness"]} if "selection" in q else {}),
         "omittedDuringSetup": excluded,
         "checks": checks,
         "channels": channels,

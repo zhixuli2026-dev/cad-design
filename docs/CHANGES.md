@@ -2,6 +2,8 @@
 
 V0.27 · 2026-12-14 · [本机工作台](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [上一版定位原理](LOCATOR.md) · [工程决策](decisions/ADR-0023.md) · [实测和局限](evidence/EV-0064.md)
 
+拿到[方向比选记录](evidence/data/v032/reopen.json)时，沿用相同接手入口。[重新比较](GUIDE_OPTIONS.md)前请检查起始朝向、上轮选案、当前图样和操作窗口。
+
 有[导向销记录](evidence/data/v031/reopen.json)时，选原销复核或[按新销接手](GUIDE_PIN.md)。原定位记录也能从「试配导向销」开始。
 
 已有[带基准的接手记录](evidence/data/v030/reopen.json)时，可用同一入口[核对坐标系和实体变化](POSITION.md)，重新确认位置。

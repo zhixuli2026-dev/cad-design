@@ -1,0 +1,165 @@
+.gd-shell .pr-scroll .op-mode {
+  display: flex;
+  width: 100%;
+  margin: 12px 0 18px;
+}
+.op-mode button {
+  flex: 1;
+}
+.op-input {
+  margin: 14px 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--stroke);
+}
+.gd-shell .pr-scroll .op-input textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  background: #fff;
+  font: inherit;
+  line-height: 1.6;
+  padding: 8px 10px;
+  border: 1px solid #b9c6d6;
+  color: var(--ink);
+  border-radius: 6px;
+  margin: 6px 0 10px;
+}
+.op-input .pr-row {
+  margin-bottom: 12px;
+}
+.op-input .pr-options {
+  margin-bottom: 12px;
+}
+.op-axes,
+.gd-shell .op-input .op-cut,
+.gd-shell .op-input .op-axes label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #42526b;
+}
+.op-axes {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.gd-shell .op-input input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.gd-shell .op-input .op-cut {
+  margin: 0 0 14px;
+}
+.op-list {
+  margin: 12px 0 16px;
+  border-block: 1px solid var(--stroke);
+}
+.op-list > div,
+.op-list > button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.72fr 1fr 1fr 0.92fr;
+  text-align: right;
+  gap: 4px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.op-list > div {
+  padding: 9px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.op-list > button {
+  font-size: 14px;
+  color: #1f344e;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #e8edf2;
+  border-radius: 0;
+  min-height: 40px;
+  padding: 9px 12px;
+}
+.op-list > button:hover {
+  background: #f1f6fb;
+}
+.op-list > button[aria-pressed='true'] {
+  background: #eaf3ff;
+  box-shadow: inset 3px 0 var(--blue);
+  color: #124bad;
+}
+.op-list > * > :first-child {
+  text-align: left;
+}
+.op-list > button > span:last-child {
+  font-size: 13px;
+}
+.gd-shell .pr-scroll .op-question {
+  background: #edf4fd;
+  color: #254875;
+  padding: 10px 12px;
+  border-left: 2px solid #5684bb;
+}
+.gd-shell .pr-scroll .op-warn {
+  color: #8b4914;
+}
+.op-meter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 12px 0 18px;
+  font-size: 13px;
+  color: #42536b;
+}
+.op-meter dt,
+.op-meter dd {
+  border-bottom: 1px solid #e6ecf2;
+  margin: 0;
+  padding: 7px 0;
+}
+.op-meter dd {
+  text-align: right;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: #16283f;
+}
+.gd-shell .pr-foot .op-decision {
+  margin-bottom: 10px;
+}
+@media (max-width: 440px) {
+  .op-input .pr-options button {
+    padding: 8px 7px;
+    font-size: 12px;
+  }
+  .op-axes {
+    justify-content: start;
+    column-gap: 12px;
+  }
+  .op-axes span {
+    width: 100%;
+  }
+}
+
+.gd-shell .op-negative,
+.gd-shell .op-negative + dd {
+  color: #962f24;
+  font-weight: 600;
+}
+.gd-shell .op-list > button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.gd-shell .gd-stops {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+@media (max-width: 460px) {
+  .gd-shell .gd-stops button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}

@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.31 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.32 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.32 工具空间与方向比选](GUIDE_OPTIONS.md) · [CHG-0056 验收](changes/CHG-0056.md) · [ADR-0028 选择与权限](decisions/ADR-0028.md) · [EV-0069 实测](evidence/EV-0069.md) · [接手记录](evidence/data/v032/reopen.json) · [原销](evidence/data/v031/tab.step)
 
 [V0.31 导向销试配](GUIDE_PIN.md) · [CHG-0055 验收](changes/CHG-0055.md) · [ADR-0027 阶段与扫掠](decisions/ADR-0027.md) · [EV-0068 实测](evidence/EV-0068.md) · [接手记录](evidence/data/v031/reopen.json) · [原销](evidence/data/v031/tab.step)
 

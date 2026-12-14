@@ -26,6 +26,16 @@ class Ticket(gp.Data):
     checksum: gp.Sha
 
 
+class StudyTicket(gp.Data):
+    format: Literal["cad-design/guide-input-2"]
+    record: change_plan.Record
+    request: gp.Comparison
+    shape: list[gp.Positive] = Field(min_length=7, max_length=7)
+    last: gp.Axis
+    previous: gp.Sha
+    checksum: gp.Sha
+
+
 def file_ok(req, raw):
     if not 0 < len(raw) <= incoming.MAX_BYTES or digest(raw) != req.sha256:
         raise ValueError("请重新选择与摘要对应的来件")
@@ -57,7 +67,9 @@ def solve(req, support=None):
 def reopen(form, support=None):
     if not form.confirmed:
         raise ValueError("请先确认工位复验")
-    record = Ticket.model_validate_json(form.ticket)
+    from pydantic import TypeAdapter
+
+    record = TypeAdapter(Ticket | StudyTicket).validate_json(form.ticket)
     payload = record.model_dump(mode="json", exclude={"checksum"})
     req = record.request
     changes.require(
@@ -86,6 +98,7 @@ def reopen(form, support=None):
         "request": payload["request"],
         "reference": token,
         "previous": record.previous,
+        **({"last": record.last} if isinstance(record, StudyTicket) else {}),
     }
 
 
@@ -93,14 +106,40 @@ def evaluate(req, raw, support=None):
     file_ok(req, raw)
     state = changes.recall(req.source, support)
     task = req.model_dump(mode="json", exclude={"run"})
-    query = {"fixed": state["sockets"], "task": task}
+    comparing = isinstance(req, gp.ComparisonRequest)
+    query = {"fixed": state["sockets"], "comparison" if comparing else "task": task}
     data = incoming.inspect_boundary(raw, guide=query)
-    review = data["review"]
     version = state["previous"]["plan"]["basis"]["revision"]
     locator.current(support, version)
     if req.run is None:
         return {k: v for k, v in data.items() if k != "basis"}
-    changes.require(req.run.preview == review["preview"], "请按当前原件与条件重新预览")
+    choice = {}
+    if comparing:
+        study = data["comparison"]
+        run = req.run
+        changes.require(
+            study["preview"] == run.preview and study["request"] == task, "比选条件已变化，请重算"
+        )
+        row = next((r for r in study["rows"] if r["axis"] == run.pick), None)
+        changes.require(row and row["witness"] == run.witness, "选定方向与复验依据不符")
+        if (
+            row["state"] != "ready"
+            or run.pick not in study["order"]
+            or run.pick in run.veto
+            or len(run.veto) != len(set(run.veto))
+            or not set(run.veto) <= set(task["directions"])
+        ):
+            raise ValueError("所选方向未获许可、条件不足或已经否决")
+        review = row["review"]
+        query = {
+            "fixed": state["sockets"],
+            "task": review["request"],
+            "selection": {"request": task, "axis": run.pick, "witness": run.witness},
+        }
+        choice = {"comparison": study}
+    else:
+        review = data["review"]
+        changes.require(req.run.preview == review["preview"], "请按当前原件与条件重新预览")
     if not (
         req.run.confirmed
         and req.run.trial
@@ -127,6 +166,7 @@ def evaluate(req, raw, support=None):
             "setting0",
             "setting1",
         }
+        layers = {"sweep", "beam", "grip"} if comparing else {"sweep", "beam"}
         changes.require(
             fresh.report["receipt"] == state["previous"]["receipt"]
             and fresh.sockets == state["sockets"]
@@ -134,19 +174,26 @@ def evaluate(req, raw, support=None):
             and proof["step"] == digest(work["step"])
             and proof["preview"] == review["preview"]
             and removed in ({"shank0", "driver0"}, {"shank1", "driver1"})
-            and set(checks) == {"sweep", "beam"}
+            and set(checks) == layers
+            and (
+                not comparing
+                or (
+                    proof["choice"] == req.run.witness and set(checks["grip"]) == original - removed
+                )
+            )
             and set(checks["beam"]) == original
             and set(checks["sweep"]) == original - removed
             and all(v["safe"] for row in checks.values() for v in row.values())
             and set(proof["channels"]) == codes
             and all(
-                set(row) == {"sweep", "beam"} and all(v["safe"] for v in row.values())
+                set(row) == layers and all(v["safe"] for v in row.values())
                 for row in proof["channels"].values()
             ),
             "定位依据、通道或试配证据不完整",
         )
         report = {
-            "format": "cad-design/guide-1",
+            "format": "cad-design/guide-2" if comparing else "cad-design/guide-1",
+            **choice,
             "state": "conditional",
             "review": review,
             "proof": proof,
@@ -164,14 +211,15 @@ def evaluate(req, raw, support=None):
         }
         report["receipt"] = changes.identity(report)
         ticket = {
-            "format": "cad-design/guide-input-1",
+            "format": "cad-design/guide-input-2" if comparing else "cad-design/guide-input-1",
+            **({"last": req.run.pick} if comparing else {}),
             "record": state["record"],
             "request": task,
             "shape": review["shape"],
             "previous": report["receipt"],
         }
         ticket["checksum"] = changes.identity(ticket)
-        Ticket.model_validate_json(encoded(ticket))
+        (StudyTicket if comparing else Ticket).model_validate_json(encoded(ticket))
         members = {
             **fresh.blocks,
             "guide.step": work["step"],

@@ -91,8 +91,63 @@ class Request(Task):
     run: Approval | None = None
 
 
+Axis = Literal["+X", "-X", "+Y", "-Y"]
+
+
+class Axial(Data):
+    drawing: Label
+    stroke: Label
+    pinMin: Positive
+    pinMax: Positive
+    plateMin: Positive
+    plateMax: Positive
+    travelMin: Positive
+    travelMax: Positive
+    recess: float = Field(ge=0, le=100)
+
+
+class Grip(Data):
+    owner: Label
+    bite: Positive
+    width: Positive
+    drop: Positive
+    overhang: float = Field(ge=0, le=100)
+    window: tuple[Number, Number, Number, Number]
+
+    @model_validator(mode="after")
+    def valid(self):
+        left, bottom, right, top = self.window
+        if min(right - left, top - bottom) < 0.01:
+            raise ValueError("请核对工具操作窗口")
+        return self
+
+
+class Comparison(Task):
+    axial: Axial | None
+    grip: Grip | None
+    directions: list[Axis] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def valid(self):
+        if self.manual is not None or len(set(self.directions)) != len(self.directions):
+            raise ValueError("比选不接受固定端距或重复方向")
+        return self
+
+
+class Choice(Approval):
+    pick: Axis
+    witness: Sha
+    veto: list[Axis] = Field(max_length=4)
+
+
+class ComparisonRequest(Comparison):
+    run: Choice | None = None
+
+
 def intent(text):
     s = re.sub(r"[\s，。,.、]+", "", text)
+    if s == "沿原孔导向仅保留原件":
+        return "keep"
     if re.fullmatch(r"只(?:查|检查|核对)(?:导向和抽出|装卸|导向与抽出)", s):
         return "check"
     if re.fullmatch(
@@ -212,8 +267,8 @@ def design(task, fixed, tool):
     p = place(fixed, tool, q.links.model_dump())
     if p["state"] != "located":
         raise ValueError("请检查入口方向，补齐轴线、销肩和手柄朝向")
-    if q.manual is not None and mode == "check":
-        raise ValueError("只检查时不能改动手柄")
+    if q.manual is not None and mode != "trim":
+        raise ValueError("当前委托不能改动手柄")
     full, back, left, right = p["side"]["span"]
     safe = max(q.retain, tool["diameter"] / 2 + 0.1)
     if q.manual is not None and (q.manual < safe or q.manual > full):

@@ -49,8 +49,8 @@ def get(name):
     return json.loads((ROOT / (name + ".json")).read_bytes())
 
 
-def read(name):
-    with ZipFile(ROOT / (name + ".zip")) as z:
+def read(name, *, root=ROOT):
+    with ZipFile(root / (name + ".zip")) as z:
         require(
             len(z.infolist()) == len(MEMBERS)
             and set(z.namelist()) == MEMBERS

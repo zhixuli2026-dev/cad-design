@@ -4202,3 +4202,125 @@ def test_guide_journey(workbench):
     expect(view).to_contain_text("27.7425")
     assert page.request.get(base + "/api/projects/support").json() == before
     (shots / "guide-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_direction_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_guide import ROOT
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    requests = []
+    page.on(
+        "request", lambda r: requests.append(r.url) if r.url.endswith("/guide/compare") else None
+    )
+    group = page.locator(".gd-shell")
+    agree = group.locator(".at-agree input")
+    finish = btn("复验所选方案")
+    times = {}
+
+    def label(name):
+        return page.get_by_label(name, exact=True)
+
+    def enter(ticket, cpu=False):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "reopen.json", "mimeType": "application/json", "buffer": ticket}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.perf_counter()
+        btn("复验并接手").click()
+        group.wait_for(timeout=210000)
+        times["v2" if cpu else "v1"] = round(time.perf_counter() - t, 4)
+        label("选择导向销 STEP").set_input_files(ROOT / "tab.step")
+        btn("载入上次对应").click()
+        btn("采用位置，填写任务").click()
+        expect(agree).not_to_be_checked()
+
+    def analyze(key, title):
+        t = time.perf_counter()
+        btn("比较导向方案").click()
+        expect(group.locator("h2").first).to_have_text(title, timeout=80000)
+        times[key] = round(time.perf_counter() - t, 4)
+
+    enter((ROOT / "reopen.json").read_bytes())
+    btn("让助手比选").click()
+    btn("填入比选示例").click()
+    btn("换向需协商").click()
+    expect(label("比选委托")).to_have_value("沿用原孔，优先不改料，换向需协商，必要时只许缩短手柄")
+    agree.check()
+    snap("options-input")
+    analyze("ask", "建议 +X")
+    expect(group).to_contain_text("能否允许转到 -X")
+    btn("查看 -X").click()
+    expect(finish).to_be_disabled()
+    snap("options-ask")
+    btn("修改比选条件").click()
+    btn("方向可选").click()
+    analyze("open", "建议 -X")
+    expect(group).to_contain_text("通道余量 1.8 mm")
+    expect(btn("查看 -X")).to_have_attribute("aria-pressed", "true")
+    snap("options-recommend")
+    agree.check()
+    t = time.perf_counter()
+    btn("查看 +X").click()
+    expect(agree).not_to_be_checked()
+    expect(group).to_contain_text("若保留到 4.5 mm")
+    expect(finish).to_be_disabled()
+    times["switch"] = round(time.perf_counter() - t, 4)
+    btn("工具最近处").click()
+    expect(group).to_contain_text("向下抽出 2.75 mm")
+    snap("options-tool")
+    btn("查看 -X").click()
+    btn("否决 -X").click()
+    expect(finish).to_be_disabled()
+    expect(group).to_contain_text("建议 +X")
+    btn("恢复 -X").click()
+    expect(agree).not_to_be_checked()
+    btn("完全抽出").click()
+    btn("就位").click()
+    assert len(requests) == 2
+    agree.check()
+    t = time.perf_counter()
+    finish.click()
+    btn("下载导向包").wait_for(timeout=210000)
+    times["verify"] = round(time.perf_counter() - t, 4)
+    assert len(requests) == 3
+    expect(group).to_contain_text("复验通过 · -X")
+    snap("options-done")
+    with page.expect_download() as bundle:
+        btn("下载导向包").click()
+    path = shots / "web-options.zip"
+    bundle.value.save_as(path)
+    with ZipFile(path) as z:
+        ticket = z.read("reopen.json")
+        report = json.loads(z.read("guide.json"))
+        assert report["confirmation"]["pick"] == "-X" and report["review"]["after"]["reach"] == 8
+        assert len(report["proof"]["checks"]["grip"]) == 10
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(btn("下载导向包")).to_have_count(0)
+    expect(group).to_contain_text("上次选择 -X")
+    expect(group.locator(".pr-key")).to_contain_text("CPU")
+    group.get_by_text("轴向极限 · 轴向 T1", exact=True).click()
+    label("行程下限").fill("8.29")
+    agree.check()
+    analyze("stroke", "暂无可采用方案")
+    expect(group).to_contain_text("最短行程不能")
+    expect(finish).to_be_disabled()
+    expect(group).not_to_contain_text("刚好达到要求")
+    snap("options-cpu")
+    for w in (390, 1024):
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>document.documentElement.scrollWidth<=innerWidth&&
+        document.querySelector('.gd-shell canvas').clientHeight>140""")
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "option-browser.json").write_bytes(encoded(times) + b"\n")

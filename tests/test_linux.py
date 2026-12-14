@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.31.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.32.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v031")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v032")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1126,7 +1126,44 @@ def test_linux_cold_reopen(tmp_path):
                 assert len(confirmed["report"]["proof"]["channels"]) == 2
                 return full, confirmed["ticket"]
 
+            from test_guide_choices import accept as select_direction
+            from test_guide_choices import job as direction_task
+
+            def compare_directions(url, session):
+                params = direction_task(session["source"])
+                study = survey(api, params, PIN, url).raise_for_status().json()["comparison"]
+                assert study["recommended"] == "-X" and study["order"][0] == "-X"
+                variants = {row["axis"]: row for row in study["rows"]}
+                assert variants["+X"]["review"]["after"]["reach"] == 4.4
+                if url.startswith("/api/practice/"):
+                    # Pitch 21 puts this socket at Y=-10.5. The fixed window is asymmetric here.
+                    assert variants["-Y"]["review"]["plan"]["placement"]["center"][1] == -10.5
+                    assert variants["-Y"]["review"]["after"]["reach"] == 4.9
+                    assert "window" in variants["+Y"]["issues"]
+                    assert study["order"] == ["-X", "-Y", "+X"]
+                else:
+                    assert study["order"][1] == "+X"
+                full = {**params, "run": select_direction(study, "-X")}
+                delivered = survey(api, full, PIN, url).raise_for_status().json()
+                proof = delivered["report"]["proof"]
+                assert proof["choice"] == full["run"]["witness"]
+                assert set(proof["channels"]["P01"]) == {"sweep", "beam", "grip"}
+                # The project includes additional protected hardware absent from the exercise.
+                fixed = set(session["report"]["proof"]["placements"][0]["checks"]) | {
+                    "carrier",
+                    "setting0",
+                    "setting1",
+                }
+                assert set(proof["checks"]["beam"]) == fixed
+                assert proof["omittedDuringSetup"] == ["shank0", "driver0"]
+                expected = fixed - {"shank0", "driver0"}
+                assert set(proof["checks"]["grip"]) == set(proof["checks"]["sweep"]) == expected
+                assert len(expected) == (10 if url.startswith("/api/practice/") else 16)
+                return full, delivered["ticket"]
+
             project_fit, _ = guide_check(joint + "/guide", retained)
+            project_options = joint + "/guide/compare"
+            project_selected, _ = compare_directions(project_options, retained)
             for depth, slack in (("5.5", 0), ("5.6", -0.1)):
                 probe = (
                     api.post(
@@ -1203,6 +1240,8 @@ def test_linux_cold_reopen(tmp_path):
             boundary_trial, passage_ticket = passage_check(boundary, revision, placed)
             pin_url = "/api/practice/guide"
             temp_pin, pin_ticket = guide_check(pin_url, revision)
+            options = pin_url + "/compare"
+            selected, direction_ticket = compare_directions(options, revision)
             assert api.get(seat_path).raise_for_status().json() == current
             assert current["brief"]["task"] == saved["ref"] and current["axial"]["minimum"] == 1.05
             assert api.get(tasks_url).raise_for_status().json()["tasks"][0]["active"]
@@ -1268,6 +1307,8 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(saddle_url, json=grip).status_code == 409
             assert survey(api, project_fit, PIN, joint + "/guide").status_code == 409
             assert survey(api, temp_pin, PIN, pin_url).status_code == 409
+            assert survey(api, project_selected, PIN, project_options).status_code == 409
+            assert survey(api, selected, PIN, options).status_code == 409
             assert survey(api, project_trial, A, project_boundary).status_code == 409
             assert survey(api, boundary_trial, A, boundary).status_code == 409
             assert api.post(project_change, json=project_action).status_code == 409
@@ -1301,6 +1342,33 @@ def test_linux_cold_reopen(tmp_path):
             moved_pin["links"] = found["history"]["links"]
             candidate = survey(api, moved_pin, SHIFTED, pin_url).raise_for_status().json()
             assert candidate["review"]["after"]["rail"]["path"]["lower"] == 0.2
+            restored = (
+                api.post(
+                    pin_url + "/open",
+                    json={
+                        "parent": initial["parent"],
+                        "ticket": direction_ticket,
+                        "confirmed": True,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert "report" not in restored and restored["last"] == "-X"
+            next_params = direction_task(restored["session"]["source"], SHIFTED)
+            refs = (
+                read_guide(api, next_params, SHIFTED, restored["reference"], pin_url)
+                .raise_for_status()
+                .json()
+            )
+            assert refs["history"]["state"] == "matched"
+            next_params["links"] = refs["history"]["links"]
+            next_params["edition"] = "T02"
+            follow = (
+                survey(api, next_params, SHIFTED, options).raise_for_status().json()["comparison"]
+            )
+            assert follow["recommended"] == "-X"
+            assert follow["preview"] != selected["run"]["preview"]
             reopened_passage = (
                 api.post(
                     boundary + "/open",
