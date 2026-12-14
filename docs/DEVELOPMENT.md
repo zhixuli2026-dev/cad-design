@@ -1,8 +1,8 @@
-# V0.39 开发、隔离运行与恢复
+# V0.40 开发、隔离运行与恢复
 
-修订 r39 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r40 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0076.md) · [受控范围](changes/CHG-0063.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0077.md) · [受控范围](changes/CHG-0064.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v039 .
+docker build -t cad-design-workbench:v040 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v039
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v040
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,75 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.40　本机 STEP 换件
+
+[试用](LOCAL_STEP.md) · [决策](decisions/ADR-0036.md) · [实测](evidence/EV-0077.md) · [请求](../web/src/localStep.ts) · [服务](../server/api.py) · [复算](../server/workpiece_change.py) · [存储](../server/retainer_records.py)
+
+已有方案的登记件比较沿用 V0.39 接口。下面两个 POST 只接受单份 STEP 的原始字节，两次比较和最终采纳都提交相同内容。前端需在本机或 HTTPS 环境使用 Web Crypto。保留同源与请求意图检查。正文为二进制，元数据为单个 JSON 请求头。不要把文件路径、文件名、网格、报告内容或存储地址放入请求。部署代理须保留二进制长度，允许所需的头长度，避免将含工程信息的头与正文写入日志。
+
+| 约束 | 首次对照、确认复算 | 明确采纳 |
+| --- | --- | --- |
+| 路径 | `/api/practice/records/files/compare` | `/api/practice/records/files/adopt` |
+| `X-Cad-Placement` | 最多 4096 个字符，FileQuery | 最多 6144 个字符，FileAdopt |
+| 返回 | 评估、指纹及显示用模型 | record 与 replayed |
+| 状态 | 只在当前请求使用新字节 | 固定原始对象版本并在原系列追加 |
+
+- `X-Cad-Intent: local-workbench`、`Content-Type: application/octet-stream`。不压缩，`Content-Length` 在 1 至 2097152 之间，等于收到的字节数和查询中的 size。浏览器用 Blob 自动带长度。头值按 JSON 序列化后，非 ASCII 字符按 UTF-16 码元写成 `\uXXXX`。正文接收上限 30 s。既有支承来件接口仍限 640 字符。
+- 首读与复读都由[隔离进程](../server/incoming_worker.py)识别。每次进程调用上限 24 s，进程内存限制 1 GiB，输出上限 8 MiB。一次接口调用可能含多步运算，这些时间不能当作请求总时限。
+- 下例使用 [readLocalPart、postPart](../web/src/localStep.ts)，`record.ref` 含 id 和 seal。中间两处注释表示独立的用户操作，须等待实际确认。重选时中止旧的读取，清空选面与审批，响应返回后仍应比较当前请求和文件身份。客户端校验见 [recordStudy](../web/src/recordStudy.ts)。
+
+```js
+const part = await readLocalPart(selectedFile, signal)
+const initial = {
+  base: record.ref, sample: "local", sha256: part.sha256, size: part.raw.size,
+  axis: null, selection: null
+}
+const first = await postPart("compare", part, signal, initial)
+const r = first.report
+// 工程师已确认局部正轴、定位侧和图样所指的 chosen 外圆。
+const query = {
+  ...initial, axis: first.newPart.part.axis,
+  selection: { basis: r.new.basis, target: chosen.land.key, end: r.current.end.key }
+}
+const trial = await postPart("compare", part, signal, query)
+// 仅对 keep 或 rebuild，在工程师确认采纳后发送。丢回执时复用同一请求。
+const form = {
+  operation: crypto.randomUUID(), query, expected: trial.fingerprint,
+  decision: "adopt", title, reason, todo
+}
+const saved = await postPart("adopt", part, signal, form)
+```
+
+轴名只允许 X、Y、Z，必须等于实际识别的正轴。标题 1 至 48 字、依据 1 至 180 字、待办 0 至 180 字，沿用记录文本规则。错误包括 403 请求来源或意图不符、408 传输超时、413 长度越界、415 编码或类型不符、422 输入或任务不支持、409 来件与声明、选面、父版或采纳依据冲突。收到冲突先重新查阅原版，不能自动更换文件或定位侧。
+
+对象范围为 `M12-retainer/local/<采纳操作 UUID>`，外部逻辑名为 `workpiece.step`。读取绑定版本并核验长度与摘要。普通追加或分支继承原件来源。无数据库迁移。恢复时保留版本化对象、快照、依赖与对应服务。旧程序不能继续新格式的本机件。数据库和对象存储间没有分布式事务，孤立版本后续需按引用复核。对外提供服务之前还需单独做身份、权限和隔离设计。
+
+#### 复现和回归
+
+以下从仓库根目录执行。准备当前虚拟环境、SolidCraft CLI、临时 PostgreSQL、启用版本的隔离 MinIO、已构建的 web/dist 和 Chromium。每个采集目录用空的新路径。禁止在业务桶上执行。前两项只核对仓库内已审查的合成证据。原生重建命令只认两份已封存的输出包摘要，用户来件不走这个检查。生成的测试数据会含新的 UUID、时间和对象版本，比较对应实体与结论。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_local_shaft
+python -m scripts.rebuild_local_transfer
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/local-step-browser-new'
+python -m pytest -q tests/test_local_shaft.py tests/test_local_shaft_browser.py tests/test_local_shaft_evidence.py
+python -m scripts.local_shaft_cases .runtime/local-step-new
+python -m scripts.profile_local_shaft .runtime/local-step-new/web
+python -m scripts.profile_local_shaft .runtime/local-step-new/cpu --cpu
+python -m scripts.check_local_shaft .runtime/local-step-new
+```
+
+仅需四个示例文件时可单独执行 `python -m scripts.local_shaft_cases .runtime/samples-new --samples-only`。服务与浏览器分别建隔离数据。Linux 镜像准备好后，另用 Docker Desktop 运行冷启动与跨平台往返。
+
+```powershell
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v040'
+$env:CAD_SCREENSHOTS='.runtime/local-step-linux-new'
+python -m pytest -q tests/test_linux.py
+```
 
 ### V0.39　工件换版影响评估
 

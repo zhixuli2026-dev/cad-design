@@ -24,3 +24,4 @@ docs/evidence/data/v015/*.step -text
 docs/evidence/data/v029/*.step -text
 docs/evidence/data/v030/*.step -text
 docs/evidence/data/v031/*.step -text
+docs/evidence/data/v040/*.step -text whitespace=-blank-at-eol,cr-at-eol

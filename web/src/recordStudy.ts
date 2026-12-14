@@ -80,6 +80,11 @@ export function assertEdition(e: Edition, id: string) {
   const view = e.view,
     frame = r.path[view.index]
   if (
+    (e.change?.report.query.sample === 'local' &&
+      (e.dependencies.sample !== 'workpiece.step' ||
+        e.change.report.query.sha256 !== t.sha256 ||
+        !e.change.report.query.axis ||
+        !validAxis(e.change.report.new.rotation, e.change.report.query.axis))) ||
     (e.change &&
       (!same(e.change.report.query.base, e.base) ||
         e.change.report.new.sha256 !== t.sha256 ||
@@ -167,6 +172,11 @@ export function assertSave(
   )
     throw Error('保存回执与当前方案不符。请从工位方案核对。')
 }
+function validAxis(rotation: number[][], axis: string) {
+  const i = ['X', 'Y', 'Z'].indexOf(axis)
+  return i >= 0 && rotation[1]?.[i] === 1 && rotation[0]?.[i] === 0 && rotation[2]?.[i] === 0
+}
+
 export function assertComparison(base: Edition, q: Query, x: Assessment) {
   const r = x.report,
     p = r.proposal,
@@ -178,6 +188,14 @@ export function assertComparison(base: Edition, q: Query, x: Assessment) {
     !r.provisional ||
     !same(r.query, q) ||
     !same(q.base, base.ref) ||
+    (q.sample === 'local' &&
+      (q.sha256 !== r.new.sha256 ||
+        !Number.isSafeInteger(q.size) ||
+        q.size < 1 ||
+        q.size > 2 * 1024 * 1024 ||
+        r.current.end.side === 'shoulder' ||
+        q.axis !== (pick ? x.newPart.part.axis : null) ||
+        !validAxis(r.new.rotation, x.newPart.part.axis))) ||
     r.source !== base.fingerprint ||
     !/^[0-9a-f]{64}$/.test(x.fingerprint) ||
     x.data.source !== trial.source ||
@@ -199,6 +217,12 @@ export function assertComparison(base: Edition, q: Query, x: Assessment) {
         part.basis !== id.basis ||
         part.sha256 !== id.sha256 ||
         part.diameter !== trial.diameter ||
+        part.part.unit !== 'mm' ||
+        !same(part.part.center, id.center) ||
+        !same(part.part.rotation, id.rotation) ||
+        !same(study.placement.localCenter, id.center) ||
+        !same(study.placement.rotation, id.rotation) ||
+        Math.abs(part.part.length - x.oldPart.part.length) > 1e-6 ||
         study.request.source !== trial.source ||
         study.request.basis !== id.basis ||
         study.request.sha256 !== id.sha256 ||

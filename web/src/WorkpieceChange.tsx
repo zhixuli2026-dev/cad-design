@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Undo2, Download, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Undo2, Download, RefreshCw, FolderOpen } from 'lucide-react'
 import { api } from './practiceData'
 import { assertComparison, assertAdoption, type Edition } from './recordStudy'
 import { samples, type Land, type Study } from './shaftStudy'
 import ShaftScene from './ShaftScene'
 import type { Assessment, Incoming, Query, Review } from './replacementStudy'
+import { postPart, readLocalPart, type LocalPart } from './localStep'
 import './workpiece.css'
 
-const labels: Record<Incoming, string> = { ...samples, translated: '退刀槽轴 · 局部原点平移' }
+const labels: Record<Incoming, string> = {
+  ...samples,
+  translated: '退刀槽轴 · 局部原点平移',
+  local: '本机 STEP',
+}
 const views = ['原方案', '新件原位', '调整后'] as const
 type View = (typeof views)[number]
 const num = (s: number) => String(+s.toFixed(5))
@@ -26,6 +31,11 @@ export function ChangeNote({ value: r }: { value: Review }) {
   return (
     <section className="wc-note">
       <h2>工件换版 · {labels[r.query.sample]}</h2>
+      {r.query.sample === 'local' && (
+        <p>
+          已保存原始 STEP · {r.query.sha256.slice(0, 12)} · 局部 +{r.query.axis} 对齐总装 +Y
+        </p>
+      )}
       <p>
         测量段 {r.original.target?.name} → {r.current.target?.name}，定位端 {r.original.end.name} →{' '}
         {r.current.end.name}。
@@ -226,6 +236,9 @@ export default function WorkpieceChange({
   const [sample, setSample] = useState<Incoming>(
     base.dependencies.sample.endsWith('revision.step') ? 'groove' : 'revision'
   )
+  const filePicker = useRef<HTMLInputElement>(null)
+  const [local, setLocal] = useState<LocalPart>()
+  const [aligned, align] = useState(false)
   const [first, start] = useState<Assessment>()
   const [answer, commit] = useState<Assessment>()
   const [target, pick] = useState<Land>()
@@ -252,7 +265,7 @@ export default function WorkpieceChange({
     setSaving(false)
     note('')
   }
-  async function inspect(replacement: Incoming, land?: Land) {
+  async function inspect(replacement: Incoming, land?: Land, file?: File) {
     active.current?.abort()
     const c = new AbortController()
     active.current = c
@@ -262,18 +275,43 @@ export default function WorkpieceChange({
       start(undefined)
       reset()
       setSample(replacement)
+      align(false)
+      if (file || replacement !== 'local') setLocal(undefined)
+      attempt.current = { id: '', key: '' }
     }
-    const q: Query = {
-      base: base.ref,
-      sample: replacement,
-      selection:
+    wait(
+      file
+        ? '核对文件、单位与工位原件…'
+        : land
+          ? '复算极限位置、支承和工具…'
+          : '重读两份 STEP，核对原位干涉…'
+    )
+    try {
+      const selected = file ? await readLocalPart(file, c.signal) : local
+      if (c.signal.aborted) return
+      if (file) setLocal(selected)
+      const selection =
         land && first
           ? { basis: first.report.new.basis, target: land.key, end: first.report.current.end.key }
-          : null,
-    }
-    wait(land ? '复算极限位置、支承和工具…' : '重读两份 STEP，核对原位干涉…')
-    try {
-      const y = await api<Assessment>('/records/compare', c.signal, q)
+          : null
+      let q: Query
+      if (replacement === 'local') {
+        if (!selected || (selection && !aligned)) throw Error('请重新选择文件并确认安装方向。')
+        q = {
+          base: base.ref,
+          sample: 'local',
+          sha256: selected.sha256,
+          size: selected.raw.size,
+          axis: selection && first ? first.newPart.part.axis : null,
+          selection,
+        }
+      } else {
+        q = { base: base.ref, sample: replacement, selection }
+      }
+      const y =
+        q.sample === 'local'
+          ? await postPart<Assessment>('compare', selected, c.signal, q)
+          : await api<Assessment>('/records/compare', c.signal, q)
       if (c.signal.aborted) return
       assertComparison(base, q, y)
       if (land) {
@@ -327,7 +365,10 @@ export default function WorkpieceChange({
     wait('核对原版和新版，保存变更…')
     fail('')
     try {
-      const data = await api<{ record: Edition }>('/records/adopt', c.signal, cmd)
+      const data =
+        cmd.query.sample === 'local'
+          ? await postPart<{ record: Edition }>('adopt', local, c.signal, cmd)
+          : await api<{ record: Edition }>('/records/adopt', c.signal, cmd)
       if (c.signal.aborted) return
       assertAdoption(base, answer, data.record, cmd)
       close(data.record)
@@ -431,13 +472,75 @@ export default function WorkpieceChange({
                 value={sample}
                 onChange={(e) => void inspect(e.target.value as Incoming)}
               >
-                {(Object.keys(labels) as Incoming[]).map((k) => (
-                  <option key={k} value={k}>
-                    Ø{base.diameter} · {labels[k]}
+                {sample === 'local' && (
+                  <option disabled value="local">
+                    本机 STEP
                   </option>
-                ))}
+                )}
+                {(Object.keys(labels) as Incoming[])
+                  .filter((k) => k !== 'local')
+                  .map((k) => (
+                    <option key={k} value={k}>
+                      Ø{base.diameter} · {labels[k]}
+                    </option>
+                  ))}
               </select>
+              <input
+                ref={filePicker}
+                type="file"
+                hidden
+                aria-label="本机 STEP 文件"
+                accept=".step,.stp"
+                disabled={saving}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0]
+                  e.currentTarget.value = ''
+                  if (file) void inspect('local', undefined, file)
+                }}
+              />
+              <button
+                className="wc-open"
+                type="button"
+                disabled={saving}
+                aria-label="选择本机 STEP"
+                title="选择工位用的单实体阶梯轴，毫米制，最大 2 MiB"
+                onClick={() => filePicker.current?.click()}
+              >
+                <FolderOpen size={16} />
+                {sample === 'local' ? '重选文件' : '本机 STEP'}
+              </button>
             </div>
+            {sample === 'local' && local && (
+              <section className="wc-local" aria-label="本机工件">
+                <div>
+                  <b title={local.name} dir="auto">
+                    {local.name}
+                  </b>
+                  <span title={local.sha256}>{local.sha256.slice(0, 12)}</span>
+                </div>
+                {first && r ? (
+                  <>
+                    <p>
+                      总长 {mm(first.newPart.part.length)} · 局部 +{first.newPart.part.axis} 对齐总装 +Y
+                      · {r.current.end.name} 靠 {r.current.end.side === 'left' ? '−Y' : '+Y'} 侧
+                    </p>
+                    {r.outcome !== 'same' && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={aligned}
+                          disabled={!!busy || !!answer || saving}
+                          onChange={(e) => align(e.currentTarget.checked)}
+                        />
+                        确认此安装方向与图样相符
+                      </label>
+                    )}
+                  </>
+                ) : (
+                  <p>需独立毫米制 STEP，单实体阶梯轴，最大 2 MiB。</p>
+                )}
+              </section>
+            )}
             {r && x && scene && measured && (
               <>
                 <h1>{heading}</h1>
@@ -488,7 +591,7 @@ export default function WorkpieceChange({
                 {error}
               </p>
             )}
-            {!busy && !x && (
+            {!busy && !x && (sample !== 'local' || !!local) && (
               <button onClick={() => void inspect(sample)}>
                 <RefreshCw size={15} />
                 重新核实
@@ -505,7 +608,7 @@ export default function WorkpieceChange({
                 {!answer && r.outcome !== 'same' && (
                   <button
                     className="primary"
-                    disabled={!target || !!busy}
+                    disabled={!target || !!busy || (sample === 'local' && !aligned)}
                     onClick={() => void inspect(sample, target)}
                   >
                     {target
@@ -527,6 +630,7 @@ export default function WorkpieceChange({
               <form onSubmit={accept}>
                 <b>
                   保留第 {base.revision} 版，追加第 {base.revision + 1} 版
+                  {sample === 'local' && '并保存 STEP 原件'}
                 </b>
                 <label>
                   方案名称

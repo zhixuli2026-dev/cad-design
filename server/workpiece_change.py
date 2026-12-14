@@ -1,4 +1,4 @@
-"""Compare a registered change of workpiece at the actual saved M12 assembly location."""
+"""Compare a registered or uploaded change of workpiece at the actual saved M12 assembly location."""
 
 from collections import OrderedDict
 from itertools import pairwise
@@ -9,7 +9,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from . import changeover, fence, fence_check, practice, shaft
+from . import changeover, fence, fence_check, incoming, practice, shaft
 from . import fence_plan as fp
 from . import retainer_plan as rp
 from . import retainer_records as records
@@ -43,6 +43,19 @@ class Adopt(Input):
     title: str = Field(min_length=1, max_length=48)
     reason: str = Field(min_length=1, max_length=180)
     todo: str = Field(max_length=180)
+
+
+class FileQuery(Input):
+    base: records.Ref
+    sample: Literal["local"]
+    sha256: Sha
+    size: int = Field(strict=True, gt=0, le=incoming.MAX_BYTES)
+    axis: Literal["X", "Y", "Z"] | None
+    selection: Selection | None
+
+
+class FileAdopt(Adopt):
+    query: FileQuery
 
 
 def signature(item):
@@ -90,19 +103,24 @@ def read_for_comparison(read, raw, basis):
     return info
 
 
-def pair(trial, sample, reuse):
-    _, raw = records.source_for(trial)
-    changed = shaft.example(trial.diameter, sample)
+def pair(trial, sample, reuse, raw, upload):
+    changed = shaft.example(trial.diameter, sample) if upload is None else upload
     read = shaft.Read(**trial.model_dump(include=set(shaft.Read.model_fields)))
-    # Read both on first view and adoption. Subsequent selections may reuse identical inputs.
+
+    # Reuse only registered display assets. Uploaded bytes and meshes stay request-local.
+    def interpret(request, data, basis):
+        if upload is not None or request.sha256 not in shaft.PINS.values():
+            return shaft.inspect(request, data)
+        return read_for_comparison(request, data, basis)
+
     with records._reading:
-        old = read_for_comparison(read, raw, trial.basis if reuse else None)
+        old = interpret(read, raw, trial.basis if reuse else None)
         if old["basis"] != trial.basis:
             raise Conflict("原件的装配基准已变，请重新查阅")
         new = (
             old
             if raw == changed
-            else read_for_comparison(
+            else interpret(
                 read.model_copy(update={"sha256": digest(changed)}),
                 changed,
                 reuse.basis if reuse else None,
@@ -110,6 +128,8 @@ def pair(trial, sample, reuse):
         )
     if abs(old["part"]["length"] - new["part"]["length"]) > shaft.EPS:
         raise Conflict("总长改变，需另行协调端面基准")
+    if not any(l["diameter"] == trial.diameter for l in new["part"]["lands"]):
+        raise ValueError("新版没有与任务公称直径一致的外圆")
     return old, new
 
 
@@ -226,13 +246,23 @@ def signals(study):
     }
 
 
-def assess(projects, query, *, display=True):
-    _, stored, req = records.verify(projects, query.base)
+@shaft.record_session()
+def assess(projects, query, *, display=True, upload=None):
+    if isinstance(query, FileQuery):
+        if upload is None or len(upload) != query.size or digest(upload) != query.sha256:
+            raise Conflict("工件内容或长度已变，请重新选择 STEP")
+    elif upload is not None:
+        raise ValueError("登记样件不能附带替换文件")
+    _, stored, req, raw = records.verify(projects, query.base)
     prior = stored["report"]
     trial = req.parent.request.trial
     pos = stored["location"]["midY"]
     reach = prior["reach"]
-    old, new = pair(trial, query.sample, query.selection if display else None)
+    old, new = pair(trial, query.sample, query.selection if display else None, raw, upload)
+    if isinstance(query, FileQuery) and query.axis != (
+        new["part"]["axis"] if query.selection else None
+    ):
+        raise Conflict("请按新版实际局部轴向核对安装方向后再确认")
     previous = shaft.selected(old["part"]["planes"], stored["location"]["endKey"])
     original = shaft.selected(old["part"]["lands"], trial.target)
     end = next(p for p in new["part"]["planes"] if p["side"] == previous["side"])
@@ -346,10 +376,11 @@ def assess(projects, query, *, display=True):
     return payload, job
 
 
-def adopt(projects, form):
+@shaft.record_session()
+def adopt(projects, form, *, upload=None):
     if not form.query.selection:
         raise ValueError("必须明确新版测量目标和定位端")
-    result, job = assess(projects, form.query, display=False)
+    result, job = assess(projects, form.query, display=False, upload=upload)
     if result["fingerprint"] != form.expected:
         raise Conflict("换版评估已过期，请重新对照")
     report = result["report"]
@@ -367,4 +398,4 @@ def adopt(projects, form):
         job=job,
         view=records.View(index=len(fixed["path"]) - 1, mode=1, picked="shaft", reverse=False),
     )
-    return records.save(projects, request, change=result)
+    return records.save(projects, request, change=result, upload=upload)

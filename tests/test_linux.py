@@ -15,6 +15,7 @@ import httpx
 import pytest
 
 from dev import docker, isolated, loopback_port
+from scripts import local_shaft_cases as local_files
 from scripts.verify_support import verify
 
 
@@ -62,7 +63,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.39.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.40.0"
             yield api
     finally:
         if (
@@ -103,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v039")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v040")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1329,6 +1330,28 @@ def test_linux_cold_reopen(tmp_path):
             )
             assert replacement["revision"] == 2 and replacement["location"]["midY"] == -4.925
             assert replacement["change"]["report"] == check["report"]
+            # None of the incoming files are distributed in the runtime image.
+            file_root = (
+                api.post(records_url, json={**recipe, "operation": str(uuid4())})
+                .raise_for_status()
+                .json()["record"]
+            )
+            file_a = local_files.make_inputs()["A"]
+            file_view = local_files.check(api, file_root, file_a)
+            file_choice = local_files.check(
+                api, file_root, file_a, local_files.select(file_view, "L4")
+            )
+            file_cmd = local_files.adoption(file_choice)
+            file_saved = (
+                local_files.send(api, file_a, file_cmd, "adopt").raise_for_status().json()["record"]
+            )
+            assert (
+                file_saved["location"]["midY"] == -5.925 and file_saved["report"]["reach"] == 17.925
+            )
+            assert (
+                file_saved["dependencies"]["files"]["workpiece.step"] == sha256(file_a).hexdigest()
+            )
+            del file_a
             rec = api.post(records_url, json=recipe).raise_for_status().json()["record"]
             assert rec["revision"] == 1 and rec["report"] == clear["report"]
             assert not original_mini["trial"]["inWindow"]
@@ -1433,6 +1456,56 @@ def test_linux_cold_reopen(tmp_path):
             )
             # The history view must not warm up the session or silently accept the old job.
             assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            # The client gives only an immutable reference. No upload before cold re-open or export.
+            local_state = (
+                api.post(records_url + "/reopen", json=file_saved["ref"]).raise_for_status().json()
+            )
+            assert (
+                local_state["record"] == file_saved
+                and local_state["design"]["report"] == file_saved["report"]
+            )
+            assert local_state["parent"]["report"]["target"]["name"] == "L4"
+            local_job = {
+                "request": file_saved["report"]["request"],
+                "expected": file_saved["fingerprint"],
+            }
+            local_delivery = (
+                api.post(
+                    records_url + "/generate",
+                    json={"base": file_saved["ref"], "job": local_job},
+                    timeout=210,
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                local_delivery["manifest"]["sha256"]["jaw.step"]
+                != package["manifest"]["sha256"]["jaw.step"]
+            )
+            assert (
+                local_delivery["manifest"]["sha256"]["screw.step"]
+                == package["manifest"]["sha256"]["screw.step"]
+            )
+            assert [s["xyz"] for s in local_delivery["checks"]["screws"]] == [
+                [-6, -19.5, 9],
+                [6, -19.5, 9],
+            ]
+            file_b = local_files.make_inputs()["B"]
+            file_view = local_files.check(api, file_saved, file_b)
+            assert file_view["report"]["original"]["center"][1] == -5.925
+            file_choice = local_files.check(
+                api, file_saved, file_b, local_files.select(file_view, "L2")
+            )
+            file_next = local_files.accept(api, file_b, file_choice)
+            assert file_next["base"] == file_saved["ref"] and file_next["revision"] == 3
+            assert file_next["report"]["reach"] == 6.55 and file_next["location"]["midY"] == 5.45
+            assert (
+                api.post(records_url + "/reopen", json=file_next["ref"])
+                .raise_for_status()
+                .json()["record"]
+                == file_next
+            )
+            assert api.get(records_url + "/" + file_root["ref"]["id"]).json() == file_root
             assert api.get(records_url + "/" + replacement["ref"]["id"]).json() == replacement
             changed_job = {
                 "request": replacement["report"]["request"],
@@ -1762,3 +1835,61 @@ def test_linux_cold_reopen(tmp_path):
                 record["coverage"] == batch["coverage"]
                 and record["positions"][0]["readings"] == rays
             )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the same isolated storage to be reachable by both the host and Linux image",
+)
+def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
+    """Share only the project's immutable versions across the host and Linux."""
+    from scripts.check_retainer import check_archive
+    from server import shaft
+
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v040")
+    target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
+    target.mkdir(parents=True, exist_ok=True)
+    url = local_files.URL
+    a = local_files.make_inputs()["A"]
+    v2 = local_files.baseline(web)
+    first = local_files.check(web, v2, a)
+    confirmed = local_files.check(web, v2, a, local_files.select(first, "L4"))
+    v3 = local_files.accept(web, a, confirmed)
+    assert v3["revision"] == 3 and v3["report"]["reach"] == 17.925
+    del a
+    shaft.CATALOG.clear()
+    with service(isolated_settings, image) as linux:
+        restored = linux.post(url + "/reopen", json=v3["ref"]).raise_for_status().json()
+        assert restored["record"] == v3 and restored["design"]["report"] == v3["report"]
+        (target / "A.zip").write_bytes(local_files.package(linux, v3))
+        b = local_files.make_inputs()["B"]
+        incoming = local_files.check(linux, v3, b)
+        assert incoming["report"]["original"]["center"][1] == -5.925
+        selected = local_files.check(linux, v3, b, local_files.select(incoming, "L2"))
+        v4 = local_files.accept(linux, b, selected)
+        assert v4["base"] == v3["ref"] and v4["revision"] == 4 and v4["report"]["reach"] == 6.55
+        del b
+    # No further file request before reopening and generating from the other host.
+    shaft.CATALOG.clear()
+    for item in (v4, v3, v2):
+        reopened = web.post(url + "/reopen", json=item["ref"]).raise_for_status().json()
+        assert reopened["record"] == item and reopened["design"]["report"] == item["report"]
+    (target / "B.zip").write_bytes(local_files.package(web, v4))
+    artifacts = {}
+    for name, land, reach in [("A", "L4", 17.925), ("B", "L2", 6.55)]:
+        data = local_files.make_inputs()[name]
+        artifacts[name] = check_archive(target / (name + ".zip"), local=(data, land, reach))
+    assert artifacts["A"]["jaw"] != artifacts["B"]["jaw"]
+    assert artifacts["A"]["screw"] == artifacts["B"]["screw"]
+    local_files.emit(
+        target,
+        "round-trip.json",
+        {
+            "host": os.name,
+            "image": image,
+            "versions": [v2, v3, v4],
+            "createdOn": ["host", "host", "linux"],
+            "exportedOn": {"A": "linux", "B": "host"},
+            "artifacts": artifacts,
+        },
+    )

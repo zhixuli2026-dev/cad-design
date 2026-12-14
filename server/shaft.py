@@ -1,6 +1,8 @@
 """Finite turned lands in the M12 frame. The STEP reader owns the geometry."""
 
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from math import sqrt
 from pathlib import Path
 from typing import Literal
@@ -30,6 +32,28 @@ FORMAT = "cad-design/M12-lands-1"
 RESERVE = 0.5  # axial edge allowance for the exercise, mm
 STROKE = 8.0  # assumed either side of the centred position
 EPS = 1e-6
+
+
+# A local replacement is never a new globally available shaft. Solvers working on
+# one request share extracted dimensions only until its outermost operation exits.
+_private = ContextVar("workpiece_catalog", default=None)
+
+
+@contextmanager
+def record_session():
+    if _private.get() is not None:
+        yield
+        return
+    token = _private.set(OrderedDict())
+    try:
+        yield
+    finally:
+        _private.reset(token)
+
+
+def catalog(req):
+    current = _private.get()
+    return current if current is not None and req.sha256 not in PINS.values() else CATALOG
 
 
 class Read(chain_plan.Input):
@@ -75,7 +99,7 @@ def inspect(req, raw):
             item["key"] = digest(encoded([basis, kind, i, item]))
             item["name"] = ("L" if kind == "lands" else "F") + str(i)
     summary = {**req.model_dump(), "basis": basis, "part": part}
-    datum.remember(CATALOG, basis, summary)
+    datum.remember(catalog(req), basis, summary)
     return {**summary, "mesh": data["mesh"]}
 
 
@@ -193,7 +217,7 @@ def trace(row, lands, goal, offset, z):
 
 
 def evaluate(req):
-    info = datum.get(CATALOG, req.basis, req.source)
+    info = datum.get(catalog(req), req.basis, req.source)
     if info["sha256"] != req.sha256 or info["diameter"] != req.diameter:
         raise Conflict("当前规格或来件已经改变，请重读")
     part = info["part"]

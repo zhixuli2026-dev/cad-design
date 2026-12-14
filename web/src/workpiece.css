@@ -31,7 +31,11 @@
   justify-content: center;
   white-space: nowrap;
 }
+.wc-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
 .wc-shell .pr-body {
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr) clamp(410px, 32vw, 496px);
 }
 .wc-scene {
@@ -108,9 +112,71 @@
   max-width: 100%;
   padding: 6px 8px;
 }
+.wc-select label,
+.wc-open {
+  white-space: nowrap;
+}
 .wc-select select {
-  width: 72%;
+  flex: 1;
   min-width: 0;
+  width: 0;
+}
+.wc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--blue);
+  min-height: 36px;
+  padding: 6px;
+}
+.wc-local {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--stroke);
+}
+.wc-local div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+}
+.wc-local b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wc-local span,
+.wc-local p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.wc-local label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  cursor: pointer;
+}
+.wc-local input[type='checkbox'] {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  min-height: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+@media (max-width: 455px) {
+  .wc-select {
+    gap: 5px;
+  }
+  .wc-open {
+    padding-inline: 3px;
+  }
+  .wc-select select {
+    padding-inline: 3px;
+  }
 }
 .wc-meta {
   font-size: 13px;

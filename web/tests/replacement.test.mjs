@@ -12,11 +12,21 @@ const trial = original.report.request.parent.request.trial
 
 function model(id, state) {
   return [
-    { ...id, diameter: 32, part: { lands: r.choices.map((x) => x.land) } },
+    {
+      ...id,
+      diameter: 32,
+      part: {
+        center: id.center,
+        rotation: id.rotation,
+        unit: 'mm',
+        length: 72,
+        lands: r.choices.map((x) => x.land),
+      },
+    },
     {
       ...state,
       datum: state.end,
-      placement: { center: state.center },
+      placement: { center: state.center, localCenter: id.center, rotation: id.rotation },
       request: { source: trial.source, basis: id.basis, sha256: id.sha256, offset: state.center[1] },
     },
   ]

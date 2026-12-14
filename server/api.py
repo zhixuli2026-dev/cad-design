@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -213,7 +214,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.39.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.40.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -365,11 +366,14 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        if not data or len(data) > (640 if form_type is Placement else 4096):
+        maximum = 6144 if form_type is workpiece_change.FileAdopt else 4096
+        if not data or len(data) > (640 if form_type is Placement else maximum):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
+            if form_type in (workpiece_change.FileQuery, workpiece_change.FileAdopt):
+                raise HTTPException(422, "请核对方案版本、来件摘要、选面和确认信息") from exc
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
         buf = bytearray()
         async for chunk in request.stream():
@@ -437,6 +441,24 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/records/adopt")
     def adopt_workpiece(form: workpiece_change.Adopt):
         return workpiece_change.adopt(projects, form)
+
+    async def replacement_body(request, model):
+        try:
+            async with asyncio.timeout(30):
+                return await incoming_body(request, form_type=model)
+        except TimeoutError as exc:
+            raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/records/files/compare")
+    async def compare_file(request: Request):
+        query, raw = await replacement_body(request, workpiece_change.FileQuery)
+        answer, _ = await run_in_threadpool(workpiece_change.assess, projects, query, upload=raw)
+        return answer
+
+    @app.post("/api/practice/records/files/adopt")
+    async def adopt_file(request: Request):
+        form, raw = await replacement_body(request, workpiece_change.FileAdopt)
+        return await run_in_threadpool(workpiece_change.adopt, projects, form, upload=raw)
 
     @app.post("/api/practice/records/reopen")
     def reopen_record(form: retainer_records.Ref):

@@ -61,7 +61,12 @@ def station():
 
 @lru_cache(maxsize=5)
 def profile(sample):
-    data = (ASSETS / "studies" / f"shaft-32-{sample}.step").read_bytes()
+    # The local handover audit passes only its known, synthetic fixture bytes.
+    data = (
+        sample
+        if isinstance(sample, bytes)
+        else (ASSETS / "studies" / f"shaft-32-{sample}.step").read_bytes()
+    )
     part = read(data)
     box = bounds(part)
     center = [(box[i] + box[i + 3]) / 2 for i in range(3)]
@@ -144,7 +149,7 @@ def check_position(sample, state, proof, pos, idx):
     }
 
 
-def compare_sections(old, new):
+def compare_sections(old, new, mid=MID):
     result = []
     for lo, hi, d, _ in old:
         for a, b, other, _ in new:
@@ -153,7 +158,7 @@ def compare_sections(old, new):
                     {
                         "old": d,
                         "new": other,
-                        "y": [round(MID + max(a, lo), 6), round(MID + min(b, hi), 6)],
+                        "y": [round(mid + max(a, lo), 6), round(mid + min(b, hi), 6)],
                     }
                 )
     return result

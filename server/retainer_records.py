@@ -17,6 +17,7 @@ from .storage import ObjectUnavailable
 
 FORMAT = "cad-design/M12-history-1"
 SCOPE = "M12-retainer"
+LOCAL = "workpiece.step"
 _reading = Lock()
 Part = Literal["A", "B", "toolA", "toolB", "base", "table", "floor", "jaw", "shaft"]
 
@@ -146,7 +147,7 @@ def inspect(trial, raw, *, fresh=False):
     with _reading:
         if not fresh:
             try:
-                entry = get(shaft.CATALOG, trial.basis, trial.source)
+                entry = get(shaft.catalog(trial), trial.basis, trial.source)
             except Conflict:
                 pass
             else:
@@ -193,6 +194,24 @@ def request_key(save, change):
     return digest(encoded(save if change is None else {"save": save, "change": change}))
 
 
+def local_object(value, trial):
+    """Origin is assigned by the service, never taken from a client path or filename."""
+    entry = value["object"]
+    if value["dependencies"]["sample"] != LOCAL:
+        return "origin" not in entry
+    if not value["save"]["base"] or str(UUID(str(entry["origin"]))) != entry["origin"]:
+        return False
+    if "change" not in value:
+        return True  # A subsequent edit inherits its verified parent's exact object.
+    q = value["change"]["report"]["query"]
+    return (
+        q["sample"] == "local"
+        and q["sha256"] == trial.sha256
+        and q["size"] == entry["size"]
+        and entry["origin"] == value["save"]["operation"]
+    )
+
+
 def valid_change(change, save):
     if change is None:
         return True
@@ -229,6 +248,7 @@ def unpack(row):
             and (save.base.id if save.base else None) == row["parent"]
             and request_key(value["save"], value.get("change")) == row["request_hash"]
             and valid_change(value.get("change"), save)
+            and local_object(value, save.job.request.parent.request.trial)
             and digest(encoded(value["report"])) == save.job.expected
             and rp.Ask.model_validate(value["report"]["request"]) == save.job.request
             and value["object"]["sha256"] == save.job.request.parent.request.trial.sha256
@@ -312,21 +332,27 @@ def verify(projects, ref, *, fresh=False):
         raise Conflict("方案标识与当前记录不符，请重新查阅")
     save = Save.model_validate(value["save"])
     trial = save.job.request.parent.request.trial
-    name, sample = source_for(trial)
+    if value["dependencies"]["sample"] == LOCAL:
+        name, sample = LOCAL, None
+        scope = f"{SCOPE}/local/{value['object']['origin']}"
+    else:
+        name, sample = source_for(trial)
+        scope = SCOPE
     if dependencies(trial, name) != value["dependencies"]:
         raise Conflict("原件、建模依据或内核版本已变，保留历史记录")
-    raw = projects.store.read_review(SCOPE, trial.sha256, value["object"], incoming.MAX_BYTES)
-    if sample != raw:
+    raw = projects.store.read_review(scope, trial.sha256, value["object"], incoming.MAX_BYTES)
+    if digest(raw) != trial.sha256 or (sample is not None and sample != raw):
         raise Conflict("原件与登记样件不一致，不能续改")
     inspect(trial, raw, fresh=fresh)
     evidence = calculate(save.job, save.view)
     if any(encoded(v) != encoded(value[k]) for k, v in evidence.items()):
         raise Conflict("当前重算与已存结果不一致，不能沿用原结论")
-    return row, value, save.job.request
+    return row, value, save.job.request, raw
 
 
+@shaft.record_session()
 def reopen(projects, ref):
-    row, value, req = verify(projects, ref, fresh=True)
+    row, value, req, _ = verify(projects, ref, fresh=True)
     trial = req.parent.request.trial
     result = changeover.evaluate(
         changeover.Study(
@@ -349,14 +375,16 @@ def reopen(projects, ref):
     }
 
 
+@shaft.record_session()
 def revise(projects, form):
-    _, value, req = verify(projects, form.base)
+    _, value, req, _ = verify(projects, form.base)
     design = retainer.plan(rp.Ask(parent=req.parent, setup=form.setup))
     return {**design, "delta": difference(value["report"], design["report"])}
 
 
+@shaft.record_session()
 def generate(projects, form):
-    _, _, req = verify(projects, form.base)
+    _, _, req, _ = verify(projects, form.base)
     if form.job.request.parent != req.parent:
         raise Conflict("原工位或定位已变化，不能沿用此记录出件")
     return retainer.generate(form.job)
@@ -369,7 +397,8 @@ def replay(row, key):
     return {"record": describe(row, value, detail=True), "replayed": True}
 
 
-def save(projects, form, *, change=None):
+@shaft.record_session()
+def save(projects, form, *, change=None, upload=None):
     request = form.model_dump(mode="json")
     key = request_key(request, change)
     with projects.connect() as db:
@@ -384,7 +413,7 @@ def save(projects, form, *, change=None):
     series = form.operation
     number = 1
     if form.base:
-        parent, original, req = verify(projects, form.base)
+        parent, original, req, old_raw = verify(projects, form.base)
         if change is not None:
             if (
                 not valid_change(change, form)
@@ -398,7 +427,22 @@ def save(projects, form, *, change=None):
         if form.mode == "append":
             series = parent["series"]
             number = parent["revision"] + 1
-    name, raw = source_for(trial)
+    if upload is not None:
+        if not original or change is None:
+            raise Conflict("本地工件只能从已核对的来源换入")
+        q = change["report"]["query"]
+        if (
+            q["sample"] != "local"
+            or q["sha256"] != trial.sha256
+            or q["size"] != len(upload)
+            or digest(upload) != trial.sha256
+        ):
+            raise Conflict("已选工件与换件记录不符")
+        name, raw = LOCAL, upload
+    elif original and change is None:
+        name, raw = original["dependencies"]["sample"], old_raw
+    else:
+        name, raw = source_for(trial)
     if not original or change is not None:
         inspect(trial, raw)
     result = calculate(job, form.view)
@@ -429,6 +473,9 @@ def save(projects, form, *, change=None):
                 raise Conflict("这版已有后续修改。可另存方案，或查阅较新版")
         if parent and change is None:
             entry = original["object"]
+        elif upload is not None:
+            entry = projects.store.save_review(f"{SCOPE}/local/{form.operation}", trial.sha256, raw)
+            entry["origin"] = str(form.operation)
         else:
             entry = projects.store.save_review(SCOPE, trial.sha256, raw)
         sealed = encoded(

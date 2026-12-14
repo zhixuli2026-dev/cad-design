@@ -2,6 +2,8 @@
 
 [工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空工作区开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [保存与接手](RECORDS.md) · [工程依据](decisions/ADR-0035.md) · [实测及反例](evidence/EV-0076.md)
 
+本页以登记样件说明工位判断。已有图样对应的 STEP 时，按[本机来件换版](LOCAL_STEP.md)选择文件，两个演练的外圆分段不同，勿互用止挡尺寸。
+
 ## 用一份已存的设计开始
 
 设想上游改了轴的外圆和退刀槽，给了两个同样是 Ø32 的外圆。工位负责人要先知道哪段仍在测头下方、旧夹具还能否用，以及哪些条件必须向测量工程师核实。

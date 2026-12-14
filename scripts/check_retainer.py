@@ -122,12 +122,17 @@ def diameters(setback, drive):
     return None
 
 
-def verify(t, *, replacement=None):
+def verify(t, *, replacement=None, local=None):
     assert t["provisional"] is True and t["format"] == "cad-design/M12-retainer-1"
     assert (t["pitch"], t["lead"], t["reserve"], t["park"]) == (12, 1, 0.5, 0.5)
     parent = t["request"]["parent"]
     assert len(parent["expected"]) == 64
-    if replacement is None:
+    if local is not None:
+        raw, label, reach = local
+        assert replacement is None and t["land"] == label and t["datum"] == "F1"
+        assert sha(raw) == parent["request"]["trial"]["sha256"]
+        assert t["reach"] == reach
+    elif replacement is None:
         assert t["land"] == "L1" and t["datum"] in ("F1", "F4")
     else:
         # A separate V0.39 fixture. Preserve the historical L1 / F1 or F4 test above.
@@ -136,7 +141,8 @@ def verify(t, *, replacement=None):
         assert parent["request"]["trial"]["sha256"] == sha(revised.read_bytes())
     d = -1 if t["datum"] == "F1" else 1
     assert t["sign"] == d and t["axes"] == [[-6, d * 19.5], [6, d * 19.5]]
-    assert t["reach"] == (7.425 if d < 0 and replacement != "L4" else 16.925)
+    if local is None:
+        assert t["reach"] == (7.425 if d < 0 and replacement != "L4" else 16.925)
     assert t["witness"] == [["seated", "target", "target"]] * 4
     verify_path(t)
     s = t["request"]["setup"]
@@ -189,7 +195,7 @@ def native(blob, k, value):
     ]
 
 
-def check_archive(path, *, replacement=None):
+def check_archive(path, *, replacement=None, local=None):
     with ZipFile(path) as z:
         manifest = json.loads(z.read("manifest.json"))
         assert (
@@ -209,7 +215,7 @@ def check_archive(path, *, replacement=None):
         }
         assert all(sha(z.read(n)) == h for n, h in manifest["sha256"].items())
         t = json.loads(z.read("study.json"))
-        verify(t, replacement=replacement)
+        verify(t, replacement=replacement, local=local)
         assert not t["issues"]
         q = t["request"]
         s = q["setup"]
@@ -231,7 +237,7 @@ def check_archive(path, *, replacement=None):
             assert (
                 signed(src) == q["parent"]["expected"] and src["request"] == q["parent"]["request"]
             )
-            verify_fence(src)
+            verify_fence(src, supplied=local[0] if local is not None else None)
             assert not src["issues"] and src["reach"] == t["reach"]
             assert src["options"][src["selected"]]["sign"] == d
             old = read(parent.read("fence.step"))

@@ -190,7 +190,7 @@ def run(browser, base, out, cpu, *, full=True):
     }
 
 
-def main():
+def main(runner=run):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--ui", type=Path, default=Path("web/dist"))
@@ -226,7 +226,7 @@ def main():
                     else ["--enable-unsafe-swiftshader"]
                 )
                 try:
-                    evidence = run(
+                    evidence = runner(
                         browser, f"http://127.0.0.1:{port}", args.out, args.cpu, full=not args.cpu
                     )
                 except Exception:

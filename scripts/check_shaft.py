@@ -58,13 +58,22 @@ def bounds(face):
 
 
 @lru_cache(maxsize=8)
-def inputs(d, fingerprint):
-    candidates = [
-        p for p in ASSETS.parent.glob(f"shaft-{d}-*.step") if sha(p.read_bytes()) == fingerprint
-    ]
-    assert len(candidates) == 1, "verification only covers the distributed examples"
-    sample = candidates[0]
-    blank = read(sample.read_bytes())
+def inputs(d, fingerprint, supplied=None):
+    # Only the offline V0.40 experiment passes an explicit, trusted synthetic STEP.
+    if supplied is None:
+        candidates = [
+            p for p in ASSETS.parent.glob(f"shaft-{d}-*.step") if sha(p.read_bytes()) == fingerprint
+        ]
+        assert len(candidates) == 1, "verification only covers the distributed examples"
+        name = candidates[0].name
+        blank = read(candidates[0].read_bytes())
+        origin = 46
+    else:
+        assert sha(supplied) == fingerprint
+        name = "workpiece.step"
+        blank = read(supplied)
+        box = bounds(blank)
+        origin = (box[2] + box[5]) / 2
     with ZipFile(DATA / "v02/support-v02.zip") as z:
         raw = z.read(f"baseline/{d}/design.step")
     assert sha(raw) == json.loads(ASSETS.read_bytes())["parts"][str(d)]["step"]
@@ -78,14 +87,17 @@ def inputs(d, fingerprint):
         if surface.GetType() != GeomAbs_Cylinder:
             continue
         box = bounds(face)
-        low, high = box[2] - 46, box[5] - 46
+        low, high = box[2] - origin, box[5] - origin
         dia = 2 * surface.Cylinder().Radius()
         assert low * 4 == round(low * 4) and high * 4 == round(high * 4)
-        assert dia in (d - 2, d, d + 2)
+        if supplied is None:
+            assert dia in (d - 2, d, d + 2)
+        else:
+            assert d - 4 <= dia <= d
         lands.append((low, high, dia, index))
     lands.sort()
     assert lands[0][0] == -36 and lands[-1][1] == 36
-    return sample.name, blank, seat, lands
+    return name, blank, seat, lands
 
 
 def first(body, line):

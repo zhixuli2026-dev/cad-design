@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.39 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.40 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.40 用本机 STEP 更新已有工位](LOCAL_STEP.md) · [CHG-0064 验收](changes/CHG-0064.md) · [ADR-0036 识别与采纳](decisions/ADR-0036.md) · [EV-0077 来件和跨平台实测](evidence/EV-0077.md)
 
 [V0.39 工件换版影响评估](WORKPIECE_CHANGE.md) · [CHG-0063 验收](changes/CHG-0063.md) · [ADR-0035 原位与职责](decisions/ADR-0035.md) · [EV-0076 实测](evidence/EV-0076.md)
 

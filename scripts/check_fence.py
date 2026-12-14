@@ -221,7 +221,7 @@ def witness(p, c, lands, idx, sign, e, k, load):
     return sum(volumes)
 
 
-def verify(t):
+def verify(t, *, supplied=None):
     c = t["request"]
     trial = c["trial"]
     d = trial["diameter"]
@@ -231,7 +231,7 @@ def verify(t):
     )
     assert t["provisional"] is True and t["format"] == "cad-design/M12-fence-1"
     assert t["approach"] == 0.5 and not trial["screen"] and trial["mode"] == "extend"
-    name, _, _, lands = inputs(d, trial["sha256"])
+    name, _, _, lands = inputs(d, trial["sha256"], supplied)
     g = t["target"]
     idx = int(g["name"][1:]) - 1
     assert (

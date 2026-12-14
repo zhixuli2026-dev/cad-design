@@ -5,13 +5,15 @@ import type { Exercise } from './practiceData'
 import type { Result } from './windowStudy'
 import type { Ref } from './recordStudy'
 
-export type Incoming = Sample | 'translated'
+export type Incoming = Sample | 'translated' | 'local'
 export type Query = {
   base: Ref
-  sample: Incoming
   selection: { basis: string; target: string; end: string } | null
-}
-type FaceDetail = { sha256: string; basis: string; center: XYZ; volume: number }
+} & (
+  | { sample: Exclude<Incoming, 'local'> }
+  | { sample: 'local'; sha256: string; size: number; axis: string | null }
+)
+type FaceDetail = { sha256: string; basis: string; center: XYZ; volume: number; rotation: XYZ[] }
 type State = {
   target: Land | null
   end: End
