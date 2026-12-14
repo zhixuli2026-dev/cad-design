@@ -20,7 +20,7 @@ from scripts.verify_support import verify
 
 
 @contextmanager
-def service(settings, image, version="0.43.0"):
+def service(settings, image, version="0.44.0"):
     env = {
         "CAD_PG_DSN": settings.dsn.replace("127.0.0.1", "host.docker.internal"),
         "CAD_S3_URL": settings.url.replace("127.0.0.1", "host.docker.internal"),
@@ -104,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1846,7 +1846,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
     from scripts.check_retainer import check_archive
     from server import shaft
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
     target.mkdir(parents=True, exist_ok=True)
     url = local_files.URL
@@ -1907,7 +1907,7 @@ def test_first_station_transferred_twice(tmp_path):
     from scripts.check_retainer import check_archive
     from server.api import create_app
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
     target.mkdir(parents=True, exist_ok=True)
     url = cases.URL
@@ -1992,7 +1992,7 @@ def test_reach_cross_platform(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "reach"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
     legacy = os.environ.get("CAD_PREVIOUS_IMAGE")
     files = cases.samples()
     c, m, d = (files[n] for n in ("C", "shifted", "D"))
@@ -2049,7 +2049,7 @@ def test_reach_cross_platform(tmp_path):
             out,
             "handover.json",
             {
-                "oldVersion": "0.41.0" if legacy else "0.43.0",
+                "oldVersion": "0.41.0" if legacy else "0.44.0",
                 "oldPlatform": "linux" if legacy else os.name,
                 "client": os.name,
                 "amendedOn": "linux",
@@ -2079,7 +2079,7 @@ def test_background_export_resume(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "exports"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v043")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
     legacy = os.environ.get("CAD_EXPORT_PREVIOUS_IMAGE")
     url = cases.URL
     with isolated(tmp_path / "exports-db", temporary=True) as settings:
@@ -2140,7 +2140,7 @@ def test_background_export_resume(tmp_path):
             out,
             "journal.json",
             {
-                "oldVersion": "0.42.0" if legacy else "0.43.0",
+                "oldVersion": "0.42.0" if legacy else "0.44.0",
                 "upgraded": bool(legacy),
                 "started": started,
                 "resumed": resumed,
@@ -2151,5 +2151,101 @@ def test_background_export_resume(tmp_path):
                 "history": history,
                 "archives": results,
                 "mixed": 409,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_duty_handover(tmp_path):
+    """Adopt an existing V0.43 hard point, complete on Linux, cross-check both packages."""
+    from fastapi.testclient import TestClient
+
+    from scripts import duty_cases as duties
+    from scripts import export_cases as jobs
+    from scripts import reach_cases as reach
+    from scripts import station_cases as single
+    from server.api import create_app
+    from server.projects import Projects
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "duties"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v044")
+    legacy = os.environ.get("CAD_DUTY_PREVIOUS_IMAGE")
+    c = duties.samples()["C"]
+    with isolated(tmp_path / "duties-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=jobs.HEADERS)
+
+        with service(settings, legacy, version="0.43.0") if legacy else host() as previous:
+            initial = single.design(previous, c, "测 L2，左端定位")
+            create = single.approval(initial) | {"title": "左端 L2 样件", "reason": "Q17 先确认 L2"}
+            first = single.send(previous, c, create, "create").raise_for_status().json()["record"]
+            old = reach.post(
+                previous, reach.declare(first, why="Q17 已确定 F1 外伸 7.3 mm"), "/reach"
+            )
+            assert old["control"]["scope"] == "hard" and old["control"]["reach"] == 7.3
+        if legacy:
+            with Projects(settings).connect() as db:
+                assert (
+                    db.execute("SELECT to_regclass('cad_duty_plans') AS plans").fetchone()["plans"]
+                    is None
+                )
+        with host() as w:
+            proof = duties.plan(w, c)
+            request = duties.confirm(proof, ("A", None), links=(old["ref"], None))
+            partial = duties.save(w, c, request)
+            assert partial["stations"][0]["item"] == old and partial["stations"][1] is None
+            assert len(w.get(duties.RECORDS).json()["items"]) == 2
+        with service(settings, image) as remote:
+            assert duties.read(remote, partial["ref"]) == partial
+            assert remote.post(duties.URL + "/source", json=partial["ref"]).content == c
+            cmd = duties.confirm(
+                proof,
+                base=partial["ref"],
+                links=partial["links"],
+                reason="补充工位 B，原工位硬点保留",
+            )
+            complete = duties.save(remote, c, cmd)
+            assert complete["stations"][0]["item"] == old
+            new = complete["stations"][1]["item"]
+            assert new["land"] == "L4" and new["report"]["reach"] == 17.425
+            remote.post(jobs.URL, json=jobs.start(new)).raise_for_status()
+            right = jobs.wait(remote, new)
+        with host() as w:
+            assert duties.read(w, complete["ref"]) == complete
+            assert duties.send(w, c, cmd, "save").json()["replayed"]
+            assert len(w.get(duties.RECORDS).json()["items"]) == 3
+            (out / "L4.zip").write_bytes(jobs.download(w, right))
+            w.post(jobs.URL, json=jobs.start(old)).raise_for_status()
+            left = jobs.wait(w, old)
+            assert (
+                w.post(
+                    jobs.URL + "/download", json=jobs.ticket(right) | {"base": old["ref"]}
+                ).status_code
+                == 409
+            )
+        with service(settings, image) as remote:
+            assert duties.read(remote, complete["ref"]) == complete
+            assert jobs.download(remote, right) == (out / "L4.zip").read_bytes()
+            (out / "L2.zip").write_bytes(jobs.download(remote, left))
+            history = remote.get(duties.URL).json()
+            assert len(history["items"]) == 2
+        duties.emit(
+            out,
+            "journal.json",
+            {
+                "prior": "0.43.0" if legacy else "0.44.0",
+                "upgraded": bool(legacy),
+                "boards": [partial, complete],
+                "history": history,
+                "status": [left, right],
+                "produced": {"L2": os.name, "L4": "linux"},
+                "mixed": 409,
+                "archives": duties.outputs(out, complete, c),
             },
         )

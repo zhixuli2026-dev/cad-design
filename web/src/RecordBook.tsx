@@ -19,6 +19,7 @@ import {
 } from './recordStudy'
 import { Impact } from './RecordControls'
 import { ExportList, ExportPanel } from './ExportPanel'
+import DutyBook from './DutyBook'
 import { ReachPanel } from './ReachPanel'
 
 const when = (iso: string) =>
@@ -157,6 +158,11 @@ function Preview({
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  if (new URLSearchParams(location.search).has('duties')) return <DutyBook brand={brand} />
+  return <Records brand={brand} />
+}
+
+function Records({ brand }: { brand: ReactNode }) {
   const [exportsOpen, changePage] = useState(false)
   const [starting, start] = useState(false)
   const [compare, review] = useState<Edition>()
@@ -334,6 +340,9 @@ export default function RecordBook({ brand }: { brand: ReactNode }) {
             <button aria-pressed={exportsOpen} onClick={() => changePage(true)}>
               出件记录
             </button>
+            <a className="du-tab" href={recordURL() + '&duties='}>
+              测量分工
+            </a>
           </div>
           {exportsOpen ? (
             <ExportList current={item?.ref.id} visit={(ref) => void visit(ref)} />

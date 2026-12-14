@@ -1,0 +1,199 @@
+{
+  "cpu": {
+    "archives": {
+      "L2": {
+        "jaw": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+        "neighborGap": 0.881198,
+        "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "9fa6f02eb0c28cd4da17578df323216d4105578936f1c591676f478ca3e2ccd0"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "08811d52fecb93addad159a50275a3c21a5011bf70344422ffb5c8dabfa37395"
+      }
+    },
+    "assignments": [
+      [
+        "A",
+        null
+      ],
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "jobs": [
+      "3fd62b5f-c640-4457-bf63-803d0e57538f",
+      "7b641cbb-99a4-4752-b932-33f343184457"
+    ],
+    "series": "944b66db-fafa-4cba-ae71-48e403f0a6e7",
+    "source": [
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf"
+    ]
+  },
+  "gl": {
+    "archives": {
+      "L2": {
+        "jaw": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+        "neighborGap": 0.881198,
+        "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "46d50fec2853f01be5a0ad34d0e7ac25def5212a0ff37c5ed3d80c3e09d92c43"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "761c85f11cb71954502e213287261d1c89925c79242ebfffc4d8165537a49744"
+      }
+    },
+    "assignments": [
+      [
+        "A",
+        null
+      ],
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "jobs": [
+      "912defde-afa6-4882-8479-42e30f49949c",
+      "1f4553e0-dae9-4252-b80d-3cad6e1add66"
+    ],
+    "series": "c58c98e6-7997-4619-826d-406550a2db95",
+    "source": [
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf"
+    ]
+  },
+  "reuse": [
+    {
+      "current": 7.3,
+      "land": "L2",
+      "new": 6.3,
+      "outcome": "keep",
+      "part": "D",
+      "slack": 0.3
+    },
+    {
+      "current": 17.425,
+      "land": "L4",
+      "new": 17.8,
+      "outcome": "keep",
+      "part": "D",
+      "slack": 1.425
+    },
+    {
+      "current": 7.3,
+      "land": "L2",
+      "new": 6.05,
+      "outcome": "rebuild",
+      "part": "E",
+      "slack": -0.2
+    },
+    {
+      "current": 17.425,
+      "land": "L4",
+      "new": 17.8,
+      "outcome": "keep",
+      "part": "E",
+      "slack": 1.425
+    }
+  ],
+  "revision": {
+    "retained": "cc5ad8f9-1bf6-491b-8554-40cacb9976b6",
+    "series": "f0144e85-1f87-42b0-97ee-6ab80738689a",
+    "updated": "7669b66a-45ef-4959-bf7c-dfa8d6519f8f"
+  },
+  "service": {
+    "archives": {
+      "L2": {
+        "jaw": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+        "neighborGap": 0.881198,
+        "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "9a19e656e1f70796d67d8ead387348db64ed0e03ab573e204b3a3b35ff1271c6"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "d54240346e040e07bc9e2bfcac9080b66251ece4f411c75769a6aade49dfd863"
+      }
+    },
+    "assignments": [
+      [
+        "A",
+        null
+      ],
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "A"
+      ],
+      [
+        "B",
+        "A"
+      ]
+    ],
+    "jobs": [
+      "89c1d91e-350b-4aa9-abe3-fc520708ed43",
+      "62f2622d-cb2e-4baa-95d6-956c147448b0"
+    ],
+    "series": "66bddf7f-dd6c-486b-92fb-78c185af20fd",
+    "source": [
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9"
+    ]
+  },
+  "transfer": {
+    "archives": {
+      "L2": {
+        "jaw": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+        "neighborGap": 0.881198,
+        "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "db2ebb215b0b934cba45cf12bb104b8b9f814b9847a9866963d7d63ad4f0717a"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "99b6af6fd568b814b03b3d90b47d72a4f313ff77a46852d9c67f02de54b836ff"
+      }
+    },
+    "assignments": [
+      [
+        "A",
+        null
+      ],
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "jobs": [
+      "c731a04b-6ef4-43fb-8899-fff3b84bf47e",
+      "6c41ba1f-5caa-4aa8-b172-454832e7b698"
+    ],
+    "series": "4bbcf933-32a6-449b-bc24-e16df4c9a223",
+    "source": [
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf"
+    ]
+  }
+}

@@ -123,3 +123,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS cad_retainer_one_export ON cad_retainer_export
     WHERE phase NOT IN ('cancelled','failed');
 CREATE INDEX IF NOT EXISTS cad_retainer_export_work ON cad_retainer_exports(created_at,id)
     WHERE phase NOT IN ('cancelled','failed','ready');
+
+-- Each measurement decision references exact, immutable station editions.
+CREATE TABLE IF NOT EXISTS cad_duty_plans (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_duty_plans(id),
+    first_record uuid REFERENCES cad_retainer_records(id),
+    second_record uuid REFERENCES cad_retainer_records(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (series,revision),
+    CHECK ((revision=1) = (parent IS NULL)),
+    CHECK ((revision=1) = (series=id)),
+    CHECK (first_record IS NOT NULL OR second_record IS NOT NULL),
+    CHECK (first_record <> second_record)
+);
+CREATE INDEX IF NOT EXISTS cad_duty_date ON cad_duty_plans(created_at DESC,id DESC);

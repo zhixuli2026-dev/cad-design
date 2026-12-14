@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.44 一张图上两个 Ø32，各由哪个工位测？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [试件 C](docs/evidence/data/v041/C.step) · [操作步骤](docs/DUTIES.md) · [两项试算](docs/evidence/data/v044/gl/proposal.png) · [实测](docs/evidence/EV-0081.md)
+
+输入“先测 Ø32 的 L2，再测 L4，左端定位”，选择 C。两条固定测线在一次摆放下只会测到其中一段。工作台会列出两段各自的可行位置，供工程师选择同站换位或分站检测。可先落实一项，再补齐另一项，按工位版次核对[两份交付](docs/evidence/data/v044/cpu/delivered.png)。当前为 M12 阶梯轴研究，使用本地短句和选面，换位机构与量产能力另需验证。
+
 **V0.43 已保存工位可以在后台出件**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [按版取回](docs/BACKGROUND_EXPORT.md) · [继续设计](docs/evidence/data/v043/gl/design.png) · [跨系统实测](docs/evidence/EV-0080.md)
 
 在「已存版本」选一个可试装工位，点「后台出件」。可继续设计或关掉网页，稍后在「出件记录」核对版次、测量段、定位端和外伸，再下载该版的固定件包。用下节两版练习时，第 4 版 L4 外伸 17.2 mm、第 5 版 L2 外伸 6.3 mm 分开排队、核验和取回。即时试改仍可同步导出。

@@ -60,7 +60,7 @@ export function StartNote({ report: r }: { report: FirstReport }) {
   )
 }
 
-function Assessment({ r }: { r: FirstReport }) {
+export function Assessment({ r }: { r: FirstReport }) {
   const a = r.chosen
   if (!a) return null
   const hard = r.requirements.side

@@ -30,6 +30,8 @@ from . import (
     changeover,
     changes,
     datum,
+    duty_plan,
+    duty_records,
     fence,
     fence_plan,
     guide,
@@ -224,7 +226,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.43.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.44.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -379,7 +381,12 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         maximum = (
             6144
             if form_type
-            in (workpiece_change.FileAdopt, workpiece_change.FileAmend, station_start.Accept)
+            in (
+                workpiece_change.FileAdopt,
+                workpiece_change.FileAmend,
+                station_start.Accept,
+                duty_plan.Accept,
+            )
             else 4096
         )
         if not data or len(data) > (640 if form_type is Placement else maximum):
@@ -387,6 +394,8 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
+            if form_type in (duty_plan.Query, duty_plan.Accept):
+                raise HTTPException(422, "请核对来件、两项职责、工位版本与分工依据") from exc
             if form_type in (station_start.Query, station_start.Accept):
                 raise HTTPException(
                     422, "请检查委托、来件、选面和数值范围。尺寸最多三位小数"
@@ -484,6 +493,29 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/duties/plan")
+    async def plan_duties(request: Request):
+        form, raw = await replacement_body(request, duty_plan.Query)
+        preview, _ = await run_in_threadpool(duty_plan.plan, form, raw)
+        return preview
+
+    @app.post("/api/practice/duties/save")
+    async def save_duties(request: Request):
+        form, raw = await replacement_body(request, duty_plan.Accept)
+        return await run_in_threadpool(duty_records.save, projects, form, raw)
+
+    @app.post("/api/practice/duties/source")
+    def duty_source(base: retainer_records.Ref):
+        return Response(duty_records.source(projects, base), media_type="application/step")
+
+    @app.get("/api/practice/duties")
+    def duty_list(before: UUID | None = None):
+        return duty_records.history(projects, before)
+
+    @app.get("/api/practice/duties/{identity}")
+    def duty_record(identity: UUID):
+        return duty_records.read(projects, identity)
 
     @app.post("/api/practice/records/files/plan")
     async def design_station(request: Request):

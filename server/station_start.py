@@ -270,6 +270,11 @@ def plan(query, raw, *, display=True):
     text = interpret(query.brief)
     with records._reading:
         entry = shaft.discover(raw)
+    return from_entry(query, entry, text, display=display)
+
+
+def from_entry(query, entry, text, *, display):
+    """Evaluate one duty inside the caller's isolated session with its verified STEP."""
     part = entry["part"]
     if abs(part["length"] - 72) > shaft.EPS:
         raise ValueError("当前 M12 工位仅支持总长 72 mm 的阶梯轴")
@@ -353,15 +358,19 @@ def create(projects, form, raw):
         "end": report["chosen"]["end"]["key"],
     }:
         raise Conflict("确认的方向、测量段或定位端与提案不符")
+    request = first(form.operation, form.title, form.reason, form.todo, report, job)
+    return records.save(projects, request, upload=raw, start=receipt)
+
+
+def first(operation, title, reason, todo, report, job):
     count = len(rp.sequence(fp.direction(report["chosen"]["end"]), job.request.setup))
-    request = records.Save(
-        operation=form.operation,
+    return records.Save(
+        operation=operation,
         base=None,
         mode="new",
-        title=form.title,
-        reason=form.reason,
-        todo=form.todo,
+        title=title,
+        reason=reason,
+        todo=todo,
         job=job,
         view=records.View(index=count - 1, mode=1, reverse=False, picked="shaft"),
     )
-    return records.save(projects, request, upload=raw, start=receipt)

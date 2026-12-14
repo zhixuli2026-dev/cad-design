@@ -25,7 +25,7 @@ const time = (iso: string) =>
   })
 const message = (e: unknown) => (e instanceof Error ? e.message : '无法取得出件信息，请刷新。')
 
-export function ExportPanel({ item }: { item: Edition }) {
+export function ExportPanel({ item, showLand = false }: { item: Edition; showLand?: boolean }) {
   const [data, show] = useState<ExportStatus>()
   const [busy, update] = useState('')
   const [error, warn] = useState('')
@@ -140,7 +140,7 @@ export function ExportPanel({ item }: { item: Edition }) {
   if (item.issues.length) return null
   const ready = job?.phase === 'ready'
   const label = ready
-    ? '下载第 ' + item.revision + ' 版'
+    ? (showLand ? '下载 ' + item.land + ' · 第 ' : '下载第 ') + item.revision + ' 版'
     : runningNow
       ? '取消出件'
       : job

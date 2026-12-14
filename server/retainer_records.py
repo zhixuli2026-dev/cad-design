@@ -569,18 +569,22 @@ def save(projects, form, *, change=None, upload=None, start=None, directive=None
                 **result,
             }
         )
-        row = db.execute(
-            """INSERT INTO cad_retainer_records
-               (id,series,revision,parent,request_hash,snapshot,seal)
-               VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
-            (
-                form.operation,
-                series,
-                number,
-                form.base.id if form.base else None,
-                key,
-                sealed,
-                digest(sealed),
-            ),
-        ).fetchone()
-        return {"record": describe(row, unpack(row), detail=True), "replayed": False}
+        return insert(db, form, series, number, key, sealed)
+
+
+def insert(db, form, series, number, key, sealed):
+    row = db.execute(
+        """INSERT INTO cad_retainer_records
+           (id,series,revision,parent,request_hash,snapshot,seal)
+           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+        (
+            form.operation,
+            series,
+            number,
+            form.base.id if form.base else None,
+            key,
+            sealed,
+            digest(sealed),
+        ),
+    ).fetchone()
+    return {"record": describe(row, unpack(row), detail=True), "replayed": False}

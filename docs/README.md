@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-15 文档基线 v0.43 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-15 文档基线 v0.44 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.44 两项测量与工位分工](DUTIES.md) · [CHG-0068 验收](changes/CHG-0068.md) · [ADR-0040 几何与版本归属](decisions/ADR-0040.md) · [EV-0081 分工、交付和换件反例](evidence/EV-0081.md)
 
 [V0.43 后台出件与按版取回](BACKGROUND_EXPORT.md) · [CHG-0067 验收](changes/CHG-0067.md) · [ADR-0039 任务、并发与存储](decisions/ADR-0039.md) · [EV-0080 两版交叠、恢复和取回](evidence/EV-0080.md)
 
