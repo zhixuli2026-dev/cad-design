@@ -1,0 +1,130 @@
+{
+  "cli": "0.62.0",
+  "results": {
+    "L2": {
+      "fence": {
+        "amount": [
+          7.1,
+          6.6,
+          7.1
+        ],
+        "cacheDifferences": [
+          "cache/bodies.bin",
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "e0032fb04421810b4df0c2aae4b0622dac3de37d2f09e207d34a98e3b5ec781c",
+        "parameter": "reach",
+        "sameAsMargin": false,
+        "step": [
+          "35ad036a828236ef2c32e1b8ea666c99b036167c5bb51d73d332832297f9bd5e",
+          "d4a4f760fd87440f8d013570adcfbfba280f99fdbf958f992ff788200f7658b5",
+          "35ad036a828236ef2c32e1b8ea666c99b036167c5bb51d73d332832297f9bd5e"
+        ]
+      },
+      "jaw": {
+        "amount": [
+          7.1,
+          6.6,
+          7.1
+        ],
+        "cacheDifferences": [
+          "cache/bodies.bin",
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "d9f4e6c5d4090f62ef7f5d9d128a10275387006144f592191e45b43686023d09",
+        "parameter": "reach",
+        "sameAsMargin": false,
+        "step": [
+          "adf9acd822cd6e44e145414993313928cdab124239ae1a3f6420abab82145616",
+          "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+          "adf9acd822cd6e44e145414993313928cdab124239ae1a3f6420abab82145616"
+        ]
+      },
+      "screw": {
+        "amount": [
+          11,
+          10.5,
+          11
+        ],
+        "cacheDifferences": [
+          "cache/model.json"
+        ],
+        "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+        "parameter": "stem",
+        "sameAsMargin": true,
+        "step": [
+          "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+          "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44"
+        ]
+      }
+    },
+    "L4": {
+      "fence": {
+        "amount": [
+          17.425,
+          16.925,
+          17.425
+        ],
+        "cacheDifferences": [
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "fd5e47cf808b5b1b055883a78b3d7ce832b011345c4d110cddc05e3030895263",
+        "parameter": "reach",
+        "sameAsMargin": true,
+        "step": [
+          "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+          "c6f1eb8133aa61340854529afee0731816743abdf81eb28e0eaa83866f91bf86",
+          "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c"
+        ]
+      },
+      "jaw": {
+        "amount": [
+          17.425,
+          16.925,
+          17.425
+        ],
+        "cacheDifferences": [
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "e499f4b0bf8265c1488fc97b2e46303e88784cb5bfff8f15dc34f33df313eb36",
+        "parameter": "reach",
+        "sameAsMargin": true,
+        "step": [
+          "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+          "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+          "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0"
+        ]
+      },
+      "screw": {
+        "amount": [
+          11,
+          10.5,
+          11
+        ],
+        "cacheDifferences": [
+          "cache/bodies.bin",
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+        "parameter": "stem",
+        "sameAsMargin": true,
+        "step": [
+          "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+          "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44"
+        ]
+      }
+    }
+  }
+}

@@ -273,13 +273,16 @@ def plan(query, raw, *, display=True):
     return from_entry(query, entry, text, display=display)
 
 
-def from_entry(query, entry, text, *, display):
+def from_entry(query, entry, text, *, display, initial_y=0):
     """Evaluate one duty inside the caller's isolated session with its verified STEP."""
     part = entry["part"]
     if abs(part["length"] - 72) > shaft.EPS:
         raise ValueError("当前 M12 工位仅支持总长 72 mm 的阶梯轴")
     requirements, choices, setup, trial = resolve(query, entry, text)
     centered = shaft.evaluate(trial)["study"]
+    # Keep the original reference position of a carried-forward installation.
+    if initial_y:
+        trial = trial.model_copy(update={"offset": float(initial_y)})
     options = []
     selected = None
     with fence.BUSY, TemporaryDirectory(prefix="cad-first-station-") as temp:

@@ -6,13 +6,25 @@ import { ExportPanel } from './ExportPanel'
 import { labels, sameRef, verifyBoard, type Board, type Page, type Summary } from './dutyStudy'
 import DutyEditor, { Evidence } from './DutyEditor'
 import './duties.css'
+import { verifyChange, names } from './dutyChangeStudy'
+import DutyChange from './DutyChange'
 
 const address = (id = '') => recordURL() + '&duties=' + encodeURIComponent(id)
 const brief = (s: Summary) => s.targets.map((t, i) => t + ' / ' + (s.owners[i] ?? '待分配')).join('　')
 const id = new URLSearchParams(location.search).get('duties') ?? ''
 const message = (err: unknown) => (err instanceof Error ? err.message : '无法读取分工，请刷新。')
 
-function Overview({ b, edit, visit }: { b: Board; edit: () => void; visit: (s: string) => void }) {
+function Overview({
+  b,
+  edit,
+  visit,
+  change,
+}: {
+  b: Board
+  edit: () => void
+  visit: (s: string) => void
+  change: () => void
+}) {
   const old = !sameRef(b.ref, b.latest)
   const count = b.stations.filter((s) => s && sameRef(s.item.ref, s.latest)).length
   const a = b.proof.report
@@ -34,14 +46,29 @@ function Overview({ b, edit, visit }: { b: Board; edit: () => void; visit: (s: s
         {old ? (
           <button onClick={() => visit(b.latest.id)}>查看最新分工第 {b.latest.revision} 版</button>
         ) : (
-          <button onClick={edit}>调整分工或换件</button>
+          <>
+            <button onClick={edit}>调整分工或换件</button>
+            {b.stations.every((s) => !s || sameRef(s.item.ref, s.latest)) && (
+              <button className="dc-enter" onClick={change}>
+                复核两项换件
+              </button>
+            )}
+          </>
         )}
       </div>
+      {b.change && (
+        <p className="du-meta">
+          换件 · 原件 {b.change.review.report.source.slice(0, 12)} → {b.source.slice(0, 12)} ·
+          已保存的工位按新件重新出件。
+        </p>
+      )}
       {old && <p className="du-caution">这里只列出当时关联的版本。历史文件不可按最新分工交付。</p>}
       {b.decision === 'relocate' && <p className="du-caution">两次摆放，换挡机构和重复定位尚未验证。</p>}
       {b.stations.map((s, i) => {
         const newer = s && !sameRef(s.item.ref, s.latest)
         const task = a.tasks[i].report
+        const action = b.change?.command.actions[i],
+          slot = b.change?.review.report.slots[i]
         return (
           <section className="du-station" key={i} aria-label={'职责 ' + b.targets[i]}>
             <div className="du-line">
@@ -55,10 +82,43 @@ function Overview({ b, edit, visit }: { b: Board; edit: () => void; visit: (s: s
                 </a>
               )}
             </div>
-            <p>
-              Ø{task.diameter} · {task.chosen?.end.name} 定位 · 中点 Y {task.chosen?.y} mm · 轴向余量{' '}
-              {task.chosen?.slack} mm
-            </p>
+            {action && slot && (
+              <div className="dc-note">
+                <b>
+                  {names[action.decision]} · {slot.old.name} → {b.targets[i]}
+                </b>
+                {slot.check && (
+                  <p>
+                    原工位 {slot.owner} 外伸 {slot.check.report.reach} mm · 原位余量{' '}
+                    {slot.check.report.limits?.slack ?? '不可用'}{' '}
+                    {slot.check.report.limits?.slack != null && 'mm'}
+                    {action.prior && (
+                      <>
+                        {' '}
+                        · <a href={recordURL(action.prior.id)}>查原设计</a>
+                      </>
+                    )}
+                  </p>
+                )}
+                {slot.worst && (
+                  <p>
+                    {slot.worst.ray} 最坏距边 {slot.worst.distance} mm · 要求 ≥ {slot.worst.reserve} mm
+                  </p>
+                )}
+                {action.amendment && (
+                  <p>
+                    硬点 {action.amendment.before} → {action.amendment.after} mm ·{' '}
+                    {action.amendment.reason}
+                  </p>
+                )}
+              </div>
+            )}
+            {(!action || s) && (
+              <p>
+                Ø{task.diameter} · {task.chosen?.end.name} 定位 · 中点 Y {task.chosen?.y} mm · 轴向余量{' '}
+                {task.chosen?.slack} mm
+              </p>
+            )}
             {!s ? (
               <p className="du-caution">尚无工位承担 {b.targets[i]}，这项没有交付件。</p>
             ) : (
@@ -100,7 +160,7 @@ function Overview({ b, edit, visit }: { b: Board; edit: () => void; visit: (s: s
 }
 
 export default function DutyBook({ brand }: { brand: ReactNode }) {
-  const [editing, edit] = useState<{ base?: Board }>()
+  const [editing, edit] = useState<{ base?: Board; change?: boolean }>()
   const [board, set] = useState<Board>()
   const [list, put] = useState<Page>({ items: [], more: false })
   const [busy, wait] = useState(false),
@@ -135,6 +195,7 @@ export default function DutyBook({ brand }: { brand: ReactNode }) {
       const b = await api<Board>('/duties/' + selected, c.signal)
       if (c.signal.aborted) return
       verifyBoard(b, selected)
+      verifyChange(b)
       for (const row of b.stations) if (row) assertEdition(row.item, row.item.ref.id)
       current.current = selected
       set(b)
@@ -170,6 +231,20 @@ export default function DutyBook({ brand }: { brand: ReactNode }) {
       active.current = null
     }
   }, [editing])
+  if (editing?.change && editing.base)
+    return (
+      <DutyChange
+        brand={brand}
+        base={editing.base}
+        close={(b) => {
+          if (b) {
+            current.current = b.ref.id
+            set(b)
+          }
+          edit(undefined)
+        }}
+      />
+    )
   if (editing)
     return (
       <DutyEditor
@@ -254,7 +329,12 @@ export default function DutyBook({ brand }: { brand: ReactNode }) {
             ) : busy ? (
               <p role="status">读取分工与设计版本…</p>
             ) : board ? (
-              <Overview b={board} edit={() => edit({ base: board })} visit={(s) => void load(s)} />
+              <Overview
+                b={board}
+                edit={() => edit({ base: board })}
+                change={() => edit({ base: board, change: true })}
+                visit={(s) => void load(s)}
+              />
             ) : (
               <div className="du-empty">
                 <h1>两段外圆，各由哪个工位测量？</h1>

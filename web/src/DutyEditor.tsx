@@ -23,7 +23,11 @@ import { Assessment } from './StationStart'
 import type { Side } from './startStudy'
 
 type Props = { brand: ReactNode; base?: Board; close: (board?: Board) => void }
-type Picks = { targets: (string | null)[]; side: Side | null }
+type Picks = {
+  targets: (string | null)[]
+  side: Side | null
+  installations?: NonNullable<Query['picks']>['installations']
+}
 const initial: Picks = { targets: [null, null], side: null }
 const replace = <T,>(a: T[], i: number, x: T) => a.map((v, k) => (k === i ? x : v))
 const message = (e: unknown) => (e instanceof Error ? e.message : '工作台暂不可用，请重试。')
@@ -308,10 +312,10 @@ export default function DutyEditor({ brand, base, close }: Props) {
     if (!x || !r || busy || review) return
     const l = x.workpiece.part.lands.find((f) => f.face === face)
     const end = x.workpiece.part.planes.find((f) => f.face === face)
-    if (end && end.side !== 'shoulder') return invalidate({ ...picks, side: end.side })
+    if (end && end.side !== 'shoulder') return invalidate({ targets: picks.targets, side: end.side })
     if (!l || l.diameter !== x.workpiece.diameter) return warn('请选择测量外圆或最外端定位面。')
     if (picks.targets[1 - part] === l.key) return warn('另一项已选择这段，请核对重复职责。')
-    invalidate({ ...picks, targets: replace(picks.targets, part, l.key) })
+    invalidate({ side: picks.side, targets: replace(picks.targets, part, l.key) })
   }
   function lookup(i: number) {
     if (!r) return
@@ -573,6 +577,11 @@ export default function DutyEditor({ brand, base, close }: Props) {
               ) : (
                 <>
                   {requirements}
+                  {picks.installations && (
+                    <p className="st-hint">
+                      按已确认的安装位置重开。修改委托、目标段或定位端后，将按新条件重新设计。
+                    </p>
+                  )}
                   <h1>
                     任务 {part + 1} · 选择 Ø{t.diameter} 外圆
                   </h1>
@@ -598,7 +607,10 @@ export default function DutyEditor({ brand, base, close }: Props) {
                       value={picks.side ?? ''}
                       disabled={!!busy}
                       onChange={(e) =>
-                        invalidate({ ...picks, side: (e.target.value || null) as Side | null })
+                        invalidate({
+                          targets: picks.targets,
+                          side: (e.target.value || null) as Side | null,
+                        })
                       }
                     >
                       <option value="">按委托或各自比较</option>

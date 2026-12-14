@@ -1,0 +1,373 @@
+{
+  "linuxInitialImage": "sha256:cee19655145c52a44ca67302c822882d37b6d9dba9d07e1add23444060b1b713",
+  "linuxDutyChange": 1,
+  "linuxDuties": 1,
+  "version": "0.45.0",
+  "base": "bf1a95e",
+  "linuxPlatform": 1,
+  "linuxReach": 1,
+  "linuxExports": 1,
+  "linuxFirstStation": 1,
+  "windowsDistinct": 1678,
+  "windowsNodeSha256": "e50da2ade5d812983fc51765155ada1ff0d1775ea2f31b84a664d7fbc0cf82e5",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 147,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:727b0552a0fd1f512cd9c880b6499c30aecb31dcc04134b9311f1ab7c60760b7",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 133,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [
+        "tests/test_support_browser.py::test_adjust_journey",
+        "tests/test_support_browser.py::test_review_journey"
+      ],
+      "skipped": 0,
+      "errors": 1,
+      "seconds": 1471.818,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 274.507,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [
+        "tests/test_carrier.py::test_carrier"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2300.185,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1937.489,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 351.835,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "carrier-only",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 347.97,
+      "nodes": "5882bab871dd329bdc74553243cdc2d7bbe7f49544b7f6310b6d49e087ce6461"
+    },
+    {
+      "suite": "duties",
+      "cases": 60,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 370.847,
+      "nodes": "136271129b4fa7a36acb6443f3e284ad9a023539d430928da4fa1e3b6f881a44"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 309.604,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 54.448,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 159.769,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1399.06,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 603.428,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "handoff",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 97.437,
+      "nodes": "e7a59614b6ce83ba5178623e4838b80f5b7f8c8c92cc9d1de8535316bd7ee20c"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 119.07,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "holds",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 172.458,
+      "nodes": "d687ce2213e4fba1f06fb484bcf665a7dc5a9c620c3c137711fa42ee384bcf03"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 116.132,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 301.632,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux-final",
+      "cases": 7,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2270.664,
+      "nodes": "8ec45ced7d7c210cef0fb59a24642ee9965c8b137e05316dc76e21ba00c8ae47"
+    },
+    {
+      "suite": "linux",
+      "cases": 4,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2321.473,
+      "nodes": "a734204211e1795c8066336597e141cae3e02488f309405f697c39462bb93bfc"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 179.759,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 127.717,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "migration",
+      "cases": 34,
+      "failed": [
+        "tests/test_duty_change.py::test_shifted_same_shape_renumbered_segment_and_editable_links"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 306.247,
+      "nodes": "4a0c798d15b957e21544eaa1780622a74b1aa7a0ad94f808ec73e622a8a5be3e"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1096.839,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2253.95,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "platform",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 156.285,
+      "nodes": "896d3ef5e0f531edaa7e6d01809a5420415c2aa6a1b12ac194a8c5b9899d6045"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 215.584,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof",
+      "cases": 16,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 7.36,
+      "nodes": "8019a4c72835c6e201c23509429f67884ae1aa0d6bf435c70434f1373e5b121f"
+    },
+    {
+      "suite": "reassign",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 140.238,
+      "nodes": "5e9f22cc9e49a68c30e32c6acc3fe46dbcb0fba49899540d8eff0c0faeffd11b"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 32.055,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 135.519,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "review-retry",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 241.865,
+      "nodes": "90e4da84fc712ac14b6f042ceeec7a06a71fc0c53d3c0f4c3af14bb8062b2e92"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 130.866,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 146.301,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "upgrade",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 280.403,
+      "nodes": "5ebf50677bb5890c96f1d37f84af038f920a325749e833bb942c6e8e71af3ab2"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 103.45,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "0",
+      "reason": "\u5386\u53f2\u8bc4\u4f30\u9875\u9762 5 \u79d2\u5185\u672a\u51fa\u73b0\u76ee\u6807\uff0c\u540e\u7eed\u8c03\u59ff\u7528\u4f8b\u9694\u79bb PG \u542f\u52a8\u65f6 Docker 60 \u79d2\u8d85\u65f6\u3002\u6838\u5b9e\u9057\u7559\u5185\u5b58\u6d4b\u8bd5\u670d\u52a1\u65e0\u4e1a\u52a1\u8fde\u63a5\u6216\u8868\u540e\u505c\u6b62\uff0c\u4e24\u4e2a\u539f\u7528\u4f8b\u91cd\u8dd1\u3002",
+      "cases": 12,
+      "failures": [
+        "tests/test_support_browser.py::test_adjust_journey",
+        "tests/test_support_browser.py::test_review_journey"
+      ],
+      "resolvedIn": "review-retry"
+    },
+    {
+      "first": "2",
+      "reason": "test_carrier \u8ba1\u7b97 split_b \u65f6\u6587\u4ef6\u7248\u672c\u8bfb\u53d6\u8fd4\u56de 503\uff0c\u9996\u6b21\u539f\u56e0\u672a\u8fdb\u4e00\u6b65\u5b9a\u4f4d\u3002\u539f\u6d4b\u8bd5\u5355\u72ec\u91cd\u8dd1\u3002",
+      "cases": 600,
+      "failures": [
+        "tests/test_carrier.py::test_carrier"
+      ],
+      "resolvedIn": "carrier-only"
+    },
+    {
+      "first": "migration",
+      "reason": "\u91cd\u6392\u540e\u518d\u5206\u5de5\u7684\u6d4b\u8bd5\u628a\u666e\u901a\u5206\u5de5\u67e5\u8be2\u53d1\u5f80\u6362\u4ef6\u590d\u6838\uff0c\u6b63\u786e\u5f97\u5230 422\u3002\u6d4b\u8bd5\u6539\u8d70\u539f\u5206\u5de5\u8bd5\u7b97\uff0c\u590d\u9a8c\u539f\u4f4d\u4e0d\u53d8\u3001\u4e24\u5904\u6539\u53f7\u548c\u4ea4\u6362\u804c\u8d23\u3002",
+      "cases": 34,
+      "failures": [
+        "tests/test_duty_change.py::test_shifted_same_shape_renumbered_segment_and_editable_links"
+      ],
+      "resolvedIn": "reassign"
+    }
+  ]
+}

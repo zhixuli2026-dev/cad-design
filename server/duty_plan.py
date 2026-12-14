@@ -22,10 +22,19 @@ FORMAT = "cad-design/M12-duties-1"
 Owner = Literal["A", "B"]
 
 
+class Installation(Input):
+    side: start.Side
+    reach: float | None = Field(strict=True, ge=4, le=20)
+    initialY: float = Field(strict=True, ge=-8, le=8)
+
+
 class Picks(Input):
     basis: Sha
     targets: tuple[Sha | None, Sha | None]
     side: start.Side | None
+    installations: tuple[Installation, Installation] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class Query(Input):
@@ -143,14 +152,17 @@ def request(query, intent, index):
     name = intent["names"][index]
     brief = ",".join(filter(None, (intent["common"], name)))
     pick = query.picks
+    saved = pick.installations[index] if pick and pick.installations else None
+    if saved and (not pick.targets[index] or pick.side and saved.side != pick.side):
+        raise Conflict("工位安装侧或测量段不符，请重新核对")
     locks = (
         start.Locks(
             basis=pick.basis,
             target=pick.targets[index],
-            side=pick.side,
+            side=saved.side if saved else pick.side,
             drive=None,
             tool=None,
-            reach=None,
+            reach=saved.reach if saved else None,
         )
         if pick
         else None
@@ -243,6 +255,10 @@ def plan(query, raw, *, display=True):
     intent = interpret(query.brief)
     with records._reading:
         entry = shaft.discover(raw)
+    return from_entry(query, entry, intent, display=display)
+
+
+def from_entry(query, entry, intent, *, display):
     if len([l for l in entry["part"]["lands"] if l["diameter"] == entry["diameter"]]) < 2:
         raise ValueError("只有一个匹配的测量段，请从单工位入口设计")
     if query.picks and query.picks.basis != entry["basis"]:
@@ -253,7 +269,14 @@ def plan(query, raw, *, display=True):
     common = {}
     for i in (0, 1):
         sub, text = request(query, intent, i)
-        view, job = start.from_entry(sub, entry, text, display=display)
+        installations = query.picks and query.picks.installations
+        view, job = start.from_entry(
+            sub,
+            entry,
+            text,
+            display=display,
+            initial_y=installations[i].initialY if installations else 0,
+        )
         receipts.append({k: view[k] for k in ("report", "fingerprint")})
         jobs.append(job)
         if display:
@@ -276,7 +299,7 @@ def plan(query, raw, *, display=True):
     return out, jobs
 
 
-def confirm(form, proof):
+def confirm(form, proof, *, deferred=False):
     report = proof["report"]
     advice = report["advice"]
     intent = report["intent"]
@@ -285,7 +308,9 @@ def confirm(form, proof):
         or form.query.model_dump(mode="json") != report["query"]
     ):
         raise Conflict("分工提案已变，请重新试算")
-    if advice["route"] not in ("split", "relocate"):
+    if advice["route"] not in ("split", "relocate") and not (
+        deferred and advice["route"] == "blocked"
+    ):
         raise Conflict("测量段、约束或一次装夹要求尚未解决")
     owners = []
     for i, duty in enumerate(form.duties):
@@ -297,7 +322,13 @@ def confirm(form, proof):
             and duty.end == t["chosen"]["end"]["key"]
         ):
             raise Conflict("选定的轴向、定位端或测量段已变")
-        if intent["owners"][i] and intent["owners"][i] != duty.owner:
+        if duty.owner and t["outcome"] != "ready":
+            raise Conflict("受阻的任务不能指派")
+        if (
+            intent["owners"][i]
+            and intent["owners"][i] != duty.owner
+            and not (deferred and not duty.owner)
+        ):
             raise Conflict("不能覆盖委托中的指定分工，请先更新依据")
         if not duty.owner and duty.link:
             raise Conflict("待分配的职责不能关联已有工位")

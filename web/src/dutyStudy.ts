@@ -1,10 +1,16 @@
+import type { Archive } from './dutyChangeStudy'
 import type { Edition, Ref } from './recordStudy'
 import type { FirstReceipt, ProposalView, Side, FirstReport } from './startStudy'
 import type { End } from './shaftStudy'
 
 export type Owner = 'A' | 'B' | null
 export type Choice = 'split' | 'relocate' | 'partial'
-export type Picks = { basis: string; targets: (string | null)[]; side: Side | null }
+export type Picks = {
+  basis: string
+  targets: (string | null)[]
+  side: Side | null
+  installations?: { side: Side; reach: number | null; initialY: number }[]
+}
 export type Query = { sha256: string; size: number; brief: string; picks: Picks | null }
 type Position = [number, number]
 export type Pair = {
@@ -64,6 +70,7 @@ export type Summary = {
 }
 export type Page = { items: (Summary | { unavailable: string })[]; more: boolean }
 export type Board = Summary & {
+  change?: Archive
   form: Request
   proof: Receipt
   links: (Ref | null)[]
@@ -102,7 +109,16 @@ function queryMatch(a: Query, b: Query) {
     a.size === b.size &&
     a.picks?.basis === b.picks?.basis &&
     a.picks?.side === b.picks?.side &&
-    [0, 1].every((i) => a.picks?.targets[i] === b.picks?.targets[i])
+    [0, 1].every((i) => {
+      const x = a.picks?.installations?.[i],
+        y = b.picks?.installations?.[i]
+      return (
+        a.picks?.targets[i] === b.picks?.targets[i] &&
+        x?.side === y?.side &&
+        x?.reach === y?.reach &&
+        x?.initialY === y?.initialY
+      )
+    })
   )
 }
 export function verifyProposal(result: Receipt, q: Query) {
@@ -128,6 +144,12 @@ export function verifyProposal(result: Receipt, q: Query) {
         (!t.names[i] || s.target?.name === t.names[i]) &&
         (!t.owners[i] || t.owners[i] === a.owners[i])
     )
+    const position = q.picks?.installations?.[i]
+    if (position)
+      requireMatch(
+        position.side === s.chosen?.end.side &&
+          (position.reach == null || position.reach === s.chosen?.reach)
+      )
     if (q.picks)
       requireMatch(
         q.picks.basis === s.basis &&
@@ -172,9 +194,10 @@ export function verifyProposal(result: Receipt, q: Query) {
     else requireMatch(route(a.owners) === a.route && (t.route === 'open' || t.route === a.route))
   }
 }
-export function problem(r: Report, owners: Owner[]) {
+export function problem(r: Report, owners: Owner[], pending = false) {
   if (!owners.some(Boolean)) return '至少确认一项分工。'
-  if (r.intent.owners.some((v, i) => v && v !== owners[i])) return '分工与委托不同，请先核对原文。'
+  if (r.intent.owners.some((v, i) => v && v !== owners[i] && !(pending && !owners[i])))
+    return '分工与委托不同，请先核对原文。'
   const choice = route(owners)
   if (choice !== 'partial' && r.intent.route !== 'open' && r.intent.route !== choice)
     return '分工方式与委托不符。'
@@ -230,11 +253,12 @@ export function verifyBoard(b: Board, id: string, cmd?: Request) {
       f.expected === b.proof.fingerprint &&
       b.decision === f.decision &&
       route(b.owners) === b.decision &&
-      !problem(b.proof.report, b.owners) &&
+      !problem(b.proof.report, b.owners, !!b.change) &&
       b.stations.length === 2 &&
       b.links.length === 2 &&
       f.duties.length === 2 &&
-      ['split', 'relocate'].includes(b.proof.report.advice.route)
+      (['split', 'relocate'].includes(b.proof.report.advice.route) ||
+        (b.change && b.decision === 'partial' && b.proof.report.advice.route === 'blocked'))
   )
   if (cmd)
     requireMatch(
@@ -256,6 +280,7 @@ export function verifyBoard(b: Board, id: string, cmd?: Request) {
         f.axis === t.axis &&
         f.basis === t.basis &&
         !!row === !!d.owner &&
+        (!row || t.outcome === 'ready') &&
         sameRef(row?.item.ref, b.links[i]) &&
         (!d.link || sameRef(d.link, b.links[i]))
     )

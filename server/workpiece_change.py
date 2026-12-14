@@ -277,11 +277,19 @@ def assess(projects, query, *, display=True, upload=None):
     rule = policy.active(stored)
     if query.strategy and (not rule or not query.selection):
         raise Conflict("请先核对外伸条件并选择测量目标")
+    old, new = pair(
+        req.parent.request.trial, query.sample, query.selection if display else None, raw, upload
+    )
+    return compare(query, stored, req, old, new, display=display)
+
+
+def compare(query, stored, req, old, new, *, display):
+    """Run one comparison using the already verified editions in the same shaft session."""
+    rule = policy.active(stored)
     prior = stored["report"]
     trial = req.parent.request.trial
     pos = stored["location"]["midY"]
     reach = prior["reach"]
-    old, new = pair(trial, query.sample, query.selection if display else None, raw, upload)
     if isinstance(query, FileQuery) and query.axis != (
         new["part"]["axis"] if query.selection else None
     ):

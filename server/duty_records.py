@@ -48,7 +48,11 @@ def unpack(row):
             or proof["report"]["format"] != plan.FORMAT
         ):
             raise ValueError
-        plan.confirm(form, proof)
+        if "change" in value:
+            from .duty_change import validate_saved
+
+            validate_saved(value, form)
+        plan.confirm(form, proof, deferred="change" in value)
         for column, duty, link in zip(COLUMNS, form.duties, value["links"], strict=True):
             if (
                 (UUID(link["id"]) if link else None) != row[column]
@@ -180,6 +184,11 @@ def prepare(projects, form, raw, task, job):
         report,
         job,
     )
+    return capture(projects, item, raw, item.operation, 1, start_task=task)
+
+
+def capture(projects, item, raw, series, revision, *, start_task=None, change=None, control=None):
+    job = item.job
     trial = job.request.parent.request.trial
     calculated = records.calculate(job, item.view)
     deps = records.dependencies(trial, records.LOCAL)
@@ -189,21 +198,24 @@ def prepare(projects, form, raw, task, job):
     sealed = encoded(
         {
             "format": records.FORMAT,
-            "series": str(item.operation),
-            "revision": 1,
+            "series": str(series),
+            "revision": revision,
             "save": data,
             "object": entry,
             "dependencies": deps,
             "delta": None,
-            "start": task,
+            **({"start": start_task} if start_task else {}),
+            **({"change": change} if change else {}),
+            **({"control": control} if control else {}),
             **calculated,
         }
     )
-    return (item, item.operation, 1, records.request_key(data, None, task), sealed)
+    return (item, series, revision, records.request_key(data, change, start_task, control), sealed)
 
 
 def replay(db, row, command):
-    if unpack(row)["form"] != command:
+    stored = unpack(row)
+    if "change" in stored or stored["form"] != command:
         raise Conflict("操作编号已用于另一项分工，请核对原版")
     return {"board": describe(db, row), "replayed": True}
 
@@ -264,27 +276,32 @@ def save(projects, form, raw):
                 links.append(records.insert(db, *new)["record"]["ref"])
             else:
                 links.append(None)
-        sealed = encoded(
-            {
-                "series": str(series),
-                "revision": number,
-                "form": command,
-                "proof": proof,
-                "links": links,
-            }
-        )
-        row = db.execute(
-            """INSERT INTO cad_duty_plans
-               (id,series,revision,parent,first_record,second_record,snapshot,seal)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
-            (
-                form.operation,
-                series,
-                number,
-                form.base.id if form.base else None,
-                *[UUID(link["id"]) if link else None for link in links],
-                sealed,
-                digest(sealed),
-            ),
-        ).fetchone()
-        return {"board": describe(db, row), "replayed": False}
+        return publish(db, form, series, number, command, proof, links)
+
+
+def publish(db, form, series, number, command, proof, links, *, change=None):
+    sealed = encoded(
+        {
+            "series": str(series),
+            "revision": number,
+            "form": command,
+            "proof": proof,
+            "links": links,
+            **({"change": change} if change else {}),
+        }
+    )
+    row = db.execute(
+        """INSERT INTO cad_duty_plans
+           (id,series,revision,parent,first_record,second_record,snapshot,seal)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+        (
+            form.operation,
+            series,
+            number,
+            form.base.id if form.base else None,
+            *[UUID(link["id"]) if link else None for link in links],
+            sealed,
+            digest(sealed),
+        ),
+    ).fetchone()
+    return {"board": describe(db, row), "replayed": False}

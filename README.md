@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.45 来件换版，哪些止挡要改？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作](docs/DUTY_CHANGE.md) · [在模型上看 P02](docs/evidence/data/v045/cpu/conflict.png) · [实测](docs/evidence/EV-0082.md)
+
+先按下节用 [C](docs/evidence/data/v041/C.step) 建立 A、B 两个测量工位。打开分工，点「复核两项换件」。换 [D](docs/evidence/data/v041/D.step) 时两个原挡都能保留。换 [E](docs/evidence/data/v044/reuse/E.step) 时，A 的 P02 距段边最坏只剩 0.3 mm，要求至少 0.5 mm。在三维里对照移动 0.2 和 1.25 mm 的影响，单独核准硬点。B 保持原位。沿用实物也要按新来件[重新出件](docs/evidence/data/v045/cpu/delivered.png)。当前限本地单用户、合成阶梯轴验证。
+
 **V0.44 一张图上两个 Ø32，各由哪个工位测？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [试件 C](docs/evidence/data/v041/C.step) · [操作步骤](docs/DUTIES.md) · [两项试算](docs/evidence/data/v044/gl/proposal.png) · [实测](docs/evidence/EV-0081.md)
 
 输入“先测 Ø32 的 L2，再测 L4，左端定位”，选择 C。两条固定测线在一次摆放下只会测到其中一段。工作台会列出两段各自的可行位置，供工程师选择同站换位或分站检测。可先落实一项，再补齐另一项，按工位版次核对[两份交付](docs/evidence/data/v044/cpu/delivered.png)。当前为 M12 阶梯轴研究，使用本地短句和选面，换位机构与量产能力另需验证。

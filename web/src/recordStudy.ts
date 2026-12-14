@@ -292,10 +292,22 @@ export function assertDeclared(base: Edition, cmd: Declaration, result: Edition)
   )
     throw Error('外伸依据或引用版本不符，请先查阅列表。')
 }
+function unboundStrategy(r: Review) {
+  if (!r.query.strategy) return true
+  const limits = r.limits?.window
+  if (!limits || r.outcome !== 'rebuild' || !r.proposal) return false
+  const sign = r.current.end.side === 'left' ? -1 : 1
+  const [lo, hi] = limits.map((y) => 12 + sign * y).sort((a, b) => a - b)
+  const nearest = Math.max(
+    Math.ceil(lo * 1000 - 1e-6) / 1000,
+    Math.min(Math.floor(hi * 1000 + 1e-6) / 1000, r.reach)
+  )
+  return r.query.strategy === 'nearest' && nearest === r.proposal.reach
+}
 function checkImpact(r: Review, expected: Control | undefined) {
   const c = r.control,
     i = r.impact
-  if (!same(c, expected) || !!i !== !!c || (!c && r.query.strategy)) return false
+  if (!same(c, expected) || !!i !== !!c || (!c && !unboundStrategy(r))) return false
   if (!c || !i) return true
   const sign = c.side === 'left' ? -1 : 1
   const limits = r.limits?.window?.map((y) => 12 + sign * y).sort((a, b) => a - b)
@@ -325,7 +337,7 @@ function checkImpact(r: Review, expected: Control | undefined) {
 function checkControl(e: Edition) {
   const c = e.control,
     r = e.change?.report
-  if (!c) return !r?.control && !r?.impact && !r?.query.strategy
+  if (!c) return !r?.control && !r?.impact && (!r || unboundStrategy(r))
   if (
     !e.base ||
     e.start ||

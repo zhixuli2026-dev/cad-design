@@ -30,6 +30,7 @@ from . import (
     changeover,
     changes,
     datum,
+    duty_change,
     duty_plan,
     duty_records,
     fence,
@@ -226,7 +227,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.44.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.45.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -386,6 +387,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 workpiece_change.FileAmend,
                 station_start.Accept,
                 duty_plan.Accept,
+                duty_change.Adopt,
             )
             else 4096
         )
@@ -394,7 +396,12 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
-            if form_type in (duty_plan.Query, duty_plan.Accept):
+            if form_type in (
+                duty_plan.Query,
+                duty_plan.Accept,
+                duty_change.Query,
+                duty_change.Adopt,
+            ):
                 raise HTTPException(422, "请核对来件、两项职责、工位版本与分工依据") from exc
             if form_type in (station_start.Query, station_start.Accept):
                 raise HTTPException(
@@ -493,6 +500,17 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/duties/review")
+    async def review_duties(request: Request):
+        form, raw = await replacement_body(request, duty_change.Query)
+        preview, _ = await run_in_threadpool(duty_change.assess, projects, form, raw)
+        return preview
+
+    @app.post("/api/practice/duties/adopt")
+    async def adopt_duties(request: Request):
+        form, raw = await replacement_body(request, duty_change.Adopt)
+        return await run_in_threadpool(duty_change.adopt, projects, form, raw)
 
     @app.post("/api/practice/duties/plan")
     async def plan_duties(request: Request):
