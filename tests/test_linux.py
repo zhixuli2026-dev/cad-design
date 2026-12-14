@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.35.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.36.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v035")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v036")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1239,6 +1239,34 @@ def test_linux_cold_reopen(tmp_path):
             assert first_land["study"]["rays"][1]["hit"] == "other"
             assert first_land["study"]["rays"][1]["range"]["state"] == "inside"
             assert first_land["study"]["window"]["interval"] == [1.5, 8]
+            fence_url = "/api/practice/fence"
+            fence_req = {
+                "trial": land_query,
+                "checksum": first_land["checksum"],
+                "end": None,
+                "access": "both",
+                "reach": None,
+                "budget": {
+                    "mount": 100,
+                    "cut": 100,
+                    "repeat": 100,
+                    "beam": 50,
+                    "part": 400,
+                    "common": 200,
+                },
+            }
+            fence_case = api.post(fence_url + "/plan", json=fence_req).raise_for_status().json()
+            assert fence_case["report"]["reach"] == 7.425
+            output_req = {"request": fence_req, "expected": fence_case["fingerprint"]}
+            assert (
+                api.post(
+                    fence_url + "/generate", json={**output_req, "expected": "0" * 64}
+                ).status_code
+                == 409
+            )
+            clip = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
+            assert clip["checks"]["topArea"] == 216 and clip["manifest"]["provisional"]
+            assert clip["checks"]["placement"]["rotateZ"] == 180
             assert not original_mini["trial"]["inWindow"]
             assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
             assert original_mini["trial"]["other"]["cut"]["margin"] < 0
@@ -1333,12 +1361,31 @@ def test_linux_cold_reopen(tmp_path):
             )
             assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
             assert api.post(shaft_url + "/solve", json=land_query).status_code == 409
+            assert api.post(fence_url + "/generate", json=output_req).status_code == 409
             restored_land = (
                 api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
                 .raise_for_status()
                 .json()
             )
             assert restored_land["basis"] == turned["basis"]
+            same = api.post(fence_url + "/plan", json=fence_req).raise_for_status().json()
+            assert (
+                same["fingerprint"] == fence_case["fingerprint"]
+                and same["report"] == fence_case["report"]
+            )
+            rebuilt = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
+            assert rebuilt["checks"] == clip["checks"]
+            assert (
+                rebuilt["manifest"]["sha256"]["fence.step"]
+                == clip["manifest"]["sha256"]["fence.step"]
+            )
+            refused = (
+                api.post(fence_url + "/plan", json={**fence_req, "reach": 10.5})
+                .raise_for_status()
+                .json()
+            )
+            assert refused["report"]["issues"] == ["outside"]
+            assert refused["report"]["poses"][1]["rays"][1]["hit"] == "other"
             assert (
                 api.post(shaft_url + "/solve", json=land_query).raise_for_status().json()
                 == first_land

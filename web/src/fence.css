@@ -1,0 +1,134 @@
+.fe-shell .sr-controls {
+  gap: 10px;
+}
+.fe-shell .sr-controls form input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
+.fe-shell .sr-controls form button {
+  display: grid;
+  place-items: center;
+}
+.fe-shell .sr-controls .pr-row {
+  flex-wrap: wrap;
+}
+.fe-shell .sr-controls .pr-options button {
+  white-space: nowrap;
+}
+.fe-shell .fe-stages {
+  display: flex;
+  min-width: 0;
+  justify-content: space-between;
+}
+.fe-shell .fe-stages button {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.fe-shell .sr-answer {
+  padding-top: 17px;
+}
+.fe-shell .sr-answer p b:not(.sr-problem) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.fe-shell .sr-answer .sr-impact {
+  margin-block: 10px;
+}
+.fe-shell .fe-rays > div {
+  grid-template-columns: 0.7fr 0.95fr 1.4fr 1.12fr;
+}
+.fe-shell .fe-rays > div:not(:first-child) {
+  color: var(--ink);
+  padding-block: 8px;
+}
+.fe-shell .fe-rays > div:first-child {
+  padding-bottom: 6px;
+}
+.fe-foot form {
+  margin: 2px 0;
+}
+.fe-foot input {
+  width: 110px;
+}
+.fe-foot .pr-row button,
+.fe-foot .fe-mid {
+  color: var(--blue);
+  font-size: 13px;
+}
+.fe-foot .fe-mid {
+  padding-block: 4px;
+  font-weight: 500;
+}
+.fe-shell .fe-budget label {
+  justify-content: space-between;
+  padding-block: 4px;
+}
+.fe-shell .fe-budget input {
+  width: 72px;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #adbed5;
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+.fe-ruler b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.fe-axis {
+  height: 8px;
+  margin: 9px 0;
+  position: relative;
+  background: #e0e8f1;
+  border-radius: 2px;
+}
+.fe-axis span {
+  height: 100%;
+  position: absolute;
+  background: #198678;
+  border-radius: 2px;
+}
+.fe-axis b {
+  position: absolute;
+  width: 3px;
+  background: #203c64;
+  box-shadow: 0 0 0 2px white;
+  inset-block: -7px;
+  transform: translateX(-50%);
+}
+.fe-shell .pr-tabs {
+  white-space: nowrap;
+}
+.fe-shell .pr-legend {
+  max-width: 70%;
+}
+.fe-shell button:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+@media (max-width: 1050px) {
+  .fe-shell .sr-controls .pr-options button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 530px) {
+  .fe-shell .sr-controls .pr-row {
+    gap: 5px;
+  }
+  .fe-shell .fe-stages button {
+    font-size: 12px;
+  }
+  .fe-shell .pr-options button {
+    min-height: 29px;
+  }
+  .fe-shell .sr-controls label {
+    gap: 4px;
+  }
+  .fe-shell .sr-controls select {
+    padding: 5px 2px;
+  }
+  .fe-shell .pr-legend {
+    bottom: 18px;
+  }
+}

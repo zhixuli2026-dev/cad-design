@@ -1,0 +1,57 @@
+{
+  "archives": {
+    "browser-fence": {
+      "contact": 392.042513,
+      "mm": 7.425,
+      "sha256": "916529307a2e3a1f66de6dd9af38de4ac11b4cade2e00ab0d5ab0a5805a864ca",
+      "step": "6a8e1e456fdc92b4db83d6cab155591dd064d24fa3a4591c914bad6a70d13899",
+      "volume": 10444.746917
+    },
+    "fence-20-left": {
+      "contact": 196.855513,
+      "mm": 7.425,
+      "sha256": "32e67bfbae51f6bbfd50c574492ec780e31030d7093278f518c84f0414612468",
+      "step": "6a8e1e456fdc92b4db83d6cab155591dd064d24fa3a4591c914bad6a70d13899",
+      "volume": 10444.746917
+    },
+    "fence-20-right": {
+      "contact": 196.855513,
+      "mm": 16.925,
+      "sha256": "6fc1717caa6b38396644a941095b8342ba97a1bbed3d711e978e65886f27ff2d",
+      "step": "c6f1eb8133aa61340854529afee0731816743abdf81eb28e0eaa83866f91bf86",
+      "volume": 11584.746917
+    },
+    "fence-32-left": {
+      "contact": 392.042513,
+      "mm": 7.425,
+      "sha256": "dafe2f475ecad658a72469ecdb25e1f3e964e11dee3852ea4013ff6b65d4de92",
+      "step": "6a8e1e456fdc92b4db83d6cab155591dd064d24fa3a4591c914bad6a70d13899",
+      "volume": 10444.746917
+    },
+    "fence-32-right": {
+      "contact": 392.042513,
+      "mm": 16.925,
+      "sha256": "20d2b8ae5bf3e4ab13338c05e477a233998c394d8677e06b30c20306f6c838c2",
+      "step": "c6f1eb8133aa61340854529afee0731816743abdf81eb28e0eaa83866f91bf86",
+      "volume": 11584.746917
+    }
+  },
+  "cases": 76,
+  "clear": 48,
+  "cornersPerEnd": 128,
+  "poses": 288,
+  "samples": [
+    "shaft-20-groove.step",
+    "shaft-20-narrow.step",
+    "shaft-20-revision.step",
+    "shaft-20-shoulder.step",
+    "shaft-32-groove.step",
+    "shaft-32-narrow.step",
+    "shaft-32-revision.step",
+    "shaft-32-shoulder.step"
+  ],
+  "shoulderVolumes": [
+    2.467127,
+    3.082255
+  ]
+}

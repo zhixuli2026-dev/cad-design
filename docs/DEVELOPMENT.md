@@ -1,8 +1,8 @@
-# V0.35 开发、隔离运行与恢复
+# V0.36 开发、隔离运行与恢复
 
-修订 r35 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r36 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0072.md) · [受控范围](changes/CHG-0059.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0073.md) · [受控范围](changes/CHG-0060.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v035 .
+docker build -t cad-design-workbench:v036 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v035
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v036
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,36 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.36　端面止挡和轴向尺寸链
+
+[操作演练](FENCE.md) · [误差模型](decisions/ADR-0032.md) · [复测记录](evidence/EV-0073.md) · [界面](../web/src/FenceStage.tsx) · [尺寸链](../server/fence_plan.py) · [出件](../server/fence.py)
+
+从下节轴段页选择目标外圆，点「设计止挡」。直达 `/?practice=1&review=1&changeover&stepped&fence` 预选公开样件上的 L1、F1，加 `&cpu` 走 Canvas2D。同源 POST 与下节相同。使用当前读入进程的临时身份，两条接口均不修改保存工程，拒绝多余字段。
+
+| 路由 | 请求与响应 |
+| --- | --- |
+| `POST /api/practice/fence/plan` | 传 trial、checksum、end、access、reach、budget。trial 是下节 solve 返回的 study.request，必须有目标外圆。checksum 是同次 solve 的摘要。end 为当前外端面 key 或 null，null 时先遵循 trial.datumKey。access 取 both、left、right、none。reach 为 4 至 20 mm 的数值，最多六位小数，或 null 让服务从现位或推荐值推导。返回 report、fingerprint 和与姿态同序的 meshes |
+| `POST /api/practice/fence/generate` | 传 request 和 expected，分别为前次 report.request 和 fingerprint。服务重算，要求摘要相同且 issues 为空。返回 manifest、checks、archive 与 sha256。archive 为 ZIP 的 Base64，先对解码后的字节验 SHA-256，再下载。可比对 [浏览器实例](evidence/data/v036/browser-fence.zip) |
+
+budget 的六个值都是非负整数 μm。part、mount、cut、repeat、beam、common 依次为端面到台阶、安装残差、外伸制造、单向离挡、测点投影和全站共移。默认 400、100、100、100、50、200，最大 1000、500、500、500、200、1000。输入必须显式给出全部六项。真实工单不能直接使用上述假设值。
+
+report 中 selected 和 preferred 分别表示本次采用端与按外伸比较的推荐端，前者取 0 或 1，后者可空。options 按负端、正端排序。conditions 和 window 是公称中点的允许 Y，limits 才是允许外伸。slack 是到限制边界的最小余量。poses 顺序为公称、负向极限、正向极限、落座前，缺少安装条件等情况可以为空。每个姿态含实际接触面、工件端面、中点、投影、支承和两束首交点。issues 非空时不得出件，部分状态仍有几何供排查。provisional 固定为 true。旧身份和不一致摘要返回 409。换服务后重新读入和确认，不能持旧的出件请求继续。
+
+在启用 SolidCraft CLI 的本地开发环境执行。先构建网页并准备 Chromium。证据采集只在新建目录进行，最后一项需已运行的本机服务。检查器只认识仓库内公开样件，不要给它外来文件。它不执行包内的原生脚本。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_fence.py tests/test_fence_browser.py tests/test_fence_evidence.py
+python -m scripts.check_fence
+python -m scripts.fence_cases .runtime/new-fence
+Copy-Item -LiteralPath docs/evidence/data/v036/browser-fence.zip -Destination .runtime/new-fence
+python -m scripts.check_fence .runtime/new-fence
+python -m scripts.profile_fence --output .runtime/new-fence-profile.json
+```
+
+第二次复核复用已归档的网页样本。如需复现新下载，先设置 CAD_SCREENSHOTS 指向另一个新目录，运行 test_fence_browser 后用该目录的 browser-fence.zip 替代上述复制源。原生往返由 [fence_cases](../scripts/fence_cases.py) 对自己的新建文件做参数编辑，检查脚本只读输出。归档内时间和压缩方式可能影响整包摘要，对比时先分解读数、STEP、原生内容和校验记录。
 
 ### V0.35　阶梯轴来件、测量段和试定位
 

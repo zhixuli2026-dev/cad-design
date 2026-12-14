@@ -1,0 +1,139 @@
+{
+  "version": "0.36.0",
+  "windowsDistinct": 1236,
+  "windowsNodeSha256": "ac9531ce3a7155358a517b3da7428e12f477ba04f547839b6076b000f318dee0",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 73,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:8b611ab6d4a71c995e42ac1a56094214424c5221947b69caea38b287b1ed55f4",
+  "suites": [
+    {
+      "suite": "engineering",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 378.829,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "core",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2698.966,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "workbench",
+      "cases": 12,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1494.513,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "inspection",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2091.874,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "upstream",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2687.706,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "journey",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1835.303,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "passage",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1433.178,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 500.649,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "domain",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 350.114,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 120.675,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "browser",
+      "cases": 4,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 451.115,
+      "nodes": "d0a12d96d3c65b1c6c872e8671e2ea65e3e8e0c1eaca25031dd40cb4f91a816b"
+    },
+    {
+      "suite": "linux",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1049.844,
+      "nodes": "06c6a7dc92a30255e08be3434779d230f641287aaad7ae983aa9fa7d21528b70"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "linux",
+      "reason": "health reported 0.35.0, corrected service version and rebuilt image",
+      "cases": 1,
+      "failures": [
+        "tests/test_linux.py::test_linux_cold_reopen"
+      ],
+      "resolvedIn": "linux-repeat"
+    },
+    {
+      "first": "1/report",
+      "reason": "same service version mismatch, repeated entire group",
+      "cases": 71,
+      "failures": [
+        "tests/test_service.py::test_selected_face_matches_revision_and_scope"
+      ],
+      "resolvedIn": "1-repeat/report"
+    }
+  ]
+}

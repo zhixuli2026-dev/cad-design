@@ -16,6 +16,7 @@ import {
   type LocationRequest,
   type Sample,
 } from './shaftStudy'
+import FenceStage from './FenceStage'
 import ShaftScene from './ShaftScene'
 import './shaft.css'
 
@@ -236,6 +237,7 @@ export default function ShaftStage({
   back: () => void
 }) {
   const c = result.trial.conditions
+  const [fence, showFence] = useState(false)
   const [sample, select] = useState<Entry>('groove')
   const [loaded, set] = useState<{ shaft: Shaft; output: Output }>()
   const [error, warn] = useState('')
@@ -278,7 +280,8 @@ export default function ShaftStage({
       if (active.current === ctrl) wait(false)
     }
   }
-  function open(label: Entry, file?: File) {
+  function open(label: Entry, file?: File, example = false) {
+    showFence(example)
     select(label)
     set(undefined)
     focus(1)
@@ -294,13 +297,18 @@ export default function ShaftStage({
           raw = await result.blob()
         }
         const shaft = await readShaft(raw, c, signal)
-        return { shaft, request: initialRequest(shaft, c) }
+        const request = initialRequest(shaft, c)
+        if (example && label === 'groove') {
+          request.target = shaft.part.lands[0].key
+          request.datumKey = shaft.part.planes[0].key
+        }
+        return { shaft, request }
       },
       loaded || error ? '来件已重读，旧定位失效。请重新指定目标和端面。' : ''
     )
   }
   useEffect(() => {
-    open('groove')
+    open('groove', undefined, new URLSearchParams(location.search).has('fence'))
     return () => {
       active.current?.abort()
       active.current = null
@@ -323,6 +331,16 @@ export default function ShaftStage({
     if (end && end.side !== 'shoulder') return run({ datumKey: end.key })
     tell('点到台肩了。定位请选择最左或最右端面，旧选择保留。')
   }
+  if (fence && loaded && t?.target)
+    return (
+      <FenceStage
+        brand={brand}
+        data={data}
+        result={result}
+        parent={loaded.output}
+        back={() => showFence(false)}
+      />
+    )
   return (
     <div className="pr-shell sr-shell co-shell sh-shell">
       <header>
@@ -331,6 +349,14 @@ export default function ShaftStage({
         <b>轴段定位</b>
         <span className="pr-sub">M12 · Ø{c.diameter} · 头与基座固定</span>
         <div className="pr-actions">
+          <button
+            className="sh-entry"
+            disabled={!t?.target || busy}
+            title={t?.target ? '比较两端方案' : '请先选定外圆'}
+            onClick={() => showFence(true)}
+          >
+            设计止挡
+          </button>
           <button disabled={!loaded || busy} onClick={() => loaded && downloadReading(loaded.output)}>
             <Download size={16} />
             导出试算
