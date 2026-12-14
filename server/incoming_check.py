@@ -172,6 +172,10 @@ def segment(z, start, end, part, target, *, exact=False):
 
 
 def evaluate(job):
+    if "datum" in job:
+        from .datum_check import scan
+
+        return scan(job)
     if "passage" in job:
         from .passage_check import survey
 

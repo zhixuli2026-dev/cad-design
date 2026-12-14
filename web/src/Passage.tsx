@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useMemo, type ReactNode } from 'react'
 import { ArrowLeft, Download, FileUp, LoaderCircle, Square } from 'lucide-react'
+import Datum from './Datum'
+import type { Adoption, Position, Scan } from './datumData'
 import LocatorView from './LocatorView'
 import type { XYZ } from './model'
 import type { Pose } from './scene'
@@ -10,6 +12,7 @@ import { assembly } from './saddleLayers'
 import { frame, crossbar, type Trial, type Spec } from './saddleData'
 import {
   axes,
+  decimal,
   recall,
   task,
   header,
@@ -245,6 +248,11 @@ function Readback({ r }: { r: Combined }) {
 export default function Passage({ session, plan, brand, practice, original, saved, back }: Props) {
   const [form, edit] = useState<Form>(() => recall(saved?.request))
   const [file, choose] = useState<File>()
+  const [sheet, open] = useState<{ scan: Scan; seed: Position }>()
+  const [accepted, align] = useState<Adoption>()
+  const [manual, free] = useState(false)
+  const [requested, request] = useState(false)
+  const requiresDatum = (!!saved?.datum || requested) && !manual && !accepted
   const [review, analyse] = useState<Preview>()
   const [signed, sign] = useState<Combined>()
   const [message, warn] = useState('')
@@ -314,8 +322,58 @@ export default function Passage({ session, plan, brand, practice, original, save
     confirm(false)
     warn('停止等待，原案保留。后台核查可能仍在完成。')
   }
+  function detach(drop = false) {
+    align(undefined)
+    free(drop)
+    request(false)
+    update({})
+  }
+  async function locate() {
+    if (active.current || !file) return
+    const ctrl = new AbortController()
+    active.current = ctrl
+    warn('')
+    wait('识别来件与工位基准')
+    try {
+      const hash = await fingerprint(file)
+      if (saved && !replacing && saved.request.pose.sha256 !== hash)
+        throw Error('摘要与接手原件不一致。请重新选择，或明确按新边界核对。')
+      const pose = placement(form, session.source, plan, b.revision, hash).pose
+      const res = await fetch(url + '/datum', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'X-Cad-Intent': 'local-workbench',
+          'X-Cad-Placement': header({
+            source: session.source,
+            pose,
+            reference: saved?.datum?.reference,
+          }),
+        },
+        body: file,
+      })
+      const scan = await res.json()
+      if (ctrl.signal.aborted) return
+      if (!res.ok)
+        throw Error(typeof scan.detail === 'string' ? scan.detail : '无法提取基准，请核对边界件和工位。')
+      if (scan.part?.sha256 !== hash || !scan.fixed || !scan.mesh || !scan.basis)
+        throw Error('基准与当前边界不一致')
+      request(true)
+      free(false)
+      open({ scan, seed: pose })
+    } catch (err) {
+      if (!ctrl.signal.aborted)
+        warn(err instanceof Error && !(err instanceof SyntaxError) ? err.message : '读取未完成')
+    } finally {
+      if (active.current === ctrl) {
+        active.current = null
+        wait('')
+      }
+    }
+  }
   async function send(run = false) {
-    if (active.current || !file || (run && (!review || !allowed || !agree))) return
+    if (active.current || !file || requiresDatum || (run && (!review || !allowed || !agree))) return
     const ctrl = new AbortController()
     active.current = ctrl
     warn('')
@@ -324,7 +382,11 @@ export default function Passage({ session, plan, brand, practice, original, save
       const hash = await fingerprint(file)
       if (saved && !replacing && saved.request.pose.sha256 !== hash)
         throw Error('摘要与接手原件不一致。请重新选择，或明确按新边界核对。')
-      const req = placement(form, session.source, plan, b.revision, hash)
+      const req = {
+        ...placement(form, session.source, plan, b.revision, hash),
+        alignment: accepted?.binding,
+        reference: accepted?.reference,
+      }
       const res = await fetch(url, {
         method: 'POST',
         signal: ctrl.signal,
@@ -387,6 +449,29 @@ export default function Passage({ session, plan, brand, practice, original, save
       </label>
     )
   }
+  if (sheet && file)
+    return (
+      <Datum
+        brand={brand}
+        url={url}
+        source={session.source}
+        base={session.initial.base}
+        scan={sheet.scan}
+        seed={sheet.seed}
+        previous={saved?.datum}
+        lastPose={saved?.datum ? saved.request.pose : undefined}
+        file={file.name}
+        owner={form.owner}
+        edition={form.edition}
+        accepted={accepted}
+        back={() => open(undefined)}
+        adopt={(v) => {
+          align(v)
+          update(Object.fromEntries(axes.map((k) => [k, decimal(v.target[k])])))
+          open(undefined)
+        }}
+      />
+    )
   const marks = [
     '托翼 ' + p.width + ' mm',
     '定位硬点',
@@ -563,6 +648,7 @@ export default function Passage({ session, plan, brand, practice, original, save
                           type="checkbox"
                           checked={replacing}
                           onChange={(e) => {
+                            detach()
                             replace(e.target.checked)
                             update({ edition: e.target.checked ? '' : saved.request.edition })
                           }}
@@ -581,7 +667,7 @@ export default function Passage({ session, plan, brand, practice, original, save
                       const f = e.target.files?.[0]
                       e.target.value = ''
                       if (!f) return
-                      update({})
+                      detach()
                       choose(undefined)
                       if (!f.size || f.size > 2097152 || !/\.ste?p$/i.test(f.name))
                         warn('请选择 2 MiB 以内的 STEP 实体')
@@ -601,15 +687,34 @@ export default function Passage({ session, plan, brand, practice, original, save
                     {field('owner', '边界来源', 64, false)}
                     {field('edition', '来件版次', 32, false)}
                   </div>
+                  {file && (
+                    <button className="rv-file dt-start" onClick={() => void locate()}>
+                      {accepted ? '复核基准' : '按基准定位'}
+                    </button>
+                  )}
+                  {accepted ? (
+                    <p className="dt-notice">
+                      已采用{' '}
+                      {accepted.binding.pairs.map((p) => 'P' + p.part + '→B' + p.base).join(' · ')}
+                      。装卸待查。
+                    </p>
+                  ) : requiresDatum ? (
+                    <p className="pr-warn">当前为初始摆放。请核对基准并重新确认。</p>
+                  ) : null}
                   <p>先绕固定 X、Y、Z 轴旋转，再平移到总装系。</p>
-                  <div className="ps-axes">
+                  <fieldset disabled={!!accepted} className="ps-axes">
                     {axes.map((k) => (
                       <div key={k}>
                         {field(k, k.toUpperCase() + (k.length === 1 ? ' mm' : ' °'), 16)}
                       </div>
                     ))}
-                  </div>
-                  {practice && (
+                  </fieldset>
+                  {(accepted || requiresDatum) && (
+                    <button className="pr-link" onClick={() => detach(true)}>
+                      放弃基准，手填位姿
+                    </button>
+                  )}
+                  {practice && !accepted && !requiresDatum && (
                     <div className="pr-samples">
                       <button
                         onClick={() =>
@@ -696,7 +801,11 @@ export default function Passage({ session, plan, brand, practice, original, save
               <button
                 className="primary"
                 disabled={
-                  !file || !form.owner.trim() || !form.edition.trim() || !form.instruction.trim()
+                  !file ||
+                  requiresDatum ||
+                  !form.owner.trim() ||
+                  !form.edition.trim() ||
+                  !form.instruction.trim()
                 }
                 onClick={() => void send()}
               >

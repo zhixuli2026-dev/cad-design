@@ -164,8 +164,16 @@ class Replay:
         self.blocks = locator_model.build(plan["step"], plan["land"])
         self.first = {"spacing": plan["spacing"], "land": plan["land"]}
         updates = [] if isinstance(item, Session) else item.updates
+        self.datums = {}
         self.report, self.meshes = locator.measure(
-            plan, True, result, ctx, files, self.blocks, saddle=None if updates else saddle
+            plan,
+            True,
+            result,
+            ctx,
+            files,
+            self.blocks,
+            datums=self.datums,
+            saddle=None if updates else saddle,
         )
         require(self.report["state"] == "conditional", "旧定位方案未通过当前复验")
         self.control = change_plan.constraints()
@@ -229,6 +237,7 @@ class Replay:
             "record": ticket,
             "first": self.first,
             "previous": {"plan": report["plan"], "receipt": report["receipt"]},
+            "fixed": self.datums,
             "control": self.control,
         }
         with _LOCK:

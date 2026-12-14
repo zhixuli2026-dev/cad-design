@@ -3896,3 +3896,161 @@ def test_passage_journey(workbench):
             p.viewBox.baseVal.width===c.width&&p.viewBox.baseVal.height===c.height}""")
     assert page.request.get(base + "/api/projects/support").json() == before
     (shots / "passage-web-times.json").write_bytes(encoded(stats) + b"\n")
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_BROWSER_TEST") != "1", reason="Enable the isolated browser run"
+)
+def test_datum_journey(workbench):
+    from zipfile import ZipFile
+
+    from test_datum import DATA, ELBOW, ROOT
+
+    from server.engine import encoded
+
+    page, base, shots, btn, snap, _ = workbench
+    before = page.request.get(base + "/api/projects/support").json()
+    stats = {}
+    form = page.locator(".ps-shell")
+    view = page.locator(".dt-shell")
+    accept = btn("采用试摆位置")
+
+    def label(t):
+        return page.get_by_label(t, exact=True)
+
+    def enter(raw, cpu):
+        page.goto(base + "/?practice=1" + ("&cpu" if cpu else ""))
+        btn("按性能选方案").click()
+        btn("接手定位设计").click()
+        label("选择定位交接记录").set_input_files(
+            {"name": "record.json", "mimeType": "application/json", "buffer": raw}
+        )
+        page.locator(".rv-shell .at-agree input").check()
+        t = time.monotonic()
+        btn("复验并接手").click()
+        form.wait_for(timeout=210000)
+        stats["reopenCpu" if cpu else "oldHandoff"] = round(time.monotonic() - t, 4)
+
+    def attach(path):
+        label("选择边界 STEP").set_input_files(path)
+        btn("按基准定位").click()
+        expect(view).to_contain_text("还剩 6 个自由度", timeout=65000)
+        expect(accept).to_be_disabled()
+
+    def add(p, title):
+        label("来件基准").select_option(str(p["part"]))
+        label("基座基准").select_option(str(p["base"]))
+        label("定位要求").fill(p["rule"])
+        btn("添加约束").click()
+        expect(view.locator("h2").first).to_have_text(title, timeout=10000)
+        expect(accept).to_be_disabled()
+
+    def select_faces():
+        for name, target in [("part", "来件基准"), ("base", "基座基准")]:
+            canvas = page.locator(".dt-" + name + " .dt-canvas")
+            rect = canvas.bounding_box()
+            canvas.click(position={"x": rect["width"] * 0.50, "y": rect["height"] * 0.5 - 16})
+            expect(label(target)).not_to_have_value("")
+            stats[target + str(page.viewport_size["width"])] = int(label(target).input_value())
+
+    enter((DATA / "reopen.json").read_bytes(), False)
+    for k, v in zip(("X mm", "Y mm", "Z mm", "RZ °"), ("70", "24", "31", "0")):
+        label(k).fill(v)
+    t = time.monotonic()
+    attach(DATA / "elbow.step")
+    stats["load"] = round(time.monotonic() - t, 4)
+    snap("datum-select")
+    select_faces()
+    btn("翻转法向要求").click()
+    expect(label("定位要求")).to_have_value("同向贴合")
+    label("基准偏置 mm").fill("-2")
+    expect(label("定位要求")).to_have_value("同向偏置 -2 mm")
+    expect(view.locator(".dt-normal")).to_have_count(2)
+    snap("datum-selected")
+    t = time.monotonic()
+    add(ELBOW[0], "还剩 3 个自由度")
+    add(ELBOW[1], "还剩 1 个自由度")
+    snap("datum-slide")
+    add(dict(ELBOW[0], rule="反向偏置 10 mm"), "基准冲突")
+    snap("datum-conflict")
+    btn("删除第 3 对").click()
+    expect(view).to_contain_text("还剩 1 个自由度")
+    add(ELBOW[2], "位置已确定")
+    stats["solveAndCorrect"] = round(time.monotonic() - t, 4)
+    expect(view).to_contain_text("48.2 / 7 / 30")
+    btn("否决并返回").click()
+    expect(label("X mm")).to_have_value("70")
+    expect(btn("分析装卸路径")).to_be_disabled()
+    attach(DATA / "elbow.step")
+    for p, title in zip(ELBOW, ["还剩 3 个自由度", "还剩 1 个自由度", "位置已确定"]):
+        add(p, title)
+    agree = view.locator(".at-agree input")
+    agree.check()
+    btn("原输入").click()
+    expect(view).to_contain_text("70 / 24 / 31")
+    expect(accept).to_be_disabled()
+    btn("试摆").click()
+    expect(agree).not_to_be_checked()
+    btn("编辑第 1 对").click()
+    expect(agree).to_have_count(0)
+    btn("应用修改").click()
+    agree.check()
+    snap("datum-fit")
+    accept.click()
+    expect(label("X mm")).to_have_value("48.2")
+    expect(label("RZ °")).to_be_disabled()
+    t = time.monotonic()
+    btn("分析装卸路径").click()
+    expect(form).to_contain_text("可以保留原宽", timeout=85000)
+    form.locator(".at-agree input").check()
+    btn("复验工位与装卸").click()
+    results = btn("下载装卸包")
+    results.wait_for(timeout=240000)
+    stats["formal"] = round(time.monotonic() - t, 4)
+    with page.expect_download() as dl:
+        results.click()
+    dest = shots / "web-datum.zip"
+    dl.value.save_as(dest)
+    with ZipFile(dest) as z:
+        ticket = z.read("reopen.json")
+        assert json.loads(ticket)["datum"]["binding"]["pairs"] == ELBOW
+    page.set_viewport_size({"width": 390, "height": 844})
+    enter(ticket, True)
+    expect(results).to_have_count(0)
+    label("按新边界核对").check()
+    label("来件版次").fill("R3")
+    attach(ROOT / "frame.step")
+    expect(view.locator(".pr-key")).to_contain_text("CPU")
+    expect(view).to_contain_text("坐标系改变")
+    select_faces()
+    btn("载入对应基准").click()
+    expect(view).to_contain_text("位置已确定")
+    expect(view).to_contain_text("36.2 / 12 / 28")
+    expect(view).to_contain_text("与上次确认相比")
+    btn("上次确认").click()
+    expect(view).to_contain_text("旧局部系")
+    expect(view).to_contain_text("48.2 / 7 / 30")
+    expect(accept).to_be_disabled()
+    btn("试摆").click()
+    snap("datum-cpu")
+    for w in [390, 1024]:
+        page.set_viewport_size({"width": w, "height": 844})
+        page.wait_for_function("""()=>{const c=[...document.querySelectorAll('.dt-shell canvas')];
+            return c.length===3 && document.documentElement.scrollWidth<=innerWidth &&
+             c.every(x=>x.clientWidth>130&&x.clientHeight>150)}""")
+    agree.check()
+    accept.click()
+    btn("分析装卸路径").click()
+    expect(form).to_contain_text("可以保留原宽", timeout=85000)
+    btn("改条件或手调").click()
+    attach(ROOT / "delta.step")
+    expect(view).to_contain_text("未能重合")
+    expect(btn("载入对应基准")).to_have_count(0)
+    expect(accept).to_be_disabled()
+    snap("datum-delta")
+    btn("否决并返回").click()
+    expect(btn("分析装卸路径")).to_be_disabled()
+    btn("放弃基准，手填位姿").click()
+    expect(label("RZ °")).to_be_enabled()
+    assert page.request.get(base + "/api/projects/support").json() == before
+    (shots / "datum-web-times.json").write_bytes(encoded(stats) + b"\n")

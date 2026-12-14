@@ -3,13 +3,14 @@
 import re
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 
 from . import (
     attitude,
     chain_plan,
     change_plan,
     changes,
+    datum,
     incoming,
     joint_plan,
     locator,
@@ -47,6 +48,8 @@ class Context(Base):
 
 
 class Request(Context):
+    alignment: datum.fit.Binding | None = None
+    reference: datum.Sha | None = None
     run: Run | None = None
 
 
@@ -56,6 +59,11 @@ class Ticket(Base):
     request: Context
     previous: str = Field(pattern=reviews.HEX)
     checksum: str = Field(pattern=reviews.HEX)
+
+
+class Aligned(Ticket):
+    format: Literal["cad-design/passage-input-2"]
+    datum: datum.Memo
 
 
 class Open(Base):
@@ -107,20 +115,25 @@ def prepare(req, support):
         if not a["minWidth"] <= manual <= a["width"]:
             raise ValueError(f"当前托翼可调范围 {a['minWidth']} 至 {a['width']} mm")
     q = {
-        "request": req.model_dump(mode="json", exclude={"run"}),
+        "request": req.model_dump(mode="json", exclude={"run", "alignment", "reference"}),
         "setting": p,
         "saddle": a,
         "gap": gap,
         "mode": mode,
         "manual": manual,
     }
+    if isinstance(req, Request):
+        if req.alignment is not None:
+            q["datum"] = datum.prepare(req, source)
+        elif req.reference is not None:
+            raise ValueError("选择了历史基准，请完成定位或显式放弃")
     return source, q
 
 
 def reopen(form, support=None):
     if not form.confirmed:
         raise ValueError("请先确认复验同一工位")
-    item = Ticket.model_validate_json(form.ticket)
+    item = TypeAdapter(Aligned | Ticket).validate_json(form.ticket)
     data = item.model_dump(mode="json", exclude={"checksum"})
     require(
         item.checksum == identity(data) and item.request.source == identity(data["record"]),
@@ -131,12 +144,14 @@ def reopen(form, support=None):
     )
     base = changes.start(args, support)
     require(base["source"] == item.request.source, "接手记录与原工位不一致")
-    _, q = prepare(item.request, support)
+    source, q = prepare(item.request, support)
+    saved = datum.restore(source, item.request, item) if isinstance(item, Aligned) else {}
     return {
         "session": base,
         "plan": q["saddle"],
         "request": q["request"],
         "reference": item.previous,
+        **saved,
     }
 
 
@@ -160,6 +175,11 @@ def deliver(extra, verified, result, record, report):
             for v in proof["channels"].values()
         ),
         "现场边界与上游位姿、工位或通道证据不完整",
+    )
+    require(
+        proof.get("registration") == item.get("registration")
+        and ("datum" in extra.get("inquiry", {})) == ("registration" in item),
+        "装配基准复验缺失或与预览不同",
     )
     carry = item["request"]
     require(
@@ -191,6 +211,12 @@ def deliver(extra, verified, result, record, report):
         "request": adopted,
         "previous": final["receipt"],
     }
+    if "registration" in item:
+        detail = item["registration"]
+        ticket.update(
+            format="cad-design/passage-input-2",
+            datum={"binding": detail["binding"], "part": detail["part"]},
+        )
     saved = encoded({**ticket, "checksum": identity(ticket)})
     require(len(saved) <= 49152, "交接记录超限")
     return {"passage": final, "ticket": saved.decode()}, {
@@ -210,6 +236,7 @@ def inspect(req, raw, support=None):
     rec = incoming.inspect_boundary(raw, q)
     item = rec["review"]
     require(item["boundary"]["sha256"] == req.pose.sha256, "边界摘要不符")
+    require(("datum" in q) == ("registration" in item), "缺少装配基准证据")
     design = req.design
     if item["after"]["width"] != q["saddle"]["width"]:
         design = design.model_copy(update={"width": f"{item['after']['width']:g}"})

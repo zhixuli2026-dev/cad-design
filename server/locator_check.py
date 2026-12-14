@@ -135,6 +135,10 @@ def evaluate_setting(job):
         "count": 2,
     }
     response = {"basis": digest(encoded(job)), "proof": proof, "meshes": visuals}
+    if spec.get("datums"):
+        from .datum_check import catalog
+
+        response["fixed"] = catalog(base, spec["baseSha"], assembly=True)
     if "saddle" in spec:
         from .saddle_check import inspect_saddle
 

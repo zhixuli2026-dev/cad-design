@@ -1,8 +1,8 @@
-# V0.29 开发、隔离运行与恢复
+# V0.30 开发、隔离运行与恢复
 
-修订 r29 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r30 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0066.md) · [受控范围](changes/CHG-0053.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0067.md) · [受控范围](changes/CHG-0054.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v029 .
+docker build -t cad-design-workbench:v030 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v029
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v030
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,46 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.30　基准定位、换件与装配复查
+
+[试用指南](POSITION.md) · [ADR-0026](decisions/ADR-0026.md) · [EV-0067](evidence/EV-0067.md)
+
+通过下节取得会话、原工位和托架方案。以下路径前缀为练习 `/api/practice/passage` 或工程 `/api/projects/support/incoming/joint/passage`。均为 POST，沿用本地工作台意图头 `X-Cad-Intent: local-workbench`。每轮核查要求当前工位版次和可用会话一致。完整构造可查 [test_datum.py](../tests/test_datum.py) 和 [test_linux.py](../tests/test_linux.py)。
+
+| 后缀 | 请求 | 返回与用途 |
+| --- | --- | --- |
+| `/open` | JSON 含 parent、ticket 字符串、confirmed。ticket 支持 `cad-design/passage-input-1` 和 `-2` | 回放上游、复算旧输入自洽性。版次 2 另带 `datum.reference` 和 `datum.selection`。不恢复可下载结果 |
+| `/datum` | STEP 原字节。头 `X-Cad-Placement` 中传 source、pose 和可选 reference | 提取 part、fixed、basis、本次局部 mesh 及可选 history。旧件 reference 取接手响应中的 datum.reference |
+| `/solve` | JSON 含 source、basis、seed、pairs | seed 取本次 pose。允许空列表。返回 selection、pose、matrix、rank、free、dof、issues、rows、state 与 solution。无原件传输 |
+| 空后缀 | 与 V0.29 相同的二进制请求，头内可增加 alignment 和 reference。正式请求再传 run | 预览只查当前输入。正式请求仍需装卸预览摘要与第二次确认。出包后依据见 `passage.json → review.registration` |
+
+`pose` 含工位版次 base、原件 SHA-256 及 x/y/z/rx/ry/rz。一个配合项可写为 `{"part":4,"base":5,"rule":"反向偏置 10.35 mm"}`，这里的 base 是基座面编号。使用求解返回的原始 selection（seed、pairs），加上同次 basis、solution 和 confirmed=true 得到 alignment。把求得的六个数合入原 pose，不要覆盖原件摘要、版次，也不要改写 seed。切换来件后只转交历史 reference，不得复用上次 solution。保留原有字段 `request.parent` 指向托架预览，和装卸 `run.preview` 分开管理。
+
+二进制请求要求 `application/octet-stream`、明确长度、无压缩、至多 2 MiB。使用 ASCII 转义 JSON 头，限 4096 字符。接手记录在生成时限 49152 字节。平面位于 OCCT 服务返回的 1 至 240 面编号空间内，每件限 1 至 24 张可选平面。来件外形每轴不超过 500 mm，局部边界绝对值不超过 2000 mm，体积大于 1e−6 mm³，三角形最多 80000。文件本身还须通过先前的单件、单位和拓扑检查。
+
+- `partial` 可视但不允许确认。零自由度且无冲突才是 `located`。`conflict` 应定位到 issues 中的约束行，索引从零开始，−1 表示整体超出范围。网页行号从一开始。
+- `same`、`frame`、`equivalent` 在唯一对应下允许明确载入。`ambiguous`、`changed`、`unknown` 需要重选。每次都重新确认。试摆与装卸确认是不同的用户动作。
+- 参数、对象、朝向或确认不合法通常返回 422。会话淘汰、换基版、过期预览或来源不同通常返回 409。不要自动用手填、旧预览或新工位重试。没有新增持久表或桶。
+- 目录过期后重新选件，进程迁移后重新调用 open。接手记录、约束和目录亦可能含工程信息。不可在外部日志或远程模型中复用。
+
+**复现**　在虚拟环境中使用项目既有工具。浏览器计时需本机服务已运行。为输出指定新目录或新文件名。浏览器和 Linux 测试使用项目的隔离依赖。
+
+```powershell
+npm.cmd --prefix web test
+npm.cmd --prefix web run build
+python -m scripts.make_datum .runtime/datum-new
+python -m scripts.check_datum
+python -m pytest -q tests/test_registration.py tests/test_datum.py tests/test_datum_evidence.py
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_support_browser.py::test_datum_journey
+python -m scripts.profile_datum --output .runtime/datum-sample.json
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v030'
+python -m pytest -q tests/test_linux.py
+```
+
+仓库内的原始 STEP 与归档仅用于合成例子。独立核对器从文本重读单环平面件，核对顶点、直边、法向、总装坐标、历史与上游几何。该工具不接受任意客户交换文件。
+
 ### V0.29　调查现场边界、复验和换件
 
 [试用路径](PASSAGE.md) · [几何与权限](decisions/ADR-0025.md) · [留样与计时](evidence/EV-0066.md)
@@ -871,7 +911,7 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 
 **重开**　向前缀加 `/passage/open` 发送 JSON，含与 `/changes/open` 相同的 `parent` 对象、`confirmed:true` 与 `ticket` 文本，文件上限 48 KiB。接手页解析内层定位记录，服务重新校验整个票据与原工位。返回 session、plan、request、reference。没有现场网格和旧放行。重选来件后再分析。只保留小型接手上下文，不缓存外来几何或放行结论。切换服务进程或来源过期后需重开。服务端允许显式提交其他来件的新分析，交互端默认核对旧摘要并要求明确换件。
 
-**重现**　在项目虚拟环境和既有授权依赖中执行。样件及计时输出都写入新的本地位置。计时脚本需先启动本机 7310 工作台。浏览器与 Linux 测试使用临时隔离数据库和桶，需准备下文对应环境和 v029 镜像。较重测试分组或串行运行。
+**重现**　在项目虚拟环境和既有授权依赖中执行。样件及计时输出都写入新的本地位置。计时脚本需先启动本机 7310 工作台。浏览器与 Linux 测试使用临时隔离数据库和桶，此版本使用 v029 镜像。当前换容器测试跟随最新版本。较重测试分组或串行运行。
 
 ```powershell
 npm.cmd --prefix web test

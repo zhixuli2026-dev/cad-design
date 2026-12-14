@@ -71,14 +71,15 @@ def launch(root, job):
     return data
 
 
-def inspect_boundary(raw, inquiry):
+def inspect_boundary(raw, inquiry=None):
     if not _slot.acquire(blocking=False):
         raise ValueError("已有来件正在复核，请稍后重试")
     try:
         with TemporaryDirectory(prefix="cad-passage-") as folder:
             root = Path(folder).resolve()
             (root / "boundary.step").write_bytes(raw)
-            return launch(root, {"passage": inquiry})
+            job = {"datum": digest(raw)} if inquiry is None else {"passage": inquiry}
+            return launch(root, job)
     except subprocess.TimeoutExpired as exc:
         raise ValueError("边界核查超时，不能判定") from exc
     except (OSError, KeyError, json.JSONDecodeError) as exc:

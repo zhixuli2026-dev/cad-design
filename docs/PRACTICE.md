@@ -2,6 +2,8 @@
 
 V0.23 · [工作台](http://127.0.0.1:7310/) · [直接进入](http://127.0.0.1:7310/?practice=1) · [CPU 视图](http://127.0.0.1:7310/?practice=1&cpu) · [实测记录](evidence/EV-0060.md) · [启动说明](DEVELOPMENT.md)
 
+有装配基准和新来件时，先[核对相对工位的位置](POSITION.md)。
+
 手里有现场边界件时，可以[从现成工位核查装卸路径](PASSAGE.md)。
 
 已有定位资料可直接[接手](CHANGES.md)并[检查工装能否整套退出](SADDLE.md)。

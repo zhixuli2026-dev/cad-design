@@ -1,3 +1,4 @@
+import type { Restore } from './datumData'
 import type { MeshData } from './model'
 import type { SessionView } from './changeData'
 import type { Spec, Trial } from './saddleData'
@@ -26,7 +27,17 @@ export type Intent = Omit<Form, Axis> & {
   source: string
   design: Spec['inputs']
 }
-export type Handoff = { session: SessionView; plan: Spec; request: Intent; reference: string }
+export type Handoff = {
+  datum?: Restore
+  session: SessionView
+  plan: Spec
+  request: Intent
+  reference: string
+}
+// Keep small solved angles in the decimal notation expected by the placement editor.
+export function decimal(value: number) {
+  return value !== 0 && Math.abs(value) < 1e-6 ? value.toFixed(16).replace(/0+$/, '') : String(value)
+}
 export function recall(v?: Intent): Form {
   if (!v) return defaults
   const out = {
@@ -37,7 +48,7 @@ export function recall(v?: Intent): Form {
     clearance: v.clearance,
     locked: v.locked,
   }
-  return { ...defaults, ...out, ...Object.fromEntries(axes.map((k) => [k, String(v.pose[k])])) }
+  return { ...defaults, ...out, ...Object.fromEntries(axes.map((k) => [k, decimal(v.pose[k])])) }
 }
 export function placement(form: Form, source: string, p: Spec, base: number, sha256: string): Intent {
   const { owner, edition, manual, instruction, clearance, locked } = form

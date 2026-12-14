@@ -281,7 +281,10 @@ export default function Change({ brand, initial, parent, practice, back, current
       )
       if (ctrl.signal.aborted) return
       const payload = entries.length === 1 ? JSON.parse(entries[0].text) : null
-      if (payload?.format === 'cad-design/passage-input-1') {
+      if (
+        payload?.format === 'cad-design/passage-input-1' ||
+        payload?.format === 'cad-design/passage-input-2'
+      ) {
         const fields = [{ text: JSON.stringify(payload.record), sha: entries[0].sha }]
         setRecord(loadRecord(fields, !!practice, extract))
         hold(entries[0].text)

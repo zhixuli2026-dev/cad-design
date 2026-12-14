@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.29.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.30.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v029")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v030")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1056,6 +1056,8 @@ def test_linux_cold_reopen(tmp_path):
                 assert report["proof"]["stop"]["area"] == 10
                 return req, report, files
 
+            from test_datum import LEDGE, discover, solve
+            from test_datum import accept as bind_position
             from test_passage import A, arguments, survey
 
             def passage_check(path, base_session, rig):
@@ -1066,7 +1068,20 @@ def test_linux_cold_reopen(tmp_path):
                 b = base_session["report"]["plan"]["basis"]
                 req = arguments(base_session, a)
                 req["pose"].update(base=b["revision"], x=b["skin"] + 7.25, y=a["width"] / 2 - 0.15)
+                rough = {**req, "pose": {**req["pose"], "x": 70, "y": 24, "z": 31, "rz": 12}}
+                planes = discover(api, rough, A, path=path).raise_for_status().json()
+                pairs = [
+                    dict(LEDGE[0], rule=f"反向偏置 {req['pose']['x'] - b['base']:.4f} mm"),
+                    dict(LEDGE[1], rule=f"反向偏置 {req['pose']['y'] - 24:.4f} mm"),
+                    LEDGE[2],
+                ]
+                located = solve(api, rough, planes, pairs, path).raise_for_status().json()
+                assert located["state"] == "located" and all(
+                    abs(located["pose"][k] - req["pose"][k]) < 1e-7 for k in located["pose"]
+                )
+                req = bind_position(rough, located)
                 item = survey(api, req, A, path).raise_for_status().json()
+                assert item["registration"]["result"] == located
                 assert item["advice"] == "resize" and item["after"]["width"] == round(
                     a["width"] - 0.7, 1
                 )
@@ -1251,9 +1266,29 @@ def test_linux_cold_reopen(tmp_path):
                 reopened_passage["reference"] == json.loads(passage_ticket)["previous"]
                 and "passage" not in reopened_passage
             )
-            rechecked = (
-                survey(api, reopened_passage["request"], A, boundary).raise_for_status().json()
+            old = reopened_passage["datum"]
+            restored_input = reopened_passage["request"]
+            current = (
+                discover(api, restored_input, A, old["reference"], boundary)
+                .raise_for_status()
+                .json()
             )
+            assert current["history"]["state"] == "same"
+            aligned = (
+                solve(
+                    api,
+                    restored_input,
+                    current,
+                    current["history"]["options"][0]["pairs"],
+                    boundary,
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert aligned["state"] == "located"
+            updated = bind_position(restored_input, aligned, old["reference"])
+            rechecked = survey(api, updated, A, boundary).raise_for_status().json()
+            assert rechecked["registration"]["history"] == current["history"]
             assert rechecked["advice"] == "keep" and rechecked["before"]["minimum"] == 0.1
             again = api.post(attitude_url, json=held).raise_for_status().json()
             assert again["proof"] == first["proof"] and again["receipt"] == first["receipt"]

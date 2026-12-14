@@ -290,6 +290,36 @@ def negotiate(q, body, bounds):
     return {"atWidth": width, **options[0], "other": options[1]["shift"]}
 
 
+def measured(q):
+    from .datum_check import catalog
+    from .datum_compare import compact, compare
+    from .incoming_check import read_part
+    from .registration import Binding, verify
+
+    ref = q["datum"]
+    path = Path("boundary.step")
+    raw = path.read_bytes()
+    current = catalog(read_part(path, raw)[0], digest(raw))
+    part = compact(current)
+    request = q["request"]
+    result = verify(
+        request["source"],
+        ref["fixed"],
+        part,
+        Binding.model_validate(ref["binding"]),
+        request["pose"],
+    )
+    require(result == ref["expected"], "实际基准与试摆结果有变")
+    return {
+        "binding": ref["binding"],
+        "part": part,
+        "fixed": ref["fixed"],
+        "result": result,
+        "reference": ref["reference"],
+        "history": compare(ref["prior"], current) if ref["prior"] else None,
+    }
+
+
 def survey(job):
     q = job["passage"]
     body, info = incoming(q)
@@ -322,6 +352,8 @@ def survey(job):
         if result == "blocked" or (not check and locked and before["fails"])
         else None,
     }
+    if "datum" in q:
+        data["registration"] = measured(q)
     return {"basis": digest(encoded(job)), "review": data, "mesh": display}
 
 
@@ -358,4 +390,13 @@ def confirm(spec, base, mount, obstacles, need, motion, control):
         ]
         require(v["safe"] and v["lower"] >= q["gap"], "现场边界阻挡测线 " + point["code"])
         channels[point["code"]] = v
-    return {"boundary": info, "motion": result, "checks": checks, "channels": channels}
+    proof = {"boundary": info, "motion": result, "checks": checks, "channels": channels}
+    if "datum" in q:
+        from .datum_check import catalog
+
+        require(
+            catalog(base, spec["baseSha"], assembly=True) == q["datum"]["fixed"],
+            "上游装配基准与实体不符",
+        )
+        proof["registration"] = measured(q)
+    return proof

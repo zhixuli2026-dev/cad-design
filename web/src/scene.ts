@@ -57,7 +57,7 @@ export const views: Record<View, [number, number]> = {
 export type ComparisonLayers = {
   local: boolean
   probe?: XYZ[]
-  chunks: { mesh: MeshData; color: number; shift?: XYZ }[]
+  chunks: { mesh: MeshData; color: number; shift?: XYZ; selectable?: boolean }[]
   outlines: MeshData[]
   outlineShift?: XYZ
 }
@@ -401,7 +401,7 @@ export class CADScene {
           'single',
           undefined,
           chunk.color,
-          'revision'
+          chunk.selectable ? undefined : 'revision'
         )
       if (layers.outlines.length) {
         const origin = layers.outlineShift

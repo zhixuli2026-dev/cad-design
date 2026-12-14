@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.30 按基准定位来件**　[打开练习](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [接手记录](docs/evidence/data/v030/reopen.json) · [换坐标系的缺口梁](docs/evidence/data/v030/frame.step) · [跟做](docs/POSITION.md) · [试摆画面](docs/evidence/data/v030/datum-fit.png)
+
+点「按性能选方案」→「接手定位设计」，选接手记录复验。勾「按新边界核对」，填 R3，选上面的 STEP。点「按基准定位」→「载入对应基准」，比较上次确认和试摆，再核对装卸。也可以从头选面，逐步限制自由度。当前只支持一个来件相对固定基座的平面约束。
+
 **V0.29 用现场边界验证装卸路径**　[本机练习](http://127.0.0.1:7310/?practice=1) · [接手文件](docs/evidence/data/v029/reopen.json) · [直梁](docs/evidence/data/v029/ledge.step) · [缺口梁](docs/evidence/data/v029/elbow.step) · [跟做](docs/PASSAGE.md) · [同镜头对照](docs/evidence/data/v029/passage-compare.png)
 
 点「按性能选方案」→「接手定位设计」，选上面的接手文件复验。勾「按新边界核对」，选直梁再点「填直梁位姿」。查清为什么两端都有间隙，中途却会相撞。可以否决收窄建议、手调或复验出包。只验证指定工位的几何，完整执行器、受力与制造仍需核实。

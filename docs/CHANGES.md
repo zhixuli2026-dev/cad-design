@@ -2,6 +2,8 @@
 
 V0.27 · 2026-12-14 · [本机工作台](http://127.0.0.1:7310/?practice=1) · [CPU 模式](http://127.0.0.1:7310/?practice=1&cpu) · [上一版定位原理](LOCATOR.md) · [工程决策](decisions/ADR-0023.md) · [实测和局限](evidence/EV-0064.md)
 
+已有[带基准的接手记录](evidence/data/v030/reopen.json)时，可用同一入口[核对坐标系和实体变化](POSITION.md)，重新确认位置。
+
 要接手装卸核查，可以在相同入口选 [reopen.json](evidence/data/v029/reopen.json)，按[边界指南](PASSAGE.md)重选 STEP 原件。旧版定位输入的读法不变。
 
 已复验的定位初版或变更版，可继续[设计可拆托架](SADDLE.md)。返回时原定位与历史仍保留。
