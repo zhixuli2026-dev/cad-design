@@ -1,0 +1,422 @@
+"""Immutable M12 retainer studies. Read history without fetching geometry, re-prove before reuse."""
+
+import json
+from threading import Lock
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field, field_validator, model_validator
+
+from . import changeover, fence, fence_check, incoming, practice, retainer, retainer_model, shaft
+from . import retainer_plan as rp
+from .chain_plan import Input
+from .datum import Sha, get
+from .engine import VERSION, digest, encoded
+from .projects import Conflict
+from .storage import ObjectUnavailable
+
+FORMAT = "cad-design/M12-history-1"
+SCOPE = "M12-retainer"
+_reading = Lock()
+Part = Literal["A", "B", "toolA", "toolB", "base", "table", "floor", "jaw", "shaft"]
+
+
+class Ref(Input):
+    id: UUID
+    seal: Sha
+
+
+class View(Input):
+    index: int = Field(ge=0, le=19, strict=True)
+    reverse: bool = Field(strict=True)
+    mode: int = Field(ge=0, le=2, strict=True)
+    picked: Part | None
+
+
+class Save(Input):
+    operation: UUID
+    base: Ref | None
+    mode: Literal["new", "append", "fork"]
+    title: str = Field(min_length=1, max_length=48)
+    reason: str = Field(min_length=1, max_length=180)
+    todo: str = Field(max_length=180)
+    view: View
+    job: rp.Generate
+
+    @field_validator("title", "reason", "todo")
+    @classmethod
+    def clean(cls, v):
+        if v and not v.isprintable():
+            raise ValueError("请使用单行文字")
+        return v
+
+    @model_validator(mode="after")
+    def branch(self):
+        if (self.mode == "new") != (self.base is None):
+            raise ValueError("接续方式与来源不符")
+        return self
+
+
+class Change(Input):
+    base: Ref
+    setup: rp.Setup
+
+
+class Export(Input):
+    base: Ref
+    job: rp.Generate
+
+
+def check_view(report, view):
+    if view.index >= len(report["path"]):
+        raise ValueError("记录的操作步已不存在")
+    pose = report["path"][view.index]
+    allowed = {"A", "B", "base", "table", "jaw", None}
+    allowed.update("tool" + "AB"[i] for i in pose["drivers"])
+    if view.mode == 1 and pose["stage"] == "work":
+        allowed.add("shaft")
+    if view.mode == 1 or (view.mode == 0 and {"bodyFloor", "floor"}.intersection(report["issues"])):
+        allowed.add("floor")
+    if view.picked not in allowed:
+        raise ValueError("该步骤和视图中没有选中实例，请重新选择")
+
+
+def source_for(trial):
+    name = next(
+        (
+            k
+            for k, h in shaft.PINS.items()
+            if h == trial.sha256 and k.startswith(f"shaft-{trial.diameter}-")
+        ),
+        None,
+    )
+    if name is None:
+        raise Conflict("只保存工位样件目录内的原件。当前来件仍可临时试算")
+    label = name.removesuffix(".step").split("-")[-1]
+    return name, shaft.example(trial.diameter, label)
+
+
+def dependencies(trial, name):
+    # Check the actual files used for exact output as well as the lesson and solver receipts.
+    files = [f"fence-{trial.pitch}-{k}.step" for k in ("base", "carrier")]
+    if trial.diameter == 20:
+        files.append("fence-20-seat.step")
+    pins = {name: trial.sha256}
+    for key in files:
+        try:
+            sha = digest((shaft.ROOT / key).read_bytes())
+        except OSError as exc:
+            raise Conflict("工位原件缺失，暂不能继续设计") from exc
+        if sha != fence_check.PINS[key]:
+            raise Conflict("工位原件版本已变，暂不能继续设计")
+        pins[key] = sha
+    return {
+        "sample": name,
+        "files": pins,
+        "station": trial.source,
+        "window": changeover.SHA,
+        "engine": VERSION,
+        "jawSeed": digest(retainer_model.jaw_seed()),
+        "screwSeed": digest(retainer_model.screw_seed()),
+    }
+
+
+def calculate(job, view):
+    report, parent, _ = rp.solve(job.request)
+    if digest(encoded(report)) != job.expected:
+        raise Conflict("试算摘要不一致，请重新核对当前方案")
+    check_view(report, view)
+    opt = parent["options"][parent["selected"]]
+    return {
+        "report": report,
+        "location": {
+            "midY": parent["position"],
+            "slack": parent["slack"],
+            "window": opt["window"],
+            "endKey": opt["end"]["key"],
+            "targetKey": parent["target"]["key"],
+            "rays": [r["code"] for r in parent["poses"][0]["rays"]],
+        },
+    }
+
+
+def inspect(trial, raw, *, fresh=False):
+    # The isolated STEP reader has one slot. Reopen always re-reads the pinned original.
+    # For edits reuse only a prior inspection of these exact bytes in this process.
+    with _reading:
+        if not fresh:
+            try:
+                entry = get(shaft.CATALOG, trial.basis, trial.source)
+            except Conflict:
+                pass
+            else:
+                if (
+                    entry["sha256"] == digest(raw) == trial.sha256
+                    and entry["diameter"] == trial.diameter
+                ):
+                    return
+        info = shaft.inspect(
+            shaft.Read(**trial.model_dump(include=set(shaft.Read.model_fields))), raw
+        )
+        if info["basis"] != trial.basis:
+            raise Conflict("装配基准与原记录不同，请检查来件和选面")
+
+
+def difference(old, new):
+    prior = old["request"]["setup"]
+    later = new["request"]["setup"]
+    changed = [k for k in sorted(later) if prior[k] != later[k]]
+    affected = []
+    if "length" in changed:
+        affected.extend(["screw.step", "screw.sc", "A", "B"])
+    if "thread" in changed:
+        affected.extend(["jaw.step", "jaw.sc"])
+    if set(changed).intersection({"drive", "diameter"}):
+        affected.append("tool")
+    if set(changed).intersection({"setback", "drop"}):
+        affected.append("stationSpace")
+    margins = {r["id"]: r["slack"] for r in old["checks"]}
+    return {
+        "edits": {k: [prior[k], later[k]] for k in changed},
+        "affected": affected,
+        "slack": {
+            r["id"]: [margins[r["id"]], r["slack"]]
+            for r in new["checks"]
+            if margins[r["id"]] != r["slack"]
+        },
+        "previousIssues": old["issues"],
+    }
+
+
+def unpack(row):
+    if not row:
+        raise Conflict("未找到这版方案，请刷新列表")
+    raw = bytes(row["snapshot"])
+    if digest(raw) != row["seal"]:
+        raise ObjectUnavailable("记录校验失败，不能按这版继续")
+    try:
+        value = json.loads(raw)
+        save = Save.model_validate(value["save"])
+        if not (
+            value["format"] == FORMAT
+            and value["series"] == str(row["series"])
+            and value["revision"] == row["revision"]
+            and save.operation == row["id"]
+            and (save.base.id if save.base else None) == row["parent"]
+            and digest(encoded(value["save"])) == row["request_hash"]
+            and digest(encoded(value["report"])) == save.job.expected
+            and rp.Ask.model_validate(value["report"]["request"]) == save.job.request
+            and value["object"]["sha256"] == save.job.request.parent.request.trial.sha256
+        ):
+            raise ValueError
+    except (KeyError, ValueError, TypeError) as exc:
+        raise ObjectUnavailable("方案格式或来源不符，不能按这版继续") from exc
+    return value
+
+
+def describe(row, value, *, detail=False):
+    item = value["save"]
+    report = value["report"]
+    trial = report["request"]["parent"]["request"]["trial"]
+    head = {
+        "ref": {"id": str(row["id"]), "seal": row["seal"]},
+        "created": row["created_at"].isoformat(),
+        "revision": value["revision"],
+        "series": value["series"],
+        "title": item["title"],
+        "diameter": trial["diameter"],
+        "land": report["land"],
+        "datum": report["datum"],
+        "issues": report["issues"],
+    }
+    if detail:
+        head.update(
+            {k: value[k] for k in ("format", "report", "location", "dependencies", "delta")}
+        )
+        head.update({k: item[k] for k in ("view", "reason", "todo", "base", "mode")})
+        head["fingerprint"] = item["job"]["expected"]
+    return head
+
+
+def fetch(db, identity):
+    return db.execute("SELECT * FROM cad_retainer_records WHERE id=%s", (identity,)).fetchone()
+
+
+def history(projects, offset=0, before=None):
+    with projects.connect() as db:
+        if before is None:
+            rows = db.execute(
+                "SELECT * FROM cad_retainer_records ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET %s",
+                (offset,),
+            ).fetchall()
+        else:
+            # The anchor may itself be a damaged entry. Only its ordering keys are needed.
+            anchor = db.execute(
+                "SELECT created_at, id FROM cad_retainer_records WHERE id=%s", (before,)
+            ).fetchone()
+            if not anchor:
+                raise Conflict("列表位置已失效，请刷新方案")
+            rows = db.execute(
+                "SELECT * FROM cad_retainer_records WHERE (created_at,id) < (%s,%s) "
+                "ORDER BY created_at DESC,id DESC LIMIT 31",
+                (anchor["created_at"], anchor["id"]),
+            ).fetchall()
+    entries = []
+    for row in rows[:30]:
+        try:
+            entries.append(describe(row, unpack(row)))
+        except ObjectUnavailable:
+            # A damaged row must not hide other work.
+            entries.append({"unavailable": str(row["id"])})
+    return {"items": entries, "more": len(rows) > 30}
+
+
+def read(projects, identity):
+    with projects.connect() as db:
+        row = fetch(db, identity)
+    return describe(row, unpack(row), detail=True)
+
+
+def verify(projects, ref, *, fresh=False):
+    with projects.connect() as db:
+        row = fetch(db, ref.id)
+    value = unpack(row)
+    if row["seal"] != ref.seal:
+        raise Conflict("方案标识与当前记录不符，请重新查阅")
+    save = Save.model_validate(value["save"])
+    trial = save.job.request.parent.request.trial
+    name, sample = source_for(trial)
+    if dependencies(trial, name) != value["dependencies"]:
+        raise Conflict("原件、建模依据或内核版本已变，保留历史记录")
+    raw = projects.store.read_review(SCOPE, trial.sha256, value["object"], incoming.MAX_BYTES)
+    if sample != raw:
+        raise Conflict("原件与登记样件不一致，不能续改")
+    inspect(trial, raw, fresh=fresh)
+    evidence = calculate(save.job, save.view)
+    if any(encoded(v) != encoded(value[k]) for k, v in evidence.items()):
+        raise Conflict("当前重算与已存结果不一致，不能沿用原结论")
+    return row, value, save.job.request
+
+
+def reopen(projects, ref):
+    row, value, req = verify(projects, ref, fresh=True)
+    trial = req.parent.request.trial
+    result = changeover.evaluate(
+        changeover.Study(
+            **trial.model_dump(include=set(changeover.Study.model_fields)), axial="proxy72"
+        )
+    )
+    parent = fence.plan(req.parent.request)
+    design = retainer.plan(req)
+    if (
+        parent["fingerprint"] != req.parent.expected
+        or design["fingerprint"] != value["save"]["job"]["expected"]
+    ):
+        raise Conflict("重建期间依据变化，请重新核实")
+    return {
+        "record": describe(row, value, detail=True),
+        "parent": parent,
+        "result": result,
+        "design": design,
+        "data": practice.start(),
+    }
+
+
+def revise(projects, form):
+    _, value, req = verify(projects, form.base)
+    design = retainer.plan(rp.Ask(parent=req.parent, setup=form.setup))
+    return {**design, "delta": difference(value["report"], design["report"])}
+
+
+def generate(projects, form):
+    _, _, req = verify(projects, form.base)
+    if form.job.request.parent != req.parent:
+        raise Conflict("原工位或定位已变化，不能沿用此记录出件")
+    return retainer.generate(form.job)
+
+
+def replay(row, key):
+    value = unpack(row)
+    if row["request_hash"] != key:
+        raise Conflict("保存编号已用于其他内容，请刷新列表后核对")
+    return {"record": describe(row, value, detail=True), "replayed": True}
+
+
+def save(projects, form):
+    request = form.model_dump(mode="json")
+    key = digest(encoded(request))
+    with projects.connect() as db:
+        existing = fetch(db, form.operation)
+    if existing:
+        return replay(existing, key)
+
+    job = form.job
+    trial = job.request.parent.request.trial
+    original = None
+    parent = None
+    series = form.operation
+    number = 1
+    if form.base:
+        parent, original, req = verify(projects, form.base)
+        if req.parent != job.request.parent:
+            raise Conflict("不能借接续保存替换工件、定位或测量条件")
+        if form.mode == "append":
+            series = parent["series"]
+            number = parent["revision"] + 1
+    name, raw = source_for(trial)
+    if not original:
+        inspect(trial, raw)
+    result = calculate(job, form.view)
+    deps = dependencies(trial, name)
+    delta = difference(original["report"], result["report"]) if original else None
+    # No geometry work under the transaction lock. Lock order is independent of series.
+    with projects.connect() as db:
+        db.execute("SELECT pg_advisory_xact_lock(3812,hashtext(%s))", (str(form.operation),))
+        existing = fetch(db, form.operation)
+        if existing:
+            return replay(existing, key)
+        if parent:
+            locked = db.execute(
+                "SELECT * FROM cad_retainer_records WHERE id=%s FOR UPDATE", (parent["id"],)
+            ).fetchone()
+            unpack(locked)
+            if locked["seal"] != form.base.seal:
+                raise Conflict("来源已变，未保存新版本")
+            if (
+                form.mode == "append"
+                and db.execute(
+                    "SELECT 1 FROM cad_retainer_records WHERE series=%s AND revision >= %s",
+                    (series, number),
+                ).fetchone()
+            ):
+                raise Conflict("这版已有后续修改。可另存方案，或查阅较新版")
+            entry = original["object"]
+        else:
+            entry = projects.store.save_review(SCOPE, trial.sha256, raw)
+        sealed = encoded(
+            {
+                "format": FORMAT,
+                "series": str(series),
+                "revision": number,
+                "save": request,
+                "object": entry,
+                "dependencies": deps,
+                "delta": delta,
+                **result,
+            }
+        )
+        row = db.execute(
+            """INSERT INTO cad_retainer_records
+               (id,series,revision,parent,request_hash,snapshot,seal)
+               VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+            (
+                form.operation,
+                series,
+                number,
+                form.base.id if form.base else None,
+                key,
+                sealed,
+                digest(sealed),
+            ),
+        ).fetchone()
+        return {"record": describe(row, unpack(row), detail=True), "replayed": False}

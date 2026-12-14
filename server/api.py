@@ -42,6 +42,7 @@ from . import (
     practice,
     retainer,
     retainer_plan,
+    retainer_records,
     reviews,
     saddle,
     saddle_plan,
@@ -211,7 +212,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         yield
 
     app = FastAPI(
-        title="CAD Design", version="0.37.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.38.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -413,6 +414,32 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/retainer/generate")
     def generate_retainer(form: retainer_plan.Generate):
         return retainer.generate(form)
+
+    @app.get("/api/practice/records")
+    def records(offset: int = 0, before: UUID | None = None):
+        if not 0 <= offset <= 2**31 - 1 or (offset and before is not None):
+            raise ValueError("请核对列表位置")
+        return retainer_records.history(projects, offset, before)
+
+    @app.get("/api/practice/records/{identity}")
+    def record(identity: UUID):
+        return retainer_records.read(projects, identity)
+
+    @app.post("/api/practice/records")
+    def save_record(form: retainer_records.Save):
+        return retainer_records.save(projects, form)
+
+    @app.post("/api/practice/records/reopen")
+    def reopen_record(form: retainer_records.Ref):
+        return retainer_records.reopen(projects, form)
+
+    @app.post("/api/practice/records/revise")
+    def revise_record(form: retainer_records.Change):
+        return retainer_records.revise(projects, form)
+
+    @app.post("/api/practice/records/generate")
+    def generate_record(form: retainer_records.Export):
+        return retainer_records.generate(projects, form)
 
     @app.post("/api/practice/guide/read")
     async def read_practice_guide(request: Request):

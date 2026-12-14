@@ -1,8 +1,8 @@
-# V0.37 开发、隔离运行与恢复
+# V0.38 开发、隔离运行与恢复
 
-修订 r37 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r38 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0074.md) · [受控范围](changes/CHG-0061.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0075.md) · [受控范围](changes/CHG-0062.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v037 .
+docker build -t cad-design-workbench:v038 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v037
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v038
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,42 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.38　工位方案的保存、查阅与复算
+
+[操作演练](RECORDS.md) · [存储决策](decisions/ADR-0034.md) · [实测与反例](evidence/EV-0075.md) · [列表与查阅](../web/src/RecordBook.tsx) · [试改与保存](../web/src/RecordControls.tsx) · [记录服务](../server/retainer_records.py)
+
+从 `/?practice=1&records=` 查阅，`records=<uuid>` 直达版本，追加 `&cpu` 走 Canvas2D。空库先点「新方案」，由下节的固定研究显式保存。现有工程的头版本、文件与审查记录不随此次保存改变。服务端保留工作台已有的同源校验。写请求须带 `X-Cad-Intent: local-workbench` 与 JSON 内容类型，禁止在请求中放入存储凭证。
+
+下表路径相对 `/api/practice/records`。引用 Ref 含 id 和 seal，使用读取返回的完整版本 UUID 和摘要。job 含 request 和 expected，分别取当前固定报告里的 request 和对应的 fingerprint。不能拿父止挡摘要代替固定摘要。
+
+| 接口 | 内容与作用 |
+| --- | --- |
+| GET 根路径 | 按最新优先，每次至多 30 条。网页下一页带 before，值为上页末条 UUID，按更早的时间与编号继续读。兼容按行号给 offset，默认 0，范围 0 至 2147483647，非零时不能与 before 并用。行号会受新增记录影响。要查看新记录主动刷新，筛选只覆盖已加载页 |
+| GET /{id} | 只读该版，核对记录结构与摘要，无需读取原件。历史报告只反映上次保存时的结论 |
+| POST 根路径 | 保存请求含 operation、base、mode、title、reason、todo、view 和 job。回传 record 和 replayed。原样重试可复用保存编号，不重复写入 |
+| POST /reopen | 直接发送 Ref。强制重读原件，重算后返回 record、parent、result、design 和 data。前端核对请求与返回上下文后恢复视图 |
+| POST /revise | base 为 Ref，setup 用下节固定参数的完整集合。返回重算后的设计与 delta。保留原工件和止挡请求，不产生新版 |
+| POST /generate | base 为 Ref，另传 job。重新核实历史记录与当前请求后生成下节格式的出件包。可导出尚未保存的试改，不改变历史 |
+
+- operation 是本次确认的随机 UUID，同时用作版本 id。mode 为 new 时 base 必须为 null。append 和 fork 均带 Ref。append 必须从系列最新版本追加。fork 可由旧版本产生独立系列，第一版保留原引用。相同编号对应不同内容、过期追加、依据变化均会拒绝。保存超时先用原始请求重试，再核对列表。
+- title 为 1 至 48 字符，reason 为 1 至 180 字符，todo 最多 180 字符，可空，均为可打印单行文本。view.index 为原装入步骤的零基索引，reverse 表示是否反向浏览。mode 的 0、1、2 依次表示下方接口、总装、仰视。picked 允许 A、B、toolA、toolB、table、base、floor、jaw、shaft 或 null。实际可用值取决于动作及视图。
+- [建表脚本](../server/schema.sql)新增 cad_retainer_records，格式 `cad-design/M12-history-1`。S3 兼容桶须开启版本控制。存储范围 `M12-retainer`，保留对象版本标识。恢复时连同项目专用的表、同一桶的相应版本、合成样件、生成种子和引擎一起还原，在隔离环境核对原始摘要。禁止用同名最新对象补缺或直接更新旧记录。存储或服务版本不一致时，仅在记录本身完好时允许查阅。恢复后用 /reopen 复验。
+
+在仓库根目录准备好 CLI、构建好的网页、Chromium 和隔离的 PostgreSQL 与对象存储测试环境。使用未占用的输出路径。两次采集分别启动临时服务，使用不同浏览器上下文读回已存记录，无需向常用工作区写入。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/records-ui-new'
+python -m pytest -q tests/test_retainer_records.py tests/test_record_browser.py tests/test_records_evidence.py
+python -m scripts.check_records
+python -m scripts.profile_records .runtime/records-new/web
+python -m scripts.profile_records .runtime/records-new/cpu --cpu
+python -m scripts.check_records .runtime/records-new
+```
+
+[采集脚本](../scripts/profile_records.py)采用受控故障模拟回执丢失、返回不符与出件失败。[复算脚本](../scripts/check_records.py)只读本仓库合成演练，按版本关系、输入、独立几何计算和下载包交叉检查。不能用来执行外部脚本或导入他人的文件。换容器另按上文运行 [Linux 用例](../tests/test_linux.py)，确认两次启动使用不同容器和同一组临时存储。
 
 ### V0.37　止挡固定与装卸
 

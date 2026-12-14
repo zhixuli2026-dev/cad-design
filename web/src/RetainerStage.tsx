@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Download, Undo2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, Undo2, Save, FolderOpen } from 'lucide-react'
 import { api, type Exercise } from './practiceData'
 import type { Result } from './windowStudy'
 import { fmt, interval, type Design as Parent } from './fenceStudy'
@@ -24,6 +24,8 @@ import {
   type Key,
 } from './retainerStudy'
 import RetainerScene, { objects, type Part } from './RetainerScene'
+import { Impact, SaveEdition } from './RecordControls'
+import { recordURL, type Opened, type Edition, type Delta } from './recordStudy'
 import './retainer.css'
 
 function inspect(id: Part, s: Setup) {
@@ -57,25 +59,39 @@ export default function RetainerStage({
   data,
   result,
   parent,
+  opened,
+  onRecord,
   back,
 }: {
   brand: ReactNode
   data: Exercise
   result: Result
   parent: Parent
+  opened?: Opened
+  onRecord?: (edition: Edition) => void
   back: () => void
 }) {
-  const [design, set] = useState<Design>()
+  const [design, set] = useState<Design | undefined>(opened?.design)
+  const [base, remember] = useState<Edition | undefined>(opened?.record)
+  const [delta, compare] = useState<Delta>()
+  const [showSave, dialog] = useState(false)
+  const [mode, setMode] = useState(opened?.record.view.mode ?? 0)
+  const [downloadError, retry] = useState('')
+  const [exporting, building] = useState(false)
+  const [declined, decline] = useState('')
+  const [savedNow, notify] = useState(false)
   const [undo, history] = useState<Setup[]>([])
-  const [draft, edit] = useState(() => values(initial(parent).setup))
-  const [busy, wait] = useState('检查工具与压紧行程…')
+  const [draft, edit] = useState(() =>
+    values(opened?.design.report.request.setup ?? initial(parent).setup)
+  )
+  const [busy, wait] = useState(opened ? '' : '检查工具与压紧行程…')
   const [error, warn] = useState('')
   const [unknown, refuse] = useState(false)
   const [input, type] = useState('')
   const [proof, save] = useState<Proof>()
-  const [picked, pick] = useState<Part>()
-  const [index, setIndex] = useState(0)
-  const [reverse, flip] = useState(false)
+  const [picked, pick] = useState<Part | undefined>(opened?.record.view.picked ?? undefined)
+  const [index, setIndex] = useState(opened?.record.view.index ?? 0)
+  const [reverse, flip] = useState(opened?.record.view.reverse ?? false)
   const active = useRef<AbortController | null>(null),
     answer = useRef<HTMLDivElement>(null)
   const t = design?.report,
@@ -83,6 +99,12 @@ export default function RetainerStage({
   const ready = keys.every((k) => valid(k, draft[k]))
   const dirty = !!s && keys.some((k) => String(s[k]) !== draft[k])
   const pending = dirty || !!input
+  const cursorChanged =
+    base &&
+    (base.view.mode !== mode ||
+      base.view.index !== index ||
+      base.view.reverse !== reverse ||
+      base.view.picked !== (picked ?? null))
   const problem = t?.issues[0]
   const proposal = t && option(t)
   const worst = t?.checks.find((r) => r.id === t.critical)
@@ -101,6 +123,7 @@ export default function RetainerStage({
     active.current = c
     wait(message)
     warn('')
+    retry('')
     refuse(false)
     save(undefined)
     try {
@@ -114,7 +137,9 @@ export default function RetainerStage({
   function run(setup: Setup, revert = false) {
     void act('核对止挡、行程与工具…', async (c) => {
       const req = { ...initial(parent), setup }
-      const d = await api<Design>('/retainer/plan', c.signal, req)
+      const d = base
+        ? await api<Design & { delta: Delta }>('/records/revise', c.signal, { base: base.ref, setup })
+        : await api<Design>('/retainer/plan', c.signal, req)
       if (c.signal.aborted) return
       if (
         !belongs(d, req) ||
@@ -124,6 +149,9 @@ export default function RetainerStage({
         throw Error('固定条件与当前止挡不符。')
       if (s) history((old) => (revert ? old.slice(0, -1) : [...old.slice(-15), s]))
       set(d)
+      compare(base && 'delta' in d ? (d.delta as Delta) : undefined)
+      decline('')
+      notify(false)
       type('')
       edit(values(setup))
       jump(focus(d.report))
@@ -136,29 +164,39 @@ export default function RetainerStage({
   }
   function build() {
     if (!design || !t || busy || problem || pending || error) return
+    building(true)
     void act('重建止挡副本和螺钉，核对 STEP、接触与工具…', async (c) => {
-      const p = await api<Proof>('/retainer/generate', c.signal, {
-        request: t.request,
-        expected: design.fingerprint,
-      })
-      const download = await file(design, p)
-      if (c.signal.aborted) return
-      const a = document.createElement('a')
-      a.download = 'M12-' + t.datum + '-retainer-' + p.manifest.stem + '.zip'
-      a.href = URL.createObjectURL(download)
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-      save(p)
-      show()
+      try {
+        const job = { request: t.request, expected: design.fingerprint }
+        const p = base
+          ? await api<Proof>('/records/generate', c.signal, { base: base.ref, job })
+          : await api<Proof>('/retainer/generate', c.signal, job)
+        const download = await file(design, p)
+        if (c.signal.aborted) return
+        const a = document.createElement('a')
+        a.download = 'M12-' + t.datum + '-retainer-' + p.manifest.stem + '.zip'
+        a.href = URL.createObjectURL(download)
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+        save(p)
+        show()
+      } catch (e) {
+        if (!c.signal.aborted) {
+          retry(e instanceof Error ? e.message : '导出失败，请重试。')
+          answer.current?.scrollTo(0, 0)
+        }
+      } finally {
+        building(false)
+      }
     })
   }
   useEffect(() => {
-    run(initial(parent).setup)
+    if (!opened) run(initial(parent).setup)
     return () => {
       active.current?.abort()
       active.current = null
     }
-  }, [parent])
+  }, [parent, opened])
   function reset() {
     if (!s) return
     if (pending) {
@@ -200,35 +238,74 @@ export default function RetainerStage({
         <span className="divide brand-divider" />
         <b>止挡固定</b>
         <span className="pr-sub">
-          M12 · {parent.report.target.name} · {parent.report.reach} mm · 合成工况
+          {base
+            ? base.title + ' · 第 ' + base.revision + ' 版'
+            : 'M12 · ' + parent.report.target.name + ' · ' + parent.report.reach + ' mm · 合成工况'}
         </span>
         <div className="pr-actions">
+          <a className="rs-open" href={recordURL(base?.ref.id)} target="_blank" rel="noreferrer">
+            <FolderOpen size={16} />
+            工位方案
+          </a>
+          <button disabled={!!busy || !!error || !t || pending} onClick={() => dialog(true)}>
+            <Save size={16} />
+            {base ? '保存新版本' : '保存方案'}
+          </button>
           <button disabled={!!busy || !!error || !t || !!problem || pending} onClick={build}>
             <Download size={16} />
             导出固定件
           </button>
-          <button onClick={back}>
+          <button onClick={back} disabled={!!busy}>
             <ArrowLeft size={16} />
-            返回止挡
+            {opened ? '返回列表' : '返回止挡'}
           </button>
         </div>
       </header>
+      {showSave && design && (
+        <SaveEdition
+          base={base}
+          design={design}
+          view={{ index, reverse, picked: picked ?? null, mode }}
+          rejected={declined}
+          close={() => dialog(false)}
+          saved={(e) => {
+            dialog(false)
+            remember(e)
+            compare(undefined)
+            notify(true)
+            onRecord?.(e)
+            answer.current?.scrollTo(0, 0)
+          }}
+        />
+      )}
+      {exporting && (
+        <div role="status" className="rs-export">
+          正在重建并核对 STEP。首次生成可能需要几十秒，请保留此页。
+        </div>
+      )}
       {error ? (
         <div className="launch">
           <p role="alert">{error} 未保留可导出结果。</p>
-          <button className="secondary" onClick={() => run(initial(parent).setup)}>
-            恢复初始条件
+          <button
+            className="secondary"
+            onClick={() => run(base?.report.request.setup ?? initial(parent).setup)}
+          >
+            {base ? '按保存条件重试' : '恢复初始条件'}
           </button>
         </div>
       ) : design && t && s && worst && pos ? (
         <div className="pr-body" inert={!!busy} aria-busy={!!busy}>
-          {busy && (
+          {busy && !exporting && (
             <div role="status" className="co-wait">
               {busy}
             </div>
           )}
           <RetainerScene
-            {...{ data, result, parent, design, index, reverse, jump, picked }}
+            {...{ data, result, parent, design, index, reverse, jump, picked, mode }}
+            change={(n) => {
+              setMode(n)
+              if (picked === 'shaft' || picked === 'floor') show()
+            }}
             pick={show}
           />
           <aside className="sr-panel" aria-label="固定校核">
@@ -295,6 +372,33 @@ export default function RetainerStage({
             </div>
             <div ref={answer} className="sr-answer" aria-live="polite">
               <h2>{problem ? reasons[problem] : '可试装固定件'}</h2>
+              {downloadError && (
+                <p role="alert" className="sr-problem">
+                  {downloadError}{' '}
+                  <button disabled={pending || !!busy} onClick={build}>
+                    重试导出
+                  </button>
+                </p>
+              )}
+              {base && (
+                <div className="rs-baseline">
+                  <a target="_blank" rel="noreferrer" href={recordURL(base.ref.id)}>
+                    {base.title} · 第 {base.revision} 版
+                  </a>
+                  <p>
+                    {pending || base.fingerprint !== design.fingerprint
+                      ? '有未保存的试改'
+                      : cursorChanged
+                        ? '查看位置有变，原记录未改'
+                        : savedNow
+                          ? '已保存方案'
+                          : '已复核原件和定位'}{' '}
+                    · {base.reason}
+                  </p>
+                  {base.todo && <p>待确认　{base.todo}</p>}
+                  {delta && base.fingerprint !== design.fingerprint && <Impact delta={delta} />}
+                </div>
+              )}
               {picked && (
                 <div className="rt-reason">
                   <b>{objects[picked]} · 接口依据</b>
@@ -423,9 +527,27 @@ export default function RetainerStage({
                   {ready ? '尚未复算，图中为上次结果。' : '请核对范围与单位，尺寸最多三位小数。'}
                 </small>
               ) : proposal ? (
-                <button disabled={pending} className="fe-mid" onClick={() => change(proposal.patch)}>
-                  {proposal.label}
-                </button>
+                <div className="rs-recommend">
+                  {declined ? (
+                    <>
+                      <small>保留当前条件</small>
+                      <button onClick={() => decline('')}>再看建议</button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        disabled={pending}
+                        className="fe-mid"
+                        onClick={() => change(proposal.patch)}
+                      >
+                        {proposal.label}
+                      </button>
+                      <button disabled={pending} onClick={() => decline(proposal.label)}>
+                        暂不采用
+                      </button>
+                    </>
+                  )}
+                </div>
               ) : (
                 <small>
                   {s.thread

@@ -81,3 +81,17 @@ CREATE TABLE IF NOT EXISTS cad_carrier_exports (
     PRIMARY KEY (project,sha256),
     FOREIGN KEY (project,review_id) REFERENCES cad_incoming_reviews(project,id)
 );
+-- M12 research versions do not advance any project head.
+CREATE TABLE IF NOT EXISTS cad_retainer_records (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK(revision > 0),
+    parent uuid REFERENCES cad_retainer_records(id),
+    request_hash text NOT NULL,
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (series,revision),
+    CHECK ((id=series) = (revision=1))
+);
+CREATE INDEX IF NOT EXISTS cad_retainer_date ON cad_retainer_records(created_at DESC,id DESC);

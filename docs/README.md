@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.37 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-14 文档基线 v0.38 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.38 工位方案保存与接手](RECORDS.md) · [CHG-0062 验收](changes/CHG-0062.md) · [ADR-0034 版本与复算](decisions/ADR-0034.md) · [EV-0075 实测](evidence/EV-0075.md) · [两版与 CPU 独立复核](evidence/data/v038/independent.json)
 
 [V0.37 止挡固定与装卸](RETAINER.md) · [CHG-0061 验收](changes/CHG-0061.md) · [ADR-0033 保持和工具](decisions/ADR-0033.md) · [EV-0074 实测](evidence/EV-0074.md) · [网页出件包](evidence/data/v037/browser-retainer.zip)
 

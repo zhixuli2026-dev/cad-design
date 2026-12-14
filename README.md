@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.38 工位方案保存与接手**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空库开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [操作演练](docs/RECORDS.md) · [实测](docs/evidence/EV-0075.md)
+
+把两把工具相互干涉的状态连同理由和待办保存下来。换一个浏览器，复核原件后回到总装里选中的那把套筒。可以试小一号的工具，也可保留原工具改为依次操作。对照[第 2 版](docs/evidence/data/v038/web/small.zip)和[第 3 版](docs/evidence/data/v038/web/long.zip)查看哪些零件改变。当前支持同一服务下的合成 M12 检测工位。
+
 **V0.37 止挡装好后，工具还能出来吗**　[进入固定验证](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [无 GPU](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold&cpu) · [演练](docs/RETAINER.md) · [原生件与 STEP](docs/evidence/data/v037/browser-retainer.zip) · [实测](docs/evidence/EV-0074.md)
 
 在「同时操作」里看两把套筒相互干涉，再试用 11.5 mm 外径。切到「拆卸」，沿反向步骤检查两颗螺钉和操作空间。可调整杆长、工具和安装假设，导出止挡副本与两个螺钉实例。只验证合成工况的几何关系，未批准攻丝、压紧或工件夹持。

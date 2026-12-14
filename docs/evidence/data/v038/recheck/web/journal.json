@@ -1,0 +1,1809 @@
+{
+  "version": "147.0.7727.15",
+  "cpu": false,
+  "seconds": {
+    "save1": 0.156,
+    "find": 1.0929,
+    "read": 0.2049,
+    "recheckAfterRefusal": 4.041,
+    "revise": 0.6362,
+    "save2": 1.193,
+    "recheckClear": 2.9969,
+    "small": 30.6305,
+    "save3": 0.2998,
+    "long": 9.6114,
+    "save1-fork": 0.2059
+  },
+  "records": [
+    {
+      "ref": {
+        "id": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+        "seal": "6fe7c68ab592b905f8b512dcc9a1c397f830067e4aed2309e3b541d22ccf5092"
+      },
+      "created": "2026-12-14T13:23:16.649558+00:00",
+      "revision": 1,
+      "series": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+      "title": "Ø32 端面定位 · 工具试装",
+      "diameter": 32,
+      "land": "L1",
+      "datum": "F1",
+      "issues": [
+        "adjacent"
+      ],
+      "format": "cad-design/M12-history-1",
+      "report": {
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "checks": [
+          {
+            "actual": 3,
+            "id": "lip",
+            "required": 0.5,
+            "slack": 2.5,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.88119785,
+            "id": "head",
+            "required": 0.5,
+            "slack": 2.38119785,
+            "stage": "socket"
+          },
+          {
+            "actual": 15.2,
+            "id": "bodyFloor",
+            "required": 0.5,
+            "slack": 14.7,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.3,
+            "id": "entry",
+            "required": 0.5,
+            "slack": 1.8,
+            "stage": "sliding"
+          },
+          {
+            "actual": 1.6,
+            "id": "neck",
+            "required": 0.5,
+            "slack": 1.1,
+            "stage": "touch"
+          },
+          {
+            "actual": 4.7,
+            "id": "engagement",
+            "required": 4,
+            "slack": 0.7,
+            "stage": "touch"
+          },
+          {
+            "actual": 3,
+            "id": "travel",
+            "required": 2.7,
+            "slack": 0.3,
+            "stage": "touch"
+          },
+          {
+            "actual": 1,
+            "id": "wall",
+            "required": 0.5,
+            "slack": 0.5,
+            "stage": "socket"
+          },
+          {
+            "actual": -1,
+            "id": "adjacent",
+            "required": 0.5,
+            "slack": -1.5,
+            "stage": "turn"
+          },
+          {
+            "actual": 2.2,
+            "id": "floor",
+            "required": 0.5,
+            "slack": 1.7,
+            "stage": "ready"
+          }
+        ],
+        "critical": "adjacent",
+        "datum": "F1",
+        "format": "cad-design/M12-retainer-1",
+        "issues": [
+          "adjacent"
+        ],
+        "land": "L1",
+        "lead": 1,
+        "limits": {
+          "advance": [
+            2.3,
+            2.7
+          ],
+          "gap": [
+            2.8,
+            3.2
+          ],
+          "length": [
+            9.9,
+            12.7
+          ],
+          "maxDiameter": 11.5,
+          "minDrop": 31.3,
+          "minSetback": 11.5,
+          "suggested": 11
+        },
+        "park": 0.5,
+        "path": [
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 10,
+            "slide": -10,
+            "stage": "outside",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 5,
+            "slide": -5,
+            "stage": "sliding",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "seated",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "approach",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "ready",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "socket",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              1.25,
+              1.25
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "turn",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "touch",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "withdraw",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "away",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "parked",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "work",
+            "toolSlide": 0,
+            "withdraw": 0
+          }
+        ],
+        "pitch": 12,
+        "provisional": true,
+        "reach": 7.425,
+        "request": {
+          "parent": {
+            "expected": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+            "request": {
+              "access": "both",
+              "budget": {
+                "beam": 50,
+                "common": 200,
+                "cut": 100,
+                "mount": 100,
+                "part": 400,
+                "repeat": 100
+              },
+              "checksum": "4d7097b9c17f9f64a348ccb62c882026cb20c57aa575fcf0b14643fdc02ed595",
+              "end": null,
+              "reach": null,
+              "trial": {
+                "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+                "datumKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+                "delta": 0,
+                "diameter": 32,
+                "microns": 30,
+                "mode": "extend",
+                "offset": 0,
+                "pitch": 22,
+                "screen": false,
+                "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+                "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+                "target": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0"
+              }
+            }
+          },
+          "setup": {
+            "advance": 3,
+            "diameter": 13,
+            "drive": "together",
+            "drop": 33,
+            "length": 11,
+            "relief": 0.6,
+            "setback": 12,
+            "spread": 200,
+            "thread": true
+          }
+        },
+        "reserve": 0.5,
+        "sign": -1,
+        "witness": [
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ]
+        ]
+      },
+      "location": {
+        "endKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+        "midY": 4.575,
+        "rays": [
+          "P01",
+          "P02"
+        ],
+        "slack": 2.425,
+        "targetKey": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+        "window": [
+          2.15,
+          7
+        ]
+      },
+      "dependencies": {
+        "engine": "0.62.0",
+        "files": {
+          "fence-22-base.step": "1d40c536cea307c8355e2d8c32ef705d3d8d27264a8d86369343eaeeb8ae79d7",
+          "fence-22-carrier.step": "21ba0ddf6715ba95640527d015e008c5308b9fe133e17893b44e7db6f83fb397",
+          "shaft-32-groove.step": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0"
+        },
+        "jawSeed": "aff590782f277aa2e8ff3c39da355af97c60d26c46fcdee245bca151f95c973e",
+        "sample": "shaft-32-groove.step",
+        "screwSeed": "0db210c2cc8a719bdd665e95dc72aa36e813afcecf5a704756c1cef7f05de67e",
+        "station": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "window": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd"
+      },
+      "delta": null,
+      "view": {
+        "index": 6,
+        "mode": 1,
+        "picked": "toolA",
+        "reverse": false
+      },
+      "reason": "两处同时操作有干涉，先保留原孔距和工具作对照",
+      "todo": "向工位负责人核实接杆长度",
+      "base": null,
+      "mode": "new",
+      "fingerprint": "e0294a68870e9d6e7b80fe84ab5cbda18825cbdb59b441a45d0807312ff1d92c"
+    },
+    {
+      "ref": {
+        "id": "9fab28ef-1f4f-4add-8672-6ea029f9dc17",
+        "seal": "75f86a007a454b7db0306b71d0c62f623b90de5d5e6e29e149f1e6d6b89c28d8"
+      },
+      "created": "2026-12-14T13:23:33.114506+00:00",
+      "revision": 2,
+      "series": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+      "title": "Ø32 端面定位 · 工具试装",
+      "diameter": 32,
+      "land": "L1",
+      "datum": "F1",
+      "issues": [],
+      "format": "cad-design/M12-history-1",
+      "report": {
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "checks": [
+          {
+            "actual": 3,
+            "id": "lip",
+            "required": 0.5,
+            "slack": 2.5,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.88119785,
+            "id": "head",
+            "required": 0.5,
+            "slack": 2.38119785,
+            "stage": "socket"
+          },
+          {
+            "actual": 15.2,
+            "id": "bodyFloor",
+            "required": 0.5,
+            "slack": 14.7,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.3,
+            "id": "entry",
+            "required": 0.5,
+            "slack": 1.8,
+            "stage": "sliding"
+          },
+          {
+            "actual": 1.6,
+            "id": "neck",
+            "required": 0.5,
+            "slack": 1.1,
+            "stage": "touch"
+          },
+          {
+            "actual": 4.7,
+            "id": "engagement",
+            "required": 4,
+            "slack": 0.7,
+            "stage": "touch"
+          },
+          {
+            "actual": 3,
+            "id": "travel",
+            "required": 2.7,
+            "slack": 0.3,
+            "stage": "touch"
+          },
+          {
+            "actual": 1.75,
+            "id": "wall",
+            "required": 0.5,
+            "slack": 1.25,
+            "stage": "socket"
+          },
+          {
+            "actual": 0.5,
+            "id": "adjacent",
+            "required": 0.5,
+            "slack": 0,
+            "stage": "turn"
+          },
+          {
+            "actual": 2.2,
+            "id": "floor",
+            "required": 0.5,
+            "slack": 1.7,
+            "stage": "ready"
+          }
+        ],
+        "critical": "adjacent",
+        "datum": "F1",
+        "format": "cad-design/M12-retainer-1",
+        "issues": [],
+        "land": "L1",
+        "lead": 1,
+        "limits": {
+          "advance": [
+            2.3,
+            2.7
+          ],
+          "gap": [
+            2.8,
+            3.2
+          ],
+          "length": [
+            9.9,
+            12.7
+          ],
+          "maxDiameter": 11.5,
+          "minDrop": 31.3,
+          "minSetback": 10.75,
+          "suggested": 11
+        },
+        "park": 0.5,
+        "path": [
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 10,
+            "slide": -10,
+            "stage": "outside",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 5,
+            "slide": -5,
+            "stage": "sliding",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "seated",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "approach",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "ready",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "socket",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              1.25,
+              1.25
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "turn",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "touch",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "withdraw",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "away",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "parked",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "work",
+            "toolSlide": 0,
+            "withdraw": 0
+          }
+        ],
+        "pitch": 12,
+        "provisional": true,
+        "reach": 7.425,
+        "request": {
+          "parent": {
+            "expected": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+            "request": {
+              "access": "both",
+              "budget": {
+                "beam": 50,
+                "common": 200,
+                "cut": 100,
+                "mount": 100,
+                "part": 400,
+                "repeat": 100
+              },
+              "checksum": "4d7097b9c17f9f64a348ccb62c882026cb20c57aa575fcf0b14643fdc02ed595",
+              "end": null,
+              "reach": null,
+              "trial": {
+                "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+                "datumKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+                "delta": 0,
+                "diameter": 32,
+                "microns": 30,
+                "mode": "extend",
+                "offset": 0,
+                "pitch": 22,
+                "screen": false,
+                "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+                "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+                "target": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0"
+              }
+            }
+          },
+          "setup": {
+            "advance": 3,
+            "diameter": 11.5,
+            "drive": "together",
+            "drop": 33,
+            "length": 11,
+            "relief": 0.6,
+            "setback": 12,
+            "spread": 200,
+            "thread": true
+          }
+        },
+        "reserve": 0.5,
+        "sign": -1,
+        "witness": [
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ]
+        ]
+      },
+      "location": {
+        "endKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+        "midY": 4.575,
+        "rays": [
+          "P01",
+          "P02"
+        ],
+        "slack": 2.425,
+        "targetKey": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+        "window": [
+          2.15,
+          7
+        ]
+      },
+      "dependencies": {
+        "engine": "0.62.0",
+        "files": {
+          "fence-22-base.step": "1d40c536cea307c8355e2d8c32ef705d3d8d27264a8d86369343eaeeb8ae79d7",
+          "fence-22-carrier.step": "21ba0ddf6715ba95640527d015e008c5308b9fe133e17893b44e7db6f83fb397",
+          "shaft-32-groove.step": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0"
+        },
+        "jawSeed": "aff590782f277aa2e8ff3c39da355af97c60d26c46fcdee245bca151f95c973e",
+        "sample": "shaft-32-groove.step",
+        "screwSeed": "0db210c2cc8a719bdd665e95dc72aa36e813afcecf5a704756c1cef7f05de67e",
+        "station": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "window": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd"
+      },
+      "delta": {
+        "affected": [
+          "tool"
+        ],
+        "edits": {
+          "diameter": [
+            13,
+            11.5
+          ]
+        },
+        "previousIssues": [
+          "adjacent"
+        ],
+        "slack": {
+          "adjacent": [
+            -1.5,
+            0
+          ],
+          "wall": [
+            0.5,
+            1.25
+          ]
+        }
+      },
+      "view": {
+        "index": 6,
+        "mode": 1,
+        "picked": null,
+        "reverse": false
+      },
+      "reason": "并行操作要求不变，试用小外径工具",
+      "todo": "向工位负责人核实接杆长度",
+      "base": {
+        "id": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+        "seal": "6fe7c68ab592b905f8b512dcc9a1c397f830067e4aed2309e3b541d22ccf5092"
+      },
+      "mode": "append",
+      "fingerprint": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1"
+    },
+    {
+      "ref": {
+        "id": "35709297-4ff8-4ed9-80d6-51ebc48f2371",
+        "seal": "ddc3385b7283126dc3916545ea658bfd5346286c911941b4f72d110b32c3f052"
+      },
+      "created": "2026-12-14T13:24:08.977671+00:00",
+      "revision": 3,
+      "series": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+      "title": "Ø32 端面定位 · 工具试装",
+      "diameter": 32,
+      "land": "L1",
+      "datum": "F1",
+      "issues": [],
+      "format": "cad-design/M12-history-1",
+      "report": {
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "checks": [
+          {
+            "actual": 3,
+            "id": "lip",
+            "required": 0.5,
+            "slack": 2.5,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.88119785,
+            "id": "head",
+            "required": 0.5,
+            "slack": 2.38119785,
+            "stage": "socket"
+          },
+          {
+            "actual": 14.7,
+            "id": "bodyFloor",
+            "required": 0.5,
+            "slack": 14.2,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.3,
+            "id": "entry",
+            "required": 0.5,
+            "slack": 1.8,
+            "stage": "sliding"
+          },
+          {
+            "actual": 2.1,
+            "id": "neck",
+            "required": 0.5,
+            "slack": 1.6,
+            "stage": "touch"
+          },
+          {
+            "actual": 4.7,
+            "id": "engagement",
+            "required": 4,
+            "slack": 0.7,
+            "stage": "touch"
+          },
+          {
+            "actual": 3,
+            "id": "travel",
+            "required": 2.7,
+            "slack": 0.3,
+            "stage": "touch"
+          },
+          {
+            "actual": 1.75,
+            "id": "wall",
+            "required": 0.5,
+            "slack": 1.25,
+            "stage": "socket"
+          },
+          {
+            "actual": 0.5,
+            "id": "adjacent",
+            "required": 0.5,
+            "slack": 0,
+            "stage": "turn"
+          },
+          {
+            "actual": 1.7,
+            "id": "floor",
+            "required": 0.5,
+            "slack": 1.2,
+            "stage": "ready"
+          }
+        ],
+        "critical": "adjacent",
+        "datum": "F1",
+        "format": "cad-design/M12-retainer-1",
+        "issues": [],
+        "land": "L1",
+        "lead": 1,
+        "limits": {
+          "advance": [
+            2.3,
+            2.7
+          ],
+          "gap": [
+            2.8,
+            3.2
+          ],
+          "length": [
+            9.9,
+            12.7
+          ],
+          "maxDiameter": 11.5,
+          "minDrop": 31.8,
+          "minSetback": 10.75,
+          "suggested": 11
+        },
+        "park": 0.5,
+        "path": [
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 10,
+            "slide": -10,
+            "stage": "outside",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 5,
+            "slide": -5,
+            "stage": "sliding",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "seated",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "approach",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "ready",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "socket",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              1.25,
+              1.25
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "turn",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "touch",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "withdraw",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              0,
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "away",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "parked",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "work",
+            "toolSlide": 0,
+            "withdraw": 0
+          }
+        ],
+        "pitch": 12,
+        "provisional": true,
+        "reach": 7.425,
+        "request": {
+          "parent": {
+            "expected": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+            "request": {
+              "access": "both",
+              "budget": {
+                "beam": 50,
+                "common": 200,
+                "cut": 100,
+                "mount": 100,
+                "part": 400,
+                "repeat": 100
+              },
+              "checksum": "4d7097b9c17f9f64a348ccb62c882026cb20c57aa575fcf0b14643fdc02ed595",
+              "end": null,
+              "reach": null,
+              "trial": {
+                "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+                "datumKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+                "delta": 0,
+                "diameter": 32,
+                "microns": 30,
+                "mode": "extend",
+                "offset": 0,
+                "pitch": 22,
+                "screen": false,
+                "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+                "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+                "target": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0"
+              }
+            }
+          },
+          "setup": {
+            "advance": 3,
+            "diameter": 11.5,
+            "drive": "together",
+            "drop": 33,
+            "length": 11.5,
+            "relief": 0.6,
+            "setback": 12,
+            "spread": 200,
+            "thread": true
+          }
+        },
+        "reserve": 0.5,
+        "sign": -1,
+        "witness": [
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ]
+        ]
+      },
+      "location": {
+        "endKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+        "midY": 4.575,
+        "rays": [
+          "P01",
+          "P02"
+        ],
+        "slack": 2.425,
+        "targetKey": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+        "window": [
+          2.15,
+          7
+        ]
+      },
+      "dependencies": {
+        "engine": "0.62.0",
+        "files": {
+          "fence-22-base.step": "1d40c536cea307c8355e2d8c32ef705d3d8d27264a8d86369343eaeeb8ae79d7",
+          "fence-22-carrier.step": "21ba0ddf6715ba95640527d015e008c5308b9fe133e17893b44e7db6f83fb397",
+          "shaft-32-groove.step": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0"
+        },
+        "jawSeed": "aff590782f277aa2e8ff3c39da355af97c60d26c46fcdee245bca151f95c973e",
+        "sample": "shaft-32-groove.step",
+        "screwSeed": "0db210c2cc8a719bdd665e95dc72aa36e813afcecf5a704756c1cef7f05de67e",
+        "station": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "window": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd"
+      },
+      "delta": {
+        "affected": [
+          "screw.step",
+          "screw.sc",
+          "A",
+          "B"
+        ],
+        "edits": {
+          "length": [
+            11,
+            11.5
+          ]
+        },
+        "previousIssues": [],
+        "slack": {
+          "bodyFloor": [
+            14.7,
+            14.2
+          ],
+          "floor": [
+            1.7,
+            1.2
+          ],
+          "neck": [
+            1.1,
+            1.6
+          ]
+        }
+      },
+      "view": {
+        "index": 6,
+        "mode": 1,
+        "picked": null,
+        "reverse": false
+      },
+      "reason": "增加头部余隙，检查两处位置变化",
+      "todo": "向工位负责人核实接杆长度",
+      "base": {
+        "id": "9fab28ef-1f4f-4add-8672-6ea029f9dc17",
+        "seal": "75f86a007a454b7db0306b71d0c62f623b90de5d5e6e29e149f1e6d6b89c28d8"
+      },
+      "mode": "append",
+      "fingerprint": "abdbf70f8ca585f10487663930560275edc91d76b224bfb483cda1a84e1995e2"
+    },
+    {
+      "ref": {
+        "id": "3ae00d29-7a33-456f-b6f0-13161450a820",
+        "seal": "be1c2ace5bb1c91db7ebe342846e5a2eb583de7ad60dbcb235ca55dcf78bb1c0"
+      },
+      "created": "2026-12-14T13:24:25.643037+00:00",
+      "revision": 1,
+      "series": "3ae00d29-7a33-456f-b6f0-13161450a820",
+      "title": "Ø32 端面定位 · 工具试装",
+      "diameter": 32,
+      "land": "L1",
+      "datum": "F1",
+      "issues": [],
+      "format": "cad-design/M12-history-1",
+      "report": {
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "checks": [
+          {
+            "actual": 3,
+            "id": "lip",
+            "required": 0.5,
+            "slack": 2.5,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.88119785,
+            "id": "head",
+            "required": 0.5,
+            "slack": 2.38119785,
+            "stage": "socket"
+          },
+          {
+            "actual": 15.2,
+            "id": "bodyFloor",
+            "required": 0.5,
+            "slack": 14.7,
+            "stage": "seated"
+          },
+          {
+            "actual": 2.3,
+            "id": "entry",
+            "required": 0.5,
+            "slack": 1.8,
+            "stage": "sliding"
+          },
+          {
+            "actual": 1.6,
+            "id": "neck",
+            "required": 0.5,
+            "slack": 1.1,
+            "stage": "touch"
+          },
+          {
+            "actual": 4.7,
+            "id": "engagement",
+            "required": 4,
+            "slack": 0.7,
+            "stage": "touch"
+          },
+          {
+            "actual": 3,
+            "id": "travel",
+            "required": 2.7,
+            "slack": 0.3,
+            "stage": "touch"
+          },
+          {
+            "actual": 1,
+            "id": "wall",
+            "required": 0.5,
+            "slack": 0.5,
+            "stage": "socket"
+          },
+          {
+            "actual": 0.88119785,
+            "id": "adjacent",
+            "required": 0.5,
+            "slack": 0.38119785,
+            "stage": "turn"
+          },
+          {
+            "actual": 2.2,
+            "id": "floor",
+            "required": 0.5,
+            "slack": 1.7,
+            "stage": "ready"
+          }
+        ],
+        "critical": "travel",
+        "datum": "F1",
+        "format": "cad-design/M12-retainer-1",
+        "issues": [],
+        "land": "L1",
+        "lead": 1,
+        "limits": {
+          "advance": [
+            2.3,
+            2.7
+          ],
+          "gap": [
+            2.8,
+            3.2
+          ],
+          "length": [
+            9.9,
+            12.7
+          ],
+          "maxDiameter": 13.762,
+          "minDrop": 31.3,
+          "minSetback": 11.5,
+          "suggested": 11
+        },
+        "park": 0.5,
+        "path": [
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 10,
+            "slide": -10,
+            "stage": "outside",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 5,
+            "slide": -5,
+            "stage": "sliding",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "seated",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "approach",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "ready",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              0,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "socket",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              1.25,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "turn",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "touch",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "withdraw",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              0
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "away",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "parked",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "approach",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "ready",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              0
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "socket",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              1.25
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "turn",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "touch",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "withdraw",
+            "toolSlide": 0,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [
+              1
+            ],
+            "out": 0,
+            "slide": 0,
+            "stage": "away",
+            "toolSlide": -30,
+            "withdraw": 5
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "parked",
+            "toolSlide": 0,
+            "withdraw": 0
+          },
+          {
+            "advance": [
+              2.5,
+              2.5
+            ],
+            "drivers": [],
+            "out": 0,
+            "slide": 0,
+            "stage": "work",
+            "toolSlide": 0,
+            "withdraw": 0
+          }
+        ],
+        "pitch": 12,
+        "provisional": true,
+        "reach": 7.425,
+        "request": {
+          "parent": {
+            "expected": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+            "request": {
+              "access": "both",
+              "budget": {
+                "beam": 50,
+                "common": 200,
+                "cut": 100,
+                "mount": 100,
+                "part": 400,
+                "repeat": 100
+              },
+              "checksum": "4d7097b9c17f9f64a348ccb62c882026cb20c57aa575fcf0b14643fdc02ed595",
+              "end": null,
+              "reach": null,
+              "trial": {
+                "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+                "datumKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+                "delta": 0,
+                "diameter": 32,
+                "microns": 30,
+                "mode": "extend",
+                "offset": 0,
+                "pitch": 22,
+                "screen": false,
+                "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+                "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+                "target": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0"
+              }
+            }
+          },
+          "setup": {
+            "advance": 3,
+            "diameter": 13,
+            "drive": "separate",
+            "drop": 33,
+            "length": 11,
+            "relief": 0.6,
+            "setback": 12,
+            "spread": 200,
+            "thread": true
+          }
+        },
+        "reserve": 0.5,
+        "sign": -1,
+        "witness": [
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ],
+          [
+            "seated",
+            "target",
+            "target"
+          ]
+        ]
+      },
+      "location": {
+        "endKey": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+        "midY": 4.575,
+        "rays": [
+          "P01",
+          "P02"
+        ],
+        "slack": 2.425,
+        "targetKey": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+        "window": [
+          2.15,
+          7
+        ]
+      },
+      "dependencies": {
+        "engine": "0.62.0",
+        "files": {
+          "fence-22-base.step": "1d40c536cea307c8355e2d8c32ef705d3d8d27264a8d86369343eaeeb8ae79d7",
+          "fence-22-carrier.step": "21ba0ddf6715ba95640527d015e008c5308b9fe133e17893b44e7db6f83fb397",
+          "shaft-32-groove.step": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0"
+        },
+        "jawSeed": "aff590782f277aa2e8ff3c39da355af97c60d26c46fcdee245bca151f95c973e",
+        "sample": "shaft-32-groove.step",
+        "screwSeed": "0db210c2cc8a719bdd665e95dc72aa36e813afcecf5a704756c1cef7f05de67e",
+        "station": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "window": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd"
+      },
+      "delta": {
+        "affected": [
+          "tool"
+        ],
+        "edits": {
+          "drive": [
+            "together",
+            "separate"
+          ]
+        },
+        "previousIssues": [
+          "adjacent"
+        ],
+        "slack": {
+          "adjacent": [
+            -1.5,
+            0.38119785
+          ]
+        }
+      },
+      "view": {
+        "index": 7,
+        "mode": 1,
+        "picked": null,
+        "reverse": false
+      },
+      "reason": "保留工具，改用分开操作",
+      "todo": "向工位负责人核实接杆长度",
+      "base": {
+        "id": "10bdbfbd-f0e9-4629-b6b3-11f714101681",
+        "seal": "6fe7c68ab592b905f8b512dcc9a1c397f830067e4aed2309e3b541d22ccf5092"
+      },
+      "mode": "fork",
+      "fingerprint": "287f0b7c740e4e4ee3c6cf3f4507e4509781d99d72d643d84fef0194f390f21d"
+    }
+  ]
+}

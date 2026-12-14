@@ -62,7 +62,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.37.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == "0.38.0"
             yield api
     finally:
         if (
@@ -103,7 +103,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v037")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v038")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1286,6 +1286,19 @@ def test_linux_cold_reopen(tmp_path):
             package = api.post(hold_url + "/generate", json=fastener).raise_for_status().json()
             assert package["manifest"]["screwCount"] == 2 and package["manifest"]["provisional"]
             assert package["checks"]["screws"][0]["toolToFloor"] == 2.5
+            records_url = "/api/practice/records"
+            recipe = {
+                "operation": str(uuid4()),
+                "title": "下方工具通道",
+                "reason": "原工位保持不动",
+                "todo": "复核接杆长度",
+                "mode": "new",
+                "base": None,
+                "job": fastener,
+                "view": {"mode": 1, "reverse": True, "index": 6, "picked": "toolA"},
+            }
+            rec = api.post(records_url, json=recipe).raise_for_status().json()["record"]
+            assert rec["revision"] == 1 and rec["report"] == clear["report"]
             assert not original_mini["trial"]["inWindow"]
             assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
             assert original_mini["trial"]["other"]["cut"]["margin"] < 0
@@ -1382,6 +1395,44 @@ def test_linux_cold_reopen(tmp_path):
             assert api.post(shaft_url + "/solve", json=land_query).status_code == 409
             assert api.post(fence_url + "/generate", json=output_req).status_code == 409
             assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            history_item = api.get(records_url + "/" + rec["ref"]["id"]).raise_for_status().json()
+            assert (
+                history_item == rec and api.get(records_url).json()["items"][0]["ref"] == rec["ref"]
+            )
+            # The history view must not warm up the session or silently accept the old job.
+            assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            resumed = api.post(records_url + "/reopen", json=rec["ref"]).raise_for_status().json()
+            assert resumed["record"] == rec and resumed["design"]["report"] == clear["report"]
+            assert resumed["parent"]["report"] == fence_case["report"]
+            assert api.post(records_url, json=recipe).raise_for_status().json()["replayed"]
+            next_setup = {**setup, "drive": "together", "diameter": 11.5}
+            adjustment = {"base": rec["ref"], "setup": next_setup}
+            revised = api.post(records_url + "/revise", json=adjustment).raise_for_status().json()
+            assert revised["delta"]["affected"] == ["tool"]
+            cont = {
+                **recipe,
+                "mode": "append",
+                "operation": str(uuid4()),
+                "base": rec["ref"],
+                "job": {
+                    "request": revised["report"]["request"],
+                    "expected": revised["fingerprint"],
+                },
+            }
+            saved = api.post(records_url, json=cont).raise_for_status().json()["record"]
+            assert saved["revision"] == 2 and saved["delta"] == revised["delta"]
+            assert (
+                api.post(records_url, json={**cont, "operation": str(uuid4())}).status_code == 409
+            )
+            after = (
+                api.post(records_url + "/generate", json={"base": saved["ref"], "job": cont["job"]})
+                .raise_for_status()
+                .json()
+            )
+            assert after["checks"]["screws"][0]["toolToNeighbor"] == 0.5
+            for name in ("jaw.step", "screw.step"):
+                assert after["manifest"]["sha256"][name] == package["manifest"]["sha256"][name]
+            assert api.get(records_url + "/" + rec["ref"]["id"]).json() == rec
             restored_land = (
                 api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
                 .raise_for_status()

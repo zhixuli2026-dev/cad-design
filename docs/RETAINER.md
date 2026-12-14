@@ -2,6 +2,8 @@
 
 [进入合成工位](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [无 GPU](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold&cpu) · [从端面设计开始](FENCE.md) · [计算依据](decisions/ADR-0033.md) · [实测记录](evidence/EV-0074.md)
 
+**需要把试算交给同事时**　点「保存方案」，按[接手演练](RECORDS.md)记录理由、待办和选中实例。卡在某一步也可以保存。
+
 本例只解决一个问题。C 形止挡上方和侧面已贴合基座，下唇与基座底面还空着 3 mm。怎样布置两个压紧点，工具能否进入并取出，哪些尺寸可以调整。这里固定的是止挡。被测轴仍可能离挡和自转。
 
 ## 看一次完整的装卸

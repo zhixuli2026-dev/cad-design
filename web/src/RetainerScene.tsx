@@ -30,6 +30,8 @@ export default function RetainerScene({
   result,
   parent,
   design,
+  mode,
+  change,
   index,
   reverse,
   jump,
@@ -40,13 +42,14 @@ export default function RetainerScene({
   result: Result
   parent: Parent
   design: Design
+  mode: number
+  change: (mode: number) => void
   index: number
   reverse: boolean
   jump: (i: number) => void
   picked?: Part
   pick: (p: Part) => void
 }) {
-  const [mode, change] = useState(0)
   const [pose, setPose] = useState<Pose>()
   const host = useRef<HTMLDivElement>(null),
     view = useRef<CADScene | null>(null),

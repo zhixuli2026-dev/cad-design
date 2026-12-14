@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import Performance from './Performance'
 import Assessment from './Assessment'
+import RecordBook from './RecordBook'
+import { recordURL } from './recordStudy'
 import type { Selection } from './stationReview'
 import Attitude from './Attitude'
 import PracticeView from './PracticeView'
@@ -223,6 +225,9 @@ function Waiting({ text }: { text: string }) {
 }
 
 export default function Practice({ brand }: { brand: ReactNode }) {
+  return url.has('records') ? <RecordBook brand={brand} /> : <ExerciseStage brand={brand} />
+}
+function ExerciseStage({ brand }: { brand: ReactNode }) {
   const [data, setData] = useState<Exercise>()
   const [text, write] = useState('')
   const [plan, setPlan] = useState<Plan>()
@@ -465,6 +470,9 @@ export default function Practice({ brand }: { brand: ReactNode }) {
         <b>设计练习</b>
         <span className="pr-sub">M12 · 合成工位，独立于项目</span>
         <div className="pr-actions">
+          <a className="rs-open" href={recordURL()} target="_blank" rel="noreferrer">
+            工位方案
+          </a>
           <button disabled={!data || !!busy} className="sr-entry" onClick={() => openReview(true)}>
             整站评审
           </button>

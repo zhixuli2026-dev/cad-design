@@ -1,0 +1,79 @@
+{
+  "cpu": {
+    "files": {
+      "small": {
+        "centers": [
+          [
+            -6,
+            -19.5,
+            9.0
+          ],
+          [
+            6,
+            -19.5,
+            9.0
+          ]
+        ],
+        "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+        "neighborGap": 0.5,
+        "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "5fdbd950ee669ad2c2ad338a4205736c37c56bb9926b6d22df827d0eeba14723"
+      }
+    },
+    "journal": "f5870da4f268f2c80d29ac63ad2be6c5ba550fa0d77e6ff53851fea37805ac37",
+    "studies": [
+      "e0294a68870e9d6e7b80fe84ab5cbda18825cbdb59b441a45d0807312ff1d92c",
+      "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1"
+    ]
+  },
+  "web": {
+    "files": {
+      "long": {
+        "centers": [
+          [
+            -6,
+            -19.5,
+            8.5
+          ],
+          [
+            6,
+            -19.5,
+            8.5
+          ]
+        ],
+        "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+        "neighborGap": 0.5,
+        "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+        "screw": "f0699a77024be0e5529f8c8eb85619b21d6721bf906666beb7fa3fde962c36a3",
+        "sha256": "080f78aee2aa5d6889cd7fcb88bd335ff227caf6000a44552b92a70b0aafce7f"
+      },
+      "small": {
+        "centers": [
+          [
+            -6,
+            -19.5,
+            9.0
+          ],
+          [
+            6,
+            -19.5,
+            9.0
+          ]
+        ],
+        "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+        "neighborGap": 0.5,
+        "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "23d98f1b2b26ae49a153e3bf2054b0aaa04c8e8e9049aacad9a2a923da773226"
+      }
+    },
+    "journal": "52b65bbb2acd4f9259bcf759e3a44e4034fa0a3bab9623ff8bac378df2052443",
+    "studies": [
+      "e0294a68870e9d6e7b80fe84ab5cbda18825cbdb59b441a45d0807312ff1d92c",
+      "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "abdbf70f8ca585f10487663930560275edc91d76b224bfb483cda1a84e1995e2",
+      "287f0b7c740e4e4ee3c6cf3f4507e4509781d99d72d643d84fef0194f390f21d"
+    ]
+  }
+}
