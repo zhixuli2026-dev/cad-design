@@ -313,6 +313,7 @@ def verified_zip(payload, value):
             raise ValueError
     except (KeyError, TypeError, ValueError, BadZipFile) as exc:
         raise ObjectUnavailable("固定件包与设计依据不一致") from exc
+    return x, p
 
 
 @shaft.record_session()

@@ -1,0 +1,326 @@
+{
+  "linuxParts": 1,
+  "linuxDutyChange": 1,
+  "linuxDuties": 1,
+  "version": "0.46.0",
+  "base": "105a691",
+  "linuxPlatform": 1,
+  "linuxReach": 1,
+  "linuxExports": 1,
+  "linuxFirstStation": 1,
+  "windowsDistinct": 1725,
+  "windowsNodeSha256": "7f0b5e49e0ca6b8869f701b79f877f9a67c30064eb5aff60fbba36911d520f3e",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 153,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:b22e2bb28196c19c4a819bcfbcbfcd3d1937282faa39afc7e25e2f33049ae5a0",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 136,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [
+        "tests/test_support_browser.py::test_incoming_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1287.101,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 268.24,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1988.141,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1750.64,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "bench",
+      "cases": 25,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 23.214,
+      "nodes": "e71f58fe01bb0805b4ac04477820c05a284c4d182f53f3db5e171d0b06af3f06"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 306.161,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "duties",
+      "cases": 112,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 824.024,
+      "nodes": "a5b7b2be0edf3a80aaa81c1a298e3b8d6d5d20be75378f4f53a39b9ee427ca62"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 239.258,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 53.408,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 143.584,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1228.149,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 432.572,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 107.05,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "incoming",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 71.92,
+      "nodes": "0b18358a2c5c674721e7d1a863fb63670676fc7d836faa5eeab19057deb1f015"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 101.108,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 309.149,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux",
+      "cases": 8,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2483.325,
+      "nodes": "d9fc4a3d06ac74d64b1545bc822e967355bc4645adb7132911571c2e2ab6a417"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 178.852,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 134.352,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1152.665,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "parts",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 225.508,
+      "nodes": "7112c611404dc89ff48c019a5dbaacfb0bdd00248c598ba585481bd9b2c6402e"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1854.132,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "pick-step",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 67.388,
+      "nodes": "c1ab87165d4c32a0112fea3dea8fde8292d5a294b852b387f48a3d7845fe8896"
+    },
+    {
+      "suite": "pick",
+      "cases": 2,
+      "failed": [
+        "tests/test_parts_browser.py::test_pick_occurrences[False-True]",
+        "tests/test_parts_browser.py::test_pick_occurrences[True-False]"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 71.528,
+      "nodes": "c1ab87165d4c32a0112fea3dea8fde8292d5a294b852b387f48a3d7845fe8896"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 332.116,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof",
+      "cases": 26,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 15.277,
+      "nodes": "3dc698e9fc52a60f0ffd53b013994cd63f0ca379928f5cb97b91a353fc9af5a0"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 29.083,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 177.494,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 135.812,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 137.942,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 88.39,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "0",
+      "reason": "The incoming contact summary did not appear before the original five-second assertion during concurrent geometry runs. Same node rerun without changing wait or assertions.",
+      "cases": 12,
+      "failures": [
+        "tests/test_support_browser.py::test_incoming_journey"
+      ],
+      "resolvedIn": "incoming"
+    },
+    {
+      "first": "pick",
+      "reason": "The first browser assertion used the final frame (11) after going back one frame. Both views correctly showed 10. Check both the start and end index.",
+      "cases": 2,
+      "failures": [
+        "tests/test_parts_browser.py::test_pick_occurrences[False-True]",
+        "tests/test_parts_browser.py::test_pick_occurrences[True-False]"
+      ],
+      "resolvedIn": "pick-step"
+    }
+  ]
+}

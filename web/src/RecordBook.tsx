@@ -19,6 +19,7 @@ import {
 } from './recordStudy'
 import { Impact } from './RecordControls'
 import { ExportList, ExportPanel } from './ExportPanel'
+import PartList from './PartList'
 import DutyBook from './DutyBook'
 import { ReachPanel } from './ReachPanel'
 
@@ -62,6 +63,7 @@ function Preview({
         方案 {item.series.slice(0, 8).toUpperCase()}
         {item.mode === 'fork' ? ' · 独立另存' : ''}
       </p>
+      <PartList key={item.ref.id} origin={item} />
       <ExportPanel item={item} />
       <ReachPanel item={item} visit={visit} saved={saved} />
       <div className="rs-line">

@@ -8,6 +8,7 @@ import DutyEditor, { Evidence } from './DutyEditor'
 import './duties.css'
 import { verifyChange, names } from './dutyChangeStudy'
 import DutyChange from './DutyChange'
+import PartList from './PartList'
 
 const address = (id = '') => recordURL() + '&duties=' + encodeURIComponent(id)
 const brief = (s: Summary) => s.targets.map((t, i) => t + ' / ' + (s.owners[i] ?? '待分配')).join('　')
@@ -56,6 +57,7 @@ function Overview({
           </>
         )}
       </div>
+      {b.change && <PartList key={b.ref.id} origin={b} />}
       {b.change && (
         <p className="du-meta">
           换件 · 原件 {b.change.review.report.source.slice(0, 12)} → {b.source.slice(0, 12)} ·

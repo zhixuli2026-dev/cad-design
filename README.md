@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.46 换了工件，止挡和螺钉要一起改吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [核对步骤](docs/PART_LIST.md) · [查看总装](docs/evidence/data/v046/cpu/checked.png) · [试读清单](docs/evidence/data/v046/service/handover.zip) · [实测](docs/evidence/EV-0083.md)
+
+在已保存的换件或单工位记录中点「工装改动清单」。点选止挡和两枚螺钉，切换原版与本版。可在同一处补出旧版文件、查安装位、核对交付模型，再导出工程师可接手的清单。试件 C 换 E 后，A 的外伸由 7.3 改到 6.05 mm 时螺钉保持不变。B 的止挡和螺钉都不变。原挡块单列加工状态，不重复计件。实物余量和工艺仍需现场评审。
+
 **V0.45 来件换版，哪些止挡要改？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作](docs/DUTY_CHANGE.md) · [在模型上看 P02](docs/evidence/data/v045/cpu/conflict.png) · [实测](docs/evidence/EV-0082.md)
 
 先按下节用 [C](docs/evidence/data/v041/C.step) 建立 A、B 两个测量工位。打开分工，点「复核两项换件」。换 [D](docs/evidence/data/v041/D.step) 时两个原挡都能保留。换 [E](docs/evidence/data/v044/reuse/E.step) 时，A 的 P02 距段边最坏只剩 0.3 mm，要求至少 0.5 mm。在三维里对照移动 0.2 和 1.25 mm 的影响，单独核准硬点。B 保持原位。沿用实物也要按新来件[重新出件](docs/evidence/data/v045/cpu/delivered.png)。当前限本地单用户、合成阶梯轴验证。

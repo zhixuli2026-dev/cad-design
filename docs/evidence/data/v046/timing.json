@@ -1,0 +1,163 @@
+{
+  "case": "C-E",
+  "packages": 4,
+  "measurements": [
+    {
+      "name": "preview",
+      "seconds": 0.076665,
+      "callsSeconds": {
+        "snapshot": [
+          0.066797
+        ],
+        "record": [],
+        "sourceWithinRecord": [],
+        "readExport": [],
+        "model": [],
+        "blankWithinModel": [],
+        "fixedWithinModel": []
+      },
+      "receipt": "0c1227bf2331e4195c22cae8c6f1fa6e0e9ceeaa796b8e552b7f025596321f84"
+    },
+    {
+      "name": "check",
+      "seconds": 16.243244,
+      "callsSeconds": {
+        "snapshot": [
+          0.078068,
+          0.074451
+        ],
+        "record": [
+          2.396003,
+          2.315735,
+          1.848623,
+          1.927222
+        ],
+        "sourceWithinRecord": [
+          2.352396,
+          2.234279,
+          1.783333,
+          1.883978
+        ],
+        "readExport": [
+          0.010838,
+          0.027098,
+          0.007809,
+          0.012902
+        ],
+        "model": [
+          2.106776,
+          1.85266,
+          1.505569,
+          1.684661
+        ],
+        "blankWithinModel": [
+          0.815476,
+          0.802176,
+          0.609205,
+          0.71141
+        ],
+        "fixedWithinModel": [
+          1.277975,
+          1.037193,
+          0.886524,
+          0.958893
+        ]
+      },
+      "receipt": "934ebad9f5ae41ec1aa166109c3716bd806899f528ab0de34316ea925336bf81"
+    },
+    {
+      "name": "repeat",
+      "seconds": 16.024975,
+      "callsSeconds": {
+        "snapshot": [
+          0.082331,
+          0.079502
+        ],
+        "record": [
+          2.157874,
+          1.917932,
+          2.10899,
+          2.049638
+        ],
+        "sourceWithinRecord": [
+          2.11084,
+          1.86517,
+          2.045598,
+          1.906803
+        ],
+        "readExport": [
+          0.009413,
+          0.030972,
+          0.008325,
+          0.00721
+        ],
+        "model": [
+          1.797648,
+          1.98202,
+          2.004711,
+          1.617203
+        ],
+        "blankWithinModel": [
+          0.845183,
+          0.915887,
+          0.601529,
+          0.661982
+        ],
+        "fixedWithinModel": [
+          0.938732,
+          1.051437,
+          1.391899,
+          0.942297
+        ]
+      },
+      "receipt": "934ebad9f5ae41ec1aa166109c3716bd806899f528ab0de34316ea925336bf81"
+    },
+    {
+      "name": "download",
+      "seconds": 16.460611,
+      "callsSeconds": {
+        "snapshot": [
+          0.093129,
+          0.089125
+        ],
+        "record": [
+          1.819345,
+          1.856622,
+          2.487123,
+          1.561598
+        ],
+        "sourceWithinRecord": [
+          1.7748,
+          1.71188,
+          2.436319,
+          1.499636
+        ],
+        "readExport": [
+          0.00633,
+          0.006508,
+          0.09511,
+          0.03157
+        ],
+        "model": [
+          2.134068,
+          2.025188,
+          1.68545,
+          1.747595
+        ],
+        "blankWithinModel": [
+          0.6694,
+          0.817328,
+          0.721997,
+          0.697705
+        ],
+        "fixedWithinModel": [
+          1.454392,
+          1.19619,
+          0.948947,
+          1.037348
+        ]
+      },
+      "receipt": "934ebad9f5ae41ec1aa166109c3716bd806899f528ab0de34316ea925336bf81"
+    }
+  ]
+}

@@ -41,6 +41,8 @@ from . import (
     joint_plan,
     locator,
     locator_plan,
+    part_list,
+    part_sheet,
     passage,
     performance,
     practice,
@@ -227,7 +229,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.45.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.46.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.projects = projects
     app.add_middleware(
@@ -568,6 +570,18 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/records/generate")
     def generate_record(form: retainer_records.Export):
         return retainer_records.generate(projects, form)
+
+    @app.post("/api/practice/parts")
+    def part_plan(query: part_list.Query):
+        return part_list.build(projects, query, check=False)
+
+    @app.post("/api/practice/parts/check")
+    def part_check(query: part_list.Query):
+        return part_list.build(projects, query, check=True)
+
+    @app.post("/api/practice/parts/download")
+    def part_download(query: part_list.Download):
+        return part_sheet.download(projects, query)
 
     @app.get("/api/practice/exports")
     def export_list(before: UUID | None = None):
