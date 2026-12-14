@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.36 怎样让工件每次都停在可测位置**　[设计端面止挡](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&cpu) · [操作与图解](docs/FENCE.md) · [可编辑单件与 STEP](docs/evidence/data/v036/browser-fence.zip) · [实测](docs/evidence/EV-0073.md)
+
+先输入 `外伸改为 10.5 mm`，切到「−Y 极限」看 P02 从目标外圆落入槽底。比较左右两端，试用允许区间的中点，核对靠挡和装入，再重建并导出独立止挡。保留原工位。公差和可用空间是合成假设，压紧机构与制造尚待验证。
+
 **V0.35 两束都测到 Ø32，测的却是同一段吗**　[进入轴段定位](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&cpu) · [演练](docs/SHAFT.md) · [同径错段](docs/evidence/data/v035/shaft-same.png) · [实测](docs/evidence/EV-0072.md)
 
 在合成 STEP 轴上点选左侧外圆和左端面，输入端面 Y −36.75 mm。两束都读到 6.283 mm，但其中一束已越过退刀槽。可沿总装 Y 试定位和撤销，检查边距、支承干涉与量程。来件换版要重新认领目标。限同轴整周实心阶梯轴，未生成实际挡止和夹紧机构。

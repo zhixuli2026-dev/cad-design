@@ -35,3 +35,4 @@ third_party/solidcraft/**
 !server/studies/
 !server/studies/*.json
 !server/studies/shaft-*.step
+!server/studies/fence-*.step
