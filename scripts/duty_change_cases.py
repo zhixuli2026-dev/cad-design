@@ -82,7 +82,7 @@ def adopt(study, modes=("margin", "keep")):
     r = study["report"]
     actions = []
     for slot, mode in zip(r["slots"], modes, strict=True):
-        check = slot["near" if mode == "nearest" else "check"]
+        check = slot["byGoal" if mode == "goal" else "near" if mode == "nearest" else "check"]
         x = check and check["report"]
         p = slot["independent"] if mode == "new" else x and x["proposal"]
         value = p and p["reach"] if mode != "defer" else None

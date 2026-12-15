@@ -191,7 +191,7 @@ def result_for(trial):
     )
 
 
-def candidate(req, current, reading, end, reach, strategy=None):
+def candidate(req, current, reading, end, reach, strategy=None, *, required_reach=None):
     # Keep the existing stop whenever every original constraint survives. Only seek a
     # different projection if a real geometric or tolerance condition prevents reuse.
     ask = req.parent.request.model_copy(
@@ -213,7 +213,10 @@ def candidate(req, current, reading, end, reach, strategy=None):
         "issues": original["issues"],
         "extremes": compact_poses(original),
     }
-    if original["issues"]:
+    if required_reach is not None:
+        # This value is derived by the bound two-duty solver, never from a client dimension.
+        ask = ask.model_copy(update={"reach": required_reach})
+    elif original["issues"]:
         if opt["suggested"] is None:
             return limits, None, None
         suggested = opt["suggested"]
@@ -283,7 +286,7 @@ def assess(projects, query, *, display=True, upload=None):
     return compare(query, stored, req, old, new, display=display)
 
 
-def compare(query, stored, req, old, new, *, display):
+def compare(query, stored, req, old, new, *, display, criterion=None):
     """Run one comparison using the already verified editions in the same shaft session."""
     rule = policy.active(stored)
     prior = stored["report"]
@@ -321,7 +324,15 @@ def compare(query, stored, req, old, new, *, display):
     outcome = "same" if same else "choose"
     limits = proposal = solution = job = proposed = None
     if pick:
-        limits, solution, job = candidate(req, now, reading, end, reach, query.strategy)
+        limits, solution, job = candidate(
+            req,
+            now,
+            reading,
+            end,
+            reach,
+            query.strategy,
+            required_reach=criterion["reach"] if criterion else None,
+        )
         if not same:
             outcome = "blocked"
     with fence.BUSY, TemporaryDirectory(prefix="cad-replacement-") as tmp:
@@ -378,6 +389,7 @@ def compare(query, stored, req, old, new, *, display):
                 mode="json", exclude={"strategy"} if query.strategy is None else set()
             ),
             **policy.comparison(rule, limits, proposal, outcome),
+            **({"criterion": criterion} if criterion else {}),
             "old": geometry(old),
             "new": geometry(new),
             "changes": changed,

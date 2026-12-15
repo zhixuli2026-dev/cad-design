@@ -72,6 +72,7 @@ export const results = {
 export const actions = {
   margin: '优先余量',
   nearest: '最小调整',
+  goal: '按余量最少改动',
   keep: '沿用原挡',
   defer: '暂缓',
   new: '独立新建',
@@ -97,6 +98,8 @@ export type Station = {
   lines: Line[]
 }
 type Report = {
+  instruction?: string
+  objective?: import('./dutyChangeStudy').Objective
   query: Query
   format: string
   unit: string
@@ -264,6 +267,21 @@ export function validate(origin: Origin, x: Proof, checked: boolean) {
       same(r.previous, board ? origin.form.base : origin.base) &&
       r.reason === (board ? origin.form.reason : origin.reason)
   )
+  const g = board ? origin.change?.review.report.objective : undefined
+  verify(
+    !!g === !!r.objective &&
+      r.instruction === (board ? origin.change?.command.query.goal?.text : undefined)
+  )
+  if (g)
+    verify(
+      r.objective?.status === 'ready' &&
+        g.target === r.objective.target &&
+        g.protected === r.objective.protected &&
+        g.owner === r.objective.owner &&
+        g.reach === r.objective.reach &&
+        r.objective.minimum === g.minimum &&
+        r.stations[g.index].after?.reach === g.reach
+    )
   r.stations.forEach((s, i) => {
     const item = board ? origin.stations[i]?.item : origin
     const a = board ? origin.change?.command.actions[i] : null

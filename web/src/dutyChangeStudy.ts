@@ -4,10 +4,11 @@ import type { Amendment, Ref } from './recordStudy'
 import type { End, Land } from './shaftStudy'
 import type { Proposal, ProposalView } from './startStudy'
 
-export type Mode = 'keep' | 'nearest' | 'margin' | 'defer' | 'new'
+export type Mode = 'keep' | 'nearest' | 'margin' | 'defer' | 'new' | 'goal'
 export const names: Record<Mode, string> = {
   keep: '沿用原挡',
   nearest: '最小调整',
+  goal: '按余量最少改动',
   margin: '优先余量',
   new: '独立新建',
   defer: '暂缓',
@@ -16,6 +17,7 @@ export type Request = {
   base: Ref
   sha256: string
   size: number
+  goal?: { text: string; target: string }
   selection: { basis: string; axis: string; targets: string[] } | null
 }
 export type Slot = {
@@ -27,6 +29,7 @@ export type Slot = {
   overlap: number | null
   choices: { land: Land; overlap: number }[]
   check: Receipt | null
+  byGoal?: Receipt
   near: Receipt | null
   different: boolean
   independent: Proposal | null
@@ -51,11 +54,14 @@ export type Proof = {
     basis: string
     axis: string
     oldAxis: string
+    objective?: Objective
     slots: Slot[]
   }
   fingerprint: string
 }
 type Scene = Pick<Assessment, 'oldStudy' | 'newStudy' | 'nextStudy' | 'stop' | 'proposedStop'> & {
+  goalStudy?: Assessment['nextStudy']
+  goalStop?: Assessment['proposedStop']
   nearStudy: Assessment['nextStudy']
   nearStop: Assessment['proposedStop']
 }
@@ -91,6 +97,7 @@ export function available(s: Slot): Mode[] {
   const c = s.check?.report
   if (!s.overlap || !c || !s.owner) return ['defer']
   const choices: Mode[] = []
+  if (s.byGoal && ['keep', 'rebuild'].includes(s.byGoal.report.outcome)) choices.push('goal')
   if (c.outcome === 'keep') choices.push('keep')
   if (c.outcome === 'rebuild') {
     if (s.near && s.different) choices.push('nearest')
@@ -104,11 +111,11 @@ export function available(s: Slot): Mode[] {
 export function result(s: Slot, m: Mode) {
   if (m === 'defer') return null
   if (m === 'new') return s.independent
-  return (m === 'nearest' ? s.near : s.check)?.report.proposal
+  return (m === 'goal' ? s.byGoal : m === 'nearest' ? s.near : s.check)?.report.proposal
 }
 
 export function impact(s: Slot, m: Mode) {
-  const c = m === 'nearest' ? s.near : m === 'margin' ? s.check : null
+  const c = m === 'goal' ? s.byGoal : m === 'nearest' ? s.near : m === 'margin' ? s.check : null
   return c?.report.impact?.requiresChange ? c.report.control : undefined
 }
 
@@ -137,6 +144,7 @@ export function approval(x: Proof, modes: Mode[], reasons: string[], reason: str
     modes.every((m) => m === 'defer')
   )
     throw Error('请确认至少一项，填写换件依据。')
+  checkModes(x, modes)
   const actions = x.report.slots.map((s, i) => decision(s, modes[i], reasons[i]))
   return {
     operation: crypto.randomUUID(),
@@ -211,6 +219,141 @@ function checkSlot(s: Slot, query: Request, i: number) {
   }
 }
 
+export type Objective = {
+  index: number
+  target: string
+  land: string
+  end: string
+  side: 'left' | 'right'
+  owner: 'A' | 'B'
+  protected: 'A' | 'B'
+  explicitProtection: boolean
+  minimum: number
+  unit: 'mm'
+  lower: string
+  upper: string
+  maxReserve: number | null
+  allowedY: number[] | null
+  allowedReach: number[] | null
+  reach: number | null
+  status: 'ready' | 'protected' | 'insufficient' | 'blocked' | 'geometry'
+  worst: Slot['worst']
+}
+function matching(a?: Request['goal'], b?: Request['goal']) {
+  return a?.text === b?.text && a?.target === b?.target
+}
+
+function checkObjective(r: Proof['report']) {
+  const g = r.objective,
+    ask = r.query.goal
+  if (!g) {
+    verify(!ask && r.slots.every((s) => !s.byGoal))
+    return
+  }
+  const s = r.slots[g.index],
+    other = r.slots[1 - g.index]
+  const std = s?.check?.report,
+    limits = std?.limits,
+    q = s?.byGoal?.report
+  verify(
+    ask &&
+      ask.text.trim() &&
+      s &&
+      other &&
+      s.owner &&
+      other.owner &&
+      !other.byGoal &&
+      g.owner === s.owner &&
+      g.protected === other.owner &&
+      g.protected !== g.owner &&
+      g.target === ask.target &&
+      g.target === s.target?.key &&
+      g.land === s.target.name &&
+      g.end === s.end.key &&
+      g.side === s.end.side &&
+      g.unit === 'mm' &&
+      Number.isFinite(g.minimum) &&
+      g.minimum > 0 &&
+      s.overlap &&
+      other.overlap &&
+      limits &&
+      ['ready', 'insufficient', 'blocked', 'protected', 'geometry'].includes(g.status)
+  )
+  const kept = other.check?.report.outcome === 'keep'
+  verify((g.status === 'protected') === !kept)
+  const win = limits!.window
+  if (!win) {
+    verify(!q && !g.worst && !g.allowedY && (g.status === 'blocked' || !kept))
+    return
+  }
+  const lo = win[0] + g.minimum,
+    hi = win[1] - g.minimum
+  const sign = s.end.side === 'left' ? -1 : 1
+  const bounds = [lo, hi].map((x) => sign * (x + s.end.at) - 24).sort((a, b) => a - b)
+  const first = Math.ceil(bounds[0] * 1000 - 1e-7) / 1000,
+    last = Math.floor(bounds[1] * 1000 + 1e-7) / 1000
+  const reuse = limits!.slack != null && limits!.slack >= g.minimum
+  const yOK = lo <= hi + 1e-10
+  const hasGrid = yOK && first <= last
+  const expected = reuse ? std!.reach : hasGrid ? Math.max(first, Math.min(last, std!.reach)) : null
+  verify(
+    (yOK ? g.allowedY && close(g.allowedY[0], lo) && close(g.allowedY[1], hi) : !g.allowedY) &&
+      (hasGrid ? g.allowedReach?.[0] === first && g.allowedReach[1] === last : !g.allowedReach) &&
+      g.reach === expected
+  )
+  if (!kept || expected == null) {
+    verify(!q && !g.worst && (!kept || g.status === 'insufficient'))
+    return
+  }
+  verify(
+    q &&
+      !q.query.strategy &&
+      same(q.query.base, s.prior) &&
+      q.source === std!.source &&
+      q.new.sha256 === r.query.sha256 &&
+      q.current.target?.key === g.target &&
+      q.current.end.key === g.end &&
+      q.query.selection?.target === g.target &&
+      q.query.selection.end === g.end &&
+      q.reach === std!.reach &&
+      q.control?.updated === std!.control?.updated
+  )
+  if (g.status === 'geometry') {
+    verify(q!.outcome === 'blocked' || q!.outcome === 'fixing')
+    return
+  }
+  const p = q!.proposal,
+    w = g.worst
+  verify(
+    g.status === 'ready' &&
+      w &&
+      p &&
+      q!.outcome === (reuse ? 'keep' : 'rebuild') &&
+      p.reach === expected &&
+      close(p.y, sign * (24 + p.reach) - s.end.at) &&
+      p.slack >= g.minimum &&
+      close(p.slack, Math.min(p.y - win[0], win[1] - p.y)) &&
+      p.geometry.ok &&
+      !p.fixedIssues.length &&
+      p.at.target?.key === g.target &&
+      p.at.end.key === g.end &&
+      p.extremes.length === 4 &&
+      p.extremes[3].entry &&
+      w.reserve === 0.5 &&
+      w.distance >= w.reserve &&
+      w.hit === 'target' &&
+      w.ray === p.at.rays[w.index]?.code &&
+      close(w.distance, Math.min(...p.extremes.slice(0, 3).flatMap((e) => e.edges))) &&
+      close(w.distance, (w.edgeY - w.rayY) * (w.edge === 'high' ? 1 : -1)) &&
+      !!q!.impact?.requiresChange === (!reuse && std!.control?.scope === 'hard')
+  )
+}
+function checkModes(x: Proof, modes: Mode[]) {
+  const g = x.report.objective
+  if (g) verify(g.status === 'ready' && modes[g.index] === 'goal' && modes[1 - g.index] === 'keep')
+  else verify(!modes.includes('goal'))
+}
+
 export function checkReview(p: Proof) {
   const r = p.report,
     q = r.query
@@ -227,6 +370,7 @@ export function checkReview(p: Proof) {
         new Set(q.selection.targets).size === 2
     )
   r.slots.forEach((s, i) => checkSlot(s, q, i))
+  checkObjective(r)
 }
 
 export function verifyReview(b: Board, q: Request, x: Preview) {
@@ -234,7 +378,8 @@ export function verifyReview(b: Board, q: Request, x: Preview) {
   const r = x.report,
     a = r.query
   verify(
-    same(a.base, b.ref) &&
+    matching(a.goal, q.goal) &&
+      same(a.base, b.ref) &&
       same(q.base, b.ref) &&
       q.sha256 === a.sha256 &&
       q.size === a.size &&
@@ -267,9 +412,14 @@ export function verifyChange(b: Board) {
   if (!b.change) return
   const { review, command } = b.change
   checkReview(review)
+  checkModes(
+    review,
+    command.actions.map((a) => a.decision)
+  )
   const q = review.report.query
   verify(
     q.selection &&
+      matching(q.goal, command.query.goal) &&
       command.operation === b.ref.id &&
       same(q.base, b.form.base) &&
       same(command.query.base, q.base) &&
@@ -307,7 +457,7 @@ export function verifyChange(b: Board) {
     if (a.decision === 'new')
       verify(!e.base && e.revision === 1 && e.fingerprint === s.independent?.fixed)
     else {
-      const receipt = a.decision === 'nearest' ? s.near : s.check
+      const receipt = a.decision === 'goal' ? s.byGoal : a.decision === 'nearest' ? s.near : s.check
       verify(
         same(e.base, a.prior) &&
           e.change?.fingerprint === receipt?.fingerprint &&

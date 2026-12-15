@@ -86,6 +86,14 @@ def text_report(receipt):
         "原挡块是止挡的加工阶段。返修余量、材料、热处理、螺纹、实物状态与计量能力待现场核实。",
         "本清单不批准加工或采购。最新状态请在工作台重新核对。",
     ]
+    if goal := r.get("objective"):
+        rows.extend(
+            [
+                "本次定位委托　" + r["instruction"],
+                f"工位 {goal['owner']} · {goal['land']} 定位余量 ≥ {goal['minimum']} mm　外伸 {goal['reach']} mm　工位 {goal['protected']} 保持原挡",
+                f"中点 Y 区间 {goal['allowedY']} mm　最坏测线 {goal['worst']['ray']} 边距 {goal['worst']['distance']} mm",
+            ]
+        )
     for s in r["stations"]:
         rows += ["", f"{s['owner'] or '单项或未落实'} · {s['target']}"]
         for line in s["lines"]:

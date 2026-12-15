@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { board } from './partFixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readProgress } from '../src/partStudy.ts'
@@ -7,37 +8,6 @@ const frames = (name) =>
   JSON.parse(
     readFileSync(new URL('../../docs/evidence/data/v047/cpu/' + name + '.json', import.meta.url))
   )
-function edition(x) {
-  return structuredClone({
-    ...x,
-    dependencies: { sample: 'workpiece.step', files: { 'workpiece.step': x.source } },
-    report: { reach: x.reach, request: { setup: x.setup } },
-  })
-}
-function board({ report: r }) {
-  return structuredClone({
-    ...r,
-    ref: r.query.base,
-    form: { base: r.previous, reason: r.reason },
-    targets: r.stations.map((s) => s.target),
-    stations: r.stations.map((s) => ({ item: edition(s.after) })),
-    change: {
-      command: {
-        actions: r.stations.map((s) => ({
-          prior: s.before.ref,
-          decision: s.decision,
-          amendment: s.amendment,
-        })),
-      },
-      review: {
-        report: {
-          source: r.stations[0].before.source,
-          slots: r.stations.map((s) => ({ owner: s.owner })),
-        },
-      },
-    },
-  })
-}
 
 const cold = frames('cold')
 const expected = cold.at(-1).proof

@@ -71,7 +71,7 @@ def dimensions(record, datum):
     assert record["location"]["rays"] == ["P01", "P02"]
 
 
-def verify_change(s, key, mode):
+def verify_change(s, key, mode, *, goal_reach=None):
     old, b, history = s["before"], s["board"], s["history"]
     before = part("C")
     raw = part(key)
@@ -146,7 +146,10 @@ def verify_change(s, key, mode):
         slack = round(min(origin - lo, hi - origin), 6)
         nearest = round(12 - min(max(origin, lo), hi), 3)
         middle = round(12 - (lo + hi) / 2, 3)
-        reach = {"keep": expected, "nearest": nearest, "margin": middle}[action["decision"]]
+        reach = {"keep": expected, "nearest": nearest, "margin": middle, "goal": goal_reach}[
+            action["decision"]
+        ]
+        assert reach is not None
         assert action["reach"] == reach == t["requirements"]["reach"]
         assert picks["installations"][i] == {"initialY": origin, "reach": reach, "side": "left"}
         dimensions(fresh, reach)
@@ -163,7 +166,8 @@ def verify_change(s, key, mode):
         assert chosen["window"] == [lo, hi] == fresh["location"]["window"]
         assert chosen["reach"] == reach and chosen["fixed"] == fresh["fingerprint"]
         assert chosen["slack"] == fresh["location"]["slack"]
-        assert fresh["change"] == check["near" if action["decision"] == "nearest" else "check"]
+        kind = {"goal": "byGoal", "nearest": "near"}.get(action["decision"], "check")
+        assert fresh["change"] == check[kind]
         for kind in ("check", "near"):
             receipt = check[kind]
             if not receipt:
@@ -188,7 +192,10 @@ def verify_change(s, key, mode):
             assert rule == prior["control"] and not action["amendment"] and slack >= 0
         else:
             amend = action["amendment"]
-            assert slack < 0 and rule["event"] == "amend" and rule["reason"] == amend["reason"]
+            required = r["objective"]["minimum"] if action["decision"] == "goal" else 0
+            assert (
+                slack < required and rule["event"] == "amend" and rule["reason"] == amend["reason"]
+            )
             assert amend["rule"] == prior["control"]["updated"] == rule["prior"]["rule"]
             assert (
                 amend["before"] == expected and amend["after"] == reach and amend["reason"].strip()

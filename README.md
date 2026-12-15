@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.48　B 别动，A 尽量少改，定位余量至少留 0.5 mm。**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [空工作区演练](docs/POSITION_GOAL.md) · [三维结果](docs/evidence/data/v048/cpu/selected.png) · [独立验算](docs/evidence/EV-0085.md)
+
+在已确认的两个工位上换入新版 STEP。可以先说目标，再点两段外圆，也可以先看原挡能否沿用，再补要求。工作台说明限制来自哪里、要动多少、哪项仍待核准。合成 E 上，A 的外伸从 7.3 调到 6.6，B 保留 17.425。若要留 1.1 mm，当前最多只有 1.05，会停下来说明原因。限本机受控中文与 M12 研究件，真实制造条件需另行核实。
+
 **V0.47 核对文件时，可以继续看装配吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作步骤](docs/PART_PROGRESS.md) · [核对中](docs/evidence/data/v047/cpu/reading.png) · [核对后](docs/evidence/data/v047/cpu/repeated.png) · [同机对照](docs/evidence/EV-0084.md)
 
 现在可以边查 A 的文件，边转到 B 看装入方向。底部按工位和版本显示进度，可以停止、再核对或要求从头计算。每次核对就绪版都重新读取原件与交付包，只有输入一致才短时复用几何计算。合成件 C 换 D，四版重复核对的服务中位用时从 7.45 秒降到 0.33 秒。首次核对为 5.78 秒。数据来自本机各三次试验，未计后台出件和视口重建。

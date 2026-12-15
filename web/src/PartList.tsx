@@ -437,6 +437,12 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
                 </div>
               )}
               <p className="pl-context">{r.reason}</p>
+              {r.objective && (
+                <p className="pl-context">
+                  工位 {r.objective.owner} 定位余量 ≥ {r.objective.minimum} mm · {r.objective.protected}{' '}
+                  保持原挡
+                </p>
+              )}
               <h2>{stale ? '依据需刷新' : title(s)}</h2>
               <p className="pl-context">
                 {stale

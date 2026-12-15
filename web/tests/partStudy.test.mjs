@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { board, edition } from './partFixture.mjs'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -6,37 +7,7 @@ import { validate, archive, amount, query, bind } from '../src/partStudy.ts'
 const data = (name) =>
   readFileSync(new URL('../../docs/evidence/data/v046/service/' + name, import.meta.url))
 const { preview, missing, checked, queued, history, single } = JSON.parse(data('journal.json'))
-function edition(x) {
-  return structuredClone({
-    ...x,
-    dependencies: { sample: 'workpiece.step', files: { 'workpiece.step': x.source } },
-    report: { reach: x.reach, request: { setup: x.setup } },
-  })
-}
-function board({ report: r }) {
-  return structuredClone({
-    ...r,
-    ref: r.query.base,
-    form: { base: r.previous, reason: r.reason },
-    targets: r.stations.map((s) => s.target),
-    stations: r.stations.map((s) => ({ item: edition(s.after) })),
-    change: {
-      command: {
-        actions: r.stations.map((s) => ({
-          prior: s.before.ref,
-          decision: s.decision,
-          amendment: s.amendment,
-        })),
-      },
-      review: {
-        report: {
-          source: r.stations[0].before.source,
-          slots: r.stations.map((s) => ({ owner: s.owner })),
-        },
-      },
-    },
-  })
-}
+
 test('preview, absent files, queued, checked and later issue retain the exact board', () => {
   const origin = board(checked)
   assert.deepEqual(query(origin), checked.report.query)

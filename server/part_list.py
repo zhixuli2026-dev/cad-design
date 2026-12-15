@@ -160,6 +160,11 @@ def duties(db, ref):
         "revision": b["revision"],
         "latest": boards.reference(tip) | {"revision": tip["revision"]},
         "previous": base | {"revision": prior["revision"]},
+        **(
+            {"objective": review["objective"], "instruction": review["query"]["goal"]["text"]}
+            if "objective" in review
+            else {}
+        ),
         "source": b["form"]["query"]["sha256"],
         "reason": b["form"]["reason"],
         "stations": entries,

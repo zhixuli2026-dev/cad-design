@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 from . import duty_plan as plan
 from . import duty_records as boards
 from . import fence_plan as fence
-from . import incoming, shaft
+from . import incoming, position_goal, shaft
 from . import reach_policy as policy
 from . import retainer_records as records
 from . import workpiece_change as part
@@ -32,13 +32,14 @@ class Query(Input):
     sha256: Sha
     size: int = Field(strict=True, gt=0, le=incoming.MAX_BYTES)
     selection: Selection | None
+    goal: position_goal.Goal | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Action(Input):
     prior: policy.Ref | None
     target: Sha
     end: Sha
-    decision: Literal["keep", "nearest", "margin", "new", "defer"]
+    decision: Literal["keep", "nearest", "margin", "new", "defer", "goal"]
     reach: float | None = Field(strict=True, ge=4, le=20)
     amendment: policy.Amendment | None
 
@@ -171,13 +172,16 @@ def mapped(base, query, new, placements, *, display):
     return plan.from_entry(new_query, new, plan.interpret(new_query.brief), display=display)
 
 
-def measure_worst(receipt, budget):
+def measure_worst(receipt, budget, *, proposed=False):
     r = receipt["report"]
-    current = r["current"]
+    if proposed and not r["proposal"]:
+        return None
+    current = r["proposal"]["at"] if proposed else r["current"]
     target = current["target"]
     if not target or not r["limits"]:
         return None
-    poses = [p for p in r["limits"]["extremes"] if not p["entry"]]
+    limits = r["proposal"] if proposed else r["limits"]
+    poses = [p for p in limits["extremes"] if not p["entry"]]
     if not poses:
         return None
     # Beam displacement and edge error share the sign of a physical extreme.
@@ -224,6 +228,80 @@ def choices_for(info, old):
         for l in info["part"]["lands"]
         if l["diameter"] == info["diameter"]
     ]
+
+
+def by_goal(query, slots, items, old, new, scenes, *, display):
+    scope = position_goal.bind(query.goal, query.selection, slots)
+    plan = position_goal.solve(scope, slots)
+    if plan["status"] != "candidate":
+        return position_goal.complete(plan, None, None)
+    i = scope["index"]
+    s = slots[i]
+    _, stored, req = items[i]
+    local = part.FileQuery.model_validate(s["check"]["report"]["query"])
+    answer, _ = part.compare(local, stored, req, old, new, display=display, criterion=plan)
+    s["byGoal"] = portion(answer)
+    if display:
+        scenes[i].update(goalStudy=answer["nextStudy"], goalStop=answer["proposedStop"])
+    worst = measure_worst(answer, req.parent.request.budget, proposed=True)
+    return position_goal.complete(plan, s["byGoal"], worst)
+
+
+def validate_goal(form, r):
+    q = form.query
+    modes = [a.decision for a in form.actions]
+    slots = r["slots"]
+    if not q.goal:
+        if "objective" in r or "goal" in modes or any("byGoal" in s for s in slots):
+            raise Conflict("缺少定位余量委托")
+        return
+    scope = position_goal.bind(q.goal, q.selection, slots)
+    i = scope["index"]
+    plan = position_goal.solve(scope, slots)
+    goal = r.get("objective") or {}
+    s = slots[i]
+    receipt = s.get("byGoal")
+    if (
+        modes[i] != "goal"
+        or modes[1 - i] != "keep"
+        or not receipt
+        or "byGoal" in slots[1 - i]
+        or plan["status"] != "candidate"
+        or goal.get("status") != "ready"
+        or position_goal.complete(plan, receipt, goal.get("worst")) != goal
+    ):
+        raise Conflict("请按定位余量方案和另一项原挡整体确认。要改变范围请先撤销委托")
+    c = receipt["report"]
+    baseline = s["check"]["report"]
+    p = c["proposal"]
+    if (
+        part.signature(c) != receipt["fingerprint"]
+        or c.get("criterion") != plan
+        or any(
+            c.get(k) != baseline.get(k)
+            for k in (
+                "query",
+                "original",
+                "current",
+                "old",
+                "new",
+                "limits",
+                "source",
+                "axes",
+                "setup",
+                "control",
+                "reach",
+            )
+        )
+        or p["axes"] != c["axes"]
+        or p["y"] != fence.position(s["end"], p["reach"])
+        or p["slack"]
+        != fence.mm(min(p["y"] - c["limits"]["window"][0], c["limits"]["window"][1] - p["y"]))
+        or goal["worst"]["distance"]
+        != fence.mm(min(d for pose in p["extremes"] if not pose["entry"] for d in pose["edges"]))
+        or (c["outcome"] == "keep") != (p["reach"] == c["reach"])
+    ):
+        raise Conflict("定位余量方案的设计依据不匹配")
 
 
 @shaft.record_session()
@@ -299,9 +377,11 @@ def assess(projects, query, raw, *, display=True):
             if not scenes or not any(scenes):
                 shared = {k: answer[k] for k in ("data", "result")}
             scenes.append(scene)
+    goal = by_goal(query, slots, items, old, new, scenes, display=display) if query.goal else None
     report = browser_numbers(
         {
             "format": FORMAT,
+            **({"objective": goal} if goal else {}),
             "query": query.model_dump(mode="json"),
             "source": old["sha256"],
             "basis": new["basis"],
@@ -350,7 +430,10 @@ def selected(slot, action):
         change = slot["near"]
         if not slot["different"]:
             raise Conflict("没有可独立选用的最小调整方案")
-    if not change or change["report"]["outcome"] != ("keep" if mode == "keep" else "rebuild"):
+    if mode == "goal":
+        change = slot.get("byGoal")
+    reuse = mode == "keep" or (mode == "goal" and action.reach == slot["check"]["report"]["reach"])
+    if not change or change["report"]["outcome"] != ("keep" if reuse else "rebuild"):
         raise Conflict("处理方式与工位可行性不符")
     r = change["report"]
     if action.reach != r["proposal"]["reach"]:
@@ -382,6 +465,7 @@ def resolved(form, review):
         or part.signature(r) != form.expected
     ):
         raise Conflict("复核结论已变，请重新确认新件和两项职责")
+    validate_goal(form, r)
     changes = [selected(s, a) for s, a in zip(r["slots"], form.actions, strict=True)]
     if all(a.decision == "defer" for a in form.actions):
         raise ValueError("至少落实一项。全部暂缓时请放弃本次试算")

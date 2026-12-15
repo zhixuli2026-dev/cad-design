@@ -64,6 +64,22 @@ function Overview({
           已保存的工位按新件重新出件。
         </p>
       )}
+      {b.change?.review.report.objective && (
+        <section className="du-meta" aria-label="已采用的定位委托">
+          <b>定位委托　{b.change.command.query.goal?.text}</b>
+          <p>
+            工位 {b.change.review.report.objective.owner} · {b.change.review.report.objective.land} 外伸{' '}
+            {b.change.review.report.objective.reach} mm · 定位余量要求 ≥{' '}
+            {b.change.review.report.objective.minimum} mm · {b.change.review.report.objective.protected}{' '}
+            保持原挡
+          </p>
+          <p>
+            工件中点 Y 允许 {b.change.review.report.objective.allowedY?.join(' 至 ')} mm · 最坏{' '}
+            {b.change.review.report.objective.worst?.ray} 距边{' '}
+            {b.change.review.report.objective.worst?.distance} mm
+          </p>
+        </section>
+      )}
       {old && <p className="du-caution">这里只列出当时关联的版本。历史文件不可按最新分工交付。</p>}
       {b.decision === 'relocate' && <p className="du-caution">两次摆放，换挡机构和重复定位尚未验证。</p>}
       {b.stations.map((s, i) => {

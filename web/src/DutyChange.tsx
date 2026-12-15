@@ -19,6 +19,7 @@ import {
 } from './dutyChangeStudy'
 import ShaftScene from './ShaftScene'
 import './dutyChange.css'
+import { GoalEditor, GoalResult, type Draft } from './PositionGoal'
 
 const signed = (n: number) => (n > 0 ? '+' : '') + String(+n.toFixed(4))
 const setAt = <T,>(list: T[], i: number, value: T) => list.map((x, k) => (k === i ? value : x))
@@ -60,8 +61,10 @@ function checkScenes(base: Board, q: Request, x: Preview) {
     const item = base.stations[i]?.item
     if (!scene || !item) return
     const slot = x.report.slots[i]
-    for (const near of [false, true]) {
-      const receipt = near ? slot.near : slot.check
+    for (const variant of ['check', 'near', 'byGoal'] as const) {
+      const near = variant === 'near',
+        extra = variant === 'byGoal'
+      const receipt = slot[variant]
       if (!receipt) continue
       assertComparison(
         item,
@@ -82,8 +85,8 @@ function checkScenes(base: Board, q: Request, x: Preview) {
           ...x,
           ...receipt,
           ...scene,
-          nextStudy: near ? scene.nearStudy : scene.nextStudy,
-          proposedStop: near ? scene.nearStop : scene.proposedStop,
+          nextStudy: extra ? (scene.goalStudy ?? null) : near ? scene.nearStudy : scene.nextStudy,
+          proposedStop: extra ? (scene.goalStop ?? null) : near ? scene.nearStop : scene.proposedStop,
         }
       )
     }
@@ -219,6 +222,8 @@ type Pose = 'old' | 'current' | 'next'
 
 export default function DutyChange({ brand, base, close }: Props) {
   const [file, setFile] = useState<LocalPart>()
+  const [draft, write] = useState<Draft>()
+  const manual = useRef<Preview | undefined>(undefined)
   const [x, set] = useState<Preview>()
   const [targets, choose] = useState(['', ''])
   const [modes, assign] = useState<(Mode | null)[]>([null, null])
@@ -249,6 +254,17 @@ export default function DutyChange({ brand, base, close }: Props) {
     warn('')
     check(false)
   }
+  function editGoal(d?: Draft) {
+    if (busy || confirm) return
+    reset()
+    assign([null, null])
+    write(d)
+    if (x?.report.objective) {
+      set(manual.current)
+      turn('current')
+      top()
+    }
+  }
   function focus(i: number) {
     show(i)
     turn('current')
@@ -275,36 +291,57 @@ export default function DutyChange({ brand, base, close }: Props) {
     turn('current')
     assign([null, null])
     if (next) {
+      write(undefined)
+      manual.current = undefined
       setFile(undefined)
       set(undefined)
       choose(['', ''])
       show(base.stations[0] ? 0 : 1)
     }
-    void perform(next ? '核实原工位，读取新件…' : '复核两项原位与可用调整…', async (signal) => {
-      const f = next ? await readLocalPart(next, signal) : file
-      if (!f || signal.aborted) return
-      setFile(f)
-      const q: Request = {
-        base: base.ref,
-        size: f.raw.size,
-        sha256: f.sha256,
-        selection: !next && x ? { axis: x.report.axis, basis: x.report.basis, targets } : null,
+    const request =
+      !next && draft ? { target: targets[draft.index], text: draft.text.trim() } : undefined
+    void perform(
+      next
+        ? '核实原工位，读取新件…'
+        : request
+          ? '按余量反求位置，复核两项装配…'
+          : '复核两项原位与可用调整…',
+      async (signal) => {
+        const f = next ? await readLocalPart(next, signal) : file
+        if (!f || signal.aborted) return
+        setFile(f)
+        const q: Request = {
+          base: base.ref,
+          size: f.raw.size,
+          ...(request ? { goal: request } : {}),
+          sha256: f.sha256,
+          selection: !next && x ? { axis: x.report.axis, basis: x.report.basis, targets } : null,
+        }
+        const answer = await send<Preview>(f, q, signal)
+        if (signal.aborted) return
+        checkScenes(base, q, answer)
+        set(answer)
+        const g = answer.report.objective
+        if (!g) manual.current = answer
+        if (g) {
+          show(g.index)
+          aim(g.worst?.index ?? answer.report.slots[g.index].worst?.index ?? 0)
+          if (g.status === 'ready') {
+            assign(answer.report.slots.map((_, i) => (i === g.index ? 'goal' : 'keep')))
+            turn('next')
+          }
+        } else if (q.selection) {
+          const first = answer.report.slots.findIndex(
+            (s) => s.check && (s.check.report.outcome !== 'keep' || !s.overlap)
+          )
+          const i = first >= 0 ? first : answer.report.slots.findIndex((s) => s.check)
+          show(i)
+          aim(answer.report.slots[i]?.worst?.index ?? 0)
+          assign(answer.report.slots.map((s) => (s.check ? null : 'defer')))
+        }
+        top()
       }
-      const answer = await send<Preview>(f, q, signal)
-      if (signal.aborted) return
-      checkScenes(base, q, answer)
-      set(answer)
-      if (q.selection) {
-        const first = answer.report.slots.findIndex(
-          (s) => s.check && (s.check.report.outcome !== 'keep' || !s.overlap)
-        )
-        const i = first >= 0 ? first : answer.report.slots.findIndex((s) => s.check)
-        show(i)
-        aim(answer.report.slots[i]?.worst?.index ?? 0)
-        assign(answer.report.slots.map((s) => (s.check ? null : 'defer')))
-      }
-      top()
-    })
+    )
   }
   function save() {
     if (!x || !file || !confirm || !accept || busy) return
@@ -419,16 +456,35 @@ export default function DutyChange({ brand, base, close }: Props) {
     mode = modes[index]
   const ready = !!r.query.selection && targets.every((key, i) => key === r.query.selection?.targets[i])
   const valid = ready && slots.every((t) => t.overlap)
-  const checked = valid && modes.every(Boolean) && modes.some((m) => m !== 'defer')
+  const objective = r.objective
+  const checked =
+    valid &&
+    (!draft || objective?.status === 'ready') &&
+    modes.every(Boolean) &&
+    modes.some((m) => m !== 'defer')
   const scene = x.scenes[index],
     fresh = x.independent?.[index]
   const view = scene ?? x.scenes.find((v) => v)!
   const prior = pose === 'old'
   const next = ready && pose === 'next' && mode && mode !== 'defer' && scene
   const shape = prior ? x.oldPart : x.newPart
-  const after = mode === 'nearest' ? view.nearStudy : mode === 'new' ? fresh?.placed : view.nextStudy
+  const after =
+    mode === 'goal'
+      ? view.goalStudy
+      : mode === 'nearest'
+        ? view.nearStudy
+        : mode === 'new'
+          ? fresh?.placed
+          : view.nextStudy
   const placed = prior ? view.oldStudy : next && after ? after : view.newStudy
-  const stop = mode === 'nearest' ? view.nearStop : mode === 'new' ? fresh?.stop : view.proposedStop
+  const stop =
+    mode === 'goal'
+      ? view.goalStop
+      : mode === 'nearest'
+        ? view.nearStop
+        : mode === 'new'
+          ? fresh?.stop
+          : view.proposedStop
   const goal = s.choices.find((v) => v.land.key === targets[index])
   const label = prior
     ? '原件 ' + s.old.name
@@ -448,12 +504,15 @@ export default function DutyChange({ brand, base, close }: Props) {
     const item = slots[index].choices.find((o) => o.land.face === face)
     if (!item) return warn('请选择与原任务直径相同的外圆。')
     if (item.land.key === targets[1 - index]) return warn('两项不能共用同一段。可先清除错误选择。')
+    if (objective) editGoal(draft)
     choose(setAt(targets, index, item.land.key))
     reset()
     assign(slots.map((t) => (t.check ? null : 'defer')))
     turn('current')
   }
   function clear() {
+    if (busy || confirm) return
+    if (objective) editGoal(draft)
     choose(['', ''])
     reset()
     assign(slots.map((t) => (t.check ? null : 'defer')))
@@ -512,13 +571,17 @@ export default function DutyChange({ brand, base, close }: Props) {
             <h1>
               {confirm
                 ? '确认换件范围'
-                : !ready
-                  ? '新件上对应哪两段？'
-                  : !valid
-                    ? '请核实对应关系'
-                    : slots.every((slot) => state(slot) === '可沿用')
-                      ? '两站原挡均可沿用'
-                      : '先查受影响的工位'}
+                : objective
+                  ? objective.status === 'ready'
+                    ? '按目标核对调整'
+                    : '请复核定位条件'
+                  : !ready
+                    ? '新件上对应哪两段？'
+                    : !valid
+                      ? '请核实对应关系'
+                      : slots.every((slot) => state(slot) === '可沿用')
+                        ? '两站原挡均可沿用'
+                        : '先查受影响的工位'}
             </h1>
             <div className="dc-tabs">
               {slots.map((row, i) => (
@@ -533,7 +596,9 @@ export default function DutyChange({ brand, base, close }: Props) {
                   </b>
                   <span>
                     {ready
-                      ? state(row)
+                      ? objective && i === objective.index
+                        ? '原位 · ' + state(row)
+                        : state(row)
                       : '→ ' +
                         (row.choices.find((l) => l.land.key === targets[i])?.land.name ?? '待选段')}
                   </span>
@@ -541,6 +606,47 @@ export default function DutyChange({ brand, base, close }: Props) {
                 </button>
               ))}
             </div>
+            {!confirm && !objective && (
+              <GoalEditor
+                slots={slots}
+                targets={targets}
+                draft={draft}
+                edit={editGoal}
+                browse={focus}
+                busy={!!busy}
+                ready={targets.every(Boolean)}
+                index={index}
+              />
+            )}
+            {objective && (
+              <>
+                {!confirm && (
+                  <div className="pg-reset">
+                    <button
+                      disabled={!!busy}
+                      className="dc-text"
+                      onClick={() => {
+                        editGoal(draft)
+                        focus(objective.index)
+                      }}
+                    >
+                      修改委托
+                    </button>
+                    <button disabled={!!busy} className="dc-text" onClick={() => editGoal()}>
+                      撤销委托，返回手动
+                    </button>
+                  </div>
+                )}
+                {index === objective.index || confirm ? (
+                  <GoalResult report={r} />
+                ) : (
+                  <p className="pg-hold">
+                    工位 {objective.protected} 要求保持原挡。
+                    {objective.status === 'protected' ? '原挡无法沿用，请先协调。' : '原位复核见下方。'}
+                  </p>
+                )}
+              </>
+            )}
             {confirm ? (
               <>
                 {slots.map((row, i) => {
@@ -696,7 +802,7 @@ export default function DutyChange({ brand, base, close }: Props) {
                     turn('current')
                   }}
                 />
-                {valid && (
+                {valid && !draft && (
                   <Options
                     slot={s}
                     mode={mode}
@@ -731,7 +837,26 @@ export default function DutyChange({ brand, base, close }: Props) {
             ) : (
               <>
                 <button onClick={() => close()}>放弃复核</button>
-                {!ready ? (
+                {draft && !objective ? (
+                  <button
+                    className="primary"
+                    disabled={!!busy || !draft.text.trim() || targets.some((k) => !k)}
+                    onClick={() => read()}
+                  >
+                    按余量试算
+                  </button>
+                ) : objective && objective.status !== 'ready' ? (
+                  <button
+                    className="primary"
+                    disabled={!!busy}
+                    onClick={() => {
+                      editGoal(draft)
+                      focus(objective.index)
+                    }}
+                  >
+                    调整要求
+                  </button>
+                ) : !ready ? (
                   <button
                     className="primary"
                     disabled={!!busy || targets.some((k) => !k)}
