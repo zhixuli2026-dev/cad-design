@@ -39,6 +39,8 @@ from . import (
     fence_plan,
     guide,
     guide_plan,
+    holding,
+    holding_records,
     joint,
     joint_plan,
     locator,
@@ -47,6 +49,8 @@ from . import (
     mechanism_memo,
     mechanism_records,
     mechanism_run,
+    metrology,
+    metrology_records,
     mounting,
     mounting_records,
     part_list,
@@ -239,9 +243,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.53.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.55.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
+    projects.holding_memo = mechanism_memo.Memo(app.version)
     projects.assembly_memo = mechanism_memo.Memo(app.version)
     app.state.projects = projects
     app.add_middleware(
@@ -521,6 +526,46 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/metrology/open")
+    def open_measurement(request: metrology.Open):
+        return metrology_records.preview(projects, request)
+
+    @app.post("/api/practice/metrology/preview")
+    def preview_measurement(request: metrology.Trial):
+        return metrology_records.preview(projects, request)
+
+    @app.post("/api/practice/metrology/save")
+    def save_measurement(request: metrology.Save):
+        return metrology_records.save(projects, request)
+
+    @app.post("/api/practice/metrology/handover")
+    def export_measurement(ref: metrology.Ref):
+        return Response(
+            metrology_records.delivery(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="metrology.zip"'},
+        )
+
+    @app.post("/api/practice/holds/open")
+    def open_work_hold(request: holding.Open):
+        return holding_records.preview(projects, request)
+
+    @app.post("/api/practice/holds/preview")
+    def preview_work_hold(request: holding.Trial):
+        return holding_records.preview(projects, request)
+
+    @app.post("/api/practice/holds/save")
+    def save_work_hold(request: holding.Save):
+        return holding_records.save(projects, request)
+
+    @app.post("/api/practice/holds/handover")
+    def export_work_hold(ref: holding.Ref):
+        return Response(
+            holding_records.delivery(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="workpiece-hold.zip"'},
+        )
 
     @app.post("/api/practice/mounts/open")
     def open_seat_mount(request: mounting.Open):

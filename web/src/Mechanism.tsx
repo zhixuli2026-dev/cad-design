@@ -1,3 +1,4 @@
+import { holdParam, withHold } from './holdingStudy'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownToLine, RotateCcw, RefreshCw } from 'lucide-react'
 import { follow, receipt } from './mechanismProgress'
@@ -160,7 +161,8 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
         history.replaceState(
           null,
           '',
-          url(v?.ref.id ?? '') + (v && mount !== null ? '&mount=' + encodeURIComponent(mount) : '')
+          url(v?.ref.id ?? '') +
+            (v && mount !== null ? withHold('&mount=' + encodeURIComponent(mount), holdParam()) : '')
         )
       },
       'read'

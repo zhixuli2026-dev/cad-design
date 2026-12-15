@@ -18,6 +18,8 @@ import {
   type Mode,
   type Save,
 } from './mountingStudy'
+import Holding from './Holding'
+import { holdParam, withHold } from './holdingStudy'
 import MountingScene from './MountingScene'
 import './mounting.css'
 
@@ -43,6 +45,7 @@ const title = {
 }
 
 export default function Mounting({ source, detail, identity, link, brand, back }: Base) {
+  const [hold, openHold] = useState<string | null>(() => (identity ? holdParam() : null))
   const [data, show] = useState<Data>(),
     [draft, update] = useState<Input>(initial(source.ref))
   const [lift, setLift] = useState('16'),
@@ -75,7 +78,7 @@ export default function Mounting({ source, detail, identity, link, brand, back }
     setError(String(q.error))
   }
   function address(id = '') {
-    history.replaceState(null, '', link + '&mount=' + encodeURIComponent(id))
+    history.replaceState(null, '', withHold(link + '&mount=' + encodeURIComponent(id), id ? hold : null))
   }
   async function run(message: string, fn: (signal: AbortSignal) => Promise<void>) {
     request.current?.abort()
@@ -233,6 +236,22 @@ export default function Mounting({ source, detail, identity, link, brand, back }
         <div className="mt-wait">{status}</div>
       </div>
     )
+  if (hold !== null && item && saved && !dirty) {
+    const own = link + '&mount=' + encodeURIComponent(item.ref.id)
+    return (
+      <Holding
+        source={item}
+        detail={data.preview}
+        identity={hold}
+        brand={brand}
+        link={own}
+        back={() => {
+          openHold(null)
+          history.replaceState(null, '', own)
+        }}
+      />
+    )
+  }
   const s = r.states[active],
     path = s.path,
     checks = path.checks
@@ -664,6 +683,11 @@ export default function Mounting({ source, detail, identity, link, brand, back }
                     撤销试改
                   </button>
                 ) : null}
+                {saved && !dirty && (
+                  <button disabled={!!busy || !!problem} onClick={() => openHold('')}>
+                    工件保持 <ArrowUpRight size={15} />
+                  </button>
+                )}
                 {saved && !dirty ? (
                   <button className="primary" disabled={!!busy || !!problem} onClick={download}>
                     <ArrowDownToLine size={16} />

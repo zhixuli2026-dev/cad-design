@@ -1,0 +1,844 @@
+{
+  "fingerprint": "27f7d2daef57b5d13a0000c16417e0bdeec7dbe32f5bb8cf246d51042d60f018",
+  "report": {
+    "format": "cad-design/M12-holding-1",
+    "issues": [],
+    "mechanism": {
+      "id": "e1ce9f79-1ee9-4f5b-a8b8-9ffb6367d94d",
+      "seal": "4a24f7ab30799104b5fbd22f3d2ca08c176c47215261d4fb719e48cc371575cd"
+    },
+    "meter": {
+      "currentMargin": 0.0009860628361870738,
+      "diameter": 20,
+      "distance": 12.644013937163812,
+      "far": 7,
+      "owner": "metrology",
+      "ray": "P01",
+      "required": 5.6440139371638125,
+      "shift": [
+        5.6440139371638125,
+        0.11449420456565029
+      ],
+      "status": "trial",
+      "suggestion": 5.645
+    },
+    "mounting": "d7fcdf3ea7aebef9902dd3cbb4b766237915e86d0e3e3f1d34361654a62f880e",
+    "pending": [
+      "forces",
+      "tip-pressure",
+      "free-spin",
+      "thread",
+      "preload",
+      "handoff",
+      "repeatability",
+      "manual-access",
+      "metrology",
+      "production"
+    ],
+    "production": false,
+    "provisional": true,
+    "review": {
+      "id": "8fe702e3-58e6-4eef-b533-4cdad6b4925f",
+      "seal": "e7045b77878001b80407f6be381b971e00d7eb526a67e89b91362c78d04de867"
+    },
+    "sourceSha256": "cee4cb6a0637e4b8505d6ce614b02fda7c5227378235122fcc224e6364a9bd80",
+    "spec": {
+      "bar": "off",
+      "draw": 6,
+      "driver": 10,
+      "mount": {
+        "id": "fe984125-aeaf-441b-8ddb-f9c9a8d9e3c8",
+        "seal": "cdc57d78ef0a7c266325c8ced9cfb9f540035b268c00cfee74024a41d7378291"
+      },
+      "release20": 8,
+      "release32": 8,
+      "size": 8,
+      "step32": true,
+      "style": "both"
+    },
+    "states": [
+      {
+        "diameter": 20,
+        "geometry": {
+          "anchor0": [
+            -27.5,
+            -34.5,
+            14,
+            -18.5,
+            -25.5,
+            52,
+            924.47052
+          ],
+          "anchor1": [
+            18.5,
+            -34.5,
+            14,
+            27.5,
+            -25.5,
+            52,
+            924.47052
+          ],
+          "bridge": [
+            -28,
+            -17,
+            78,
+            28,
+            -7,
+            84,
+            2905.25446
+          ],
+          "cap0": [
+            -27.5,
+            -16.5,
+            66,
+            -18.5,
+            -7.5,
+            89,
+            629.94621
+          ],
+          "cap1": [
+            18.5,
+            -16.5,
+            66,
+            27.5,
+            -7.5,
+            89,
+            629.94621
+          ],
+          "capTool0": [
+            -28,
+            -17,
+            86.5,
+            -18,
+            -7,
+            125.5,
+            2866.95013
+          ],
+          "capTool1": [
+            18,
+            -17,
+            86.5,
+            28,
+            -7,
+            125.5,
+            2866.95013
+          ],
+          "end": [
+            -6,
+            -75.325,
+            54,
+            6,
+            -30.325,
+            66,
+            2534.53676
+          ],
+          "endTool": [
+            -5,
+            -111.825,
+            55,
+            5,
+            -72.825,
+            65,
+            2866.95013
+          ],
+          "footTool0": [
+            -28,
+            -35,
+            49.5,
+            -18,
+            -25,
+            88.5,
+            2866.95013
+          ],
+          "footTool1": [
+            18,
+            -35,
+            49.5,
+            28,
+            -25,
+            88.5,
+            2866.95013
+          ],
+          "frame": [
+            -28,
+            -64,
+            41,
+            28,
+            -7,
+            78,
+            26742.46693
+          ],
+          "pad": [
+            -5,
+            -17,
+            69.99775,
+            5,
+            -7,
+            102.99775,
+            1123.17626
+          ],
+          "padTool": [
+            -5,
+            -17,
+            100.49775,
+            5,
+            -7,
+            139.49775,
+            2866.95013
+          ]
+        },
+        "interface": {
+          "datum": "F4",
+          "diameter": 20,
+          "free": -30.325,
+          "land": "L1",
+          "limits": [
+            -30.325,
+            41.675
+          ],
+          "pad": [
+            -30.325,
+            6.675,
+            10
+          ],
+          "rays": [
+            {
+              "band": [
+                -2,
+                2
+              ],
+              "code": "P01",
+              "diameter": 20,
+              "edgeMargin": 6.675,
+              "face": 1,
+              "hit": "target",
+              "length": 12.461317164059563,
+              "name": "L1",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "point": [
+                9.538682835940437,
+                0,
+                63
+              ],
+              "range": {
+                "margin": 0.1836828359404361,
+                "side": "far",
+                "state": "inside"
+              },
+              "trial": [
+                3,
+                12.645
+              ],
+              "window": [
+                3,
+                7
+              ]
+            },
+            {
+              "band": [
+                1,
+                3
+              ],
+              "code": "P02",
+              "diameter": 20,
+              "edgeMargin": 4.675,
+              "face": 1,
+              "hit": "target",
+              "length": 12.461317164059563,
+              "name": "L1",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "point": [
+                9.538682835940437,
+                2,
+                63
+              ],
+              "range": {
+                "margin": 3.183682835940436,
+                "side": "far",
+                "state": "inside"
+              },
+              "trial": [
+                6,
+                15.645
+              ],
+              "window": [
+                6,
+                10
+              ]
+            }
+          ],
+          "reach": 17.675,
+          "removed": [
+            "bolt2",
+            "bolt3"
+          ],
+          "rings": [
+            [
+              -30.325,
+              6.675,
+              10
+            ],
+            [
+              6.675,
+              8.175,
+              9
+            ],
+            [
+              8.175,
+              41.675,
+              10
+            ]
+          ],
+          "seatTop": 41,
+          "side": -1,
+          "slack": 1.925,
+          "stop": 41.675,
+          "top": 69.99774588761456,
+          "yoke": "yoke",
+          "z": 59.997745887614556
+        },
+        "issues": [],
+        "path": {
+          "at": 6,
+          "draw": 6,
+          "end": {
+            "gap": 36.053262,
+            "volume": 0
+          },
+          "first": null,
+          "freeEnds": true,
+          "gap": 2,
+          "out": 50,
+          "part": "end",
+          "raise": 2,
+          "release": 8,
+          "start": {
+            "gap": 7,
+            "volume": 0
+          },
+          "suggested": 8,
+          "sweep": [
+            {
+              "gap": 1,
+              "part": "jaw"
+            },
+            {
+              "gap": 1.638304,
+              "part": "seat"
+            }
+          ],
+          "witness": {
+            "gap": 2,
+            "volume": 0
+          }
+        },
+        "work": {
+          "beams": [
+            {
+              "code": "P01",
+              "gap": 6.75,
+              "nearest": "frame",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "point": [
+                9.538682835940437,
+                0,
+                63
+              ]
+            },
+            {
+              "code": "P02",
+              "gap": 8.75,
+              "nearest": "frame",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "point": [
+                9.538682835940437,
+                2,
+                63
+              ]
+            }
+          ],
+          "contacts": [
+            [
+              "anchor0",
+              "frame"
+            ],
+            [
+              "anchor0",
+              "shoe2"
+            ],
+            [
+              "anchor1",
+              "frame"
+            ],
+            [
+              "anchor1",
+              "shoe3"
+            ],
+            [
+              "bridge",
+              "frame"
+            ],
+            [
+              "cap0",
+              "bridge"
+            ],
+            [
+              "cap0",
+              "frame"
+            ],
+            [
+              "cap1",
+              "bridge"
+            ],
+            [
+              "cap1",
+              "frame"
+            ],
+            [
+              "end",
+              "frame"
+            ],
+            [
+              "end",
+              "shaft"
+            ],
+            [
+              "frame",
+              "yoke"
+            ],
+            [
+              "pad",
+              "bridge"
+            ],
+            [
+              "pad",
+              "shaft"
+            ]
+          ],
+          "frameGap": 8,
+          "issues": [],
+          "tool": {
+            "gap": 1,
+            "volume": 0
+          },
+          "topGap": 8.002254
+        }
+      },
+      {
+        "diameter": 32,
+        "geometry": {
+          "anchor0": [
+            -27.5,
+            -34.5,
+            14,
+            -18.5,
+            -25.5,
+            52,
+            924.47052
+          ],
+          "anchor1": [
+            18.5,
+            -34.5,
+            14,
+            27.5,
+            -25.5,
+            52,
+            924.47052
+          ],
+          "bridge": [
+            -28,
+            -17,
+            78,
+            28,
+            -7,
+            84,
+            2905.25446
+          ],
+          "cap0": [
+            -27.5,
+            -16.5,
+            66,
+            -18.5,
+            -7.5,
+            89,
+            629.94621
+          ],
+          "cap1": [
+            18.5,
+            -16.5,
+            66,
+            27.5,
+            -7.5,
+            89,
+            629.94621
+          ],
+          "capTool0": [
+            -28,
+            -17,
+            86.5,
+            -18,
+            -7,
+            125.5,
+            2866.95013
+          ],
+          "capTool1": [
+            18,
+            -17,
+            86.5,
+            28,
+            -7,
+            125.5,
+            2866.95013
+          ],
+          "end": [
+            -6,
+            -75.325,
+            54,
+            6,
+            -30.325,
+            66,
+            2534.53676
+          ],
+          "endTool": [
+            -5,
+            -111.825,
+            55,
+            5,
+            -72.825,
+            65,
+            2866.95013
+          ],
+          "footTool0": [
+            -28,
+            -35,
+            49.5,
+            -18,
+            -25,
+            88.5,
+            2866.95013
+          ],
+          "footTool1": [
+            18,
+            -35,
+            49.5,
+            28,
+            -25,
+            88.5,
+            2866.95013
+          ],
+          "frame": [
+            -28,
+            -64,
+            41,
+            28,
+            -7,
+            78,
+            26742.46693
+          ],
+          "pad": [
+            -5,
+            -17,
+            75.00239,
+            5,
+            -7,
+            108.00239,
+            1111.39528
+          ],
+          "padTool": [
+            -5,
+            -17,
+            105.50239,
+            5,
+            -7,
+            144.50239,
+            2866.95013
+          ]
+        },
+        "interface": {
+          "datum": "F5",
+          "diameter": 32,
+          "free": -30.325,
+          "land": "L2",
+          "limits": [
+            -30.325,
+            41.675
+          ],
+          "pad": [
+            -30.325,
+            -9.325,
+            15
+          ],
+          "rays": [
+            {
+              "band": [
+                -2,
+                2
+              ],
+              "code": "P01",
+              "diameter": 32,
+              "edgeMargin": 5.175,
+              "face": 3,
+              "hit": "target",
+              "length": 6.283309674341751,
+              "name": "L2",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ],
+              "range": {
+                "margin": 3.2833096743417514,
+                "side": "near",
+                "state": "inside"
+              },
+              "trial": [
+                3,
+                12.645
+              ],
+              "window": [
+                3,
+                7
+              ]
+            },
+            {
+              "band": [
+                1,
+                3
+              ],
+              "code": "P02",
+              "diameter": 32,
+              "edgeMargin": 3.175,
+              "face": 3,
+              "hit": "target",
+              "length": 6.283309674341751,
+              "name": "L2",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ],
+              "range": {
+                "margin": 0.28330967434175136,
+                "side": "near",
+                "state": "inside"
+              },
+              "trial": [
+                6,
+                15.645
+              ],
+              "window": [
+                6,
+                10
+              ]
+            }
+          ],
+          "reach": 17.675,
+          "removed": [
+            "bolt2",
+            "bolt3"
+          ],
+          "rings": [
+            [
+              -30.325,
+              -9.325,
+              15
+            ],
+            [
+              -9.325,
+              5.175,
+              16
+            ],
+            [
+              5.175,
+              6.675,
+              15
+            ],
+            [
+              6.675,
+              41.675,
+              16
+            ]
+          ],
+          "seatTop": 41,
+          "side": -1,
+          "slack": 1.925,
+          "step": {
+            "edge": 0.675,
+            "height": 75.0023934201833,
+            "ring": [
+              -30.325,
+              -9.325,
+              15
+            ],
+            "tipLength": 2
+          },
+          "stop": 41.675,
+          "top": 76.0023934201833,
+          "yoke": "yoke",
+          "z": 60.002393420183296
+        },
+        "issues": [],
+        "path": {
+          "at": 6,
+          "draw": 6,
+          "end": {
+            "gap": 31.066838,
+            "volume": 0
+          },
+          "first": null,
+          "freeEnds": true,
+          "gap": 2,
+          "out": 50,
+          "part": "end",
+          "raise": 2,
+          "release": 8,
+          "start": {
+            "gap": 7,
+            "volume": 0
+          },
+          "suggested": 8,
+          "sweep": [
+            {
+              "gap": 1,
+              "part": "jaw"
+            },
+            {
+              "gap": 1.638304,
+              "part": "seat"
+            }
+          ],
+          "witness": {
+            "gap": 2,
+            "volume": 0
+          }
+        },
+        "work": {
+          "beams": [
+            {
+              "code": "P01",
+              "gap": 6.75,
+              "nearest": "frame",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ]
+            },
+            {
+              "code": "P02",
+              "gap": 8.75,
+              "nearest": "frame",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ]
+            }
+          ],
+          "contacts": [
+            [
+              "anchor0",
+              "frame"
+            ],
+            [
+              "anchor0",
+              "shoe2"
+            ],
+            [
+              "anchor1",
+              "frame"
+            ],
+            [
+              "anchor1",
+              "shoe3"
+            ],
+            [
+              "bridge",
+              "frame"
+            ],
+            [
+              "cap0",
+              "bridge"
+            ],
+            [
+              "cap0",
+              "frame"
+            ],
+            [
+              "cap1",
+              "bridge"
+            ],
+            [
+              "cap1",
+              "frame"
+            ],
+            [
+              "end",
+              "frame"
+            ],
+            [
+              "end",
+              "shaft"
+            ],
+            [
+              "frame",
+              "yoke"
+            ],
+            [
+              "pad",
+              "bridge"
+            ],
+            [
+              "pad",
+              "shaft"
+            ]
+          ],
+          "frameGap": 2,
+          "issues": [],
+          "shoulderGap": 0.675,
+          "tool": {
+            "gap": 1,
+            "volume": 0
+          },
+          "topGap": 1.997607
+        }
+      }
+    ]
+  }
+}

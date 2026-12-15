@@ -1,0 +1,122 @@
+{
+  "archiveSha256": {
+    "step/transfer/first.zip": "aa7a6e90764249f838c94d1b3f2e18a75aeff222f37ce80abcb15cbaa25c44cc",
+    "step/transfer/linux.zip": "aa7a6e90764249f838c94d1b3f2e18a75aeff222f37ce80abcb15cbaa25c44cc",
+    "step/web/first.zip": "062cfe60d4602a448a8beff2962ccac60dd58f7ca663f49bb0aba7fecd65f9c3",
+    "step/web/second.zip": "724c4b045ce7be0a044aa3e6afac421f638de901434c31d7e0673f88a51c841f"
+  },
+  "reports": {
+    "transfer": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "d43f5c98576ad346063a8a409b3c3383f07dcaf977ef87e5a3ab92e2734825e0",
+          "witnesses": {},
+          "work": "5dce31a295d70d22b9c4060f2451bd9f2db0ad7815f9ccef92d75b65243c0999"
+        },
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "72673b5d163034f2154b87a146be768c6229430840d6848bbd844930bb6142aa",
+          "witnesses": {},
+          "work": "a62c170e299d8b485adaadfcfb363f9cbada90b50f05f5df46f686f52fb827b7"
+        }
+      ]
+    },
+    "web": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "d43f5c98576ad346063a8a409b3c3383f07dcaf977ef87e5a3ab92e2734825e0",
+          "witnesses": {},
+          "work": "5dce31a295d70d22b9c4060f2451bd9f2db0ad7815f9ccef92d75b65243c0999"
+        },
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "72673b5d163034f2154b87a146be768c6229430840d6848bbd844930bb6142aa",
+          "witnesses": {},
+          "work": "a62c170e299d8b485adaadfcfb363f9cbada90b50f05f5df46f686f52fb827b7"
+        }
+      ],
+      "second": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "7b66b37609b01037edacd2a59c7bdbcc787dcf1a5279ecd2911f8c2f222d5c50",
+          "witnesses": {},
+          "work": "47997d34206cba22e208d39dd945a9010618adeef76b3903826f56e5338b6682"
+        },
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": -1,
+          "gap": 1,
+          "out": "73935aa54c35dca9547f0a9b2ecc4db57a290434ec7508131f73e06ea1e1e40c",
+          "witnesses": {},
+          "work": "635e7bee898a9a91e15b7c03fb9d6f8cc22c6e303e1e81a52e291b35ffd522ff"
+        }
+      ]
+    }
+  }
+}

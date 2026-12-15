@@ -4,6 +4,14 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.55　测线通了，量程够吗？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/METROLOGY.md) · [截面](docs/evidence/data/v055/cpu/far.png) · [实测](docs/evidence/EV-0092.md)
+
+从已存保持版点「量程评审」，试「试名义量程」。切换 Ø20 的名义和最远截面，核对为什么 12.5 mm 仍不够。输入「两批各留 0.2 mm」，看两条测线哪些端点要改、原支承是否允许，另存方案并下载原始依据。支持本地工程短句和直接改值。限 M12 合成工位的距离评审，量测组仍要确认方法和能力。
+
+**V0.54　工件贴住了，松开后拿得出来吗？**　[打开工作台](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [上手步骤](docs/HOLDING.md) · [压头悬空](docs/evidence/data/v054/step/web/gap.png) · [改压台阶](docs/evidence/data/v054/step/web/touch.png) · [接触局部](docs/evidence/data/v054/cpu/local.png) · [异侧方案包](docs/evidence/data/v054/gl/second.zip) · [实测](docs/evidence/EV-0091.md)
+
+从已存安装版点「工件保持」。试着只让小轴端杆退 3 mm，切换起点、终点和首次接触，查看另一批是否也需要改。能分别改退距、换拆桥工具、比较保持方向和重建两套装配。第一次使用从「试用两份样件」开始，[按步骤进入工位](docs/HOLDING.md)。限 M12 合成演练，未核准受力、整套装卸和量测能力。
+
 **V0.53　两端都能停，为什么中间撞了？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/MOUNTING.md) · [首次接触](docs/evidence/data/v053/cpu/contact.png) · [两种压架的装配](docs/evidence/data/v053/gl/second.zip) · [实测](docs/evidence/EV-0090.md)
 
 进入已保存的机械版，点「支承安装」「试低位 12 mm」。拖动压架走过 74 mm，核对哪两个零件在什么位置接触。可以试抬高、换销、改板厚或改用小手柄，重建两套装配并退回。第一次使用从「试用两份样件」开始，[按步骤建立评审和机械版](docs/MOUNTING.md)。限 M12 合成工位，支承固定与工件防离挡分开判断。

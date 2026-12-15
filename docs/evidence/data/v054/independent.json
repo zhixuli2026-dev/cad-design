@@ -1,0 +1,412 @@
+{
+  "archiveSha256": {
+    "cpu/first.zip": "b886fc1b76070d73f8ab081a30709c4e167476f29fd0c202b753434478ddbf5e",
+    "cpu/second.zip": "7355c40c6d20020a2f08ab8d7979db09b32bc02eaba6a9751074c5edb505d6dc",
+    "gl/first.zip": "5cffd83d68d64519622f75dd5a8cee6171fa881e3bf025b1f6111ecb3cd5f447",
+    "gl/second.zip": "44376bcb354fd3d3cbef802666fa242395408189ef0dce842a1b3e608fc6a660",
+    "service/first.zip": "84d025520c50502d2929231e91d157247f99406f7c4daf2723761bf099b79485",
+    "service/second.zip": "5017aaac40d8d5122ab83109a4cdc0cbf68910ebe34cb881f797d21dbf927a80",
+    "service/third.zip": "4eb13211edf273faf5cefa4337321e9d3bfab1e0dae7756fcda27c32c0a5e72a",
+    "transfer/first.zip": "0f5a1b0015db07e1773e2b0c03200bdaa44a77bbef85a3c6f5b1fda3325f676f",
+    "transfer/second.zip": "effd1ce25222827bf6d5dac269d8e4fdbfe45cf8c544a8871d23fb53f9de7374",
+    "transfer/windows.zip": "effd1ce25222827bf6d5dac269d8e4fdbfe45cf8c544a8871d23fb53f9de7374"
+  },
+  "reports": {
+    "cpu": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "second": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "1aeeb3810bfb3ec0d7c371436c84d0168028fac7dc7e784a806572fb7cd74053",
+          "witnesses": {},
+          "work": "d23c9b1128d7f91a6a690c97f3322c5ca74e560947a99c834d2e08c606533385"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 1,
+          "out": "88f3b43d84e82943ba4dbab69ba7c2cb8ddb5b1a8e9fb121ca1a02229aa85ad4",
+          "witnesses": {},
+          "work": "6f94fecb8a15cc0ec5926802137ffea88aabeda5b607f1429c56f1b69f3740d7"
+        }
+      ]
+    },
+    "gl": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "8759e162666ed8beacc6a82d0c157e5eac10bd3b734a9a9d038ae6eb6c068ee5",
+          "witnesses": {},
+          "work": "16e1c8a24828d63e089754c710b0aafabef6c5a10b6e89ca63f17d171e5f8858"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "second": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "e952c66cf223a6d80d3ac45adb35f9d3b226bd8454045a19c6478e8ace112e48",
+          "witnesses": {},
+          "work": "af4023d2acbd892c1bac512403ab4aaefe806af948f38129e463a8dc98510034"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 1,
+          "out": "88f3b43d84e82943ba4dbab69ba7c2cb8ddb5b1a8e9fb121ca1a02229aa85ad4",
+          "witnesses": {},
+          "work": "6f94fecb8a15cc0ec5926802137ffea88aabeda5b607f1429c56f1b69f3740d7"
+        }
+      ]
+    },
+    "service": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {
+            "limit": [
+              null,
+              0.5,
+              0
+            ],
+            "margin": [
+              null,
+              0.4,
+              0
+            ],
+            "secondOnly": [
+              null,
+              2,
+              0
+            ],
+            "short": [
+              3,
+              -3,
+              50.265482
+            ],
+            "tangent": [
+              6,
+              0,
+              0
+            ],
+            "tool": 8.541004,
+            "upper": [
+              "pad",
+              1,
+              11.934115
+            ]
+          },
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {
+            "limit": [
+              null,
+              2,
+              0
+            ],
+            "margin": [
+              null,
+              2,
+              0
+            ],
+            "secondOnly": [
+              3,
+              -3,
+              50.265482
+            ],
+            "short": [
+              null,
+              2,
+              0
+            ],
+            "tangent": [
+              null,
+              2,
+              0
+            ],
+            "tool": 8.541004,
+            "upper": [
+              "pad",
+              1,
+              12.172347
+            ]
+          },
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "second": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "1aeeb3810bfb3ec0d7c371436c84d0168028fac7dc7e784a806572fb7cd74053",
+          "witnesses": {},
+          "work": "d23c9b1128d7f91a6a690c97f3322c5ca74e560947a99c834d2e08c606533385"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 1,
+          "out": "88f3b43d84e82943ba4dbab69ba7c2cb8ddb5b1a8e9fb121ca1a02229aa85ad4",
+          "witnesses": {},
+          "work": "6f94fecb8a15cc0ec5926802137ffea88aabeda5b607f1429c56f1b69f3740d7"
+        }
+      ],
+      "third": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ]
+    },
+    "transfer": {
+      "first": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "9648a35f5a693944ff70dc5e2e79260c147d4a302532a6faccefdff096997d9a",
+          "witnesses": {},
+          "work": "6ddfc980b72a75a22833931cf39c7caca537b47ab347cc7d531111141b785f04"
+        }
+      ],
+      "second": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 1,
+          "out": "88f3b43d84e82943ba4dbab69ba7c2cb8ddb5b1a8e9fb121ca1a02229aa85ad4",
+          "witnesses": {},
+          "work": "6f94fecb8a15cc0ec5926802137ffea88aabeda5b607f1429c56f1b69f3740d7"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "d431f4850718f5560130955756367b0c8c3cc76df16e01075ae7952915b4c8c3",
+          "witnesses": {},
+          "work": "2bff0371963b33702ec9d8657be87a70ae468519b79a66743c01c0b5d81ba23b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "browser": "147.0.7727.15",
+  "cpu": true,
+  "seconds": {
+    "entry": 10.2881,
+    "commit1": 60.2106,
+    "collision": 66.5347,
+    "undo": 84.9527,
+    "commit2": 116.7271,
+    "reopened": 133.2538,
+    "returned": 183.4906
+  },
+  "clicks": {
+    "entry": 1,
+    "commit1": 12,
+    "collision": 14,
+    "undo": 22,
+    "commit2": 28,
+    "reopened": 28,
+    "returned": 33
+  },
+  "reopened": true
+}

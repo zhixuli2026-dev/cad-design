@@ -1,3 +1,4 @@
+import { holdParam, withHold } from './holdingStudy'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronRight, FileUp, FolderOpen, RefreshCw } from 'lucide-react'
 import { api } from './practiceData'
@@ -214,7 +215,10 @@ export default function Batch({ brand }: { brand: ReactNode }) {
         address(id) +
           (detail !== null ? '&mechanism=' + encodeURIComponent(detail) : '') +
           (detail && new URLSearchParams(location.search).has('mount')
-            ? '&mount=' + encodeURIComponent(new URLSearchParams(location.search).get('mount') ?? '')
+            ? withHold(
+                '&mount=' + encodeURIComponent(new URLSearchParams(location.search).get('mount') ?? ''),
+                holdParam()
+              )
             : '')
       )
     })

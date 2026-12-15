@@ -1,0 +1,521 @@
+{
+  "version": "0.55.0",
+  "base": "75e4035",
+  "windowsDistinct": 2316,
+  "windowsNodeSha256": "62bce82dacd776a418d3f98de5efb4244d745580c3df93eeba5e2cf3116fc3b2",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 312,
+  "linuxPilotImage": "sha256:93d6a840885152eea62d7f1d47e6ef0de15a43c4521085e3c1f5587f3843fd09",
+  "linuxFinalImage": "sha256:84728304bf82dea482fe91f63f206320a3faad5be691da6ccb841afba45ba4aa",
+  "linuxBeforeFixImage": "sha256:03cfb59bc9ede5d6c027ced01dc7ec0653991ab312aa72dec17a96e645ec5f67",
+  "linuxVerifiedInputs": 160,
+  "productionUiFiles": 11,
+  "linuxDistinct": 18,
+  "linuxFinalHandover": 3,
+  "archivesChecked": 10,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 11,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1143.726,
+      "nodes": "ac57d90447724ef84658879bc5b606537c7c318bf769109132ebe7afc6a69ab3"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 402.106,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2794.74,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1771.454,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "batches",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 300.733,
+      "nodes": "8a763e184b07111c9651ba818a723ea6cb2be92339281d8f4e13226761233598"
+    },
+    {
+      "suite": "bproof",
+      "cases": 30,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1.233,
+      "nodes": "ae3d3e57d44e071bfdc6391cea7167d7f77ade508cc0904bd8f2fb48794c0245"
+    },
+    {
+      "suite": "browser-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 85.073,
+      "nodes": "dccdcec4c7986a7c3b64d75b5b00a8c29173f90587ff796e3a3ebf90a388df25"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [
+        "tests/test_assessment_browser.py::test_station_review"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 490.51,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "duties",
+      "cases": 112,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 860.883,
+      "nodes": "a5b7b2be0edf3a80aaa81c1a298e3b8d6d5d20be75378f4f53a39b9ee427ca62"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 213.97,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 77.981,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 224.337,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 157.236,
+      "nodes": "1a793ef4cbf6d113407e6528085af24e1c748130411244a0a52f5e95e2234192"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [
+        "tests/test_support_browser.py::test_attitude_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1730.414,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "flow",
+      "cases": 23,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 393.213,
+      "nodes": "b30f9c07e739f91026d63e0361c7700fdc03650fedfb33cb8164b15c64e84d72"
+    },
+    {
+      "suite": "flowproof",
+      "cases": 28,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 13.185,
+      "nodes": "7317a0c4a871a24cefbe108c60a42a2b1fb0b86f518bf5f14ad54300fdd4db49"
+    },
+    {
+      "suite": "gproof",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.894,
+      "nodes": "65b49c48f40ed4f4e6ac728863ee092ba67736b64e98c80c82a02157c4ce3f62"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 475.27,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 244.04,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "hold",
+      "cases": 52,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 568.369,
+      "nodes": "476fed41a08e089437aa69bbd1259927e6f5bcf0a8f718c72109f7f1d0d8b7e5"
+    },
+    {
+      "suite": "holdproof",
+      "cases": 26,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 158.772,
+      "nodes": "a701fa7e282acf3030820417d70a987d504b20918e991e54a689cbf996b3bb8f"
+    },
+    {
+      "suite": "incoming",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 90.385,
+      "nodes": "0b18358a2c5c674721e7d1a863fb63670676fc7d836faa5eeab19057deb1f015"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 76.77,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 231.309,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux-final",
+      "cases": 3,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 503.715,
+      "nodes": "86a3b92fef80a65ae16d1373e469cbe4576ffec472cfe52e92356cf38e1a4114"
+    },
+    {
+      "suite": "linux-web",
+      "cases": 3,
+      "failed": [
+        "tests/test_linux.py::test_metrology_handover"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 742.15,
+      "nodes": "86a3b92fef80a65ae16d1373e469cbe4576ffec472cfe52e92356cf38e1a4114"
+    },
+    {
+      "suite": "linux",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 4624.937,
+      "nodes": "ee52b4e4747919c76fe787f4a86a7cfd8e5c95594fa7d82fa510b79aa33c40a7"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 335.543,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "mechanisms",
+      "cases": 40,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 654.859,
+      "nodes": "67fb6d26c4524213eb86a030588046dbed825275c1ba0e6b99ec4e484a79b74f"
+    },
+    {
+      "suite": "meter-final",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 327.504,
+      "nodes": "1189a15603596d994130ec5af23242e5d817930d9aac9e2c561da9c72dfa6380"
+    },
+    {
+      "suite": "meter",
+      "cases": 50,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 447.343,
+      "nodes": "81e4d75a2da8020db9a0055aba8aee516eb8e4efb4b2f2bd2dda8ba0792b369d"
+    },
+    {
+      "suite": "meterproof",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 19.735,
+      "nodes": "20380f35f123f4401da51205770e21089ae6eedc883afdbd73eeec7a32faf3b8"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 98.054,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "mount",
+      "cases": 48,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 642.824,
+      "nodes": "4411c450648f88b27643c0dee08fbdc2ab00c61a2b4ec4d08937254c6d37c553"
+    },
+    {
+      "suite": "mountproof",
+      "cases": 20,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 90.493,
+      "nodes": "e8e6783fb67b2af6e05508f62ef056b455667515d30c2d22136b5b5055bf0efe"
+    },
+    {
+      "suite": "mproof",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 12.869,
+      "nodes": "eeed06e06e71fad1cf0c55916c0e8780b197f1cabf1b80254ede0666ea0576b2"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1194.671,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "parts",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 290.066,
+      "nodes": "7112c611404dc89ff48c019a5dbaacfb0bdd00248c598ba585481bd9b2c6402e"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2751.466,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "pick",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 51.098,
+      "nodes": "c1ab87165d4c32a0112fea3dea8fde8292d5a294b852b387f48a3d7845fe8896"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 357.073,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof",
+      "cases": 26,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 28.721,
+      "nodes": "3dc698e9fc52a60f0ffd53b013994cd63f0ca379928f5cb97b91a353fc9af5a0"
+    },
+    {
+      "suite": "recall",
+      "cases": 32,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 521.387,
+      "nodes": "1e4dae7d24a5a50c58c713a0493dad40c8aea90956346c500503017d51ceeed2"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 42.195,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 288.581,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "reserve",
+      "cases": 57,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 330.174,
+      "nodes": "b53f8beaf3bf1b340b61d4c13f7ebe8b92af31af1bb8ac18aea6cf8f699e77ca"
+    },
+    {
+      "suite": "speed",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 410.815,
+      "nodes": "16cdd8e68b03e535c4b14986d093a558e32975801410c2f5d7bf7c1eb63e1fbd"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 284.379,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 256.124,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "timing",
+      "cases": 23,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 10.259,
+      "nodes": "89a2131aa24583e8f67f72e8f5ad957aee42ba2dce09f21d0561a2519592ee11"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 128.018,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    },
+    {
+      "suite": "xproof",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 10.273,
+      "nodes": "e231627ac5a923fce8c3707ef50ace6db49e11e6beb80852d7e567530943183b"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "browser",
+      "reason": "\u9996\u8f6e\u5de5\u4f4d\u8bc4\u5ba1\u6d4f\u89c8\u5668\u53d6\u65e2\u6709\u652f\u627f\u6570\u636e\u8d85\u8fc7 30 \u79d2\u3002\u4fdd\u7559\u9650\u65f6\u5e76\u5355\u9879\u590d\u8dd1\u3002",
+      "cases": 5,
+      "failures": [
+        "tests/test_assessment_browser.py::test_station_review"
+      ],
+      "resolvedIn": "browser-repeat"
+    },
+    {
+      "first": "final",
+      "reason": "\u9996\u8f6e\u59ff\u6001\u6d4f\u89c8\u5668\u68c0\u67e5\u8bfb\u53d6\u539f\u5de5\u4f4d\u8d85\u8fc7 30 \u79d2\u3002\u6cbf\u7528\u539f\u65f6\u9650\u5355\u9879\u590d\u8dd1\u3002",
+      "cases": 10,
+      "failures": [
+        "tests/test_support_browser.py::test_attitude_journey"
+      ],
+      "resolvedIn": "final-repeat"
+    },
+    {
+      "first": "linux-web",
+      "reason": "Linux \u91cd\u5f00\u65f6\uff0c\u540d\u4e49\u63a5\u89e6\u6a2a\u5750\u6807\u51fa\u73b0\u7ea6 10\u207b\u00b9\u2075 mm \u5dee\u5f02\u5bfc\u81f4\u6458\u8981\u4e0d\u7b26\u3002\u7edf\u4e00\u65b9\u5411\u7cfb\u6570\u7cbe\u5ea6\u540e\u91cd\u8dd1\u4e09\u7ec4\u3002",
+      "cases": 3,
+      "failures": [
+        "tests/test_linux.py::test_metrology_handover"
+      ],
+      "resolvedIn": "linux-final"
+    }
+  ]
+}
