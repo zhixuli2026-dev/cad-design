@@ -44,6 +44,7 @@ export type Side = Pick<
   datumY: number
   axes: number[][]
   setup: Setup
+  packageSeal?: string
   job: Job | null
   state: string
   evidence: Evidence | null
@@ -312,4 +313,156 @@ export async function archive(x: Proof, res: Response) {
   const hash = Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, '0')).join('')
   verify(bytes.byteLength === length && hash === res.headers.get('X-Cad-Sha256'))
   return { name, bytes }
+}
+
+export type Phase = 'retained' | 'computed' | 'incomplete'
+type Step = { index: number; when: 'before' | 'after'; id: string; seal: string }
+type ReadStep = Step & { mode?: Phase; state?: string }
+export type Progress = { report: Proof['report']; steps: ReadStep[]; count: number; fresh: boolean }
+type Entry =
+  | { type: 'start'; fresh: boolean; proof: Proof }
+  | {
+      type: 'side'
+      index: number
+      when: Step['when']
+      ref: Side['ref']
+      state: string
+      evidence: Side['evidence']
+      mode: Phase
+      lines: Station['lines']
+    }
+  | { type: 'done'; proof: Proof }
+  | { type: 'error'; reason: string }
+
+function requireValid(pass: unknown): asserts pass {
+  if (!pass) throw Error('核对进度与清单不一致，请重新核对。')
+}
+
+function begin(origin: Origin, proof: Proof, fresh: boolean): Progress {
+  validate(origin, proof, false)
+  const steps: Step[] = []
+  proof.report.stations.forEach((s, index) => {
+    for (const when of ['before', 'after'] as const) {
+      const x = s[when]
+      if (!x) continue
+      if (x.job?.phase === 'ready' && !x.issues.length) {
+        requireValid(x.state === 'pending' && /^[a-f0-9]{64}$/.test(x.packageSeal ?? ''))
+      } else requireValid(x.state !== 'pending')
+      steps.push({ index, when, id: x.ref.id, seal: x.ref.seal })
+    }
+  })
+  return { report: proof.report, steps, count: 0, fresh }
+}
+
+function advance(current: Progress, frame: Extract<Entry, { type: 'side' }>): Progress {
+  const { report, count, fresh } = current
+  const step = current.steps[count]
+  requireValid(
+    step &&
+      step.index === frame.index &&
+      step.when === frame.when &&
+      step.id === frame.ref.id &&
+      step.seal === frame.ref.seal
+  )
+  const { index, when } = step
+  const station = report.stations[index]
+  const source = station[when]!
+  if (source.state === 'pending') {
+    requireValid(['verified', 'invalid', 'unavailable', 'source'].includes(frame.state))
+  } else requireValid(frame.state === source.state)
+  if (frame.state === 'verified') {
+    requireValid(frame.mode === 'computed' || (!fresh && frame.mode === 'retained'))
+  } else requireValid(frame.mode === 'incomplete' && frame.evidence === null)
+  const updated = { ...source, state: frame.state, evidence: frame.evidence }
+  const next = { ...station, [when]: updated, lines: frame.lines }
+  side(updated, true)
+  verify(next.lines.length === 3)
+  next.lines.forEach((v, i) => line(next, v, i))
+  const stations = report.stations.slice()
+  stations[index] = next
+  const steps = current.steps.slice()
+  steps[count] = { ...step, state: frame.state, mode: frame.mode }
+  return { report: { ...report, stations }, steps, count: count + 1, fresh }
+}
+
+export async function readProgress(
+  origin: Origin,
+  fresh: boolean,
+  response: Response,
+  signal: AbortSignal,
+  notify: (state: Progress) => void
+) {
+  if (!response.ok) throw Error((await response.json()).detail || '未能读取设计，请重新核对。')
+  requireValid(
+    response.body && response.headers.get('Content-Type')?.split(';')[0] === 'application/x-ndjson'
+  )
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let progress: Progress | undefined
+  let receipt: Proof | undefined
+  let bytes = 0,
+    buffer = ''
+  function event(frame: Entry) {
+    requireValid(!receipt)
+    if (frame.type === 'error')
+      throw Error(
+        frame.reason === 'changed' ? '工位版本或出件已变化，请重新核对。' : '本次核对中断，请重新核对。'
+      )
+    if (frame.type === 'start') {
+      requireValid(!progress && frame.fresh === fresh)
+      progress = begin(origin, frame.proof, fresh)
+    } else if (frame.type === 'side') {
+      requireValid(progress)
+      progress = advance(progress, frame)
+    } else {
+      requireValid(frame.type === 'done' && progress && progress.count === progress.steps.length)
+      validate(origin, frame.proof, true)
+      const r = frame.proof.report
+      // The same stream encodes all keys in sorted order. Merging a side
+      // replaces existing keys only. Every observed field must survive to EOF.
+      requireValid(
+        JSON.stringify(r) === JSON.stringify({ ...progress.report, checked: true, complete: r.complete })
+      )
+      receipt = frame.proof
+      return
+    }
+    notify(progress)
+  }
+  try {
+    for (;;) {
+      signal.throwIfAborted()
+      const chunk = await reader.read()
+      signal.throwIfAborted()
+      if (chunk.done) break
+      bytes += chunk.value.length
+      requireValid(bytes <= 2 * 1024 * 1024)
+      buffer += decoder.decode(chunk.value, { stream: true })
+      let end
+      while ((end = buffer.indexOf('\n')) >= 0) {
+        signal.throwIfAborted()
+        event(JSON.parse(buffer.slice(0, end)))
+        buffer = buffer.slice(end + 1)
+      }
+    }
+    requireValid(!buffer && !decoder.decode() && progress && receipt)
+    return { progress, receipt }
+  } finally {
+    await reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
+}
+
+export async function follow(
+  origin: Origin,
+  signal: AbortSignal,
+  fresh: boolean,
+  notify: (state: Progress) => void
+) {
+  const response = await fetch('/api/practice/parts/progress', {
+    method: 'POST',
+    headers: { 'X-Cad-Intent': 'local-workbench', 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({ ...query(origin), fresh }),
+  })
+  return readProgress(origin, fresh, response, signal, notify)
 }

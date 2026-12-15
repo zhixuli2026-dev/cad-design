@@ -1,0 +1,40 @@
+{
+  "browser": "147.0.7727.15",
+  "cpu": true,
+  "placement": {
+    "x": 22,
+    "z": 55
+  },
+  "source": "a130a107ae8b06cd17da48ec999873d0e923d8c897eb8cf8a01000e00bf2dd71",
+  "samplesMs": [
+    {
+      "clickToDom": 2662.699999988079,
+      "request": 2629.9000000059605,
+      "dispatch": 24.099999994039536,
+      "responseToDom": 8.699999988079071,
+      "service": 2607.312,
+      "worker": 2483.373
+    },
+    {
+      "clickToDom": 2277,
+      "request": 2230.5999999940395,
+      "dispatch": 39.400000005960464,
+      "responseToDom": 7,
+      "service": 2215.106,
+      "worker": 1871.899
+    },
+    {
+      "clickToDom": 1791.5,
+      "request": 1751.7999999821186,
+      "dispatch": 31.900000005960464,
+      "responseToDom": 7.800000011920929,
+      "service": 1735.975,
+      "worker": 1606.62
+    }
+  ],
+  "seconds": [
+    2.6627,
+    2.277,
+    1.7915
+  ]
+}

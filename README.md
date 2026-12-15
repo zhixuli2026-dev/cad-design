@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.47 核对文件时，可以继续看装配吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作步骤](docs/PART_PROGRESS.md) · [核对中](docs/evidence/data/v047/cpu/reading.png) · [核对后](docs/evidence/data/v047/cpu/repeated.png) · [同机对照](docs/evidence/EV-0084.md)
+
+现在可以边查 A 的文件，边转到 B 看装入方向。底部按工位和版本显示进度，可以停止、再核对或要求从头计算。每次核对就绪版都重新读取原件与交付包，只有输入一致才短时复用几何计算。合成件 C 换 D，四版重复核对的服务中位用时从 7.45 秒降到 0.33 秒。首次核对为 5.78 秒。数据来自本机各三次试验，未计后台出件和视口重建。
+
 **V0.46 换了工件，止挡和螺钉要一起改吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [核对步骤](docs/PART_LIST.md) · [查看总装](docs/evidence/data/v046/cpu/checked.png) · [试读清单](docs/evidence/data/v046/service/handover.zip) · [实测](docs/evidence/EV-0083.md)
 
 在已保存的换件或单工位记录中点「工装改动清单」。点选止挡和两枚螺钉，切换原版与本版。可在同一处补出旧版文件、查安装位、核对交付模型，再导出工程师可接手的清单。试件 C 换 E 后，A 的外伸由 7.3 改到 6.05 mm 时螺钉保持不变。B 的止挡和螺钉都不变。原挡块单列加工状态，不重复计件。实物余量和工艺仍需现场评审。

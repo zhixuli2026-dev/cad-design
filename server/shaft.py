@@ -40,11 +40,12 @@ _private = ContextVar("workpiece_catalog", default=None)
 
 
 @contextmanager
-def record_session():
-    if _private.get() is not None:
+def record_session(entries=None):
+    # A streamed inspection resumes the same private catalog across worker calls.
+    if entries is None and _private.get() is not None:
         yield
         return
-    token = _private.set(OrderedDict())
+    token = _private.set(OrderedDict() if entries is None else entries)
     try:
         yield
     finally:

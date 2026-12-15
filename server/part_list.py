@@ -1,10 +1,14 @@
 """Read-only, edition-bound M12 change lists. Identity comes from saved links only."""
 
+import json
+from collections import OrderedDict
 from typing import Literal
 from uuid import UUID
 
+import OCP
+
+from . import changeover, engine, fence_model, part_files, shaft
 from . import duty_records as boards
-from . import part_files, shaft
 from . import retainer_exports as exports
 from . import retainer_records as records
 from .chain_plan import Input
@@ -89,6 +93,7 @@ def station(db, link, task=None):
         "setup": q["setup"],
         "access": q["parent"]["request"]["access"],
         "job": public,
+        **({"packageSeal": job["checksum"]} if public and public["phase"] == "ready" else {}),
         "state": state,
         "evidence": None,
     }
@@ -195,32 +200,72 @@ def snapshot(projects, query):
     return {"format": FORMAT, "unit": "mm", "query": q, **view}
 
 
-def inspect(projects, item):
+def inspect(work, item):
+    """Every ready edition re-reads both pinned objects, even on a warm hit."""
     if item["state"] != "pending":
-        return
+        return "incomplete"
+    projects = work.projects
+    ref = item["ref"]["id"]
+
+    def failed(code):
+        item["state"] = code
+        work.memo.start([ref])
+        return "incomplete"
+
     try:
-        row, value, req, _ = records.verify(projects, Ref.model_validate(item["ref"]), fresh=True)
+        row, value, save, raw = records.material(projects, Ref.model_validate(item["ref"]))
+        req = save.job.request
+        trial = req.parent.request.trial
+        # Re-check the exercise files and current changeover basis on every hit.
+        changeover.station(trial.source)
     except (ObjectUnavailable, Conflict, EngineError, ValueError):
-        item["state"] = "source"
-        return
+        return failed("source")
     job = item["job"]
     with projects.connect() as db:
         actual = exports.latest(db, row["id"])
         exports.bound(row, value, actual)
-        match(exports.public(actual) == job)
+        match(exports.public(actual) == job and actual["checksum"] == item["packageSeal"])
         entry = exports.artifact(actual)
     try:
         data = projects.store.read_export(row["id"], actual["id"], entry, exports.LIMIT)
     except ObjectUnavailable:
-        item["state"] = "unavailable"
-        return
+        return failed("unavailable")
+    if len(data) != entry["size"] or digest(data) != entry["sha256"]:
+        return failed("invalid")
+    identity = digest(
+        encoded(
+            {
+                "application": work.memo.version,
+                "format": FORMAT,
+                "occt": OCP.__version__,
+                "engine": engine.VERSION,
+                "blank": digest(fence_model.seed()),
+                "query": work.view["query"],
+                "item": item,
+                "record": value,
+                "entry": entry,
+            }
+        )
+    )
+    hit = None if work.fresh else work.memo.get(ref, identity)
+    if hit is not None:
+        item.update(state="verified", evidence=json.loads(hit))
+        return "retained"
+    # A and B have individual stored objects. Only the recognition of identical
+    # STEP bytes in the same frame may be shared within this request.
+    source = (trial.source, trial.basis, trial.sha256, trial.diameter)
     try:
-        part_files.require(len(data) == entry["size"] and digest(data) == entry["sha256"])
+        records.recheck(value, save, raw, fresh=source not in work.sources)
+        work.sources.add(source)
+    except (ObjectUnavailable, Conflict, EngineError, ValueError):
+        return failed("source")
+    try:
         evidence = part_files.verify(data, value, req)
     except (ObjectUnavailable, ValueError):
-        item["state"] = "invalid"
-        return
+        return failed("invalid")
     item.update(state="verified", evidence=evidence)
+    work.prepared[ref] = (identity, evidence, work.memo.clock())
+    return "computed"
 
 
 def amount(item, key):
@@ -268,24 +313,68 @@ def line(s, key):
     }
 
 
-@shaft.record_session()
-def build(projects, query, *, check):
-    view = snapshot(projects, query)
-    original = digest(encoded(view))
-    if check:
-        for s in view["stations"]:
-            for item in (s["before"], s["after"]):
-                if item:
-                    inspect(projects, item)
-        # No row lock while reading objects or validating solids. A change of task,
-        # edition or current tip invalidates the whole observation.
-        if original != digest(encoded(snapshot(projects, query))):
-            raise Conflict("出件状态或后续版本有变化，请刷新清单重新核对")
-    for s in view["stations"]:
-        s["lines"] = [line(s, k) for k in PARTS]
+def receipt(view, check):
+    stations = [{**s, "lines": [line(s, k) for k in PARTS]} for s in view["stations"]]
     complete = all(
         s["before"] and s["after"] and s["before"]["state"] == s["after"]["state"] == "verified"
-        for s in view["stations"]
+        for s in stations
     )
-    report = {**view, "checked": check, "complete": complete}
+    report = {**view, "stations": stations, "checked": check, "complete": complete}
     return {"report": report, "fingerprint": digest(encoded(report))}
+
+
+class Review:
+    def __init__(self, projects, query, *, fresh=False):
+        self.projects = projects
+        self.query = query
+        self.view = snapshot(projects, query)
+        self.original = digest(encoded(self.view))
+        self.catalog = OrderedDict()
+        self.sources = set()
+        self.prepared = {}
+        self.fresh = fresh
+        self.memo = projects.verified_models
+        self.steps = [
+            (i, when, s[when])
+            for i, s in enumerate(self.view["stations"])
+            for when in ("before", "after")
+            if s[when]
+        ]
+        self.generation = self.memo.start(
+            [x["ref"]["id"] for _, _, x in self.steps] if fresh else ()
+        )
+        self.cursor = 0
+
+    def advance(self):
+        i, when, x = self.steps[self.cursor]
+        with shaft.record_session(self.catalog):
+            mode = inspect(self, x)
+        self.cursor += 1
+        return {
+            "type": "side",
+            "index": i,
+            "when": when,
+            "ref": x["ref"],
+            "mode": mode,
+            "state": x["state"],
+            "evidence": x["evidence"],
+            "lines": [line(self.view["stations"][i], k) for k in PARTS],
+        }
+
+    def finish(self):
+        match(self.cursor == len(self.steps))
+        # No row lock while reading objects or validating solids. Changes of
+        # version, task or pinned receipt invalidate the entire observation.
+        if self.original != digest(encoded(snapshot(self.projects, self.query))):
+            raise Conflict("出件状态或后续版本有变化，请刷新清单重新核对")
+        self.memo.publish(self.generation, self.prepared)
+        return receipt(self.view, True)
+
+
+def build(projects, query, *, check):
+    if not check:
+        return receipt(snapshot(projects, query), False)
+    work = Review(projects, query)
+    for _ in work.steps:
+        work.advance()
+    return work.finish()

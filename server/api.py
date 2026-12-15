@@ -42,7 +42,9 @@ from . import (
     locator,
     locator_plan,
     part_list,
+    part_memo,
     part_sheet,
+    part_stream,
     passage,
     performance,
     practice,
@@ -229,8 +231,9 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.46.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.47.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
+    projects.verified_models = part_memo.VerifiedModels(app.version)
     app.state.projects = projects
     app.add_middleware(
         TrustedHostMiddleware,
@@ -578,6 +581,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/parts/check")
     def part_check(query: part_list.Query):
         return part_list.build(projects, query, check=True)
+
+    @app.post("/api/practice/parts/progress")
+    async def part_progress(request: Request, form: part_stream.Follow):
+        return await part_stream.follow(request, projects, form)
 
     @app.post("/api/practice/parts/download")
     def part_download(query: part_list.Download):

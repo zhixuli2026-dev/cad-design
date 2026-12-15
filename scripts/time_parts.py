@@ -11,7 +11,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from dev import find_cli, isolated
-from server import part_files, part_list, retainer_records
+from server import part_files, part_list, retainer_records, shaft
 from server.api import create_app
 
 from . import parts_cases as cases
@@ -36,8 +36,9 @@ def timed(web, board, name, receipt=None):
 
     with ExitStack() as stack:
         watch(stack, part_list, "snapshot", "snapshot")
-        watch(stack, retainer_records, "verify", "record")
-        watch(stack, retainer_records, "inspect", "sourceWithinRecord")
+        watch(stack, retainer_records, "material", "record")
+        watch(stack, shaft, "inspect", "source")
+        watch(stack, retainer_records, "calculate", "calculate")
         watch(stack, type(web.app.state.projects.store), "read_export", "readExport")
         watch(stack, part_files, "verify", "model")
         watch(stack, part_files.fence_check, "prove", "blankWithinModel")
@@ -50,11 +51,15 @@ def timed(web, board, name, receipt=None):
             proof = cases.study(web, board, check=name != "preview")
         elapsed = round(perf_counter() - t, 6)
     for key, samples in timings.items():
-        n = 1 if key == "snapshot" else 0
-        assert len(samples) == (n if name == "preview" else 2 if key == "snapshot" else 4), (
-            key,
-            len(samples),
-        )
+        if key == "snapshot":
+            expected = 1 if name == "preview" else 2
+        elif key in ("record", "readExport"):
+            expected = 0 if name == "preview" else 4
+        elif name != "check":
+            expected = 0
+        else:
+            expected = 2 if key == "source" else 4
+        assert len(samples) == expected, (key, len(samples))
     assert proof["report"]["complete"] == (name != "preview")
     print(name, elapsed, flush=True)
     return proof, {

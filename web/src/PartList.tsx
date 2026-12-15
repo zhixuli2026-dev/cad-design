@@ -16,6 +16,8 @@ import {
   query,
   results,
   validate,
+  follow,
+  type Progress,
   type Side,
   type Origin,
   type Proof,
@@ -217,6 +219,68 @@ function title(s: Station) {
   return '核对零件与安装位置'
 }
 
+function Meter({ value, stop }: { value?: Progress; stop: () => void }) {
+  const steps = value?.steps ?? []
+  const next = value && steps[value.count]
+  function location(step: Progress['steps'][number], compact = false) {
+    const s = value!.report.stations[step.index]
+    if (compact && s.owner) return s.owner + ' · ' + names[step.when]
+    return (s.owner ? '工位 ' + s.owner + ' · ' : '') + s.target + ' ' + names[step.when]
+  }
+  return (
+    <section className="pl-running" aria-label="核对进度">
+      <div className="pl-between">
+        <b role="status">
+          {!value
+            ? '读取工位和出件状态…'
+            : next
+              ? (value.fresh ? '重算' : '核对') + ' · ' + location(next)
+              : '确认版本未变化…'}
+        </b>
+        <button onClick={stop}>停止核对</button>
+      </div>
+      {steps.length > 0 && (
+        <div className="pl-track">
+          {steps.map((step, i) => {
+            const active = step === next
+            const caption = active
+              ? '核对中'
+              : !step.mode
+                ? '待核对'
+                : step.mode === 'retained'
+                  ? '复用几何'
+                  : step.mode === 'computed'
+                    ? '已核对'
+                    : (state[step.state!] ?? '待补')
+            return (
+              <div
+                key={i}
+                aria-current={active ? 'step' : undefined}
+                data-step={step.mode || (active ? 'reading' : 'waiting')}
+              >
+                <span title={location(step)}>{location(step, true)}</span>
+                <strong>{caption}</strong>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function overview(value: Progress) {
+  const reused = value.steps.filter((x) => x.mode === 'retained').length
+  const checked = value.steps.filter((x) => x.mode === 'computed').length
+  const pending = value.steps.length - reused - checked
+  const summary = []
+  if (checked) summary.push(checked + ' 版重算几何')
+  if (reused) summary.push(reused + ' 版复用几何')
+  if (pending) summary.push(pending + ' 版待补')
+  if (!value.report.stations.every((s) => s.before && s.after)) summary.push('缺少前后版对照')
+  return summary.join(' · ')
+}
+
 function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pane = useRef<HTMLDivElement>(null)
@@ -229,7 +293,10 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
   const [part, pick] = useState<Part>('jaw')
   const [selected, focus] = useState<Key>('jaw')
   const [stale, flag] = useState(false)
-  const r = receipt?.report,
+  const [live, update] = useState<Progress>()
+  const [last, record] = useState<Progress>()
+  const following = busy === 'check' || busy === 'fresh'
+  const r = live?.report ?? receipt?.report,
     s = r?.stations[index]
   const visible = s?.[when] ? when : s?.before ? 'before' : 'after'
   const x = s?.[visible]
@@ -244,17 +311,22 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
     locate('jaw')
     pane.current?.scrollTo(0, 0)
   }
-  async function run(mode: 'preview' | 'check' | 'download') {
+  function stop() {
+    const controller = active.current
+    if (!controller) return
+    active.current = null
+    controller.abort()
+    update(undefined)
+    record(undefined)
+    flag(true)
+    wait('')
+    warn('已停止核对。可继续看模型，重新核对后再导出。')
+  }
+  async function run(mode: 'preview' | 'check' | 'fresh' | 'download') {
     if (active.current) return
     const c = new AbortController()
     active.current = c
-    wait(
-      mode === 'preview'
-        ? '正在读取设计…'
-        : mode === 'check'
-          ? '正在核对原件与交付文件…'
-          : '核实清单与原始依据…'
-    )
+    wait(mode === 'preview' ? '正在读取设计…' : mode === 'download' ? '核实清单与原始依据…' : mode)
     warn('')
     try {
       if (mode === 'download' && receipt) {
@@ -274,13 +346,23 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
         window.setTimeout(() => URL.revokeObjectURL(a.href), 60000)
         return
       }
-      const checked = mode === 'check'
-      const row = await api<Proof>('/parts' + (checked ? '/check' : ''), c.signal, query(origin))
-      if (c.signal.aborted) return
-      validate(origin, row, checked)
-      show(row)
+      if (mode === 'check' || mode === 'fresh') {
+        record(undefined)
+        const checked = await follow(origin, c.signal, mode === 'fresh', (value) => {
+          if (active.current !== c) return
+          flag(false)
+          update(value)
+        })
+        if (active.current !== c) return
+        record(checked.progress)
+        show(checked.receipt)
+      } else {
+        const row = await api<Proof>('/parts', c.signal, query(origin))
+        if (active.current !== c) return
+        validate(origin, row, false)
+        show(row)
+      }
       flag(false)
-      if (checked) pane.current?.scrollTo(0, 0)
     } catch (e) {
       if (!c.signal.aborted) {
         warn(msg(e))
@@ -289,6 +371,7 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
     } finally {
       if (active.current === c) {
         active.current = null
+        update(undefined)
         wait('')
       }
     }
@@ -303,7 +386,7 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
       node.close()
     }
   }, [])
-  const ready = r?.checked && !stale
+  const ready = r?.checked && !stale && !following
   return (
     <dialog
       ref={dialog}
@@ -358,13 +441,16 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
               <p className="pl-context">
                 {stale
                   ? '以下为上次结果。'
-                  : !r.checked
-                    ? '先按已存设计列出预计改动。'
-                    : r.complete
-                      ? '已逐版核对原件、原生参数和 STEP。'
-                      : '部分资料待补，见下方交付记录。'}{' '}
+                  : following
+                    ? '逐版读取文件，整单核对结束后才能导出。'
+                    : !r.checked
+                      ? '先按已存设计列出预计改动。'
+                      : r.complete
+                        ? '已逐版核对原件、原生参数和 STEP。'
+                        : '部分资料待补，见下方交付记录。'}{' '}
                 数量按本项布置。
               </p>
+              {ready && last && <p className="pl-summary">{overview(last)}</p>}
               <section className="pl-table" aria-label="逐件对照">
                 <div>
                   <span>项目 · mm</span>
@@ -424,23 +510,37 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
             </div>
             <footer>
               {error && <p role="alert">{error}</p>}
-              {busy && <p role="status">{busy}</p>}
-              <div className="pl-actions">
-                <button
-                  disabled={!!busy}
-                  onClick={() => run('check')}
-                  className={ready ? '' : 'primary'}
-                >
-                  <RefreshCw size={16} />
-                  {r.checked ? '重新核对' : '核对交付文件'}
-                </button>
-                {ready && (
-                  <button className="primary" disabled={!!busy} onClick={() => run('download')}>
-                    <Download size={16} />
-                    {r.complete ? '导出清单' : '导出待补清单'}
-                  </button>
-                )}
-              </div>
+              {following ? (
+                <Meter value={live} stop={stop} />
+              ) : (
+                <>
+                  {busy && <p role="status">{busy}</p>}
+                  <div className="pl-actions">
+                    <button
+                      className="pl-fresh"
+                      disabled={!!busy}
+                      title="重新识别来件、重算每版几何"
+                      onClick={() => run('fresh')}
+                    >
+                      从头核对
+                    </button>
+                    <button
+                      disabled={!!busy}
+                      onClick={() => run('check')}
+                      className={ready ? '' : 'primary'}
+                    >
+                      <RefreshCw size={16} />
+                      {r.checked ? '重新核对' : '核对交付文件'}
+                    </button>
+                    {ready && (
+                      <button className="primary" disabled={!!busy} onClick={() => run('download')}>
+                        <Download size={16} />
+                        {r.complete ? '导出清单' : '导出待补清单'}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </footer>
           </aside>
         </div>

@@ -91,10 +91,79 @@ def run(browser, base, out, cpu, *, full=True):
         c.pickup(web, out, pairs)
         mark("ready")
         open_list()
+        progress = dialog.get_by_label("核对进度", exact=True)
+        cells = progress.locator(".pl-track > div")
+
+        def running():
+            expect(cells).to_have_count(4, timeout=60000)
+            expect(b("导出清单")).to_have_count(0)
+
+        def check(name, button):
+            with page.expect_response(lambda r: r.url.endswith("/parts/progress")) as event:
+                b(button).click()
+            if name == "cold":
+                running()
+                expect(cells.first).to_contain_text("已核对", timeout=90000)
+                assert b("导出清单").count() == 0
+                shot("reading")
+                station(1).click()
+                expect(station(1)).to_have_attribute("aria-pressed", "true")
+                dialog.locator(".pl-table button").nth(1).click()
+                expect(b("螺钉 B")).to_be_enabled()
+            if name == "force":
+                running()
+                shot("force-320")
+            expect(b("导出清单")).to_be_enabled(timeout=200000)
+            assert event.value.status == 200
+            assert "ndjson" in event.value.headers["content-type"]
+            raw = page.evaluate("async () => await window.partsPayload")
+            frames = [json.loads(row) for row in raw.splitlines()]
+            assert [f["type"] for f in frames] == ["start"] + 4 * ["side"] + ["done"]
+            assert [f["mode"] for f in frames[1:-1]] == [
+                "retained" if name == "warm" else "computed"
+            ] * 4
+            assert frames[0]["fresh"] == (name == "force")
+            assert frames[-1]["proof"]["report"]["complete"]
+            c.emit(out, name + ".json", frames)
+            mark(name)
+            return frames[-1]["proof"]
+
         b("核对交付文件").click()
-        expect(b("导出清单")).to_be_enabled(timeout=200000)
-        mark("checked")
+        running()
+        station(1).click()
+        b("停止核对").click()
+        expect(dialog.get_by_role("alert")).to_contain_text("已停止核对")
+        expect(b("导出清单")).to_have_count(0)
+        expect(dialog.locator(".pr-key")).to_be_visible(timeout=120000)
+        shot("stopped")
+        mark("stopped")
+        b("关闭清单").click()
+        page.reload()
+        open_list()
+        # CDP can discard a streamed response. Observe a copy in the browser after the abort test.
+        page.evaluate("""() => {
+          const send = window.fetch.bind(window)
+          window.fetch = async (...args) => {
+            const response = await send(...args)
+            if (response.url.endsWith('/api/practice/parts/progress')) {
+              window.partsPayload = response.clone().text().catch(() => null)
+            }
+            return response
+          }
+        }""")
+        checked = check("cold", "核对交付文件")
+        station(0).click()
+        expect(dialog.locator(".pr-key")).to_be_visible(timeout=120000)
         shot("checked")
+        again = check("warm", "重新核对")
+        assert checked == again
+        expect(dialog.locator(".pl-summary")).to_contain_text("4 版复用几何")
+        shot("repeated")
+        page.set_viewport_size({"width": 320, "height": 844})
+        assert check("force", "从头核对") == checked
+        page.set_viewport_size({"width": 1440, "height": 900})
+        expect(dialog.locator(".pl-summary")).to_contain_text("4 版重算几何")
+        mark("checked")
         dialog.locator(".pl-table button").nth(2).click()
         expect(dialog.locator(".pl-facts")).to_contain_text("加工状态")
         station(1).click()
@@ -111,6 +180,7 @@ def run(browser, base, out, cpu, *, full=True):
             shot(f"details-{width}")
         page.set_viewport_size({"width": 1440, "height": 900})
         delivered = save("handover", "导出清单")
+        assert delivered == checked
         c.check_lines(
             delivered, [["changed", "same", "changed"] if cpu else ["same"] * 3, ["same"] * 3]
         )

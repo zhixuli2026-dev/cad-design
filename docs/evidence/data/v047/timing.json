@@ -1,0 +1,130 @@
+{
+  "case": "C-E",
+  "packages": 4,
+  "measurements": [
+    {
+      "name": "preview",
+      "seconds": 0.10552,
+      "callsSeconds": {
+        "snapshot": [
+          0.095924
+        ],
+        "record": [],
+        "source": [],
+        "calculate": [],
+        "readExport": [],
+        "model": [],
+        "blankWithinModel": [],
+        "fixedWithinModel": []
+      },
+      "receipt": "baaa77b91d9c0bfdbeb80cb732731d8d45a12f342b13ed75430999defc571a12"
+    },
+    {
+      "name": "check",
+      "seconds": 9.77787,
+      "callsSeconds": {
+        "snapshot": [
+          0.109479,
+          0.075831
+        ],
+        "record": [
+          0.073307,
+          0.03904,
+          0.030176,
+          0.039195
+        ],
+        "source": [
+          1.614222,
+          1.785723
+        ],
+        "calculate": [
+          0.00803,
+          0.006262,
+          0.007752,
+          0.007631
+        ],
+        "readExport": [
+          0.007898,
+          0.027439,
+          0.005447,
+          0.019944
+        ],
+        "model": [
+          2.05896,
+          1.239189,
+          1.270796,
+          1.205903
+        ],
+        "blankWithinModel": [
+          0.938788,
+          0.545388,
+          0.517582,
+          0.515054
+        ],
+        "fixedWithinModel": [
+          1.109844,
+          0.683288,
+          0.744841,
+          0.68067
+        ]
+      },
+      "receipt": "ef5f4829b9aa560be7d7a6fc5cc5723985833c7afee0f2a3e58f73494eaabcff"
+    },
+    {
+      "name": "repeat",
+      "seconds": 0.45533,
+      "callsSeconds": {
+        "snapshot": [
+          0.08517,
+          0.065329
+        ],
+        "record": [
+          0.045952,
+          0.032961,
+          0.029093,
+          0.044681
+        ],
+        "source": [],
+        "calculate": [],
+        "readExport": [
+          0.007578,
+          0.00872,
+          0.006023,
+          0.006611
+        ],
+        "model": [],
+        "blankWithinModel": [],
+        "fixedWithinModel": []
+      },
+      "receipt": "ef5f4829b9aa560be7d7a6fc5cc5723985833c7afee0f2a3e58f73494eaabcff"
+    },
+    {
+      "name": "download",
+      "seconds": 1.450158,
+      "callsSeconds": {
+        "snapshot": [
+          0.06436,
+          0.116586
+        ],
+        "record": [
+          0.032363,
+          0.031436,
+          0.120269,
+          0.061439
+        ],
+        "source": [],
+        "calculate": [],
+        "readExport": [
+          0.025537,
+          0.019851,
+          0.010161,
+          0.011771
+        ],
+        "model": [],
+        "blankWithinModel": [],
+        "fixedWithinModel": []
+      },
+      "receipt": "ef5f4829b9aa560be7d7a6fc5cc5723985833c7afee0f2a3e58f73494eaabcff"
+    }
+  ]
+}
