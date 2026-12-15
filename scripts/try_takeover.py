@@ -23,6 +23,9 @@ def main():
     parser.add_argument(
         "--stop", action="store_true", help="Stop this example and discard its temporary records"
     )
+    parser.add_argument(
+        "--insert", action="store_true", help="Start at the saved large-shaft change notice"
+    )
     options = parser.parse_args()
     port = options.port
     if not 1024 <= port <= 65535:
@@ -56,11 +59,20 @@ def main():
                 isolated(Path(tmp), temporary=True) as settings,
             ):
                 with TestClient(create_app(settings), headers=c.HEADERS) as local:
-                    first = c.upstream(local)["first"]
-                    for question in (c.ROOT, c.LINE):
-                        reply = c.ask(local, c.query(first, question))
-                        c.save(local, c.command(reply))
-                    assert len(c.opening(local, first)["notes"]) == 2
+                    if options.insert:
+                        from . import insert_cases as study
+
+                        context = study.new_station(local)
+                        assert not study.opening(local, context["notice"])["history"]
+                        notice = context["notice"]["ref"]
+                        address = f"insert={notice['id']}&stamp={notice['seal']}"
+                    else:
+                        first = c.upstream(local)["first"]
+                        for question in (c.ROOT, c.LINE):
+                            reply = c.ask(local, c.query(first, question))
+                            c.save(local, c.command(reply))
+                        assert len(c.opening(local, first)["notes"]) == 2
+                        address = "takeover=" + first["ref"]["id"]
                 active.write_text(run_id, encoding="ascii")
                 server = uvicorn.Server(
                     uvicorn.Config(
@@ -72,7 +84,7 @@ def main():
                 ).start()
                 print("Disposable example. Export any results before stopping.", flush=True)
                 print(
-                    f"http://127.0.0.1:{port}/?practice=1&records=&takeover=" + first["ref"]["id"],
+                    f"http://127.0.0.1:{port}/?practice=1&records=&{address}",
                     flush=True,
                 )
                 server.run()

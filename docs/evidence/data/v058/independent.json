@@ -1,0 +1,94 @@
+{
+  "service": {
+    "first": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "8524844da327cc5fc7c54349cd301cc858d882589e67b9cccc037af51fbd5371"
+    },
+    "manual": {
+      "axisZ": 60.0052086,
+      "marginUm": 1.3195,
+      "protected": 21,
+      "exit": "44c805cf02c25271ffa20a64a2133e72ba948a33aa69ddb72661d374b9ecb7b0",
+      "sha256": "ac7c5c1ecc73fbf14f9cc26d9b1530bebb70e3c2871f4d3d458e2f6e3a5d55c4"
+    },
+    "return": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "ffc091009d419bf5e49061a1006c8bc5247826968b90bdeb9505f27fa5e2ffb7"
+    }
+  },
+  "cpu": {
+    "first": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "3e915f077a99e01ab4cb8b494f813c76e94909bf9a3df93f7ec8f519544153db"
+    },
+    "manual": {
+      "axisZ": 60.0052086,
+      "marginUm": 1.3195,
+      "protected": 21,
+      "exit": "44c805cf02c25271ffa20a64a2133e72ba948a33aa69ddb72661d374b9ecb7b0",
+      "sha256": "6121f0109509519e705405517c6da664e3f53f1db24261add13145f1937734d2"
+    },
+    "return": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "584223db19c5badac58f1a6944ce5ea8d654bfd1da6bdfa1de5d63c2b4d89349"
+    }
+  },
+  "gl": {
+    "first": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "7ac4de0e7093571409372c1eeb91aa5f17dcbb19efeb674f15d043584d8666c7"
+    },
+    "manual": {
+      "axisZ": 60.0052086,
+      "marginUm": 1.3195,
+      "protected": 21,
+      "exit": "44c805cf02c25271ffa20a64a2133e72ba948a33aa69ddb72661d374b9ecb7b0",
+      "sha256": "c27de9b5c7a896fe033f62a3229c1add3ae57768800d67868bf3206ddf3ff7fe"
+    },
+    "return": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "af651269d33db470032d7fef08ae974975d025ed367ca68da53d69bc21abb008"
+    }
+  },
+  "transfer": {
+    "first": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "312371be68d7c5e3c417a16dd3c1daa2566d71f4b53c357eebc127a34c6b83fb"
+    },
+    "manual": {
+      "axisZ": 60.0052086,
+      "marginUm": 1.3195,
+      "protected": 21,
+      "exit": "44c805cf02c25271ffa20a64a2133e72ba948a33aa69ddb72661d374b9ecb7b0",
+      "sha256": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79"
+    },
+    "return": {
+      "axisZ": 59.9952086,
+      "marginUm": 1.7637,
+      "protected": 21,
+      "exit": "010ed7716e2f273ae4fd271c5d209ede7b81ca8766dba783caa9557d9933ae77",
+      "sha256": "bbb4bacf7921b63a0297e5ce6125df9a2f97701d098323c2582214ec64e7bc5d"
+    }
+  }
+}

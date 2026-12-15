@@ -25,6 +25,7 @@ import {
   uid,
   valid,
 } from './takeoverStudy'
+import { locationFor } from './insertStudy'
 import './takeover.css'
 
 const shell =
@@ -462,6 +463,20 @@ export default function Takeover({ brand }: { brand: ReactNode }) {
                     提问时选中 Ø{detail.query.target} / {detail.query.line}，按通知中明确的对象优先核对。
                   </small>
                 </div>
+                {note &&
+                  !dirty &&
+                  !trial &&
+                  detail.kind === 'root' &&
+                  detail.primary === 'height' &&
+                  detail.after.report.spec.root32 === 32 &&
+                  detail.after.report.spec.root20 === 30 &&
+                  w.data.preview.report.spec.root20 === 30 &&
+                  w.data.preview.report.spec.root32 === 30 && (
+                    <a href={locationFor(note)} className="ri-open">
+                      核对大轴支承改型
+                      <ArrowUpRight size={16} />
+                    </a>
+                  )}
                 <Consequences r={detail} w={w} jump={reveal} trial={trial} />
               </>
             )}

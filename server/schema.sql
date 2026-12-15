@@ -230,3 +230,18 @@ CREATE TABLE IF NOT EXISTS cad_station_concepts (
     created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX IF NOT EXISTS cad_concept_history ON cad_station_concepts (created_at DESC,review_id DESC);
+
+
+-- One line of adopted geometry per metrology edition, never per incoming suggestion.
+CREATE TABLE IF NOT EXISTS cad_insert_versions (
+    id uuid PRIMARY KEY,
+    meter_id uuid NOT NULL REFERENCES cad_range_studies(id),
+    notice_id uuid NOT NULL REFERENCES cad_impact_notes(id),
+    revision integer NOT NULL CHECK (revision >= 1),
+    parent uuid UNIQUE REFERENCES cad_insert_versions(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (meter_id,revision),
+    CHECK ((revision=1) = (parent IS NULL))
+);

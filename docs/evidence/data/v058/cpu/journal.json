@@ -1,0 +1,32 @@
+{
+  "browser": "147.0.7727.15",
+  "cpu": true,
+  "seconds": {
+    "upstream": 76.887,
+    "locked": 3.867,
+    "read": 7.561,
+    "counterexample": 17.404,
+    "first": 40.271,
+    "manual": 60.912,
+    "reopened": 64.224,
+    "return": 85.361,
+    "prior": 95.491
+  },
+  "clicks": {
+    "locked": 1,
+    "read": 2,
+    "counterexample": 11,
+    "first": 21,
+    "manual": 27,
+    "reopened": 27,
+    "return": 33,
+    "prior": 35
+  },
+  "ids": [
+    "4d61e7cf-cdea-419a-b077-4cee86857eec",
+    "7675cda7-4e70-4866-8ebe-8b0821a8d892",
+    "8fa58c84-f6a8-4601-be20-622ddb4b9556"
+  ],
+  "series": "d6d984d3-6b5c-4f40-9105-8a612e7bde54",
+  "priorUnchanged": true
+}

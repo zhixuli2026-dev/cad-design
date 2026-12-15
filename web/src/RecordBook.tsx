@@ -23,6 +23,7 @@ import PartList from './PartList'
 import DutyBook from './DutyBook'
 import Batch from './Batch'
 import Concept from './Concept'
+import Insert from './Insert'
 import Takeover from './Takeover'
 import { ReachPanel } from './ReachPanel'
 
@@ -163,6 +164,7 @@ function Preview({
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  if (new URLSearchParams(location.search).has('insert')) return <Insert brand={brand} />
   if (new URLSearchParams(location.search).has('concept')) return <Concept brand={brand} />
   if (new URLSearchParams(location.search).has('takeover')) return <Takeover brand={brand} />
   if (new URLSearchParams(location.search).has('batches')) return <Batch brand={brand} />

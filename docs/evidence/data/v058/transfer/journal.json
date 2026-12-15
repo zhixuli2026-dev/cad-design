@@ -1,0 +1,14 @@
+{
+  "ids": [
+    "242aed02-1a35-4b0c-b27c-8db8b2ef9146",
+    "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+    "c851509c-91aa-45bf-bc65-6198f940b5a3"
+  ],
+  "sharedStorage": true,
+  "restarted": true,
+  "sameBytes": true,
+  "replay": true,
+  "stale": 409,
+  "series": "a47dfc50-1203-4131-9cd3-f678ecced6a7",
+  "priorUnchanged": true
+}
