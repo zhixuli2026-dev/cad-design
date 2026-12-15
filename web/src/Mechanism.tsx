@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownToLine, RotateCcw, RefreshCw } from 'lucide-react'
+import { follow, receipt } from './mechanismProgress'
 import { api } from './practiceData'
 import { recordURL } from './recordStudy'
 import RetainerScene, { objects, type Part } from './RetainerScene'
@@ -35,7 +36,7 @@ function limits(j: Joint) {
 const fmt = (n: number) => mm(n, 4)
 const suggest = (s: string) => /^\d{1,2}(?:\.\d{1,3})?$/.test(s)
 type Base = { source: RecordItem; review: Preview; identity: string; brand: ReactNode; back: () => void }
-type Read = { record: DetailRecord | null; preview: Detail }
+type Checking = 'read' | 'edit' | null
 
 export default function Mechanism({ source, review, identity, brand, back }: Base) {
   const [x, set] = useState<Detail>(),
@@ -49,6 +50,11 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
     [busy, wait] = useState(''),
     [error, warn] = useState(''),
     [info, tell] = useState('')
+  const [ray, choose] = useState(0)
+  const [checking, track] = useState<Checking>(null)
+  const [reuse, explain] = useState('')
+  const [uncertain, hold] = useState(false)
+  const retry = useRef<(() => void) | null>(null)
   const [confirm, ask] = useState(false),
     [note, write] = useState('请核对支承换型和工具规格，量测能力仍需确认。')
   const task = useRef<AbortController | null>(null),
@@ -63,22 +69,46 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
   function showModel() {
     if (window.innerWidth <= 820) stage.current?.scrollIntoView({ block: 'start' })
   }
-  async function run(message: string, fn: (signal: AbortSignal) => Promise<void>) {
+  function stop() {
+    task.current?.abort()
+    task.current = null
+    track(null)
+    wait('')
+    tell(x ? '已停止等待，保留上次结果。' : '已停止等待，原评审未改变。')
+  }
+  async function run(
+    message: string,
+    fn: (signal: AbortSignal) => Promise<void>,
+    action: Checking = null
+  ) {
     task.current?.abort()
     const c = new AbortController()
     task.current = c
+    track(action)
     wait(message)
     warn('')
     tell('')
     try {
       await fn(c.signal)
     } catch (e) {
-      if (!c.signal.aborted) warn(e instanceof Error ? e.message : '计算失败，请重新载入该版。')
+      if (!c.signal.aborted) {
+        if (action) hold(true)
+        warn(
+          e instanceof TypeError
+            ? '连接中断，请检查工作台后重试。'
+            : e instanceof Error
+              ? e.message
+              : '计算失败，请重新载入该版。'
+        )
+      }
     } finally {
-      if (!c.signal.aborted) wait('')
+      if (!c.signal.aborted) {
+        track(null)
+        wait('')
+      }
     }
   }
-  function display(candidate: Detail, expected: DetailSpec, signal: AbortSignal) {
+  function display(candidate: Detail, expected: DetailSpec, signal: AbortSignal, preserve = false) {
     signal.throwIfAborted()
     checkDetail(candidate, expected, source)
     if (
@@ -89,36 +119,51 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
     const t = candidate.report.states[0].joint
     const conflict = candidate.report.mechanical === 'blocked'
     set(candidate)
+    hold(false)
+    retry.current = null
     edit(
       Object.fromEntries(Object.entries(candidate.report.groups).map(([k, g]) => [k, String(g.value)]))
     )
     ask(false)
+    command.current = null
+    if (
+      preserve &&
+      !conflict &&
+      x?.report.mechanical === 'checked' &&
+      candidate.report.spec.mode === x.report.spec.mode
+    )
+      return
     flip(false)
     pick(undefined)
-    command.current = null
     camera(conflict ? 2 : 1)
     jump(conflict ? t.path.findIndex((p) => p.stage === 'turn') : t.path.length - 1)
     goTop()
   }
-  function load(id: string, seal?: string) {
-    void run('按原评审核对两份工件，重建止挡和压紧件…', async (signal) => {
-      const a = await api<Read>(prefix + 'open', signal, { review: source.ref, identity: id || null })
-      const v = a.record
-      if ((id && v?.ref.id !== id) || (seal && v?.ref.seal !== seal))
-        throw Error('找不到指定的机械版本。')
-      if (v) checkDetailRecord(v, a.preview.fingerprint)
-      display(a.preview, v?.form.spec ?? start(source), signal)
-      keep(v)
-      if (v) write(v.form.note)
-      history.replaceState(null, '', url(v?.ref.id ?? ''))
-    })
+  function load(id: string, seal?: string, fresh = false) {
+    retry.current = () => load(id, seal, fresh)
+    void run(
+      '读取指定评审与两份工件…',
+      async (signal) => {
+        const a = await follow({ review: source.ref, identity: id || null }, fresh, source, signal, wait)
+        const v = a.record
+        if ((id && v?.ref.id !== id) || (seal && v?.ref.seal !== seal))
+          throw Error('找不到指定的机械版本。')
+        if (v) checkDetailRecord(v, a.preview.fingerprint)
+        display(a.preview, v?.form.spec ?? start(source), signal)
+        explain(receipt(a.positions))
+        keep(v)
+        if (v) write(v.form.note)
+        history.replaceState(null, '', url(v?.ref.id ?? ''))
+      },
+      'read'
+    )
   }
   useEffect(() => {
     load(identity)
     return () => task.current?.abort()
   }, [])
   function save() {
-    if (!x || prior || !confirm || !note.trim() || busy) return
+    if (!x || prior || !confirm || !note.trim() || busy || uncertain) return
     const cmd = command.current ?? {
       operation: crypto.randomUUID(),
       spec: x.report.spec,
@@ -192,30 +237,64 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
           {error}
         </p>
       )}
-      <div role="status" className="ba-status">
-        {busy || info}
-      </div>
+      {checking ? (
+        <div className="me-running">
+          <span role="status">{busy}</span>
+          <button className="ba-link" onClick={stop}>
+            停止等待
+          </button>
+        </div>
+      ) : (
+        <div role="status" className="ba-status">
+          {info || busy}
+        </div>
+      )}
+      {error && !uncertain && !busy && x && (
+        <button className="ba-link" onClick={() => load('')}>
+          重开最新机械版
+        </button>
+      )}
+      {uncertain && !busy && (
+        <div className="me-retry">
+          {retry.current && (
+            <button className="ba-link" onClick={() => retry.current?.()}>
+              重试核对
+            </button>
+          )}
+          <button className="ba-link" onClick={() => load('')}>
+            重开最新机械版
+          </button>
+        </div>
+      )}
     </>
   )
-  if (!x)
+  if (!x) {
+    const orig = review.report.states[active]
+    const probe = orig.beams[ray]
     return (
       <div className={shell}>
         {header}
         <div className="pr-body">
           <section className="wc-scene">
-            <div className="wc-switch">原评审 · Ø{review.report.states[0].diameter}</div>
+            <div className="wc-switch" aria-label="原评审工况">
+              {review.report.states.map((r, i) => (
+                <button key={r.diameter} aria-pressed={i === active} onClick={() => select(i)}>
+                  原评审 · Ø{r.diameter}
+                </button>
+              ))}
+            </div>
             <ShaftScene
               data={review.data}
-              result={review.views[0].result}
-              study={review.views[0].scene}
-              shaft={review.views[0].part}
-              choose={() => {}}
+              result={review.views[active].result}
+              study={review.views[active].scene}
+              shaft={review.views[active].part}
+              choose={choose}
               select={() => {}}
-              index={0}
+              index={ray}
               compare={{
                 old: true,
                 first: true,
-                stop: review.views[0].stop,
+                stop: review.views[active].stop,
                 focusEvent: 0,
                 focus: '',
                 label: '原评审装配',
@@ -225,19 +304,57 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
           <aside className="wc-panel">
             <div className="wc-scroll">
               <h1>从评审第 {source.revision} 版继续</h1>
-              <p>沿用两件的外圆与端面，保留检测头和基座。首次重建需要读取两份原件并生成关键件。</p>
+              <p>沿用选定的工件、端面和安装边界。这里显示原评审，装配核对完成后切换到机械详设。</p>
               {flags}
-              {!busy && (
+              {!busy && !uncertain && (
                 <button className="ba-link" onClick={() => load(identity)}>
                   <RefreshCw size={15} />
                   重新载入
                 </button>
               )}
+              <section className="me-section me-prior">
+                <h2>
+                  Ø{orig.diameter} · {orig.land?.name} · {orig.end.name}{' '}
+                  {orig.end.side === 'left' ? '左端' : '右端'}
+                </h2>
+                <p>
+                  外伸 {orig.reach} mm，中点 Y {orig.midY} mm。轴向定位余量 {orig.slack} mm。
+                </p>
+                <div className="me-beams">
+                  <div>
+                    <span>测线</span>
+                    <span>名义测距 mm</span>
+                    <span>原量程 mm</span>
+                  </div>
+                  {orig.beams.map((v, i) => (
+                    <button
+                      key={v.code}
+                      onClick={() => choose(i)}
+                      aria-pressed={i === ray}
+                      aria-label={'原评审测线 ' + v.code}
+                    >
+                      <b>{v.code}</b>
+                      <span>{v.length === null ? '待查' : mm(v.length, 4)}</span>
+                      <span>{span(v.window)}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="me-reading">
+                  {probe.code} 极限测距 {span(probe.distance)} mm。
+                </p>
+                <p className="me-meter">
+                  {review.report.query.extension
+                    ? '仅试扩远端 ' + review.report.query.extension + ' mm。'
+                    : '保留原量程。'}
+                  两批最小量程余量 {mm(review.report.decision.range.currentMargin)} mm，量测组待确认。
+                </p>
+              </section>
             </div>
           </aside>
         </div>
       </div>
     )
+  }
   const report = x.report,
     q = report.spec,
     states = report.states,
@@ -260,14 +377,29 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
   const fixed = disabled || prior || confirm
   const changed = Object.values(report.groups).some((item) => item.start !== item.value)
   const drives = Object.fromEntries(digits.map(([k, n]) => [k, +n]))
-  function rebuild(next: DetailSpec) {
-    if (fixed || equal(next, q)) return
-    void run('重建并复核两个工作位置，图中仍是上次结果…', async (signal) => {
-      const fresh = await api<Detail>(prefix + 'preview', signal, next)
-      display(fresh, next, signal)
-    })
+  function rebuild(next: DetailSpec, fresh = false) {
+    if (fixed || (!fresh && equal(next, q))) return
+    retry.current = () => rebuild(next, fresh)
+    void run(
+      '读取两份原件与当前版本…',
+      async (signal) => {
+        const result = await follow(
+          { spec: next, base: record?.ref ?? null },
+          fresh,
+          source,
+          signal,
+          wait
+        )
+        if (!equal(record, result.record)) throw Error('当前版本已经改变，请重开最新机械版。')
+        display(result.preview, next, signal, true)
+        explain(receipt(result.positions))
+      },
+      'edit'
+    )
   }
   function replace(key: string, n: string) {
+    if (checking === 'edit') stop()
+    retry.current = null
     edit({ ...draft, [key]: n })
     warn('')
     tell('')
@@ -341,11 +473,6 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
               pick(undefined)
             }}
           />
-          {busy && (
-            <span className="ba-wait" aria-hidden>
-              {busy}
-            </span>
-          )}
         </section>
         <aside className="wc-panel" aria-busy={disabled} aria-label="机械装配">
           <div className="wc-scroll" ref={scroll}>
@@ -484,6 +611,22 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                   ))}
                 </div>
                 <section className="me-section">
+                  <div className="me-proof">
+                    <span>
+                      {uncertain ? '仅供回看，请重新核对' : dirty || checking ? '图中为上次结果' : reuse}
+                    </span>
+                    {!prior && (
+                      <button
+                        className="ba-link"
+                        disabled={fixed || !!bad}
+                        onClick={() => rebuild(dirty ? { ...q, drives } : q, true)}
+                        title="重算评审和两个工作位置"
+                      >
+                        <RefreshCw size={14} />
+                        全部复算
+                      </button>
+                    )}
+                  </div>
                   <h2>
                     {shared ? '共用止挡' : 'Ø' + s.diameter + ' 止挡'} · {j.datum}{' '}
                     {j.sign < 0 ? '左端' : '右端'}
@@ -495,8 +638,12 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                         value={input}
                         aria-label="止挡外伸"
                         inputMode="decimal"
-                        disabled={fixed || g.frozen}
+                        disabled={(fixed && checking !== 'edit') || g.frozen}
                         onChange={(e) => replace(s.group, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.nativeEvent.isComposing && dirty && !bad && !fixed)
+                            rebuild({ ...q, drives })
+                        }}
                       />
                     </label>
                     <button
@@ -514,8 +661,13 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                   {impact && (changed || dirty) && (
                     <div className="me-impact">
                       <p>
-                        {dirty ? '按轴向尺寸链预估' : '重建复核'}，{shared ? '两批中' : ''}Ø
-                        {impact.diameter} 受{cause}限制，定位余量 {impact.slack} mm。
+                        {dirty
+                          ? '按轴向尺寸链预估'
+                          : reuse.startsWith('两批沿用')
+                            ? '沿用核对结果'
+                            : '重建复核'}
+                        ，{shared ? '两批中' : ''}Ø{impact.diameter} 受{cause}限制，定位余量{' '}
+                        {impact.slack} mm。
                         {impact.slack < impact.before
                           ? (shared ? '比评审时两批的最小值少 ' : '比该批原余量少 ') +
                             mm(impact.before - impact.slack) +
@@ -530,7 +682,7 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                       )}
                     </div>
                   )}
-                  {dirty && (
+                  {dirty && (!checking || bad) && (
                     <p className="ba-warn">
                       {bad
                         ? (bad[0] === 'common' ? '共用挡' : 'Ø' + bad[0]) +
@@ -722,14 +874,14 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                   </button>
                 )}
                 {record && saved && !dirty ? (
-                  <button className="primary" disabled={disabled} onClick={download}>
+                  <button className="primary" disabled={disabled || uncertain} onClick={download}>
                     <ArrowDownToLine size={16} />
                     下载装配包
                   </button>
                 ) : (
                   <button
                     className="primary"
-                    disabled={fixed || dirty || blocked}
+                    disabled={fixed || dirty || blocked || uncertain}
                     onClick={() => {
                       ask(true)
                       goTop()

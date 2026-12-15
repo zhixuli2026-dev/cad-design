@@ -182,3 +182,97 @@
     font-size: 14px;
   }
 }
+
+.me-proof,
+.me-running,
+.me-retry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.me-proof,
+.me-running {
+  justify-content: space-between;
+}
+.me-proof {
+  margin: -6px 0 9px;
+  color: #38526d;
+  font-variant-numeric: tabular-nums;
+}
+.me-running,
+.me-retry {
+  flex: 1 1 100%;
+  color: #174471;
+}
+.me-running span {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+.me-running .ba-link,
+.me-proof .ba-link,
+.me-retry .ba-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.me-shell button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.me-proof button:disabled {
+  color: var(--muted);
+}
+.me-shell .me-control input {
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--blue);
+}
+.me-shell .me-retry button {
+  white-space: normal;
+}
+
+.me-prior {
+  color: #38526d;
+}
+.me-prior h2 {
+  color: #162d48;
+}
+.me-beams {
+  margin: 14px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.me-beams > div,
+.me-beams > button {
+  display: grid;
+  grid-template-columns: 0.64fr 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  text-align: right;
+}
+.me-beams > div {
+  color: var(--muted);
+  font-size: 13px;
+}
+.me-beams > div span:first-child,
+.me-beams b {
+  text-align: left;
+}
+.me-beams button {
+  min-height: 40px;
+}
+.me-beams button[aria-pressed='true'] {
+  background: #ebf2ff;
+  color: #114eae;
+}
+.me-reading {
+  font-variant-numeric: tabular-nums;
+}
+.me-prior .me-meter {
+  margin-top: 14px;
+}

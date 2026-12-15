@@ -82,25 +82,18 @@ def validate(form, preview):
         raise Conflict("当前装配不符或工具空间不足，请重新核查后保存")
 
 
-def trial(projects, spec):
-    source, raw = batches.source(projects, spec.review)
-    return m.calculate(spec, source, raw)[0]
-
-
-def open_version(projects, request):
+def select_version(projects, review, identity):
     with projects.connect() as db:
-        head = latest(db, request.review.id)
-        row = get(db, request.identity) if request.identity else head
-        if row:
-            form, entry = unpack(row)
-            if form.spec.review != request.review:
-                raise Conflict("装配不属于该版评审")
-            info = describe(row, head)
-    if not row:
-        spec = m.Spec(review=request.review, drives={}, mode="separate", tool=13)
-        return {"record": None, "preview": trial(projects, spec)}
+        head = latest(db, review.id)
+        row = get(db, identity) if identity else head
+        if not row:
+            return None, None
+        form, entry = unpack(row)
+        if form.spec.review != review:
+            raise Conflict("装配不属于该版评审")
+        info = describe(row, head)
     material(projects, form, entry)
-    return {"record": info, "preview": verified(projects, form, True)}
+    return info, form
 
 
 def delivery(projects, base):

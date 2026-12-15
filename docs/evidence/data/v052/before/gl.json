@@ -1,0 +1,25 @@
+{
+  "browser": "147.0.7727.15",
+  "cpu": false,
+  "clicks": {
+    "assembly": 1,
+    "inspect": 9,
+    "first": 11,
+    "changed": 12,
+    "second": 16,
+    "reopened": 16,
+    "download": 17,
+    "history": 19
+  },
+  "seconds": {
+    "assembly": 24.556,
+    "inspect": 26.3311,
+    "first": 33.1339,
+    "changed": 44.3072,
+    "second": 54.5206,
+    "reopened": 62.673,
+    "download": 67.7631,
+    "history": 78.9623
+  },
+  "reopened": true
+}

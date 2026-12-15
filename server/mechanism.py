@@ -147,9 +147,8 @@ def install(report, row, reach, setup):
     return study, lands, joint
 
 
-def design(q, report, proof, *, display, export):
-    groups = drivers(report, q.drives)
-    setup = rp.Setup(
+def tooling(q):
+    return rp.Setup(
         length=11,
         diameter=q.tool,
         setback=12,
@@ -160,33 +159,33 @@ def design(q, report, proof, *, display, export):
         relief=0.6,
         thread=True,
     )
-    rows = []
-    views = []
-    files = {}
-    for row in report["states"]:
-        d = row["diameter"]
-        key = "common" if "common" in groups else str(d)
-        study, lands, joint = install(report, row, groups[key]["value"], setup)
-        if export and joint["issues"]:
-            raise Conflict("装卸空间不足，先调整工具或操作次序")
-        with fence.BUSY:
-            checks, vis = mechanism_geometry.build(
-                study, lands, joint, setup, key, files, display, export
-            )
-        rows.append(
-            {
-                "diameter": d,
-                "group": key,
-                "seatStep": row["seatStep"],
-                "startY": row["midY"],
-                "startSlack": row["slack"],
-                "axial": study,
-                "joint": joint,
-                "checks": stable(checks),
-            }
+
+
+def build_state(q, report, row, groups, files, *, display, export):
+    setup = tooling(q)
+    d = row["diameter"]
+    key = "common" if "common" in groups else str(d)
+    study, lands, joint = install(report, row, groups[key]["value"], setup)
+    if export and joint["issues"]:
+        raise Conflict("装卸空间不足，先调整工具或操作次序")
+    with fence.BUSY:
+        checks, vis = mechanism_geometry.build(
+            study, lands, joint, setup, key, files, display, export
         )
-        if display:
-            views.append(vis)
+    result = {
+        "diameter": d,
+        "group": key,
+        "seatStep": row["seatStep"],
+        "startY": row["midY"],
+        "startSlack": row["slack"],
+        "axial": study,
+        "joint": joint,
+        "checks": stable(checks),
+    }
+    return result, vis
+
+
+def assemble(q, report, proof, groups, rows, views):
     common = "common" in groups
     blocked = any(r["joint"]["issues"] for r in rows)
     if not common and report["query"]["oneStop"]:
@@ -225,9 +224,22 @@ def design(q, report, proof, *, display, export):
     }
     package = changeover.browser_numbers(package)
     result = {"report": package, "fingerprint": signature(package)}
-    if display:
+    if views:
         result["views"] = views
-    return result, files
+    return result
+
+
+def design(q, report, proof, *, display, export):
+    groups = drivers(report, q.drives)
+    rows = []
+    views = []
+    files = {}
+    for row in report["states"]:
+        state, vis = build_state(q, report, row, groups, files, display=display, export=export)
+        rows.append(state)
+        if display:
+            views.append(vis)
+    return assemble(q, report, proof, groups, rows, views), files
 
 
 def seeds():
@@ -238,11 +250,16 @@ def seeds():
     }
 
 
-@shaft.record_session()
-def calculate(q, value, body, *, display=True, export=False):
+def verify_source(q, value, body):
     original = batch.Accept.model_validate(value["form"])
     proof = batch.plan(original.query, body, display=False)
     batch.confirm(original, proof)
     if proof != value["proof"] or str(original.operation) != str(q.review.id):
         raise Conflict("原件或计算与评审版本不一致")
+    return proof
+
+
+@shaft.record_session()
+def calculate(q, value, body, *, display=True, export=False):
+    proof = verify_source(q, value, body)
     return design(q, proof["report"], proof, display=display, export=export)

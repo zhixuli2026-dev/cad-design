@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.52　只改小轴止挡，另一批还要重算吗？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/CONTINUOUS.md) · [试改时的装配](docs/evidence/data/v052/ux-gl/replaced.png) · [第 2 版装配](docs/evidence/data/v052/upgrade/second.zip) · [前后实测](docs/evidence/EV-0089.md)
+
+已有两批评审时，点「机械详设」。首次计算时先在原评审上核对工件和两条测线。外伸改好后按 Enter，看哪一批重新计算。可停止等待，换一个数继续。版本变化或核对中断时，旧图保留供回看。保存和下载仍完整核对两套。没有记录时可从下面的两份样件开始，当前为 M12 工位研究。
+
 **V0.51　止挡改长一点，会影响哪一批？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [工程师演练](docs/MECHANISM.md) · [查看干涉](docs/evidence/data/v051/cpu/blocked.png) · [下载样例装配](docs/evidence/data/v051/service/first.zip) · [实测](docs/evidence/EV-0088.md)
 
 试用两份样件，选 Ø20 的 L1、Ø32 的 L2 和左端定位，保留原量程并保存评审。进入「机械详设」，把共用止挡从 6.675 改到 7 mm，核对哪一批最紧。再试两把 Ø13 套筒同时旋进，定位干涉，改为依次操作。可重建、改回、按版保存，交接两套工作 STEP 与可编辑的关键件。量测与生产条件仍待确认。限 M12 合成研究工位。

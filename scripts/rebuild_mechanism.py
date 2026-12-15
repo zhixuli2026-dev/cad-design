@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from .check_mechanism import ROOT, almost, driver, fence, native, one, sha, stamp
 
-# Input .sc files are executable design documents. Only use the two published synthetic packets.
+# Input .sc files are executable design documents. Only use these published synthetic packets.
 PAIRS = [
     (
         "service",
@@ -31,8 +31,29 @@ PAIRS = [
 ]
 
 
-def pinned(label, name, digest):
-    buf = (ROOT / label / f"{name}.zip").read_bytes()
+# Revision 52 repeats the common change and starts the split from a Linux 0.51 record.
+CONTINUOUS = [
+    (
+        "service",
+        "stop-common",
+        6.675,
+        7,
+        "fbe6bc9d9023a71d08fa2c7d0e5c72f461ab45ae71be0af505c1075e5e7079e3",
+        "b1dacb3b48194eecbcdc0f97f95fc9f4c27c4ab594f2423e98c81a0b93875f28",
+    ),
+    (
+        "upgrade",
+        "stop-20",
+        16.925,
+        16.75,
+        "971745dd5633c0331d2cd6b8f7bb07af0be4337cb3af5c2e992b1640a59686c0",
+        "a9193bc0fe6cb759a160d367921625eef020161386e3fab7eee9d9004dba2b4a",
+    ),
+]
+
+
+def pinned(label, name, digest, root=ROOT):
+    buf = (root / label / f"{name}.zip").read_bytes()
     if sha(buf) != digest:
         raise ValueError("Only the published examples may be used here")
     with ZipFile(BytesIO(buf)) as z:
@@ -68,14 +89,15 @@ def compare(step, reference):
     return {"volume": round(mass, 6), "symmetricDifference": round(abs(diff), 8)}
 
 
-def verify(cli):
+def verify(cli, *, continuous=False):
     version = subprocess.check_output([cli, "--version"], timeout=10, text=True).strip()
     if version != "solidcraft-cli 0.62.0":
         raise ValueError(version)
     results = {}
-    for label, group, first, second, src, dst in PAIRS:
-        old = pinned(label, "first", src)
-        new = pinned(label, "second", dst)
+    root = ROOT.with_name("v052") if continuous else ROOT
+    for label, group, first, second, src, dst in CONTINUOUS if continuous else PAIRS:
+        old = pinned(label, "first", src, root)
+        new = pinned(label, "second", dst, root)
         for part, radius in [("blank", 2.1), ("jaw", 2.5)]:
             key = f"{group}/{part}"
             doc = old[key + ".sc"]
@@ -102,6 +124,13 @@ def verify(cli):
 
 
 if __name__ == "__main__":
+    import argparse
     import os
 
-    print(json.dumps(verify(Path(os.environ["CAD_SOLIDCRAFT_CLI"]).resolve(strict=True)), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--continuous", action="store_true", help="Replay pinned V0.52 handoff documents"
+    )
+    args = parser.parse_args()
+    cli = Path(os.environ["CAD_SOLIDCRAFT_CLI"]).resolve(strict=True)
+    print(json.dumps(verify(cli, continuous=args.continuous), indent=2))
