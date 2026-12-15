@@ -98,6 +98,7 @@ export type Station = {
   lines: Line[]
 }
 type Report = {
+  comparison?: import('./dutyChangeStudy').Comparison
   instruction?: string
   objective?: import('./dutyChangeStudy').Objective
   query: Query
@@ -267,6 +268,24 @@ export function validate(origin: Origin, x: Proof, checked: boolean) {
       same(r.previous, board ? origin.form.base : origin.base) &&
       r.reason === (board ? origin.form.reason : origin.reason)
   )
+  const prev = board ? origin.change?.review.report.comparison : undefined
+  const ref = r.comparison
+  verify(!!prev === !!ref)
+  if (prev && ref)
+    verify(
+      same(prev.basis.source, ref.basis.source) &&
+        prev.basis.series === ref.basis.series &&
+        prev.basis.revision === ref.basis.revision &&
+        prev.basis.before === ref.basis.before &&
+        prev.basis.after === ref.basis.after &&
+        prev.basis.workpiece === ref.basis.workpiece &&
+        prev.basis.minimum === ref.basis.minimum &&
+        prev.basis.achieved === ref.basis.achieved &&
+        prev.basis.owner === ref.basis.owner &&
+        prev.atCurrent === ref.atCurrent &&
+        prev.changedGoal === ref.changedGoal &&
+        prev.result === ref.result
+    )
   const g = board ? origin.change?.review.report.objective : undefined
   verify(
     !!g === !!r.objective &&

@@ -1,0 +1,49 @@
+.pd-note {
+  margin: 8px 0 14px;
+  padding: 12px 0;
+  border-block: 1px solid var(--stroke);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.52;
+  overflow-wrap: anywhere;
+}
+.pd-note p {
+  margin: 5px 0;
+}
+.pd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+.pd-note :is(summary, a),
+.pd-note .pd-actual {
+  color: var(--blue);
+}
+.pd-note :is(summary, a) {
+  font-size: 13px;
+  cursor: pointer;
+}
+.pd-note :is(summary, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pd-note details {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.pd-note .pd-warning {
+  color: #9f410c;
+}
+.pd-note button {
+  padding: 6px 0;
+  min-height: 34px;
+  font-size: 14px;
+}
+.pd-note button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

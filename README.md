@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.49　第三次拿到工件，上次的办法还适用吗？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无独显](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [演练](docs/PRECEDENT.md) · [需要调整](docs/evidence/data/v049/cpu/comparison.png) · [可以保持](docs/evidence/data/v049/gl/comparison.png) · [实测](docs/evidence/EV-0086.md)
+
+在同一分工里继续换件，工作台会找回上次的定位目标、外伸改变和限制条件。核实新件的两段外圆后，可以按上次目标试算，改写再算，或忽略先例。原版核准不会自动带入。相同的 0.5 mm 要求，C → D → E 需再动 0.5 mm，C → E → D 保留原位。限 M12 研究工位内已采用的设计记录，实际工艺需另核。
+
 **V0.48　B 别动，A 尽量少改，定位余量至少留 0.5 mm。**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [空工作区演练](docs/POSITION_GOAL.md) · [三维结果](docs/evidence/data/v048/cpu/selected.png) · [独立验算](docs/evidence/EV-0085.md)
 
 在已确认的两个工位上换入新版 STEP。可以先说目标，再点两段外圆，也可以先看原挡能否沿用，再补要求。工作台说明限制来自哪里、要动多少、哪项仍待核准。合成 E 上，A 的外伸从 7.3 调到 6.6，B 保留 17.425。若要留 1.1 mm，当前最多只有 1.05，会停下来说明原因。限本机受控中文与 M12 研究件，真实制造条件需另行核实。

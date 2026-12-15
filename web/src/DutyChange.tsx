@@ -19,6 +19,8 @@ import {
 } from './dutyChangeStudy'
 import ShaftScene from './ShaftScene'
 import './dutyChange.css'
+import type { Precedent } from './dutyChangeStudy'
+import { LastDecision, DecisionDelta, instruction } from './Precedent'
 import { GoalEditor, GoalResult, type Draft } from './PositionGoal'
 
 const signed = (n: number) => (n > 0 ? '+' : '') + String(+n.toFixed(4))
@@ -217,12 +219,14 @@ function Options({ slot: s, mode, pick }: { slot: Slot; mode: Mode | null; pick:
   )
 }
 
+type RequestDraft = Draft & { basis?: Precedent }
 type Props = { brand: ReactNode; base: Board; close: (v?: Board) => void }
 type Pose = 'old' | 'current' | 'next'
 
 export default function DutyChange({ brand, base, close }: Props) {
   const [file, setFile] = useState<LocalPart>()
-  const [draft, write] = useState<Draft>()
+  const [draft, write] = useState<RequestDraft>()
+  const [dismissed, dismiss] = useState(false)
   const manual = useRef<Preview | undefined>(undefined)
   const [x, set] = useState<Preview>()
   const [targets, choose] = useState(['', ''])
@@ -254,11 +258,11 @@ export default function DutyChange({ brand, base, close }: Props) {
     warn('')
     check(false)
   }
-  function editGoal(d?: Draft) {
+  function editGoal(d?: RequestDraft) {
     if (busy || confirm) return
     reset()
     assign([null, null])
-    write(d)
+    write(d?.basis && d.index !== d.basis.index ? { index: d.index, text: '' } : d)
     if (x?.report.objective) {
       set(manual.current)
       turn('current')
@@ -285,12 +289,13 @@ export default function DutyChange({ brand, base, close }: Props) {
       if (!c.signal.aborted) wait('')
     }
   }
-  function read(next?: File) {
+  function read(next?: File, inputDraft = draft) {
     if (busy) return
     reset()
     turn('current')
     assign([null, null])
     if (next) {
+      dismiss(false)
       write(undefined)
       manual.current = undefined
       setFile(undefined)
@@ -299,7 +304,9 @@ export default function DutyChange({ brand, base, close }: Props) {
       show(base.stations[0] ? 0 : 1)
     }
     const request =
-      !next && draft ? { target: targets[draft.index], text: draft.text.trim() } : undefined
+      !next && inputDraft
+        ? { target: targets[inputDraft.index], text: inputDraft.text.trim() }
+        : undefined
     void perform(
       next
         ? '核实原工位，读取新件…'
@@ -314,6 +321,7 @@ export default function DutyChange({ brand, base, close }: Props) {
           base: base.ref,
           size: f.raw.size,
           ...(request ? { goal: request } : {}),
+          ...(request && inputDraft?.basis ? { precedent: inputDraft.basis.source } : {}),
           sha256: f.sha256,
           selection: !next && x ? { axis: x.report.axis, basis: x.report.basis, targets } : null,
         }
@@ -504,7 +512,8 @@ export default function DutyChange({ brand, base, close }: Props) {
     const item = slots[index].choices.find((o) => o.land.face === face)
     if (!item) return warn('请选择与原任务直径相同的外圆。')
     if (item.land.key === targets[1 - index]) return warn('两项不能共用同一段。可先清除错误选择。')
-    if (objective) editGoal(draft)
+    if (draft?.basis && targets[index] && item.land.key !== targets[index]) editGoal()
+    else if (objective) editGoal(draft)
     choose(setAt(targets, index, item.land.key))
     reset()
     assign(slots.map((t) => (t.check ? null : 'defer')))
@@ -512,7 +521,8 @@ export default function DutyChange({ brand, base, close }: Props) {
   }
   function clear() {
     if (busy || confirm) return
-    if (objective) editGoal(draft)
+    if (draft?.basis) editGoal()
+    else if (objective) editGoal(draft)
     choose(['', ''])
     reset()
     assign(slots.map((t) => (t.check ? null : 'defer')))
@@ -597,7 +607,7 @@ export default function DutyChange({ brand, base, close }: Props) {
                   <span>
                     {ready
                       ? objective && i === objective.index
-                        ? '原位 · ' + state(row)
+                        ? '原要求 · ' + state(row)
                         : state(row)
                       : '→ ' +
                         (row.choices.find((l) => l.land.key === targets[i])?.land.name ?? '待选段')}
@@ -606,6 +616,27 @@ export default function DutyChange({ brand, base, close }: Props) {
                 </button>
               ))}
             </div>
+            {!confirm && !objective && !draft && !dismissed && x.precedent && (
+              <LastDecision
+                notice={x.precedent}
+                slots={slots}
+                targets={targets}
+                busy={!!busy}
+                ignore={() => dismiss(true)}
+                refer={(p, edit) => {
+                  const proposal = { index: p.index, text: instruction(p), basis: p }
+                  editGoal(proposal)
+                  focus(p.index)
+                  if (!edit) read(undefined, proposal)
+                }}
+              />
+            )}
+            {draft?.basis && !objective && (
+              <p className="st-hint">参考第 {draft.basis.revision} 版。按本次填写的要求重新计算。</p>
+            )}
+            {r.comparison && objective && (
+              <DecisionDelta entry={r.comparison} minimum={objective.minimum} />
+            )}
             {!confirm && !objective && (
               <GoalEditor
                 slots={slots}

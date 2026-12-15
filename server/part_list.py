@@ -161,7 +161,11 @@ def duties(db, ref):
         "latest": boards.reference(tip) | {"revision": tip["revision"]},
         "previous": base | {"revision": prior["revision"]},
         **(
-            {"objective": review["objective"], "instruction": review["query"]["goal"]["text"]}
+            {
+                "objective": review["objective"],
+                "instruction": review["query"]["goal"]["text"],
+                **({"comparison": review["comparison"]} if "comparison" in review else {}),
+            }
             if "objective" in review
             else {}
         ),

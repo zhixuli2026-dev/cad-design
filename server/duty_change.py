@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 from . import duty_plan as plan
 from . import duty_records as boards
 from . import fence_plan as fence
-from . import incoming, position_goal, shaft
+from . import incoming, position_goal, precedent, shaft
 from . import reach_policy as policy
 from . import retainer_records as records
 from . import workpiece_change as part
@@ -32,6 +32,7 @@ class Query(Input):
     sha256: Sha
     size: int = Field(strict=True, gt=0, le=incoming.MAX_BYTES)
     selection: Selection | None
+    precedent: policy.Ref | None = Field(default=None, exclude_if=lambda v: v is None)
     goal: position_goal.Goal | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
@@ -84,6 +85,11 @@ def read_inputs(projects, query, raw):
         raise Conflict("换件原文已变，请重新选择")
     with projects.connect() as db:
         _, base = current_board(db, query.base)
+        note = precedent.discover(db, base, query.base)
+        if query.precedent:
+            if not query.goal or not query.selection:
+                raise Conflict("先确认本次目标和两项新外圆，再参考原决定")
+            precedent.require(note, query.precedent)
         tasks = base["proof"]["report"]["tasks"]
         for link, task in zip(base["links"], tasks, strict=True):
             if link:
@@ -123,7 +129,7 @@ def read_inputs(projects, query, raw):
         for key in pick.targets:
             if shaft.selected(new_info["part"]["lands"], key)["diameter"] != new_info["diameter"]:
                 raise Conflict("所选测量段不符合支承规格")
-    return base, items, old_info, new_info
+    return base, items, old_info, new_info, note
 
 
 def brief(intent, targets):
@@ -306,7 +312,7 @@ def validate_goal(form, r):
 
 @shaft.record_session()
 def assess(projects, query, raw, *, display=True):
-    base, items, old, new = read_inputs(projects, query, raw)
+    base, items, old, new, note = read_inputs(projects, query, raw)
     tasks = base["proof"]["report"]["tasks"]
     pick = query.selection
     placements = [
@@ -377,11 +383,14 @@ def assess(projects, query, raw, *, display=True):
             if not scenes or not any(scenes):
                 shared = {k: answer[k] for k in ("data", "result")}
             scenes.append(scene)
+    note = precedent.screen(note, slots)
+    basis = precedent.require(note, query.precedent) if query.precedent else None
     goal = by_goal(query, slots, items, old, new, scenes, display=display) if query.goal else None
     report = browser_numbers(
         {
             "format": FORMAT,
             **({"objective": goal} if goal else {}),
+            **({"comparison": precedent.compare(basis, goal, slots)} if basis else {}),
             "query": query.model_dump(mode="json"),
             "source": old["sha256"],
             "basis": new["basis"],
@@ -394,6 +403,7 @@ def assess(projects, query, raw, *, display=True):
     if display:
         payload.update(
             **shared,
+            **({"precedent": note} if note else {}),
             oldPart=old,
             newPart=new,
             scenes=scenes,
@@ -466,6 +476,7 @@ def resolved(form, review):
     ):
         raise Conflict("复核结论已变，请重新确认新件和两项职责")
     validate_goal(form, r)
+    precedent.validate(q, r)
     changes = [selected(s, a) for s, a in zip(r["slots"], form.actions, strict=True)]
     if all(a.decision == "defer" for a in form.actions):
         raise ValueError("至少落实一项。全部暂缓时请放弃本次试算")
@@ -612,6 +623,10 @@ def adopt(projects, form, raw):
         if found:
             return replay(db, found, command)
         row, prior = current_board(db, q.base)
+        if q.precedent:
+            basis = precedent.require(precedent.discover(db, prior, q.base, lock=True), q.precedent)
+            if basis != review["report"]["comparison"]["basis"]:
+                raise Conflict("采用期间原依据发生变化，需重新复核")
         for link, task in zip(prior["links"], prior["proof"]["report"]["tasks"], strict=True):
             if link:
                 current_station(db, link, task, lock=True)

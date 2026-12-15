@@ -94,6 +94,16 @@ def text_report(receipt):
                 f"中点 Y 区间 {goal['allowedY']} mm　最坏测线 {goal['worst']['ray']} 边距 {goal['worst']['distance']} mm",
             ]
         )
+    if entry := r.get("comparison"):
+        old = entry["basis"]
+        motion = "保留原挡" if entry["result"] == "keep" else "重新调整"
+        rows.extend(
+            [
+                f"参考分工第 {old['revision']} 版　{old['source']['id']}　{old['source']['seal']}",
+                f"当时定位余量要求 ≥ {old['minimum']} mm　实得 {old['achieved']} mm　外伸 {old['before']} → {old['after']} mm",
+                f"本次原位余量 {entry['atCurrent']} mm　{motion}　参考的是已采用设计，实物待核",
+            ]
+        )
     for s in r["stations"]:
         rows += ["", f"{s['owner'] or '单项或未落实'} · {s['target']}"]
         for line in s["lines"]:

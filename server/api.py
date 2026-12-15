@@ -231,7 +231,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.48.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.49.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     app.state.projects = projects

@@ -15,14 +15,15 @@ ROOT = d.DATA / "v048"
 TEXT = "B 别动。A 尽量少改，定位余量至少留 0.5 mm。"
 
 
-def explore(lands, i, minimum):
+def explore(lands, i, minimum, *, reaches=(7.3, 17.425)):
     """Independently sweep every 1 µm value of external length in the design space."""
     limits = d.envelope(lands, (1, 3)[i], -1, d.BUDGET)
     lower = max(limits, key=lambda k: limits[k][0])
     upper = min(limits, key=lambda k: limits[k][1])
     lo = limits[lower][0]
     hi = limits[upper][1]
-    old = (7300, 17425)[i]
+    old = round(1000 * reaches[i])
+    assert old / 1000 == reaches[i]
     candidates = []
     best = None
     for tick in range(4000, 20001):
@@ -48,11 +49,11 @@ def explore(lands, i, minimum):
     }
 
 
-def confirm_choice(proof, key, minimum=0.5, i=0, *, text=TEXT):
+def confirm_choice(proof, key, minimum=0.5, i=0, *, text=TEXT, prior="C", reaches=(7.3, 17.425)):
     r = proof["report"]
     assert proof["fingerprint"] == d.signed(r)
     raw = d.part(key)
-    assert d.sha(raw) == r["query"]["sha256"] and r["source"] == d.sha(d.part("C"))
+    assert d.sha(raw) == r["query"]["sha256"] and r["source"] == d.sha(d.part(prior))
     lands = d.profile(raw)[3]
     selected = r["slots"][i]
     other = r["slots"][1 - i]
@@ -65,14 +66,14 @@ def confirm_choice(proof, key, minimum=0.5, i=0, *, text=TEXT):
     assert (a["index"], a["land"], a["owner"], a["protected"]) == (i, d.LANDS[i], "AB"[i], "BA"[i])
     assert selected["owner"] == a["owner"] and other["owner"] == a["protected"]
     assert "byGoal" not in other
-    summary = explore(lands, i, minimum)
+    summary = explore(lands, i, minimum, reaches=reaches)
     for field in ("lower", "upper", "maxReserve", "allowedReach", "allowedY", "reach"):
         assert a[field] == summary[field], field
     report = selected["check"]["report"]
     assert report["limits"]["window"] == summary["window"]
-    assert report["reach"] == (7.3, 17.425)[i]
-    held = explore(lands, 1 - i, 0)
-    allowed = held["reach"] == (17.425, 7.3)[i]
+    assert report["reach"] == reaches[i]
+    held = explore(lands, 1 - i, 0, reaches=reaches)
+    allowed = held["reach"] == reaches[1 - i]
     assert (other["check"]["report"]["outcome"] == "keep") == allowed
     reach = summary["reach"]
     outcome = "protected" if not allowed else "insufficient" if reach is None else "ready"

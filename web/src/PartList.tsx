@@ -437,6 +437,12 @@ function Sheet({ origin, close }: { origin: Origin; close: () => void }) {
                 </div>
               )}
               <p className="pl-context">{r.reason}</p>
+              {r.comparison && (
+                <p className="pl-context">
+                  参考分工第 {r.comparison.basis.revision} 版 · 当时要求 {r.comparison.basis.minimum} mm
+                  · 本次原位余量 {r.comparison.atCurrent} mm
+                </p>
+              )}
               {r.objective && (
                 <p className="pl-context">
                   工位 {r.objective.owner} 定位余量 ≥ {r.objective.minimum} mm · {r.objective.protected}{' '}

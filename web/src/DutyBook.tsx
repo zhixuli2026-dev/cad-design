@@ -7,6 +7,7 @@ import { labels, sameRef, verifyBoard, type Board, type Page, type Summary } fro
 import DutyEditor, { Evidence } from './DutyEditor'
 import './duties.css'
 import { verifyChange, names } from './dutyChangeStudy'
+import { DecisionDelta } from './Precedent'
 import DutyChange from './DutyChange'
 import PartList from './PartList'
 
@@ -79,6 +80,12 @@ function Overview({
             {b.change.review.report.objective.worst?.distance} mm
           </p>
         </section>
+      )}
+      {b.change?.review.report.comparison && b.change.review.report.objective && (
+        <DecisionDelta
+          entry={b.change.review.report.comparison}
+          minimum={b.change.review.report.objective.minimum}
+        />
       )}
       {old && <p className="du-caution">这里只列出当时关联的版本。历史文件不可按最新分工交付。</p>}
       {b.decision === 'relocate' && <p className="du-caution">两次摆放，换挡机构和重复定位尚未验证。</p>}

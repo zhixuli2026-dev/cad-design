@@ -17,6 +17,7 @@ export type Request = {
   base: Ref
   sha256: string
   size: number
+  precedent?: Ref
   goal?: { text: string; target: string }
   selection: { basis: string; axis: string; targets: string[] } | null
 }
@@ -54,6 +55,7 @@ export type Proof = {
     basis: string
     axis: string
     oldAxis: string
+    comparison?: Comparison
     objective?: Objective
     slots: Slot[]
   }
@@ -67,6 +69,7 @@ type Scene = Pick<Assessment, 'oldStudy' | 'newStudy' | 'nextStudy' | 'stop' | '
 }
 export type Preview = Proof &
   Pick<Assessment, 'data' | 'result' | 'oldPart' | 'newPart'> & {
+    precedent?: Notice
     scenes: (Scene | null)[]
     independent: Pick<ProposalView, 'placed' | 'centered' | 'stop'>[] | null
   }
@@ -354,6 +357,140 @@ function checkModes(x: Proof, modes: Mode[]) {
   else verify(!modes.includes('goal'))
 }
 
+export type Precedent = {
+  source: Ref
+  evidence: 'accepted-design'
+  series: string
+  workpiece: string
+  revision: number
+  owner: 'A' | 'B'
+  protected: 'A' | 'B'
+  index: number
+  target: string
+  land: string
+  end: string
+  side: 'left' | 'right'
+  axis: string
+  links: Ref[]
+  minimum: number
+  window: number[]
+  lower: string
+  upper: string
+  before: number
+  after: number
+  achieved: number
+  amended: boolean
+}
+export type Notice =
+  | { status: 'unavailable' }
+  | { status: 'available' | 'edited' | 'reassigned' | 'ambiguous'; basis: Precedent; clarify?: number }
+export type Comparison = {
+  basis: Precedent
+  atCurrent: number | null
+  currentWindow: number[] | null
+  changedGoal: boolean
+  result: 'keep' | 'adjust' | Exclude<Objective['status'], 'ready'>
+}
+function verifyBasis(p: Precedent, r: Proof['report']) {
+  const s = r.slots[p.index],
+    other = r.slots[1 - p.index]
+  verify(
+    p.evidence === 'accepted-design' &&
+      p.revision > 1 &&
+      s &&
+      other &&
+      p.workpiece === r.source &&
+      p.axis === r.oldAxis &&
+      p.land === s.old.name &&
+      p.owner === s.owner &&
+      p.protected === other.owner &&
+      p.owner !== p.protected &&
+      p.links.length === 2 &&
+      p.links.every((v, i) => same(v, r.slots[i].prior)) &&
+      p.target === s.old.key &&
+      p.side === s.end.side &&
+      p.end === s.check?.report.original.end.key &&
+      p.minimum > 0 &&
+      p.achieved >= p.minimum &&
+      p.after === s.check?.report.reach &&
+      close(
+        p.achieved,
+        Math.min(
+          s.check!.report.original.center[1] - p.window[0],
+          p.window[1] - s.check!.report.original.center[1]
+        )
+      ) &&
+      p.window[0] <= p.window[1] &&
+      p.before >= 4 &&
+      p.before <= 20 &&
+      !!p.lower &&
+      !!p.upper &&
+      /^[a-f0-9]{64}$/.test(p.source.seal)
+  )
+}
+function checkComparison(r: Proof['report']) {
+  const entry = r.comparison,
+    source = r.query.precedent
+  if (!source) {
+    verify(!entry)
+    return
+  }
+  const g = r.objective
+  verify(entry && g && same(entry.basis.source, source))
+  const p = entry!.basis
+  verifyBasis(p, r)
+  const h = r.slots[p.index].check!.report.limits!
+  verify(
+    p.index === g!.index &&
+      p.side === g!.side &&
+      p.owner === g!.owner &&
+      p.protected === g!.protected &&
+      entry!.atCurrent === h.slack &&
+      JSON.stringify(entry!.currentWindow) === JSON.stringify(h.window) &&
+      entry!.changedGoal === (p.minimum !== g!.minimum) &&
+      entry!.result ===
+        (g!.status === 'ready' ? (p.after === g!.reach ? 'keep' : 'adjust') : g!.status) &&
+      r.slots.every((s) => s.choices.filter((c) => c.overlap > 0).length === 1 && s.overlap)
+  )
+}
+function checkNotice(b: Board, q: Request, x: Preview) {
+  const n = x.precedent
+  verify(same(q.precedent, x.report.query.precedent))
+  if (q.precedent) verify(n?.status === 'available' && same(n.basis.source, q.precedent))
+  if (!n || n.status === 'unavailable') return
+  const p = n.basis
+  verify(
+    p.series === b.series &&
+      p.revision <= b.revision &&
+      (p.revision !== b.revision || same(p.source, b.ref))
+  )
+  if (n.status !== 'available') return
+  verifyBasis(p, x.report)
+  if (p.revision === b.revision) {
+    const g = b.change?.review.report.objective
+    verify(
+      g &&
+        g.minimum === p.minimum &&
+        g.reach === p.after &&
+        g.lower === p.lower &&
+        g.upper === p.upper &&
+        g.target === p.target &&
+        p.before === b.change?.review.report.slots[p.index].byGoal?.report.reach
+    )
+  }
+  const c = x.report.comparison
+  if (c)
+    verify(
+      same(c.basis.source, p.source) &&
+        p.series === c.basis.series &&
+        p.revision === c.basis.revision &&
+        p.minimum === c.basis.minimum &&
+        p.lower === c.basis.lower &&
+        p.upper === c.basis.upper &&
+        p.before === c.basis.before
+    )
+}
+
 export function checkReview(p: Proof) {
   const r = p.report,
     q = r.query
@@ -371,10 +508,12 @@ export function checkReview(p: Proof) {
     )
   r.slots.forEach((s, i) => checkSlot(s, q, i))
   checkObjective(r)
+  checkComparison(r)
 }
 
 export function verifyReview(b: Board, q: Request, x: Preview) {
   checkReview(x)
+  checkNotice(b, q, x)
   const r = x.report,
     a = r.query
   verify(
@@ -420,6 +559,10 @@ export function verifyChange(b: Board) {
   verify(
     q.selection &&
       matching(q.goal, command.query.goal) &&
+      same(q.precedent, command.query.precedent) &&
+      (!review.report.comparison ||
+        (review.report.comparison.basis.series === b.series &&
+          review.report.comparison.basis.revision < b.revision)) &&
       command.operation === b.ref.id &&
       same(q.base, b.form.base) &&
       same(command.query.base, q.base) &&
