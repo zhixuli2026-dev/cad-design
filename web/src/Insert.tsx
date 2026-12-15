@@ -17,6 +17,7 @@ import {
   validate,
 } from './insertStudy'
 import { InsertScene } from './InsertScene'
+import { ExportHash, SourceBrief } from './ReceiptBrief'
 import './insert.css'
 const shell =
   'pr-shell sr-shell co-shell sh-shell wc-shell ba-shell rt-shell me-shell mt-shell mr-shell tk-shell ri-shell'
@@ -24,6 +25,9 @@ type Mode = 'old' | 'small' | 'new'
 const query = new URLSearchParams(location.search)
 const notice: Ref = { id: query.get('insert') ?? '', seal: query.get('stamp') ?? '' }
 const ref = { ref: notice }
+const received = query.get('received')
+const endpoint = received ? '/receipts/' + encodeURIComponent(received) : '/inserts'
+const back = received ? recordURL() + '&receive=' : null
 function Inspection({ g }: { g: Shape }) {
   return (
     <section aria-label="实体复核" className="ri-check">
@@ -39,7 +43,7 @@ function Inspection({ g }: { g: Shape }) {
         <dt>轴心极限</dt>
         <dd>{span(g.chain.heights)} mm</dd>
         <dt>最小余量</dt>
-        <dd>{mm(g.chain.axisMargin * 1000, 3)} μm</dd>
+        <dd>{mm(g.chain.axisMargin * 1000, 4)} μm</dd>
         <dt>接触横距</dt>
         <dd>{span(g.chain.contacts)} mm</dd>
         <dt>定位</dt>
@@ -140,8 +144,16 @@ export default function Insert({ brand }: { brand: ReactNode }) {
   }
   function open(id: string | null) {
     void run('核对委托、通知和保存的三维实体…', async (s) => {
-      const d = await api<Data>('/inserts/open', s, { notice, identity: id })
+      const d = await api<Data>(endpoint + '/open', s, { notice, identity: id })
       verify(d, notice, id)
+      if (
+        received &&
+        (d.receipt?.workspace !== received ||
+          !match(d.receipt.summary.notice, notice) ||
+          d.receipt.summary.sha256 !== d.receipt.source.sha256 ||
+          d.receipt.summary.series !== d.project.series)
+      )
+        throw Error('接收项目或来源不一致。')
       clear()
       update(d)
       setHeight(d.record?.form.trial.height ?? 41.52)
@@ -170,7 +182,7 @@ export default function Insert({ brand }: { brand: ReactNode }) {
     }
     clear()
     void run('生成新支承并复核装配与退出路径…', async (s) => {
-      const result = await api<Result>('/inserts/preview', s, trial)
+      const result = await api<Result>(endpoint + '/preview', s, trial)
       validate(result, trial, data)
       setTest(result)
       select('new')
@@ -201,7 +213,7 @@ export default function Insert({ brand }: { brand: ReactNode }) {
     }
     cmd.current = form
     void run('重新生成 STEP，读回 24 个实体并核对版本…', async (s) => {
-      const response = await api<{ record: Item; replayed: boolean }>('/inserts/save', s, form)
+      const response = await api<{ record: Item; replayed: boolean }>(endpoint + '/save', s, form)
       const a = response.record
       if (
         a.form.operation !== form.operation ||
@@ -224,7 +236,7 @@ export default function Insert({ brand }: { brand: ReactNode }) {
   }
   function download(item: Item) {
     void run('读回并核对交接包…', async (s) => {
-      const r = await fetch('/api/practice/inserts/handover', {
+      const r = await fetch('/api/practice' + endpoint + '/handover', {
         method: 'POST',
         signal: s,
         headers: { 'Content-Type': 'application/json', 'X-Cad-Intent': 'local-workbench' },
@@ -254,9 +266,9 @@ export default function Insert({ brand }: { brand: ReactNode }) {
       <b>支承改型</b>
       <span className="pr-sub">{data?.project.title}</span>
       <div className="pr-actions">
-        <a href={address(recordURL(), p?.reference, undefined, p?.notice)}>
+        <a href={back ?? address(recordURL(), p?.reference, undefined, p?.notice)}>
           <ArrowLeft size={16} />
-          变更影响
+          {received ? '接收目录' : '变更影响'}
         </a>
       </div>
     </header>
@@ -358,11 +370,27 @@ export default function Insert({ brand }: { brand: ReactNode }) {
                 </p>
               </>
             )}
+            {data.receipt && (
+              <details className="rc-intake">
+                <summary>接收依据 · 来件第 {data.receipt.summary.revision} 版</summary>
+                <p>{data.receipt.summary.note}</p>
+                <SourceBrief plan={data.receipt.summary} />
+                <small>来件校验码 {data.receipt.summary.sha256}</small>
+              </details>
+            )}
+            {data.receipt && test && saved && g && (
+              <p className="ri-hint">
+                本次从 {saved.form.trial.height} 调到 {g.height} mm。轴高余量由{' '}
+                {mm(data.preview!.report.geometry.chain.axisMargin * 1000, 4)} 变为{' '}
+                {mm(g.chain.axisMargin * 1000, 4)} μm。
+              </p>
+            )}
             {g && <Inspection g={g} />}
             <p className="ri-hint">
               原测头两批最小余量 {mm(p.fixedMargin, 4)} mm。量程仍需协调，不能据此判废。
             </p>
             {saved && !test && <p className="ri-saved">{saved.form.note}</p>}
+            {saved && !test && <ExportHash key={saved.sha256} sha={saved.sha256} />}
             {frozen && !p.common && (
               <p className="ri-warning">
                 已有新版本，当前只读。

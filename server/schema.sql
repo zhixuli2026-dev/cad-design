@@ -245,3 +245,26 @@ CREATE TABLE IF NOT EXISTS cad_insert_versions (
     UNIQUE (meter_id,revision),
     CHECK ((revision=1) = (parent IS NULL))
 );
+
+
+-- A received project owns independent object versions and its own revision history.
+CREATE TABLE IF NOT EXISTS cad_received_editions (
+    workspace uuid NOT NULL,
+    id uuid NOT NULL,
+    meter_id uuid NOT NULL,
+    notice_id uuid NOT NULL,
+    revision integer NOT NULL CHECK (revision >= 1),
+    parent uuid,
+    imported boolean NOT NULL,
+    source_sha text NOT NULL,
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (workspace,id),
+    UNIQUE (workspace,revision),
+    UNIQUE (workspace,parent),
+    CHECK (imported OR parent IS NOT NULL)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS cad_receipt_once ON cad_received_editions (source_sha) WHERE imported;
+CREATE UNIQUE INDEX IF NOT EXISTS cad_receipt_space ON cad_received_editions (workspace) WHERE imported;
+CREATE UNIQUE INDEX IF NOT EXISTS cad_receipt_input ON cad_received_editions (id) WHERE imported;

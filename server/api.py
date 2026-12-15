@@ -65,6 +65,7 @@ from . import (
     practice,
     reach_policy,
     rebuild,
+    receive,
     retainer,
     retainer_exports,
     retainer_plan,
@@ -249,7 +250,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.58.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.59.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     projects.takeover_memo = mechanism_memo.Memo(app.version)
@@ -565,6 +566,60 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             concept_records.archive(projects, ref),
             media_type="application/zip",
             headers={"Content-Disposition": 'attachment; filename="concept.zip"'},
+        )
+
+    @app.get("/api/practice/receipts")
+    def receipts():
+        return receive.catalog(projects)
+
+    async def package_bytes(request: Request):
+        if request.headers.get("content-type") != "application/zip":
+            raise HTTPException(415, "请使用完整工程 ZIP 包。")
+        size = request.headers.get("content-length")
+        if size is not None and (
+            not size.isascii()
+            or not size.isdecimal()
+            or len(size) > 10
+            or int(size) > receive.LIMIT
+        ):
+            raise HTTPException(413, "工程包大小上限为 8 MiB。")
+        buf = bytearray()
+        async for chunk in request.stream():
+            if len(buf) + len(chunk) > receive.LIMIT:
+                raise HTTPException(413, "工程包大小上限为 8 MiB。")
+            buf.extend(chunk)
+        return bytes(buf)
+
+    @app.post("/api/practice/receipts/check")
+    async def inspect_received_package(request: Request, sha256: rebuild.Sha):
+        return await run_in_threadpool(
+            receive.receive, projects, await package_bytes(request), sha256
+        )
+
+    @app.post("/api/practice/receipts/accept")
+    async def accept_incoming(request: Request, sha256: rebuild.Sha, confirm: UUID):
+        return await run_in_threadpool(
+            receive.receive, projects, await package_bytes(request), sha256, confirm
+        )
+
+    @app.post("/api/practice/receipts/{space}/open")
+    def open_receipt(space: UUID, form: rebuild.Open):
+        return receive.opening(projects, space, form)
+
+    @app.post("/api/practice/receipts/{space}/preview")
+    def preview_receipt(space: UUID, trial: rebuild.Trial):
+        return receive.preview(projects, space, trial)
+
+    @app.post("/api/practice/receipts/{space}/save")
+    def revise_receipt(space: UUID, form: rebuild.Save):
+        return receive.save(projects, space, form)
+
+    @app.post("/api/practice/receipts/{space}/handover")
+    def deliver_receipt(space: UUID, ref: metrology.Ref):
+        return Response(
+            receive.handover(projects, space, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="received.zip"'},
         )
 
     @app.post("/api/practice/inserts/open")

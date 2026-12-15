@@ -23,7 +23,13 @@ def main():
     parser.add_argument(
         "--stop", action="store_true", help="Stop this example and discard its temporary records"
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--receive",
+        action="store_true",
+        help="Receive the issued second edition in a fresh temporary store",
+    )
+    mode.add_argument(
         "--insert", action="store_true", help="Start at the saved large-shaft change notice"
     )
     options = parser.parse_args()
@@ -59,7 +65,13 @@ def main():
                 isolated(Path(tmp), temporary=True) as settings,
             ):
                 with TestClient(create_app(settings), headers=c.HEADERS) as local:
-                    if options.insert:
+                    if options.receive:
+                        from . import receive_cases as intake
+
+                        received, _ = intake.adopt(local, intake.INPUT.read_bytes(), intake.PIN)
+                        notice = received["summary"]["notice"]
+                        address = f"insert={notice['id']}&stamp={notice['seal']}&received={received['workspace']}"
+                    elif options.insert:
                         from . import insert_cases as study
 
                         context = study.new_station(local)

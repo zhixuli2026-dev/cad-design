@@ -1,0 +1,399 @@
+{
+  "seconds": {
+    "received": 25.196,
+    "changed": 38.784,
+    "reopened": 47.175,
+    "restored": 67.048,
+    "offline": 68.368,
+    "secondReceiver": 92.941,
+    "secondEdit": 107.968
+  },
+  "intake": {
+    "workspace": "404d19d3-77d8-497b-95bf-dd844d38e88f",
+    "source": {
+      "ref": {
+        "id": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+        "seal": "29dc570eb829ca1eebc9627bd980645efcbfcaccb12eaa97b3a3e25d875e74df"
+      },
+      "revision": 2,
+      "form": {
+        "trial": {
+          "notice": {
+            "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+            "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+          },
+          "base": {
+            "id": "242aed02-1a35-4b0c-b27c-8db8b2ef9146",
+            "seal": "e1132d26c46bd8544908b2249c6a30f6bbaf3d4bf173323753fb0a3331873ff6"
+          },
+          "authorization": "allow-split",
+          "height": 41.53,
+          "obstacle": false
+        },
+        "operation": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+        "expected": "5b11d9fc9893d928c391e70af8ee90bacb485de3907f5f0247aedc9dc63b8da9",
+        "confirm": true,
+        "note": "人工复核大轴 41.53 mm，保留小轴与共用接口。"
+      },
+      "sha256": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79",
+      "created": "2026-12-15T15:17:15.246486+00:00"
+    },
+    "summary": {
+      "angle": 120,
+      "axisMargin": 0.0013195,
+      "bores": [
+        [
+          -23,
+          0,
+          6.6,
+          30,
+          36
+        ],
+        [
+          23,
+          0,
+          6.6,
+          30,
+          36
+        ]
+      ],
+      "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+      "currentUm": 32,
+      "duties": [
+        [
+          "来料",
+          "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+        ],
+        [
+          "落座",
+          "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+        ],
+        [
+          "检测",
+          "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+        ],
+        [
+          "退出",
+          "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+        ],
+        [
+          "换型",
+          "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+        ],
+        [
+          "异常",
+          "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+        ]
+      ],
+      "fixedMargin": -5.6440139371637965,
+      "height": 41.53,
+      "heights": [
+        59.9117637,
+        60.0986805
+      ],
+      "instruction": "量测组说先别换头，工艺刚把大轴交线偏差改成 ±32 μm。帮我找依据、查影响，先别改数模。",
+      "meter": {
+        "id": "c00af257-4bb4-4221-bedc-83e1d516bd17",
+        "seal": "95ebbdac7662c73221a5a6fc8359282cba3bdb51705266531350a38d8850d11a"
+      },
+      "needsReview": [
+        "量测能力",
+        "受力和刚度",
+        "装配重复性",
+        "完整拆装和联锁"
+      ],
+      "note": "人工复核大轴 41.53 mm，保留小轴与共用接口。",
+      "notice": {
+        "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+        "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+      },
+      "oldMargin": -0.00022351268935238977,
+      "operation": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+      "originalAngle": 110,
+      "parts": [
+        "测 Ø20 的 L1，左端定位",
+        "测 Ø32 的 L2，左端定位"
+      ],
+      "previousMargin": 0.001776487310642949,
+      "previousUm": 30,
+      "production": false,
+      "revision": 2,
+      "selection": {
+        "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。",
+        "id": "exchange",
+        "name": "按批更换定位座",
+        "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+        "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+      },
+      "series": "a47dfc50-1203-4131-9cd3-f678ecced6a7",
+      "sha256": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79",
+      "target": {
+        "cycle": "read",
+        "diameterTolerance": 0.1,
+        "height": 60,
+        "microns": 30,
+        "oneStop": false,
+        "pitch": 22,
+        "protected": true,
+        "target": "read",
+        "tolerance": 0.1
+      },
+      "title": "双规格轴件检测工位"
+    },
+    "replayed": false
+  },
+  "records": [
+    {
+      "ref": {
+        "id": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+        "seal": "29dc570eb829ca1eebc9627bd980645efcbfcaccb12eaa97b3a3e25d875e74df"
+      },
+      "revision": 2,
+      "form": {
+        "trial": {
+          "notice": {
+            "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+            "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+          },
+          "base": {
+            "id": "242aed02-1a35-4b0c-b27c-8db8b2ef9146",
+            "seal": "e1132d26c46bd8544908b2249c6a30f6bbaf3d4bf173323753fb0a3331873ff6"
+          },
+          "authorization": "allow-split",
+          "height": 41.53,
+          "obstacle": false
+        },
+        "operation": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+        "expected": "5b11d9fc9893d928c391e70af8ee90bacb485de3907f5f0247aedc9dc63b8da9",
+        "confirm": true,
+        "note": "人工复核大轴 41.53 mm，保留小轴与共用接口。"
+      },
+      "sha256": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79",
+      "created": "2026-12-15T15:17:15.246486+00:00"
+    },
+    {
+      "ref": {
+        "id": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+        "seal": "62273de071d069c95abefcbecd30087fd76d49c50c8e8e6fc5f8f3a3626ccf16"
+      },
+      "revision": 3,
+      "form": {
+        "trial": {
+          "notice": {
+            "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+            "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+          },
+          "base": {
+            "id": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+            "seal": "29dc570eb829ca1eebc9627bd980645efcbfcaccb12eaa97b3a3e25d875e74df"
+          },
+          "authorization": "allow-split",
+          "height": 41.52,
+          "obstacle": false
+        },
+        "operation": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+        "expected": "2e16679efaa8de86c662bb0ec4953c651fcfcffe643bf6e89ab5b1ff7f8f86d6",
+        "confirm": true,
+        "note": "接收后提高轴高极限余量，保留原孔和小轴。"
+      },
+      "sha256": "b826d3ff6ea69536f1d30d59868ce8a7e3858e74ef2e109fd1ab1965a71b8455",
+      "created": "2026-12-15T15:17:31.946386+00:00"
+    },
+    {
+      "ref": {
+        "id": "ef62cbc7-380e-4a8b-8138-b2cffd2b0c1d",
+        "seal": "f22d90bac50873f67d80dce110ba46c3a86e11f392afaf27955d2d9412414790"
+      },
+      "revision": 4,
+      "form": {
+        "trial": {
+          "notice": {
+            "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+            "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+          },
+          "base": {
+            "id": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+            "seal": "62273de071d069c95abefcbecd30087fd76d49c50c8e8e6fc5f8f3a3626ccf16"
+          },
+          "authorization": "allow-split",
+          "height": 41.53,
+          "obstacle": false
+        },
+        "operation": "ef62cbc7-380e-4a8b-8138-b2cffd2b0c1d",
+        "expected": "e21bbeaec7f9a050def28158c7479070935cd90d82ae4cb8b966cb4b22052597",
+        "confirm": true,
+        "note": "改回交接时的人工决定。"
+      },
+      "sha256": "6cc7fc40b86479eba291d26e089508dcb3409ecb3825abb7ebab8f3078a6a305",
+      "created": "2026-12-15T15:17:55.653627+00:00"
+    }
+  ],
+  "restarted": true,
+  "stale": 409,
+  "empty": true,
+  "sourceUnchanged": true,
+  "separateStores": true,
+  "previousSiteOffline": true,
+  "next": {
+    "workspace": "9610fb5d-f04b-465b-909a-874736bc40a9",
+    "source": {
+      "ref": {
+        "id": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+        "seal": "cd7094bc0941db0dbd7bdef6afdd1e14b26e4abb16ccb1c1c907ab93495dd75b"
+      },
+      "revision": 3,
+      "form": {
+        "trial": {
+          "notice": {
+            "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+            "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+          },
+          "base": {
+            "id": "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+            "seal": "29dc570eb829ca1eebc9627bd980645efcbfcaccb12eaa97b3a3e25d875e74df"
+          },
+          "authorization": "allow-split",
+          "height": 41.52,
+          "obstacle": false
+        },
+        "operation": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+        "expected": "2e16679efaa8de86c662bb0ec4953c651fcfcffe643bf6e89ab5b1ff7f8f86d6",
+        "confirm": true,
+        "note": "接收后提高轴高极限余量，保留原孔和小轴。"
+      },
+      "sha256": "b826d3ff6ea69536f1d30d59868ce8a7e3858e74ef2e109fd1ab1965a71b8455",
+      "created": "2026-12-15T15:18:23.150037+00:00"
+    },
+    "summary": {
+      "angle": 120,
+      "axisMargin": 0.0017637,
+      "bores": [
+        [
+          -23,
+          0,
+          6.6,
+          30,
+          36
+        ],
+        [
+          23,
+          0,
+          6.6,
+          30,
+          36
+        ]
+      ],
+      "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+      "currentUm": 32,
+      "duties": [
+        [
+          "来料",
+          "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+        ],
+        [
+          "落座",
+          "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+        ],
+        [
+          "检测",
+          "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+        ],
+        [
+          "退出",
+          "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+        ],
+        [
+          "换型",
+          "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+        ],
+        [
+          "异常",
+          "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+        ]
+      ],
+      "fixedMargin": -5.6440139371637965,
+      "height": 41.52,
+      "heights": [
+        59.9017637,
+        60.0886805
+      ],
+      "instruction": "量测组说先别换头，工艺刚把大轴交线偏差改成 ±32 μm。帮我找依据、查影响，先别改数模。",
+      "meter": {
+        "id": "c00af257-4bb4-4221-bedc-83e1d516bd17",
+        "seal": "95ebbdac7662c73221a5a6fc8359282cba3bdb51705266531350a38d8850d11a"
+      },
+      "needsReview": [
+        "量测能力",
+        "受力和刚度",
+        "装配重复性",
+        "完整拆装和联锁"
+      ],
+      "note": "接收后提高轴高极限余量，保留原孔和小轴。",
+      "notice": {
+        "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+        "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+      },
+      "oldMargin": -0.00022351268935238977,
+      "operation": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+      "originalAngle": 110,
+      "parts": [
+        "测 Ø20 的 L1，左端定位",
+        "测 Ø32 的 L2，左端定位"
+      ],
+      "previousMargin": 0.001776487310642949,
+      "previousUm": 30,
+      "production": false,
+      "revision": 3,
+      "selection": {
+        "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。",
+        "id": "exchange",
+        "name": "按批更换定位座",
+        "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+        "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+      },
+      "series": "a47dfc50-1203-4131-9cd3-f678ecced6a7",
+      "sha256": "b826d3ff6ea69536f1d30d59868ce8a7e3858e74ef2e109fd1ab1965a71b8455",
+      "target": {
+        "cycle": "read",
+        "diameterTolerance": 0.1,
+        "height": 60,
+        "microns": 30,
+        "oneStop": false,
+        "pitch": 22,
+        "protected": true,
+        "target": "read",
+        "tolerance": 0.1
+      },
+      "title": "双规格轴件检测工位"
+    },
+    "replayed": false
+  },
+  "final": {
+    "ref": {
+      "id": "4f08e07f-fa51-4daf-9512-d6a18c89e0b2",
+      "seal": "f66e31ceb65ddf0eff22416c8148703b44fbaca98fe6656de254c395fea5e254"
+    },
+    "revision": 4,
+    "form": {
+      "trial": {
+        "notice": {
+          "id": "c1c92935-b620-4e4a-9cb7-261e7ec99f40",
+          "seal": "68dc01bdab0a86843b53a43a04ef610df2713857580554ef3c73e7bbf67f26a5"
+        },
+        "base": {
+          "id": "b5acac42-92b8-4e17-ab56-3bcf47ef87a8",
+          "seal": "cd7094bc0941db0dbd7bdef6afdd1e14b26e4abb16ccb1c1c907ab93495dd75b"
+        },
+        "authorization": "allow-split",
+        "height": 41.53,
+        "obstacle": false
+      },
+      "operation": "4f08e07f-fa51-4daf-9512-d6a18c89e0b2",
+      "expected": "4dae714c15fb48106e400bc71181f572405a8579e938613097bebd57db9d31c1",
+      "confirm": true,
+      "note": "仅凭转交包再次修改。"
+    },
+    "sha256": "1d7dcd7246a5c62343e75bf5680d057f14c6dd9aab2455a588de2561edc2a369",
+    "created": "2026-12-15T15:18:39.299081+00:00"
+  }
+}

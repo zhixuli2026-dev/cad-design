@@ -1,3 +1,4 @@
+import type { Receipt } from './ReceiptBrief'
 import type { MeshData } from './model'
 import type { Ref } from './recordStudy'
 import type { Note } from './takeoverStudy'
@@ -85,6 +86,7 @@ export type Result = {
   fingerprint: string
 }
 export type Data = {
+  receipt?: Receipt
   project: { title: string; series: string; locked: boolean }
   policy: Policy
   history: Item[]
@@ -100,6 +102,7 @@ export function locationFor(note: Note | { ref: Ref }, edition = '') {
     encodeURIComponent(note.ref.id) +
     '&stamp=' +
     encodeURIComponent(note.ref.seal) +
+    (params.get('received') ? '&received=' + encodeURIComponent(params.get('received')!) : '') +
     (params.has('cpu') ? '&cpu' : '') +
     (edition ? '&edition=' + encodeURIComponent(edition) : '')
   )

@@ -1,0 +1,29 @@
+{
+  "browser": "147.0.7727.15",
+  "cpu": false,
+  "seconds": {
+    "checked": 13.284,
+    "received": 31.329,
+    "changed": 67.018,
+    "reopened": 70.385,
+    "restored": 92.892,
+    "latest": 101.319
+  },
+  "clicks": {
+    "checked": 3,
+    "received": 6,
+    "changed": 21,
+    "reopened": 22,
+    "restored": 28,
+    "latest": 31
+  },
+  "workspace": "3b3addca-4af1-49e0-b227-28c1d0f8b7f1",
+  "ids": [
+    "1e9a5b49-810d-46ac-8117-eb5389a5f8e2",
+    "811ab04a-65f6-45e4-a487-57006c6dc57d",
+    "90dad223-4425-40ce-925a-496c2bb738ce"
+  ],
+  "sourceUnchanged": true,
+  "input": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79",
+  "empty": true
+}

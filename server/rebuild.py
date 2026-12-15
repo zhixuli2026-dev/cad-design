@@ -133,6 +133,31 @@ def source(projects, ref, *, editing):
     ):
         raise Conflict("通知与原量程的依据不一致。")
     after = proposal["after"]["report"]
+    with projects.connect() as db:
+        first = batch_records.describe(db, batch_records.fetch(db, UUID(up[4]["series"])))
+        row = concept_records.fetch(db, UUID(first["series"]))
+        brief = concept_records.unpack(row, first) if row else None
+    for stamp in (first, up[4]) if first["ref"] != up[4]["ref"] else (first,):
+        batch_records.source(projects, Ref.model_validate(stamp["ref"]))
+    policy = design_policy(form, ref, proposal, src, conditions, basis, brief)
+    return {
+        "assembly": (up[3][0], up[3][3][0]),
+        "context": context,
+        "meter": meter,
+        "project": notes.summary(up, record),
+        "source": src,
+        "held": held,
+        "policy": policy,
+        "change": after,
+        "impact": packet,
+        "commission": brief,
+        "first": first,
+    }
+
+
+def design_policy(form, ref, proposal, src, conditions, basis, brief):
+    meter = form.query.meter
+    after = proposal["after"]["report"]
     if not (
         proposal["kind"] == "root"
         and src["root"] == 30
@@ -142,12 +167,6 @@ def source(projects, ref, *, editing):
         and after["selected"]["diameter"] == 32
     ):
         raise Conflict("仅接受两批原为 ±30 μm、只将大轴改为 ±32 μm 的工艺通知。")
-    with projects.connect() as db:
-        first = batch_records.describe(db, batch_records.fetch(db, UUID(up[4]["series"])))
-        row = concept_records.fetch(db, UUID(first["series"]))
-        brief = concept_records.unpack(row, first) if row else None
-    for stamp in (first, up[4]) if first["ref"] != up[4]["ref"] else (first,):
-        batch_records.source(projects, Ref.model_validate(stamp["ref"]))
     options = proposal["screen"]["windows"]["32"]
     rule = next(a for a in options if a["angle"] == 120)
     common = proposal["hardpoints"]["common"] or bool(
@@ -156,7 +175,7 @@ def source(projects, ref, *, editing):
             form.query.intent.replace(" ", ""),
         )
     )
-    policy = {
+    return {
         "common": common,
         "angles": options,
         "grid": rule["grid"] if rule["possible"] else [],
@@ -168,19 +187,6 @@ def source(projects, ref, *, editing):
         "text": form.query.intent,
         "concept": brief is not None,
         "approvedForProduction": False,
-    }
-    return {
-        "up": up,
-        "context": context,
-        "meter": meter,
-        "project": notes.summary(up, record),
-        "source": src,
-        "held": held,
-        "policy": policy,
-        "change": after,
-        "impact": packet,
-        "commission": brief,
-        "first": first,
     }
 
 
@@ -211,11 +217,9 @@ def allowed(src, trial):
 
 def compute(src, trial, *, display=False, export=False):
     allowed(src, trial)
-    installation = src["up"][3]
     geometry_report, view, files = geometry.rebuild(
         src["held"],
-        installation[0],
-        installation[3][0],
+        *src["assembly"],
         src["change"],
         trial.height,
         trial.obstacle,
@@ -254,7 +258,7 @@ def preview(projects, trial):
     return {**proof, "view": view}
 
 
-def package(src, form, num, proof, files):
+def package(src, form, num, proof, files, *, origin=None):
     g = proof["report"]["geometry"]
     files["impact.zip"] = src["impact"]
     files["rebuild.json"] = encoded(
@@ -264,6 +268,7 @@ def package(src, form, num, proof, files):
             "revision": num,
             "project": src["project"],
             "commission": src["commission"],
+            **({"origin": origin} if origin is not None else {}),
         }
     )
     lines = [
@@ -277,6 +282,10 @@ def package(src, form, num, proof, files):
         "原委托见 rebuild.json 的 commission（旧项目可为空）。impact.zip 逐层包含通知、量程、保持、安装、机械、原评审及轴件。",
         f"原头两批最小余量 {src['policy']['fixedMargin']:.6f} mm。量程协调、载荷、压痕、动力学和安全联锁未验。没有生产批准。",
     ]
+    if origin is not None:
+        lines.append(
+            f"接收源第 {origin['revision']} 版，交线高 {origin['height']} mm，来源摘要 {origin['sha256']}。独立副本，源决定见 rebuild.json。"
+        )
     files["readme.txt"] = ("\n".join(lines) + "\n").encode()
     return batch_records.archive(files)
 

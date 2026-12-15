@@ -1,0 +1,21 @@
+{
+  "seconds": {
+    "commissionToNotice": 49.091,
+    "firstEdit": 60.763,
+    "handover": 75.254,
+    "producerOffline": 76.527,
+    "accepted": 101.882,
+    "proposal": 108.724,
+    "delivered": 118.678
+  },
+  "freshReplay": true,
+  "input": "8145e4f0a852262d668d448ae9d90d3efa1aa5e5ede317981ec777403e3188dc",
+  "output": "f079a162da446bb30c622cbf3916f2715ea5d47695f2da65772a2e360d96c897",
+  "humanMinutes": null,
+  "humanJudgments": null,
+  "externalCadCalls": 0,
+  "isolatedReceiver": true,
+  "senderSeries": "d619e7ae-1f56-4aa7-a5d0-2c69c862386b",
+  "recipient": "71f511e1-5142-422f-8940-88f8080d2481",
+  "changedAndReopened": true
+}

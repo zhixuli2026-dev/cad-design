@@ -24,6 +24,7 @@ import DutyBook from './DutyBook'
 import Batch from './Batch'
 import Concept from './Concept'
 import Insert from './Insert'
+import { lazy, Suspense } from 'react'
 import Takeover from './Takeover'
 import { ReachPanel } from './ReachPanel'
 
@@ -163,7 +164,15 @@ function Preview({
   )
 }
 
+const Receive = lazy(() => import('./Receive'))
+
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  if (new URLSearchParams(location.search).has('receive'))
+    return (
+      <Suspense fallback={<p role="status">正在打开接收目录…</p>}>
+        <Receive brand={brand} />
+      </Suspense>
+    )
   if (new URLSearchParams(location.search).has('insert')) return <Insert brand={brand} />
   if (new URLSearchParams(location.search).has('concept')) return <Concept brand={brand} />
   if (new URLSearchParams(location.search).has('takeover')) return <Takeover brand={brand} />
@@ -331,6 +340,7 @@ function Records({ brand }: { brand: ReactNode }) {
         <b>工位方案</b>
         <span className="pr-sub">M12 · 止挡固定</span>
         <div className="pr-actions">
+          <a href={recordURL() + '&receive='}>接收工程包</a>
           <a href={recordURL() + '&concept='}>总体方案</a>
           <a href={recordURL() + '&batches='}>双规格评审</a>
           <button type="button" className="st-new" onClick={() => start(true)}>

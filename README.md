@@ -4,9 +4,13 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
-**V0.58　按授权改出一套真实大轴支承**　[使用步骤](docs/REBUILD.md) · [工作位](docs/evidence/data/v058/gl/fit.png) · [途中碰撞](docs/evidence/data/v058/cpu/collision.png) · [手改交接包](docs/evidence/data/v058/transfer/manual.zip) · [实测](docs/evidence/EV-0095.md) · [剩余 1 项](docs/PILOT.md)
+**V0.59　完成首轮限定试用评审**　[结论与剩余工作](docs/PILOT.md) · [操作说明](docs/RECEIVE.md) · [接收工位](http://127.0.0.1:7310/?practice=1&records=&receive=) · [看三维](docs/evidence/data/v059/cpu/basis.png) · [试用包](docs/evidence/data/v058/transfer/manual.zip) · [复验](docs/evidence/EV-0096.md)
 
-限定任务已有两项技术脚本通过。工艺条件变化后，先核对原件与共角要求，明确允许才重建。可复核小轴、工作和退出位，人工改高后能改回。原测头仍缺量程。最后一项是脱离原库接手后继续设计。暂无真人签收。
+三项技术脚本通过。双规格轴件检测工位已经可以从需求比较方案、按授权改支承、脱离原数据库接手并继续改型。可以交工程师试用这一个任务。独立真人签收仍为 0，原测头量程和生产验证尚未解决。
+
+**V0.58　按授权改出一套真实大轴支承**　[使用步骤](docs/REBUILD.md) · [工作位](docs/evidence/data/v058/gl/fit.png) · [途中碰撞](docs/evidence/data/v058/cpu/collision.png) · [手改交接包](docs/evidence/data/v058/transfer/manual.zip) · [实测](docs/evidence/EV-0095.md) · [试用计划](docs/PILOT.md)
+
+该轮通过第二项技术脚本。工艺条件变化后，先核对原件与共角要求，明确允许才重建。可复核小轴、工作和退出位，人工改高后能改回。原测头仍缺量程。该轮尚未验证脱库接手。
 
 **V0.57　从一张设计委托开始**　[打开总体方案](http://127.0.0.1:7310/?practice=1&records=&concept=) · [工程师上手](docs/CONCEPT.md) · [原理对比](docs/evidence/data/v057/cpu/principles.png) · [实际三维](docs/evidence/data/v057/gl/large.png) · [复验证据](docs/evidence/EV-0094.md) · [计划](docs/PILOT.md)
 
