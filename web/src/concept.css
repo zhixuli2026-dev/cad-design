@@ -1,0 +1,381 @@
+.cn-shell {
+  --cn-accent: #105bd8;
+  --cn-line: #dae3ed;
+  --cn-quiet: #516881;
+  color: #132d49;
+}
+.cn-desk {
+  overflow: auto;
+  background: linear-gradient(155deg, #f4f8fe, white 33%);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.cn-layout {
+  margin: auto;
+  max-width: 1210px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 96px);
+  padding: clamp(28px, 7vh, 82px) clamp(28px, 4.4vw, 74px) 74px;
+}
+.cn-layout section,
+.cn-layout aside {
+  min-width: 0;
+}
+.cn-shell .cn-tag {
+  color: var(--cn-accent);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  font-weight: 650;
+  margin: 0 0 11px;
+}
+.cn-desk h1 {
+  font-size: clamp(24px, 2.2vw, 33px);
+  letter-spacing: 0;
+  line-height: 1.32;
+  margin: 0 0 10px;
+}
+.cn-desk h2 {
+  font-size: 20px;
+  letter-spacing: 0;
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.cn-desk p {
+  margin: 6px 0 10px;
+  overflow-wrap: anywhere;
+}
+.cn-desk .cn-muted,
+.cn-shell small,
+.cn-shell .cn-muted {
+  color: var(--cn-quiet);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cn-shell textarea,
+.cn-shell input:not([type='file'], [type='checkbox']),
+.cn-shell select {
+  background: white;
+  color: inherit;
+  border: 1px solid #c9d6e5;
+  border-radius: 7px;
+  padding: 9px 10px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+.cn-shell input::placeholder,
+.cn-shell textarea::placeholder {
+  color: #647891;
+}
+.cn-desk textarea {
+  display: block;
+  margin-top: 20px;
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.65;
+  padding: 14px 16px;
+}
+.cn-shell :is(input, textarea, select, button, a, summary):focus-visible {
+  outline: 2px solid var(--cn-accent);
+  outline-offset: 2px;
+}
+.cn-line,
+.cn-check,
+.cn-action,
+.cn-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cn-line {
+  justify-content: space-between;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.cn-desk a,
+.cn-shell .cn-link {
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--cn-accent);
+  padding: 4px 0;
+}
+.cn-desk :is(a, .cn-link):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cn-shell .cn-action {
+  background: var(--cn-accent);
+  color: white;
+  border-radius: 7px;
+  display: inline-flex;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 42px;
+  padding: 10px 18px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.cn-shell .cn-action:hover {
+  background: #064cac;
+  text-decoration: none;
+}
+.cn-shell button:disabled {
+  opacity: 0.5;
+}
+.cn-desk .cn-action {
+  width: 100%;
+  margin: 18px 0 4px;
+}
+.cn-shell button.cn-link {
+  background: none;
+  border: 0;
+  gap: 5px;
+}
+.cn-drawing {
+  border-left: 1px solid var(--cn-line);
+  padding-left: clamp(24px, 3.25vw, 53px);
+}
+.cn-fields,
+.cn-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.cn-fields label,
+.cn-check,
+.cn-title {
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+}
+.cn-shell .cn-fields :is(input, select),
+.cn-title input {
+  margin-top: 5px;
+  min-height: 40px;
+  font-size: 14px;
+}
+.cn-nums {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cn-shell .cn-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 13px 0;
+  cursor: pointer;
+  line-height: 1.55;
+}
+.cn-shell .cn-check input {
+  accent-color: var(--cn-accent);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 3px 0 0;
+}
+.cn-parts,
+.cn-history {
+  border-top: 1px solid var(--cn-line);
+  padding-top: 12px;
+  margin-top: 20px;
+}
+.cn-parts {
+  margin-bottom: 8px;
+}
+.cn-parts small {
+  font-size: 12px;
+  display: block;
+  margin-bottom: 8px;
+}
+.cn-parts .cn-line {
+  margin: 5px 0 12px;
+}
+.cn-parts .ba-file {
+  font-size: 13px;
+}
+.cn-history {
+  margin-top: 32px;
+  padding-top: 24px;
+}
+.cn-history h2 {
+  font-size: 16px;
+}
+.cn-history a {
+  border-bottom: 1px solid var(--cn-line);
+  margin: 0;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.cn-desk details {
+  border-top: 1px solid var(--cn-line);
+  font-size: 14px;
+}
+.cn-desk summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 12px 0;
+}
+.cn-shell .cn-note {
+  padding: 10px 13px;
+  background: #fff7ec;
+  border-radius: 6px;
+  color: #914100;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.cn-assess {
+  padding-top: clamp(22px, 4.5vh, 58px);
+  gap: clamp(30px, 4vw, 70px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.cn-assess h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cn-assess h3 span {
+  font-size: 13px;
+  color: #526780;
+  background: #edf2f8;
+  display: inline-grid;
+  place-content: center;
+  height: 24px;
+  width: 24px;
+  border-radius: 5px;
+}
+.cn-assess article {
+  border-top: 1px solid var(--cn-line);
+  padding: 15px 0 7px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.cn-assess .cn-recommend h3 span {
+  color: white;
+  background: var(--cn-accent);
+}
+.cn-assess .cn-drawing {
+  font-size: 14px;
+}
+.cn-assess .cn-drawing > .cn-line:first-child {
+  margin: 0;
+}
+.cn-assess .cn-drawing .cn-action {
+  margin-top: 9px;
+}
+.cn-assess .cn-drawing .cn-tag {
+  margin-top: 26px;
+}
+.cn-sources {
+  margin: 16px 0;
+}
+.cn-sources > div,
+.cn-calc {
+  padding: 10px 14px;
+  background: #f4f8fd;
+  border-radius: 6px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.cn-sources p {
+  margin: 2px 0;
+}
+.cn-assess .cn-calc {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.cn-shell .wc-panel footer {
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.cn-shell footer p {
+  width: 100%;
+  margin: 0;
+}
+.cn-shell .ba-face button[aria-pressed='true'] {
+  background: #e4efff;
+  color: #094ead;
+  border-color: #93b6ea;
+}
+@media (max-width: 990px) {
+  .cn-layout {
+    gap: 28px;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+  .cn-drawing {
+    padding-left: 20px;
+  }
+  .cn-shell .cn-nums label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 790px) {
+  .cn-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    max-width: 600px;
+    padding: 26px 20px 50px;
+  }
+  .cn-layout:not(.cn-assess) > section:first-child {
+    display: contents;
+  }
+  .cn-layout:not(.cn-assess) {
+    gap: 0;
+  }
+  .cn-drawing {
+    padding: 22px 0 0;
+    border: 0;
+    border-top: 1px solid var(--cn-line);
+  }
+  .cn-history {
+    order: 3;
+  }
+  .cn-shell .pr-actions a {
+    font-size: 13px;
+  }
+  .cn-layout .cn-tag {
+    margin-bottom: 8px;
+  }
+  .cn-desk textarea {
+    margin-top: 10px;
+  }
+  .cn-desk .cn-muted {
+    margin-bottom: 18px;
+  }
+  .cn-desk .cn-parts {
+    margin-top: 12px;
+  }
+  .cn-assess .cn-drawing {
+    padding-top: 15px;
+  }
+}
+@media (max-width: 500px) {
+  .cn-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cn-assess {
+    gap: 14px;
+  }
+  .cn-shell .cn-nums label {
+    font-size: 12px;
+  }
+  .cn-shell .wc-panel footer .cn-action {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+  .cn-fields {
+    gap: 8px;
+  }
+  .cn-shell .cn-fields select {
+    padding-inline: 5px;
+  }
+}

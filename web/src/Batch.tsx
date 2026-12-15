@@ -73,7 +73,7 @@ async function blob(action: string, base: Ref, signal: AbortSignal) {
   if (!res.ok) throw Error((await res.json()).detail ?? '无法核对该版原件。')
   return res.blob()
 }
-async function samples(signal: AbortSignal) {
+export async function samples(signal: AbortSignal) {
   return Promise.all(
     ['20/groove', '32/revision'].map(async (id) => {
       const r = await fetch('/api/practice/shaft/sample/' + id, { signal })
@@ -83,7 +83,7 @@ async function samples(signal: AbortSignal) {
   )
 }
 
-function FileControl({
+export function FileControl({
   i,
   name,
   load,
@@ -379,6 +379,9 @@ export default function Batch({ brand }: { brand: ReactNode }) {
           <section>
             <p className="ba-kicker">M12　双测线外圆检测</p>
             <h1>两批轴，能共用一台工位吗？</h1>
+            <a className="ba-link" href={recordURL() + '&concept='}>
+              从委托比较总体方案 <ArrowUpRight size={16} />
+            </a>
             <p>检测头和基座不动，停机换支承。比较两批的止挡、轴高和量程。</p>
             <fieldset disabled={!!busy}>
               {raw.map((f, j) => (

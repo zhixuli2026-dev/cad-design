@@ -1,0 +1,178 @@
+{
+  "service": {
+    "first": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "range",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": -5.644013937163814,
+      "suggestion": 5.645,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ]
+    },
+    "second": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "conditional",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": 0.0009860628361852974,
+      "suggestion": 5.645,
+      "issues": []
+    },
+    "corrected": false,
+    "order": [
+      20,
+      32
+    ]
+  },
+  "cpu": {
+    "first": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "range",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": -5.644013937163814,
+      "suggestion": 5.645,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ]
+    },
+    "second": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "conditional",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": 0.0009860628361852974,
+      "suggestion": 5.645,
+      "issues": []
+    },
+    "corrected": false,
+    "order": [
+      20,
+      32
+    ]
+  },
+  "gl": {
+    "first": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "range",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": -5.644013937163814,
+      "suggestion": 5.645,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ]
+    },
+    "second": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "conditional",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": 0.0009860628361852974,
+      "suggestion": 5.645,
+      "issues": []
+    },
+    "corrected": true,
+    "order": [
+      32,
+      20
+    ]
+  },
+  "transfer": {
+    "first": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "range",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": -5.644013937163814,
+      "suggestion": 5.645,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ]
+    },
+    "second": {
+      "sharedCandidates": 3351,
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "outcome": "conditional",
+      "limitingExtension": 5.644013937163814,
+      "shiftUpper": 0.11449420456565029,
+      "currentMargin": 0.0009860628361852974,
+      "suggestion": 5.645,
+      "issues": []
+    },
+    "corrected": false,
+    "order": [
+      20,
+      32
+    ]
+  }
+}

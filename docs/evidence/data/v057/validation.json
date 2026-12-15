@@ -1,0 +1,145 @@
+{
+  "scope": "M12 first commission, public synthetic inputs, targeted regression only",
+  "goal": 1,
+  "of": 3,
+  "openedAt": "2026-12-15T21:15:39+08:00",
+  "base": "9cc855f",
+  "service": "0.57.0",
+  "scriptedTechnicalAcceptance": true,
+  "humanAcceptance": null,
+  "realWorkpiece": false,
+  "externalLLM": false,
+  "isolatedStorage": true,
+  "cleanRoomImportTested": false,
+  "suites": [
+    {
+      "coverage": "test_batch test_mechanism test_service",
+      "passed": 89,
+      "seconds": 477.849
+    },
+    {
+      "coverage": "test_concept",
+      "passed": 33,
+      "seconds": 68.714
+    },
+    {
+      "coverage": "test_metrology test_takeover -k not(lost_versions or interleaved_writer)",
+      "passed": 109,
+      "seconds": 6.145
+    },
+    {
+      "coverage": "test_metrology test_takeover -k lost_versions or interleaved_writer",
+      "passed": 4,
+      "seconds": 297.323
+    },
+    {
+      "coverage": "test_linux::test_concept_handover test_linux::test_batch_handover",
+      "passed": 2,
+      "seconds": 131.23
+    },
+    {
+      "coverage": "test_concept_evidence",
+      "passed": 15,
+      "seconds": 0.355
+    }
+  ],
+  "node": {
+    "pass": 328,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ui": {
+    "assets/Chain-B6ZEUcyR.css": "b7b77f28cfb3b17c2776c7111679cf573939255067169bac1cd5acfea211d41f",
+    "assets/Chain-DdVvk4rz.js": "839a0d15f2eacca600aca927924579cd9f5ae47f9ad28068da0ec854a0517d0c",
+    "assets/geometry-CESWWNVb.js": "259a00b888cf6514c6186b49cfc43d610def50a07ba7a8e278b49b771d22ab4b",
+    "assets/index-CnQdr9IX.css": "2c8d645edd02413a9765dbf852f2f07490c6d817571d9cd1f310b96b60e549b1",
+    "assets/index-DYcDD8Jg.js": "8280e33668c032b996dc99bd364dc63e35beba72587901a9e20041a90613b22c",
+    "assets/jointView-B_OztoDw.js": "1203271b74b2879427ad0c0dc14f3dd4cfc0583a306267296e47399940d6c02f",
+    "assets/jointView-BK_uDPXU.css": "acbec2d612477fa01f8b7e4f21d71e3278f3f60bb86f630ba8faa656f8125ba0",
+    "assets/Practice-j3mzyHna.css": "c592b17f0f4d634499c67997cea0ee6029e0210a6a43986c0e8ebcbb85f2f5a9",
+    "assets/Practice-rpa1w6QG.js": "6b23e10faf1829ab62b2bc24b24a937ede0c89bc93d8610901852e8c078b6e3b",
+    "assets/react-Cb4AM5Ez.js": "aa89ca3e624d526159c8e4ae50fac425ed8297ad93729f7725764c8398fda63d",
+    "index.html": "79ebc554ece0c731338d799122622db122ea2e533faba0793310c8348860ec46"
+  },
+  "cases": {
+    "cpu": {
+      "cpu": true,
+      "browser": "147.0.7727.15",
+      "seconds": {
+        "filled": 0.5201,
+        "compared": 4.541,
+        "reviewed": 8.0781,
+        "created": 13.1533,
+        "reopened": 17.4954,
+        "downloaded": 23.8928,
+        "assembly": 49.5255,
+        "revised": 58.1636,
+        "prior": 65.1359
+      },
+      "clicks": {
+        "filled": 1,
+        "compared": 2,
+        "reviewed": 6,
+        "created": 8,
+        "reopened": 8,
+        "downloaded": 9,
+        "assembly": 11,
+        "revised": 17,
+        "prior": 18
+      },
+      "conceptSHA256": "9fddd8bd3de75e24ed160691f2211255ae2a2676e016f1dbb6538a7b31917716",
+      "secondSHA256": "61fe5df82406e1245eaf7c4695752efcff481c789fd881c6edcfd2ff6d3033a1"
+    },
+    "gl": {
+      "cpu": false,
+      "browser": "147.0.7727.15",
+      "seconds": {
+        "filled": 0.6113,
+        "compared": 3.565,
+        "reviewed": 10.5249,
+        "created": 15.7354,
+        "reopened": 19.0679,
+        "downloaded": 24.3207,
+        "assembly": 48.1262,
+        "revised": 57.0686,
+        "prior": 63.9099
+      },
+      "clicks": {
+        "filled": 1,
+        "compared": 2,
+        "reviewed": 7,
+        "created": 9,
+        "reopened": 9,
+        "downloaded": 10,
+        "assembly": 12,
+        "revised": 18,
+        "prior": 19
+      },
+      "conceptSHA256": "3eb4de2d60406faa365c0777df8bfc2ace3814e459948627377e4a40debd9549",
+      "secondSHA256": "543a1568a0fd620c2258d56ac5f298f3198766851e04d77ec50aab74a24436aa"
+    },
+    "service": {
+      "conceptSHA256": "32309f64974ae71ad82e7295dec74c79e8d5f38b97a4992db71ab529f35eb52f",
+      "secondSHA256": "9456fec6ecdf31ff83ba9e4466d78628efbb21a9b6df5c468715d8335e47217b"
+    },
+    "transfer": {
+      "conceptSHA256": "4fc5febcbee1713154d9e3bffd37e6715fba6dd09b82784135b1c6b7e61255eb",
+      "secondSHA256": "4193f5086a7773f0e5055ed70bd53435212a08db40a9c493b5cb92a6a3439253"
+    }
+  },
+  "rendering": {
+    "cpu": "Chromium --disable-webgl --disable-gpu",
+    "gl": "Chromium --enable-unsafe-swiftshader, WebGL path. Physical GPU performance unmeasured."
+  },
+  "linux": {
+    "id": "sha256:5949bc20376c03016ffaed844e5a68c55f2acddbc66a73b12fa9286bca433377",
+    "verifiedFiles": 166,
+    "offline": true,
+    "sharedIsolatedStorage": true,
+    "check": "current server and web copy over locally cached verified runtime, not an official release image"
+  },
+  "previousFailures": [
+    "Exact label of a select was not matched in the first WebGL script, corrected to named combobox and rerun.",
+    "Offline checker returned early for missing diameter tolerance. Added no-review invariant and reran all adverse edits."
+  ]
+}

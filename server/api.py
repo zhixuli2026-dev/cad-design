@@ -31,6 +31,9 @@ from . import (
     change_plan,
     changeover,
     changes,
+    concept,
+    concept_intent,
+    concept_records,
     datum,
     duty_change,
     duty_plan,
@@ -245,7 +248,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.56.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.57.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     projects.takeover_memo = mechanism_memo.Memo(app.version)
@@ -398,7 +401,12 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if request.headers.get("content-encoding", "identity") != "identity":
             raise HTTPException(415, "请提供未压缩的 STEP 原件")
         length = request.headers.get("content-length", "")
-        pair = form_type in (batch_plan.Query, batch_plan.Accept)
+        pair = form_type in (
+            batch_plan.Query,
+            batch_plan.Accept,
+            concept_intent.Request,
+            concept_intent.Save,
+        )
         limit = 2 * MAX_BYTES if pair else MAX_BYTES
         if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= limit:
             if pair:
@@ -413,6 +421,8 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 workpiece_change.FileAmend,
                 station_start.Accept,
                 batch_plan.Accept,
+                concept_intent.Request,
+                concept_intent.Save,
                 duty_plan.Accept,
                 duty_change.Adopt,
             )
@@ -529,6 +539,32 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/concepts/plan")
+    async def plan_concept(request: Request):
+        form, body = await replacement_body(request, concept_intent.Request)
+        return await run_in_threadpool(concept.evaluate, form, body)
+
+    @app.post("/api/practice/concepts/save")
+    async def create_concept(request: Request):
+        form, body = await replacement_body(request, concept_intent.Save)
+        return await run_in_threadpool(concept_records.save, projects, form, body)
+
+    @app.get("/api/practice/concepts")
+    def concept_list(before: UUID | None = None):
+        return concept_records.history(projects, before)
+
+    @app.get("/api/practice/concepts/{identity}")
+    def restore_concept(identity: UUID):
+        return concept_records.restore(projects, identity)
+
+    @app.post("/api/practice/concepts/handover")
+    def concept_handover(ref: retainer_records.Ref):
+        return Response(
+            concept_records.archive(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="concept.zip"'},
+        )
 
     @app.get("/api/practice/takeover")
     def takeover_history(before: UUID | None = None):

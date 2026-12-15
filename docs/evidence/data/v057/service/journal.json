@@ -1,0 +1,3678 @@
+{
+  "cases": {
+    "original": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": false,
+          "issues": []
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                45.863484338,
+                45.85218988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                37.381163335,
+                37.363945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                46.945,
+                46.946812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                39.114849246,
+                39.112073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                47.786260257,
+                47.798215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": 47.79,
+              "grid": 1,
+              "margin": 0.003739743,
+              "extremes": [
+                59.903739743,
+                60.091784816
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                40.463402121,
+                40.471776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": 40.47,
+              "grid": 1,
+              "margin": 0.001776487,
+              "extremes": [
+                59.906597879,
+                60.098223513
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                48.443043947,
+                48.462919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": 48.45,
+              "grid": 2,
+              "margin": 0.006956053,
+              "extremes": [
+                59.906956053,
+                60.087080331
+              ],
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                41.516236277,
+                41.533319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": 41.52,
+              "grid": 2,
+              "margin": 0.003763723,
+              "extremes": [
+                59.903763723,
+                60.086680528
+              ],
+              "possible": true
+            }
+          ],
+          "common": [
+            110
+          ],
+          "angle": 110,
+          "split": false,
+          "recommendation": "exchange",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": "c57d97b8b432acd1aadf1030e4e97c946d95c2a689533f98834e8ee63285a615",
+        "ready": true
+      },
+      "seal": "cfa8c3ddf2dba62dc5e9b379d4be7237860ef2468238304a8cc05dfe97113321"
+    },
+    "top": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。上母线 Z 为 60±0.10 mm。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "top",
+          "words": [
+            "top"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": false,
+          "issues": []
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 12,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                35.913484338,
+                35.80218988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                21.431163335,
+                21.313945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                36.995,
+                36.896812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                23.164849246,
+                23.062073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                37.836260257,
+                37.748215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                24.513402121,
+                24.421776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                38.493043947,
+                38.412919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                25.566236277,
+                25.483319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            }
+          ],
+          "common": [],
+          "angle": null,
+          "split": false,
+          "recommendation": "investigate",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 12 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "现有角度、接触带和交线公差下无可用组合。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。需测出实际半径再换算最高点，不能只锁定中心。若仍用 110° 托面，两种名义工作位相距约 13.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "这组高度、接触带与制造条件没有共角解，需重分配公差或更换原理。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "先验证配方切换、反馈收敛、锁紧与放行时序。失电保持及超时隔离待设计。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "3416a77946465d869ad01069584b246557b663272b1d2fe766b38b3a06efc7d3"
+    },
+    "unknown": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": null,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": false,
+          "issues": [
+            "请补两张图共用的直径半公差。STEP 只能提供名义外形。"
+          ]
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [],
+          "common": [],
+          "angle": null,
+          "split": false,
+          "recommendation": "clarify",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "待补图纸或工艺条件，先保留可拆分结构。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "请补两张图共用的直径半公差。STEP 只能提供名义外形。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "b79864c39cea720c7913c5c5ad13360cf9f3974cdc4dc492e30cc4ff7ffc3166"
+    },
+    "locked": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。只能用一个固定V座。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": true,
+          "issues": [
+            "委托限定同一固定座。先确认是否允许更换支承或增加调节自由度。"
+          ]
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                45.863484338,
+                45.85218988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                37.381163335,
+                37.363945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                46.945,
+                46.946812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                39.114849246,
+                39.112073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                47.786260257,
+                47.798215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": 47.79,
+              "grid": 1,
+              "margin": 0.003739743,
+              "extremes": [
+                59.903739743,
+                60.091784816
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                40.463402121,
+                40.471776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": 40.47,
+              "grid": 1,
+              "margin": 0.001776487,
+              "extremes": [
+                59.906597879,
+                60.098223513
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                48.443043947,
+                48.462919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": 48.45,
+              "grid": 2,
+              "margin": 0.006956053,
+              "extremes": [
+                59.906956053,
+                60.087080331
+              ],
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                41.516236277,
+                41.533319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": 41.52,
+              "grid": 2,
+              "margin": 0.003763723,
+              "extremes": [
+                59.903763723,
+                60.086680528
+              ],
+              "possible": true
+            }
+          ],
+          "common": [
+            110
+          ],
+          "angle": 110,
+          "split": false,
+          "recommendation": "clarify",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。 换座违反当前节拍或固定座要求。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "委托限定同一固定座。先确认是否允许更换支承或增加调节自由度。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "037c8c7bb97cbdd2daf52ac086017d2f2a7d8052bd991fd6d13a7090d9577cd0"
+    },
+    "move": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。把检测头上移。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": false,
+          "issues": [
+            "原件、测头、基座和他组接口受保护。只读任务或要求改动硬点时不建项目，请先澄清委托。"
+          ]
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                45.863484338,
+                45.85218988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                37.381163335,
+                37.363945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                46.945,
+                46.946812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                39.114849246,
+                39.112073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                47.786260257,
+                47.798215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": 47.79,
+              "grid": 1,
+              "margin": 0.003739743,
+              "extremes": [
+                59.903739743,
+                60.091784816
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                40.463402121,
+                40.471776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": 40.47,
+              "grid": 1,
+              "margin": 0.001776487,
+              "extremes": [
+                59.906597879,
+                60.098223513
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                48.443043947,
+                48.462919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": 48.45,
+              "grid": 2,
+              "margin": 0.006956053,
+              "extremes": [
+                59.906956053,
+                60.087080331
+              ],
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                41.516236277,
+                41.533319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": 41.52,
+              "grid": 2,
+              "margin": 0.003763723,
+              "extremes": [
+                59.903763723,
+                60.086680528
+              ],
+              "possible": true
+            }
+          ],
+          "common": [
+            110
+          ],
+          "angle": 110,
+          "split": false,
+          "recommendation": "clarify",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "原件、测头、基座和他组接口受保护。只读任务或要求改动硬点时不建项目，请先澄清委托。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "4727a35577d1c95af453e532ea43e41f66602c64b62c45a934f4c3262b8804ad"
+    },
+    "continuous": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，连续混流不允许停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 30,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "continuous",
+          "fixedSeat": false,
+          "issues": [
+            "不停机不能手动换座，请先核定主动调高的节拍、重复性与防碰条件。"
+          ]
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                45.863484338,
+                45.85218988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                37.381163335,
+                37.363945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                46.945,
+                46.946812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                39.114849246,
+                39.112073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                47.786260257,
+                47.798215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": 47.79,
+              "grid": 1,
+              "margin": 0.003739743,
+              "extremes": [
+                59.903739743,
+                60.091784816
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                40.463402121,
+                40.471776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": 40.47,
+              "grid": 1,
+              "margin": 0.001776487,
+              "extremes": [
+                59.906597879,
+                60.098223513
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                48.443043947,
+                48.462919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": 48.45,
+              "grid": 2,
+              "margin": 0.006956053,
+              "extremes": [
+                59.906956053,
+                60.087080331
+              ],
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                41.516236277,
+                41.533319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": 41.52,
+              "grid": 2,
+              "margin": 0.003763723,
+              "extremes": [
+                59.903763723,
+                60.086680528
+              ],
+              "possible": true
+            }
+          ],
+          "common": [
+            110
+          ],
+          "angle": 110,
+          "split": false,
+          "recommendation": "investigate",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "共用 110° 加工角，分开控制交线高度。最小高度余量 1.776 μm。 换座违反当前节拍或固定座要求。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "不停机不能手动换座，请先核定主动调高的节拍、重复性与防碰条件。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "先验证配方切换、反馈收敛、锁紧与放行时序。失电保持及超时隔离待设计。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "6dd5a21e066140903120ecf8cbf4c8dadc836de9e957fcd4dc4041fecf4dbd3c"
+    },
+    "split": {
+      "record": {
+        "format": "cad-design/M12-concept-1",
+        "request": {
+          "brief": "给这两个规格的轴件设计一台检测工位。来料按批切换，允许换型停机。要接到现有检测头下面，头和基座不能挪。你来做总体方案，把决定定位精度和换型的那段做到同事能继续改。工件上方装入和检测时都要让开。别动别的组负责的接口。轴心 Z 为 60±0.10 mm。",
+          "parts": [
+            {
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209,
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            },
+            {
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048,
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null
+            }
+          ],
+          "facts": {
+            "target": "read",
+            "cycle": "read",
+            "height": 60,
+            "tolerance": 0.1,
+            "diameterTolerance": 0.1,
+            "microns": 32,
+            "pitch": 22,
+            "oneStop": false,
+            "protected": true
+          }
+        },
+        "intent": {
+          "target": "axis",
+          "words": [
+            "axis"
+          ],
+          "corrected": false,
+          "cycle": "batch",
+          "fixedSeat": false,
+          "issues": []
+        },
+        "inputs": [
+          {
+            "diameter": 20,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "diameter": 32,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "length": 72,
+            "axis": "Z",
+            "lands": [
+              "L2",
+              "L4"
+            ]
+          }
+        ],
+        "study": {
+          "bound": 6,
+          "width": 0.2,
+          "excluded": true,
+          "options": [
+            {
+              "diameter": 20,
+              "angle": 90,
+              "interval": [
+                45.865484338,
+                45.85018988
+              ],
+              "contact": [
+                7.033256117,
+                7.108903328
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 90,
+              "interval": [
+                37.383163335,
+                37.361945032
+              ],
+              "contact": [
+                11.274415585,
+                11.353024717
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 100,
+              "interval": [
+                46.947,
+                46.944812148
+              ],
+              "contact": [
+                6.393075697,
+                6.462702453
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 100,
+              "interval": [
+                39.116849246,
+                39.110073131
+              ],
+              "contact": [
+                10.248196721,
+                10.321032276
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 110,
+              "interval": [
+                47.788260257,
+                47.796215184
+              ],
+              "contact": [
+                5.704240111,
+                5.767316511
+              ],
+              "flank": true,
+              "height": 47.79,
+              "grid": 1,
+              "margin": 0.001739743,
+              "extremes": [
+                59.901739743,
+                60.093784816
+              ],
+              "possible": true
+            },
+            {
+              "diameter": 32,
+              "angle": 110,
+              "interval": [
+                40.465402121,
+                40.469776487
+              ],
+              "contact": [
+                9.143982891,
+                9.210490547
+              ],
+              "flank": true,
+              "height": null,
+              "grid": 0,
+              "margin": null,
+              "extremes": null,
+              "possible": false
+            },
+            {
+              "diameter": 20,
+              "angle": 120,
+              "interval": [
+                48.445043947,
+                48.460919669
+              ],
+              "contact": [
+                4.971991813,
+                5.028037808
+              ],
+              "flank": false,
+              "height": 48.45,
+              "grid": 2,
+              "margin": 0.004956053,
+              "extremes": [
+                59.904956053,
+                60.089080331
+              ],
+              "possible": false
+            },
+            {
+              "diameter": 32,
+              "angle": 120,
+              "interval": [
+                41.518236277,
+                41.531319472
+              ],
+              "contact": [
+                7.970177831,
+                8.029851424
+              ],
+              "flank": true,
+              "height": 41.52,
+              "grid": 2,
+              "margin": 0.001763723,
+              "extremes": [
+                59.901763723,
+                60.088680528
+              ],
+              "possible": true
+            }
+          ],
+          "common": [],
+          "angle": null,
+          "split": true,
+          "recommendation": "clarify",
+          "plans": [
+            {
+              "id": "fixed",
+              "name": "单一固定 V 座",
+              "finding": "理想高差至少 6 mm，允许带宽 0.2 mm。 两批无法同时满足。",
+              "process": "一件刚性座，磨两侧面。无换座复位误差，但改规格可能需要重制。",
+              "reverse": "只有改变允许高度带、分开工位或释放调节自由度，才值得再查。"
+            },
+            {
+              "id": "exchange",
+              "name": "按批更换定位座",
+              "finding": "共角无解。分角有候选，需先确认是否允许。",
+              "process": "公共安装架配两件可换座。建议耐磨钢接触面，热处理后同基准磨削。座单独修换，代价是备件、清洁、复位和停机首检。",
+              "reverse": "不停机混流、交线误差增大、止挡无法共用或量测接口不能协调时，重新选型。"
+            },
+            {
+              "id": "feedback",
+              "name": "闭环升降支承",
+              "finding": "升降台用侧向测量反馈闭环，保留顶部空间。若仍用 110° 托面，两种名义工作位相距约 7.325 mm。",
+              "process": "导向、升降、反馈和锁紧分别维护。多出标定、回差、挠曲及失电保持验证，成本和调试工作预计更高。",
+              "reverse": "不允许停机时优先论证。须取得传感、重复定位、载荷、节拍及避让数据，误差总和需在目标带内。未建模。"
+            }
+          ]
+        },
+        "issues": [
+          "只有分角候选。下一步先取得工艺授权并重建相应支承，不能拿原座代替。"
+        ],
+        "functions": [
+          [
+            "来料",
+            "控制组核对批号与配方，机械组确认正确座已锁紧。未知件号或换型未确认时禁止进件。"
+          ],
+          [
+            "落座",
+            "上方装入。两侧法向约束截面的 X、Z，端面止挡定 Y。自重落座，不保证绕轴止转或抗抬。轴向跨距、偏载和保持另验。"
+          ],
+          [
+            "检测",
+            "落座和到位信号交给控制组，再请求量测组采集。量程、精度、方法和判废归量测组，机构只交付位置。"
+          ],
+          [
+            "退出",
+            "收到测完与放行后解除保持，从上方退出。未确认清空不允许下一件入站。"
+          ],
+          [
+            "换型",
+            "核对支承和止挡，清洁贴合面，锁紧并以标准件复验。禁止以调头或改孔补偿。"
+          ],
+          [
+            "异常",
+            "错批、卡滞、超量程或信号超时，保持互锁、隔离该件。复位后复核空位和首件，恢复策略需控制组确认。"
+          ]
+        ],
+        "model": "local-rules",
+        "review": null,
+        "ready": false
+      },
+      "seal": "bc237d4a633d89d9566e6f41cc8e2d751bc626ef1979ec42e149da08abedcd3d"
+    }
+  },
+  "first": {
+    "ref": {
+      "id": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+      "seal": "cb32c6968c472d9470bc24d3c79a4516915262da97e20f478a32fc05a1bed097"
+    },
+    "series": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+    "revision": 1,
+    "title": "双规格轴件检测工位",
+    "outcome": "range",
+    "created": "2026-12-15T13:40:34.238348+00:00",
+    "form": {
+      "base": null,
+      "confirm": [
+        "2aacf0350fb13edb3dc676daf2b8ab2a2bc16e2aa67c691096497782cd53231c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "decision": "study",
+      "expected": "c57d97b8b432acd1aadf1030e4e97c946d95c2a689533f98834e8ee63285a615",
+      "operation": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+      "query": {
+        "declined": false,
+        "extension": 0.0,
+        "microns": 30,
+        "oneStop": false,
+        "parts": [
+          {
+            "brief": "测 Ø20 的 L1，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "size": 13209
+          },
+          {
+            "brief": "测 Ø32 的 L2，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "size": 17048
+          }
+        ],
+        "pitch": 22,
+        "screen": false
+      },
+      "title": "双规格轴件检测工位"
+    },
+    "proof": {
+      "confirm": [
+        "2aacf0350fb13edb3dc676daf2b8ab2a2bc16e2aa67c691096497782cd53231c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "fingerprint": "c57d97b8b432acd1aadf1030e4e97c946d95c2a689533f98834e8ee63285a615",
+      "report": {
+        "budget": {
+          "beam": 50,
+          "common": 200,
+          "cut": 100,
+          "mount": 100,
+          "part": 400,
+          "repeat": 100
+        },
+        "decision": {
+          "common": [
+            "base",
+            "head",
+            "carrier",
+            "neighbor",
+            "stop"
+          ],
+          "exchange": [
+            "seat"
+          ],
+          "faults": [
+            {
+              "code": "outside",
+              "diameter": 20,
+              "item": "head",
+              "ray": "P01",
+              "stage": "range"
+            },
+            {
+              "code": "outside",
+              "diameter": 20,
+              "item": "head",
+              "ray": "P02",
+              "stage": "range"
+            }
+          ],
+          "first": {
+            "code": "outside",
+            "diameter": 20,
+            "item": "head",
+            "ray": "P01",
+            "stage": "range"
+          },
+          "heightDifference": 7.32,
+          "intersection": [
+            5,
+            8.35
+          ],
+          "outcome": "range",
+          "pending": [
+            "head-accuracy",
+            "change-repeat",
+            "tooling",
+            "full-path",
+            "interlock",
+            "physical-test"
+          ],
+          "range": {
+            "currentMargin": -5.6440139371638125,
+            "diameter": 20,
+            "distance": 12.644013937163812,
+            "far": 7,
+            "owner": "metrology",
+            "ray": "P01",
+            "required": 5.6440139371638125,
+            "shift": [
+              5.6440139371638125,
+              0.11449420456565029
+            ],
+            "status": "original",
+            "suggestion": 5.645
+          },
+          "shared": 6.675,
+          "stop": "shared"
+        },
+        "format": "cad-design/M12-batches-1",
+        "geometry": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd",
+        "provisional": true,
+        "query": {
+          "declined": false,
+          "extension": 0,
+          "microns": 30,
+          "oneStop": false,
+          "parts": [
+            {
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209
+            },
+            {
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048
+            }
+          ],
+          "pitch": 22,
+          "screen": false
+        },
+        "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "states": [
+          {
+            "axis": "Z",
+            "basis": "0d2d1dcdec852ef73b721ce322901fffad045d359a20d9a76be82385b53367d6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": -5.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 6.325,
+                "fixed": {
+                  "margin": -5.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  7
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": -2.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 4.325,
+                "fixed": {
+                  "margin": -2.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  10
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L1",
+                  "span": [
+                    -14,
+                    6.325
+                  ]
+                },
+                {
+                  "name": "L3",
+                  "span": [
+                    7.825,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 20,
+              "height": 47.79,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 20.1,
+                "root": 47.82,
+                "x": 5.767316511029402,
+                "z": 60.09178481635692
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 19.9,
+                "root": 47.76,
+                "x": 5.704240110905945,
+                "z": 59.90373974294024
+              },
+              "margin": 0.003739742940240376,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 5.767316511029402,
+              "xMin": 5.704240110905945,
+              "zMax": 60.09178481635692,
+              "zMin": 59.90373974294024
+            },
+            "diameter": 20,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "bd283be651971ea226ca3a0fd08029ac1ffd15ae70b7e4b248841f8fccdc7968",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  6.325,
+                  4.325
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  5.675000000000001,
+                  3.6750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  7.075,
+                  5.075
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  7.575,
+                  5.575
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 196.855513,
+              "contacts": {
+                "base": {
+                  "gap": 19.997746,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 24,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 12,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 42.154829,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 20,
+              "face": 1,
+              "high": 1,
+              "key": "798babeb82c8ac062153a0588dc555a2b610c7018f812a5ee50ebf3bad4f677b",
+              "low": -36,
+              "name": "L1"
+            },
+            "limits": [
+              5,
+              9.85
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 35.15,
+                  "low": 0.15,
+                  "name": "P01"
+                },
+                {
+                  "high": 37.15,
+                  "low": 2.15,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "bd283be651971ea226ca3a0fd08029ac1ffd15ae70b7e4b248841f8fccdc7968",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                9.85
+              ],
+              "lower": {
+                "high": 37.15,
+                "low": 2.15,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": null,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                2.15,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                59.997745887614556
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [
+              {
+                "code": "outside",
+                "diameter": 20,
+                "item": "head",
+                "ray": "P01",
+                "stage": "range"
+              },
+              {
+                "code": "outside",
+                "diameter": 20,
+                "item": "head",
+                "ray": "P02",
+                "stage": "range"
+              }
+            ],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "1ed1c701366d09d5f087912159c506bbb170f7989e3d2d1e895698272afb5eb8",
+            "slack": 1.675,
+            "source": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "terms": {
+              "diameter": 20,
+              "land": "L1",
+              "side": "left"
+            }
+          },
+          {
+            "axis": "Z",
+            "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 0.5471519235988946,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 4.825,
+                "fixed": {
+                  "margin": 0.5471519235988946,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  7
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 2.825,
+                "fixed": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  10
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L2",
+                  "span": [
+                    -9.675,
+                    4.825
+                  ]
+                },
+                {
+                  "name": "L4",
+                  "span": [
+                    6.325,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 32,
+              "height": 40.47,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 32.1,
+                "root": 40.5,
+                "x": 9.210490547464866,
+                "z": 60.09822351268941
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 31.9,
+                "root": 40.44,
+                "x": 9.143982891351742,
+                "z": 59.90659787938661
+              },
+              "margin": 0.001776487310593211,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 9.210490547464866,
+              "xMin": 9.143982891351742,
+              "zMax": 60.09822351268941,
+              "zMin": 59.90659787938661
+            },
+            "diameter": 32,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  4.825,
+                  2.825
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  4.175000000000001,
+                  2.1750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  5.575,
+                  3.575
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  6.075,
+                  4.075
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 364.583982,
+              "contacts": {
+                "base": {
+                  "gap": 14.002393,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 18,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 6,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 36.152334,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 32,
+              "face": 3,
+              "high": -0.5,
+              "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+              "low": -15,
+              "name": "L2"
+            },
+            "limits": [
+              5,
+              8.35
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 13.75,
+                  "low": 1.65,
+                  "name": "P01"
+                },
+                {
+                  "high": 15.75,
+                  "low": 3.65,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                8.35
+              ],
+              "lower": {
+                "high": 15.75,
+                "low": 3.65,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 6.675,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                3.65,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                60.002393420183296
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "slack": 1.675,
+            "source": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "terms": {
+              "diameter": 32,
+              "land": "L2",
+              "side": "left"
+            }
+          }
+        ]
+      }
+    },
+    "latest": {
+      "id": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+      "seal": "cb32c6968c472d9470bc24d3c79a4516915262da97e20f478a32fc05a1bed097",
+      "revision": 1
+    }
+  },
+  "second": {
+    "ref": {
+      "id": "a42b70bb-0007-4440-88c2-d15dec0c3d5a",
+      "seal": "244052bd7f01ef5fc4570b8a6fa13ff254d400f10636a76ee679f59f739c0458"
+    },
+    "series": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+    "revision": 2,
+    "title": "两批外圆 · 共用工位",
+    "outcome": "conditional",
+    "created": "2026-12-15T13:40:42.348791+00:00",
+    "form": {
+      "base": {
+        "id": "cf88e36e-eb15-45de-b1f7-ebeb2f6086e0",
+        "seal": "cb32c6968c472d9470bc24d3c79a4516915262da97e20f478a32fc05a1bed097"
+      },
+      "confirm": [
+        "2aacf0350fb13edb3dc676daf2b8ab2a2bc16e2aa67c691096497782cd53231c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "decision": "study",
+      "expected": "54a191bd7be925542c8266e811208b1acec1b69dbd8cc8977908bc371779207a",
+      "operation": "a42b70bb-0007-4440-88c2-d15dec0c3d5a",
+      "query": {
+        "declined": false,
+        "extension": 5.645,
+        "microns": 30,
+        "oneStop": false,
+        "parts": [
+          {
+            "brief": "测 Ø20 的 L1，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "size": 13209
+          },
+          {
+            "brief": "测 Ø32 的 L2，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "size": 17048
+          }
+        ],
+        "pitch": 22,
+        "screen": false
+      },
+      "title": "两批外圆 · 共用工位"
+    },
+    "proof": {
+      "confirm": [
+        "2aacf0350fb13edb3dc676daf2b8ab2a2bc16e2aa67c691096497782cd53231c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "fingerprint": "54a191bd7be925542c8266e811208b1acec1b69dbd8cc8977908bc371779207a",
+      "report": {
+        "budget": {
+          "beam": 50,
+          "common": 200,
+          "cut": 100,
+          "mount": 100,
+          "part": 400,
+          "repeat": 100
+        },
+        "decision": {
+          "common": [
+            "base",
+            "head",
+            "carrier",
+            "neighbor",
+            "stop"
+          ],
+          "exchange": [
+            "seat"
+          ],
+          "faults": [],
+          "first": null,
+          "heightDifference": 7.32,
+          "intersection": [
+            5,
+            8.35
+          ],
+          "outcome": "conditional",
+          "pending": [
+            "head-accuracy",
+            "change-repeat",
+            "tooling",
+            "full-path",
+            "interlock",
+            "physical-test"
+          ],
+          "range": {
+            "currentMargin": 0.0009860628361870738,
+            "diameter": 20,
+            "distance": 12.644013937163812,
+            "far": 7,
+            "owner": "metrology",
+            "ray": "P01",
+            "required": 5.6440139371638125,
+            "shift": [
+              5.6440139371638125,
+              0.11449420456565029
+            ],
+            "status": "trial",
+            "suggestion": 5.645
+          },
+          "shared": 6.675,
+          "stop": "shared"
+        },
+        "format": "cad-design/M12-batches-1",
+        "geometry": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd",
+        "provisional": true,
+        "query": {
+          "declined": false,
+          "extension": 5.645,
+          "microns": 30,
+          "oneStop": false,
+          "parts": [
+            {
+              "brief": "测 Ø20 的 L1，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209
+            },
+            {
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048
+            }
+          ],
+          "pitch": 22,
+          "screen": false
+        },
+        "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "states": [
+          {
+            "axis": "Z",
+            "basis": "0d2d1dcdec852ef73b721ce322901fffad045d359a20d9a76be82385b53367d6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 0.0009860628361870738,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 6.325,
+                "fixed": {
+                  "margin": -5.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 3.000986062836187,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 4.325,
+                "fixed": {
+                  "margin": -2.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L1",
+                  "span": [
+                    -14,
+                    6.325
+                  ]
+                },
+                {
+                  "name": "L3",
+                  "span": [
+                    7.825,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 20,
+              "height": 47.79,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 20.1,
+                "root": 47.82,
+                "x": 5.767316511029402,
+                "z": 60.09178481635692
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 19.9,
+                "root": 47.76,
+                "x": 5.704240110905945,
+                "z": 59.90373974294024
+              },
+              "margin": 0.003739742940240376,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 5.767316511029402,
+              "xMin": 5.704240110905945,
+              "zMax": 60.09178481635692,
+              "zMin": 59.90373974294024
+            },
+            "diameter": 20,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "bd283be651971ea226ca3a0fd08029ac1ffd15ae70b7e4b248841f8fccdc7968",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  6.325,
+                  4.325
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  5.675000000000001,
+                  3.6750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  7.075,
+                  5.075
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  7.575,
+                  5.575
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 196.855513,
+              "contacts": {
+                "base": {
+                  "gap": 19.997746,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 24,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 12,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 42.154829,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 20,
+              "face": 1,
+              "high": 1,
+              "key": "798babeb82c8ac062153a0588dc555a2b610c7018f812a5ee50ebf3bad4f677b",
+              "low": -36,
+              "name": "L1"
+            },
+            "limits": [
+              5,
+              9.85
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 35.15,
+                  "low": 0.15,
+                  "name": "P01"
+                },
+                {
+                  "high": 37.15,
+                  "low": 2.15,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "bd283be651971ea226ca3a0fd08029ac1ffd15ae70b7e4b248841f8fccdc7968",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                9.85
+              ],
+              "lower": {
+                "high": 37.15,
+                "low": 2.15,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 7.425,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                2.15,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                59.997745887614556
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "1ed1c701366d09d5f087912159c506bbb170f7989e3d2d1e895698272afb5eb8",
+            "slack": 1.675,
+            "source": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "terms": {
+              "diameter": 20,
+              "land": "L1",
+              "side": "left"
+            }
+          },
+          {
+            "axis": "Z",
+            "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 3.1144942045656503,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 4.825,
+                "fixed": {
+                  "margin": 0.5471519235988946,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 2.825,
+                "fixed": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L2",
+                  "span": [
+                    -9.675,
+                    4.825
+                  ]
+                },
+                {
+                  "name": "L4",
+                  "span": [
+                    6.325,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 32,
+              "height": 40.47,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 32.1,
+                "root": 40.5,
+                "x": 9.210490547464866,
+                "z": 60.09822351268941
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 31.9,
+                "root": 40.44,
+                "x": 9.143982891351742,
+                "z": 59.90659787938661
+              },
+              "margin": 0.001776487310593211,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 9.210490547464866,
+              "xMin": 9.143982891351742,
+              "zMax": 60.09822351268941,
+              "zMin": 59.90659787938661
+            },
+            "diameter": 32,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  4.825,
+                  2.825
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  4.175000000000001,
+                  2.1750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  5.575,
+                  3.575
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  6.075,
+                  4.075
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 364.583982,
+              "contacts": {
+                "base": {
+                  "gap": 14.002393,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 18,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 6,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 36.152334,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 32,
+              "face": 3,
+              "high": -0.5,
+              "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+              "low": -15,
+              "name": "L2"
+            },
+            "limits": [
+              5,
+              8.35
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 13.75,
+                  "low": 1.65,
+                  "name": "P01"
+                },
+                {
+                  "high": 15.75,
+                  "low": 3.65,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                8.35
+              ],
+              "lower": {
+                "high": 15.75,
+                "low": 3.65,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 6.675,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                3.65,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                60.002393420183296
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "slack": 1.675,
+            "source": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "terms": {
+              "diameter": 32,
+              "land": "L2",
+              "side": "left"
+            }
+          }
+        ]
+      }
+    },
+    "latest": {
+      "id": "a42b70bb-0007-4440-88c2-d15dec0c3d5a",
+      "seal": "244052bd7f01ef5fc4570b8a6fa13ff254d400f10636a76ee679f59f739c0458",
+      "revision": 2
+    }
+  },
+  "replayed": true
+}

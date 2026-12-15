@@ -220,3 +220,13 @@ CREATE TABLE IF NOT EXISTS cad_impact_notes (
     created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX IF NOT EXISTS cad_impact_history ON cad_impact_notes (meter_id, created_at DESC, id DESC);
+
+
+-- First-edition design decision and its exact two-part review commit together.
+CREATE TABLE IF NOT EXISTS cad_station_concepts (
+    review_id uuid PRIMARY KEY REFERENCES cad_batch_reviews(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS cad_concept_history ON cad_station_concepts (created_at DESC,review_id DESC);

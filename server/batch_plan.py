@@ -342,13 +342,24 @@ def confirmation(row):
     return work.signature({k: row[k] for k in ("source", "axis", "basis", "land", "end")})
 
 
-@shaft.record_session()
-def plan(q, body, *, display=True):
+def identify(q, body):
     files = split(q, body)
     with records._reading:
         entries = [shaft.discover(raw) for raw in files]
     if {e["diameter"] for e in entries} != {20, 32}:
         raise ValueError("请选择 Ø20 和 Ø32 各一份工件，两次上件分别评审")
+    if any(abs(e["part"]["length"] - 72) > shaft.EPS for e in entries):
+        raise ValueError("共用工位仅接受总长 72 mm 的实心阶梯轴")
+    return entries
+
+
+@shaft.record_session()
+def plan(q, body, *, display=True):
+    entries = identify(q, body)
+    return evaluate_entries(q, entries, display)
+
+
+def evaluate_entries(q, entries, display):
     parts = [prepare(q, s, e) for s, e in zip(q.parts, entries, strict=True)]
     limits, shared = common(parts)
     with fence.BUSY, TemporaryDirectory(prefix="cad-pair-") as tmp:
