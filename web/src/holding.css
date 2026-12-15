@@ -1,0 +1,70 @@
+.hd-shell .mt-input .hd-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+.hd-shell .mt-input .hd-row label {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hd-shell .mt-input .hd-submit {
+  width: 100%;
+  padding: 10px 16px;
+  margin-top: 16px;
+}
+.hd-shell .mt-input .mt-group {
+  flex: 0 1 auto;
+}
+.hd-shell .mt-track button[aria-pressed='true'] {
+  background: #eef5ff;
+  border-color: #2d69ce;
+}
+.hd-shell .mt-track button.mt-danger[aria-pressed='true'] {
+  background: #fff3ed;
+  border-color: #c34b25;
+}
+.hd-shell .mt-track button {
+  justify-content: start;
+  text-align: left;
+}
+.hd-shell .mt-track b {
+  display: block;
+}
+.hd-shell .mt-more {
+  margin: 18px 0;
+}
+.hd-shell .mt-more h2 {
+  font-size: 16px;
+}
+.hd-shell .mt-more details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.hd-shell .mt-more .me-meter {
+  padding-top: 10px;
+  color: #94511a;
+}
+.hd-shell .pr-strip .mt-pick {
+  flex-wrap: wrap;
+}
+@media (max-width: 455px) {
+  .hd-shell .mt-input .hd-row label {
+    display: grid;
+    align-items: center;
+  }
+  .hd-shell .mt-input .hd-row input,
+  .hd-shell .mt-input .hd-row select {
+    width: 100%;
+  }
+  .hd-shell .pr-tabs button {
+    padding: 5px 6px;
+  }
+  .hd-shell .mt-pick button {
+    padding: 3px 5px;
+  }
+  .hd-shell .mt-group button {
+    padding: 5px 7px;
+  }
+}

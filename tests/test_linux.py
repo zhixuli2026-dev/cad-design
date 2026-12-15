@@ -20,7 +20,7 @@ from scripts.verify_support import verify
 
 
 @contextmanager
-def service(settings, image, version="0.53.0"):
+def service(settings, image, version="0.54.0"):
     env = {
         "CAD_PG_DSN": settings.dsn.replace("127.0.0.1", "host.docker.internal"),
         "CAD_S3_URL": settings.url.replace("127.0.0.1", "host.docker.internal"),
@@ -104,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1846,7 +1846,7 @@ def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
     from scripts.check_retainer import check_archive
     from server import shaft
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
     target.mkdir(parents=True, exist_ok=True)
     url = local_files.URL
@@ -1907,7 +1907,7 @@ def test_first_station_transferred_twice(tmp_path):
     from scripts.check_retainer import check_archive
     from server.api import create_app
 
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
     target.mkdir(parents=True, exist_ok=True)
     url = cases.URL
@@ -1992,7 +1992,7 @@ def test_reach_cross_platform(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "reach"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_PREVIOUS_IMAGE")
     files = cases.samples()
     c, m, d = (files[n] for n in ("C", "shifted", "D"))
@@ -2049,7 +2049,7 @@ def test_reach_cross_platform(tmp_path):
             out,
             "handover.json",
             {
-                "oldVersion": "0.41.0" if legacy else "0.53.0",
+                "oldVersion": "0.41.0" if legacy else "0.54.0",
                 "oldPlatform": "linux" if legacy else os.name,
                 "client": os.name,
                 "amendedOn": "linux",
@@ -2079,7 +2079,7 @@ def test_background_export_resume(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "exports"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_EXPORT_PREVIOUS_IMAGE")
     url = cases.URL
     with isolated(tmp_path / "exports-db", temporary=True) as settings:
@@ -2140,7 +2140,7 @@ def test_background_export_resume(tmp_path):
             out,
             "journal.json",
             {
-                "oldVersion": "0.42.0" if legacy else "0.53.0",
+                "oldVersion": "0.42.0" if legacy else "0.54.0",
                 "upgraded": bool(legacy),
                 "started": started,
                 "resumed": resumed,
@@ -2173,7 +2173,7 @@ def test_duty_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "duties"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_DUTY_PREVIOUS_IMAGE")
     c = duties.samples()["C"]
     with isolated(tmp_path / "duties-db", temporary=True) as settings:
@@ -2239,7 +2239,7 @@ def test_duty_handover(tmp_path):
             out,
             "journal.json",
             {
-                "prior": "0.43.0" if legacy else "0.53.0",
+                "prior": "0.43.0" if legacy else "0.54.0",
                 "upgraded": bool(legacy),
                 "boards": [partial, complete],
                 "history": history,
@@ -2269,7 +2269,7 @@ def test_two_stop_change(tmp_path):
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "change"
     out.mkdir(parents=True, exist_ok=False)
     legacy = os.environ.get("CAD_CHANGE_PREVIOUS_IMAGE")
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     raw = cases.parts()["E"]
     with isolated(tmp_path / "change-db", temporary=True) as settings:
 
@@ -2323,7 +2323,7 @@ def test_two_stop_change(tmp_path):
                 "history": history,
                 "status": [st2, st4],
                 "archives": duties.outputs(out, board, raw),
-                "prior": "0.44.0" if legacy else "0.53.0",
+                "prior": "0.44.0" if legacy else "0.54.0",
                 "produced": {"L2": os.name, "L4": "linux"},
                 "mixed": 409,
             },
@@ -2348,7 +2348,7 @@ def test_parts_handover(tmp_path):
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "parts"
     out.mkdir(parents=True, exist_ok=False)
     legacy = os.environ.get("CAD_PARTS_PREVIOUS_IMAGE")
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     with isolated(tmp_path / "parts-db", temporary=True) as settings:
 
         def host():
@@ -2391,7 +2391,7 @@ def test_parts_handover(tmp_path):
             out,
             "journal.json",
             {
-                "prior": "0.45.0" if legacy else "0.53.0",
+                "prior": "0.45.0" if legacy else "0.54.0",
                 "produced": ["linux" if legacy else os.name] * 2 + ["linux", os.name],
                 "missing": missing,
                 "checked": proof,
@@ -2418,7 +2418,7 @@ def test_progress_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "progress"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_PROGRESS_PREVIOUS_IMAGE")
     with isolated(tmp_path / "progress-db", temporary=True) as settings:
 
@@ -2478,7 +2478,7 @@ def test_progress_handover(tmp_path):
             out,
             "journal.json",
             {
-                "prior": "0.46.0" if legacy else "0.53.0",
+                "prior": "0.46.0" if legacy else "0.54.0",
                 "checked": proof,
                 "legacy": original,
                 "restarted": True,
@@ -2506,7 +2506,7 @@ def test_position_handover(tmp_path):
     c, p = g.c, g.p
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "objective"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_GOAL_PREVIOUS_IMAGE")
     raw = c.parts()["E"]
     with isolated(tmp_path / "goal-db", temporary=True) as settings:
@@ -2548,7 +2548,7 @@ def test_position_handover(tmp_path):
             out,
             "journal.json",
             {
-                "prior": "0.47.0" if legacy else "0.53.0",
+                "prior": "0.47.0" if legacy else "0.54.0",
                 "before": old,
                 "board": board,
                 "history": history,
@@ -2582,7 +2582,7 @@ def test_precedent_handover(tmp_path):
     c, p = h.c, h.p
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "precedent"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     legacy = os.environ.get("CAD_PRECEDENT_PREVIOUS_IMAGE")
     raw = c.parts()["D"]
     with isolated(tmp_path / "precedent-db", temporary=True) as settings:
@@ -2623,7 +2623,7 @@ def test_precedent_handover(tmp_path):
             out,
             "journal.json",
             {
-                "version": "0.48.0" if legacy else "0.53.0",
+                "version": "0.48.0" if legacy else "0.54.0",
                 "old": old,
                 "prior": prior,
                 "board": board,
@@ -2655,7 +2655,7 @@ def test_batch_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "batches"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     prior = os.environ.get("CAD_BATCH_PREVIOUS_IMAGE")
     pair = c.files()[::-1]
     query = c.query(pair, c.TEXT[::-1])
@@ -2717,7 +2717,7 @@ def test_batch_handover(tmp_path):
             out,
             "journal.json",
             {
-                "legacy": "0.49.0" if prior else "0.53.0",
+                "legacy": "0.49.0" if prior else "0.54.0",
                 "station": station["ref"],
                 "first": before,
                 "second": after,
@@ -2743,7 +2743,7 @@ def test_mechanism_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "mechanisms"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     prior = os.environ.get("CAD_MECHANISM_PREVIOUS_IMAGE")
     with isolated(tmp_path / "detail", temporary=True) as settings:
 
@@ -2790,7 +2790,7 @@ def test_mechanism_handover(tmp_path):
                 "second": b,
                 "original": record,
                 "previous": prior_version["record"],
-                "legacy": "0.50.0" if prior else "0.53.0",
+                "legacy": "0.50.0" if prior else "0.54.0",
                 "restarted": True,
                 "identical": True,
                 "replayed": True,
@@ -2815,7 +2815,7 @@ def test_continuous_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "continuous"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     prior = os.environ.get("CAD_CONTINUOUS_PREVIOUS_IMAGE")
     with isolated(tmp_path / "continuous", temporary=True) as settings:
 
@@ -2866,7 +2866,7 @@ def test_continuous_handover(tmp_path):
             out,
             "journal.json",
             {
-                "legacy": "0.51.0" if prior else "0.53.0",
+                "legacy": "0.51.0" if prior else "0.54.0",
                 "first": a,
                 "second": b,
                 "original": origin,
@@ -2890,7 +2890,7 @@ def test_mounting_handover(tmp_path):
     find_cli()
     out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "mounts"
     out.mkdir(parents=True, exist_ok=False)
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
     prior = os.environ.get("CAD_MOUNT_PREVIOUS_IMAGE")
     with isolated(tmp_path / "mounting", temporary=True) as settings:
 
@@ -2933,11 +2933,128 @@ def test_mounting_handover(tmp_path):
                 "parent": parent,
                 "first": a,
                 "second": b,
-                "legacy": "0.52.0" if prior else "0.53.0",
+                "legacy": "0.52.0" if prior else "0.54.0",
                 "stale": 409,
                 "replayed": True,
                 "previous": previous,
                 "restarted": True,
                 "unchanged": m.digest(before),
+            },
+        )
+
+
+def test_holding_handover(tmp_path):
+    """Create the parent in 0.53 and alternate Windows/Linux access without importing it again."""
+    from fastapi.testclient import TestClient
+
+    from scripts import holding_cases as h
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "holds"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
+    prior = os.environ.get("CAD_HOLD_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "holding", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=h.HEADERS)
+
+        with service(settings, prior, version="0.53.0") if prior else host() as old:
+            source, mech, review = h.upstream(old, "split")
+            original = h.m.download(old, source)
+        with host() as win:
+            p, empty = h.opening(win, source)
+            assert not empty and not p["report"]["issues"]
+            a = h.save(win, h.command(p))
+            (out / "first.zip").write_bytes(h.download(win, a))
+            changed, _ = h.trial(win, p, a, draw=7, release20=9, size=6)
+            cmd = h.command(changed, a)
+            with service(settings, image) as linux:
+                assert h.opening(linux, source) == (p, a)
+                low, _ = h.trial(linux, p, a, release20=3)
+                assert low["report"]["issues"] == ["end"]
+                trial, _ = h.trial(linux, p, a, draw=7, release20=9, size=6)
+                assert trial == changed
+                b = h.save(linux, cmd)
+                copy = h.download(linux, b)
+                (out / "second.zip").write_bytes(copy)
+            assert h.opening(win, source) == (changed, b)
+            assert h.post(win, "save", h.command(p, a)).status_code == 409
+            assert h.post(win, "save", cmd).json()["replayed"]
+            same = h.download(win, b)
+            assert same == copy
+            (out / "windows.zip").write_bytes(same)
+        with service(settings, image) as after:
+            first, previous = h.opening(after, source, a)
+            assert first == p and previous["latest"]["id"] == b["ref"]["id"]
+            assert h.download(after, a) == (out / "first.zip").read_bytes()
+            assert h.m.download(after, source) == original
+        h.m.c.emit(
+            out,
+            "journal.json",
+            {
+                "parent": source,
+                "mechanical": mech,
+                "review": review,
+                "first": a,
+                "second": b,
+                "legacy": "0.53.0" if prior else "0.54.0",
+                "stale": 409,
+                "replayed": True,
+                "restarted": True,
+                "previous": previous,
+                "unchanged": h.digest(original),
+            },
+        )
+
+
+def test_pressure_land_handover(tmp_path):
+    """A saved right-hand parent cannot press the small diameter without a decision."""
+    from fastapi.testclient import TestClient
+
+    from scripts import holding_cases as h
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "pressure"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v054")
+    prior = os.environ.get("CAD_HOLD_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "step", temporary=True) as cfg:
+
+        def host():
+            return TestClient(create_app(cfg), headers=h.HEADERS)
+
+        with service(cfg, prior, version="0.53.0") if prior else host() as old:
+            parent, mech, review = h.upstream(old, "right")
+        with host() as win:
+            missing, empty = h.opening(win, parent)
+            assert not empty and missing["report"]["issues"] == ["land", "fit"]
+            selected, keep = h.trial(win, missing, step32=True)
+            assert keep == [20] and not selected["report"]["issues"]
+            with service(cfg, image) as linux:
+                assert h.opening(linux, parent) == (missing, None)
+                assert h.post(linux, "save", h.command(missing)).status_code == 409
+                candidate, _ = h.trial(linux, missing, step32=True)
+                assert candidate == selected
+                first = h.save(linux, h.command(candidate))
+                raw = h.download(linux, first)
+                (out / "linux.zip").write_bytes(raw)
+            assert h.opening(win, parent) == (selected, first)
+            copy = h.download(win, first)
+            assert raw == copy
+            (out / "first.zip").write_bytes(copy)
+        h.m.c.emit(
+            out,
+            "journal.json",
+            {
+                "parent": parent,
+                "mechanical": mech,
+                "review": review,
+                "blocked": missing,
+                "first": first,
+                "legacy": "0.53.0" if prior else "0.54.0",
+                "rejected": 409,
             },
         )

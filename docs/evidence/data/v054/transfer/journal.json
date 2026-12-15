@@ -1,0 +1,1042 @@
+{
+  "parent": {
+    "ref": {
+      "id": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+      "seal": "486ede66e83d2bd95731186cd036659213ca34aedfce49e198fbcac077e94e94"
+    },
+    "revision": 1,
+    "form": {
+      "base": null,
+      "spec": {
+        "mechanism": {
+          "id": "29604966-4375-4b46-a973-f4cf2e8bdce5",
+          "seal": "c4f99ae4560a313677d4a4f607b8268cadf206c31f686c0525c855346cbaae2d"
+        },
+        "locators": "relieved",
+        "thickness": 5,
+        "error": 0.06,
+        "lift": 16.0,
+        "drive": "sequential",
+        "handle": 48
+      },
+      "operation": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+      "expected": "b15da7741d40f7627df79312aeba93f68ee2770263efdaaad65023f94546920b",
+      "note": "保留原安装面，复核两批支承换型与压紧，重复性待实测。"
+    },
+    "latest": {
+      "id": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+      "seal": "486ede66e83d2bd95731186cd036659213ca34aedfce49e198fbcac077e94e94",
+      "revision": 1
+    },
+    "sha256": "77d07bf208f6cfde9d699edfddb564fcdbcce33fa73f076af9564fd0d47820af"
+  },
+  "mechanical": {
+    "ref": {
+      "id": "29604966-4375-4b46-a973-f4cf2e8bdce5",
+      "seal": "c4f99ae4560a313677d4a4f607b8268cadf206c31f686c0525c855346cbaae2d"
+    },
+    "revision": 1,
+    "form": {
+      "operation": "29604966-4375-4b46-a973-f4cf2e8bdce5",
+      "base": null,
+      "spec": {
+        "review": {
+          "id": "d9dde2c8-3c14-4937-b272-ef15a3accac7",
+          "seal": "27aa6552685ca1e55d06f22b8f7fc2540316c5ca33b26ea1b27c1821baa67d40"
+        },
+        "drives": {},
+        "mode": "separate",
+        "tool": 13.0
+      },
+      "expected": "a844daed075a2c3934b452f00ca4b65f38091a5b6160e58b68507e562534eda8",
+      "note": "按原评审保留量程待办，核查两套支承换型及止挡装卸。"
+    },
+    "latest": {
+      "id": "29604966-4375-4b46-a973-f4cf2e8bdce5",
+      "seal": "c4f99ae4560a313677d4a4f607b8268cadf206c31f686c0525c855346cbaae2d",
+      "revision": 1
+    },
+    "sha256": "edd125c758b12f9b326badf0a34edb1b932f9f29e268a91100a62747fbe45186"
+  },
+  "review": {
+    "ref": {
+      "id": "d9dde2c8-3c14-4937-b272-ef15a3accac7",
+      "seal": "27aa6552685ca1e55d06f22b8f7fc2540316c5ca33b26ea1b27c1821baa67d40"
+    },
+    "series": "d9dde2c8-3c14-4937-b272-ef15a3accac7",
+    "revision": 1,
+    "title": "两批外圆 · 共用工位",
+    "outcome": "conditional",
+    "created": "2026-12-15T09:28:18.136889+00:00",
+    "form": {
+      "base": null,
+      "confirm": [
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe",
+        "94f9e8b4057cb0e91c0018debce144f55a93db85b9af703b0b2969d1536ceb17"
+      ],
+      "decision": "study",
+      "expected": "2ab328ab2d83e4a7f5989e252e9d502c85eddba3801c3b81b2dbb8974010e235",
+      "operation": "d9dde2c8-3c14-4937-b272-ef15a3accac7",
+      "query": {
+        "declined": false,
+        "extension": 5.645,
+        "microns": 30,
+        "oneStop": false,
+        "parts": [
+          {
+            "brief": "测 Ø32 的 L2，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "size": 17048
+          },
+          {
+            "brief": "测 L4，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "6d5623c5df8092f1623451d6045070f4d329e067707d0c19b6efcb9b020e04c1",
+            "size": 17038
+          }
+        ],
+        "pitch": 22,
+        "screen": false
+      },
+      "title": "两批外圆 · 共用工位"
+    },
+    "proof": {
+      "confirm": [
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe",
+        "94f9e8b4057cb0e91c0018debce144f55a93db85b9af703b0b2969d1536ceb17"
+      ],
+      "fingerprint": "2ab328ab2d83e4a7f5989e252e9d502c85eddba3801c3b81b2dbb8974010e235",
+      "report": {
+        "budget": {
+          "beam": 50,
+          "common": 200,
+          "cut": 100,
+          "mount": 100,
+          "part": 400,
+          "repeat": 100
+        },
+        "decision": {
+          "common": [
+            "base",
+            "head",
+            "carrier",
+            "neighbor"
+          ],
+          "exchange": [
+            "seat",
+            "stop"
+          ],
+          "faults": [],
+          "first": null,
+          "heightDifference": 7.32,
+          "intersection": null,
+          "outcome": "conditional",
+          "pending": [
+            "head-accuracy",
+            "change-repeat",
+            "tooling",
+            "full-path",
+            "interlock",
+            "physical-test"
+          ],
+          "range": {
+            "currentMargin": 0.0009860628361870738,
+            "diameter": 20,
+            "distance": 12.644013937163812,
+            "far": 7,
+            "owner": "metrology",
+            "ray": "P01",
+            "required": 5.6440139371638125,
+            "shift": [
+              5.6440139371638125,
+              0.11449420456565029
+            ],
+            "status": "trial",
+            "suggestion": 5.645
+          },
+          "shared": null,
+          "stop": "separate"
+        },
+        "format": "cad-design/M12-batches-1",
+        "geometry": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd",
+        "provisional": true,
+        "query": {
+          "declined": false,
+          "extension": 5.645,
+          "microns": 30,
+          "oneStop": false,
+          "parts": [
+            {
+              "brief": "测 Ø32 的 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048
+            },
+            {
+              "brief": "测 L4，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "6d5623c5df8092f1623451d6045070f4d329e067707d0c19b6efcb9b020e04c1",
+              "size": 17038
+            }
+          ],
+          "pitch": 22,
+          "screen": false
+        },
+        "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "states": [
+          {
+            "axis": "Z",
+            "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 3.1144942045656503,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 4.825,
+                "fixed": {
+                  "margin": 0.5471519235988946,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 2.825,
+                "fixed": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L2",
+                  "span": [
+                    -9.675,
+                    4.825
+                  ]
+                },
+                {
+                  "name": "L4",
+                  "span": [
+                    6.325,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 32,
+              "height": 40.47,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 32.1,
+                "root": 40.5,
+                "x": 9.210490547464866,
+                "z": 60.09822351268941
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 31.9,
+                "root": 40.44,
+                "x": 9.143982891351742,
+                "z": 59.90659787938661
+              },
+              "margin": 0.001776487310593211,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 9.210490547464866,
+              "xMin": 9.143982891351742,
+              "zMax": 60.09822351268941,
+              "zMin": 59.90659787938661
+            },
+            "diameter": 32,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  4.825,
+                  2.825
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  4.175000000000001,
+                  2.1750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  5.575,
+                  3.575
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  6.075,
+                  4.075
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 364.583982,
+              "contacts": {
+                "base": {
+                  "gap": 14.002393,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 18,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 6,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 36.152334,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 32,
+              "face": 3,
+              "high": -0.5,
+              "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+              "low": -15,
+              "name": "L2"
+            },
+            "limits": [
+              5,
+              8.35
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 13.75,
+                  "low": 1.65,
+                  "name": "P01"
+                },
+                {
+                  "high": 15.75,
+                  "low": 3.65,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                8.35
+              ],
+              "lower": {
+                "high": 15.75,
+                "low": 3.65,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 6.675,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                3.65,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                60.002393420183296
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "slack": 1.675,
+            "source": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "terms": {
+              "diameter": 32,
+              "land": "L2",
+              "side": "left"
+            }
+          },
+          {
+            "axis": "Z",
+            "basis": "545cb949845cb848224bf5d0231d6ec88b1257f6abacd00430890719253629f7",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 0.0009860628361870738,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 3.925,
+                "fixed": {
+                  "margin": -5.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L4",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 3.000986062836187,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 5.925,
+                "fixed": {
+                  "margin": -2.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L4",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L2",
+                  "span": [
+                    -14,
+                    -5.425
+                  ]
+                },
+                {
+                  "name": "L4",
+                  "span": [
+                    -3.925,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 20,
+              "height": 47.79,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 20.1,
+                "root": 47.82,
+                "x": 5.767316511029402,
+                "z": 60.09178481635692
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 19.9,
+                "root": 47.76,
+                "x": 5.704240110905945,
+                "z": 59.90373974294024
+              },
+              "margin": 0.003739742940240376,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 5.767316511029402,
+              "xMin": 5.704240110905945,
+              "zMax": 60.09178481635692,
+              "zMin": 59.90373974294024
+            },
+            "diameter": 20,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "95cd98a8031f7f694ce48a1795c9116d9dfa2599248fb6172a8fd4739a74c032",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  3.925,
+                  5.925
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": -4.925
+              },
+              {
+                "edges": [
+                  4.574999999999999,
+                  6.574999999999999
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": -5.325
+              },
+              {
+                "edges": [
+                  3.175,
+                  5.175
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": -4.425
+              },
+              {
+                "edges": [
+                  2.675,
+                  4.675
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": -3.925
+              }
+            ],
+            "geometry": {
+              "area": 162.97553,
+              "contacts": {
+                "base": {
+                  "gap": 19.997746,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 24,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 12,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 42.154829,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 20,
+              "face": 7,
+              "high": 36,
+              "key": "0d749849829a8b3ea73c708e023b56e54ff435acabc5aaaeb3e99374bb10373c",
+              "low": 1,
+              "name": "L4"
+            },
+            "limits": [
+              14.25,
+              19.6
+            ],
+            "midY": -4.925,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": -2.25,
+                  "low": -34.85,
+                  "name": "P01"
+                },
+                {
+                  "high": -0.25,
+                  "low": -32.85,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "95cd98a8031f7f694ce48a1795c9116d9dfa2599248fb6172a8fd4739a74c032",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                14.25,
+                19.6
+              ],
+              "lower": {
+                "high": 7.5,
+                "low": -7.6,
+                "name": "stroke"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 16.925,
+              "upper": {
+                "high": -2.25,
+                "low": -34.85,
+                "name": "P01"
+              },
+              "window": [
+                -7.6,
+                -2.25
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                -4.925,
+                59.997745887614556
+              ],
+              "datumY": -40.925,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 16.925,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "1ed1c701366d09d5f087912159c506bbb170f7989e3d2d1e895698272afb5eb8",
+            "slack": 2.675,
+            "source": "6d5623c5df8092f1623451d6045070f4d329e067707d0c19b6efcb9b020e04c1",
+            "terms": {
+              "land": "L4",
+              "side": "left"
+            }
+          }
+        ]
+      }
+    },
+    "latest": {
+      "id": "d9dde2c8-3c14-4937-b272-ef15a3accac7",
+      "seal": "27aa6552685ca1e55d06f22b8f7fc2540316c5ca33b26ea1b27c1821baa67d40",
+      "revision": 1
+    }
+  },
+  "first": {
+    "ref": {
+      "id": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+      "seal": "592e5dfe4aea3d9ae172b4b74e8513c57e38776d9b0cc1a55a3988be1649b762"
+    },
+    "revision": 1,
+    "form": {
+      "spec": {
+        "mount": {
+          "id": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+          "seal": "486ede66e83d2bd95731186cd036659213ca34aedfce49e198fbcac077e94e94"
+        },
+        "style": "both",
+        "bar": "off",
+        "release20": 8.0,
+        "release32": 8.0,
+        "draw": 6,
+        "size": 8,
+        "driver": 10
+      },
+      "base": null,
+      "operation": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+      "expected": "c80806b8230ca6773121dae00156afc5c6a9a447e0c5fef7e72024c8795f262b",
+      "note": "端面保持、上方防抬，取件前移走桥板。载荷、压痕与防松待复核。"
+    },
+    "latest": {
+      "id": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+      "seal": "592e5dfe4aea3d9ae172b4b74e8513c57e38776d9b0cc1a55a3988be1649b762",
+      "revision": 1
+    },
+    "sha256": "0f5a1b0015db07e1773e2b0c03200bdaa44a77bbef85a3c6f5b1fda3325f676f"
+  },
+  "second": {
+    "ref": {
+      "id": "e2f9b612-49a5-45b7-8ad5-8c6f5b9c4f17",
+      "seal": "fff977512c0566dd7d137b5d8b79bdf1b3b0868b90c9d31f2d39886ad1930efe"
+    },
+    "revision": 2,
+    "form": {
+      "spec": {
+        "mount": {
+          "id": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+          "seal": "486ede66e83d2bd95731186cd036659213ca34aedfce49e198fbcac077e94e94"
+        },
+        "style": "both",
+        "bar": "off",
+        "release20": 9.0,
+        "release32": 8.0,
+        "draw": 7,
+        "size": 6,
+        "driver": 10
+      },
+      "base": {
+        "id": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+        "seal": "592e5dfe4aea3d9ae172b4b74e8513c57e38776d9b0cc1a55a3988be1649b762"
+      },
+      "operation": "e2f9b612-49a5-45b7-8ad5-8c6f5b9c4f17",
+      "expected": "f1412cd5c67ca8287c7ed89cbcc874896a7d0f80838ab7ac6406902d27b6e386",
+      "note": "端面保持、上方防抬，取件前移走桥板。载荷、压痕与防松待复核。"
+    },
+    "latest": {
+      "id": "e2f9b612-49a5-45b7-8ad5-8c6f5b9c4f17",
+      "seal": "fff977512c0566dd7d137b5d8b79bdf1b3b0868b90c9d31f2d39886ad1930efe",
+      "revision": 2
+    },
+    "sha256": "effd1ce25222827bf6d5dac269d8e4fdbfe45cf8c544a8871d23fb53f9de7374"
+  },
+  "legacy": "0.53.0",
+  "stale": 409,
+  "replayed": true,
+  "restarted": true,
+  "previous": {
+    "ref": {
+      "id": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+      "seal": "592e5dfe4aea3d9ae172b4b74e8513c57e38776d9b0cc1a55a3988be1649b762"
+    },
+    "revision": 1,
+    "form": {
+      "spec": {
+        "mount": {
+          "id": "5c27c9fb-e71d-439f-b3ee-aebc8c242a9b",
+          "seal": "486ede66e83d2bd95731186cd036659213ca34aedfce49e198fbcac077e94e94"
+        },
+        "style": "both",
+        "bar": "off",
+        "release20": 8.0,
+        "release32": 8.0,
+        "draw": 6,
+        "size": 8,
+        "driver": 10
+      },
+      "base": null,
+      "operation": "064998d7-74ec-4a00-b556-cdc9fb223c0e",
+      "expected": "c80806b8230ca6773121dae00156afc5c6a9a447e0c5fef7e72024c8795f262b",
+      "note": "端面保持、上方防抬，取件前移走桥板。载荷、压痕与防松待复核。"
+    },
+    "latest": {
+      "id": "e2f9b612-49a5-45b7-8ad5-8c6f5b9c4f17",
+      "seal": "fff977512c0566dd7d137b5d8b79bdf1b3b0868b90c9d31f2d39886ad1930efe",
+      "revision": 2
+    },
+    "sha256": "0f5a1b0015db07e1773e2b0c03200bdaa44a77bbef85a3c6f5b1fda3325f676f"
+  },
+  "unchanged": "77d07bf208f6cfde9d699edfddb564fcdbcce33fa73f076af9564fd0d47820af"
+}

@@ -184,3 +184,16 @@ CREATE TABLE IF NOT EXISTS cad_seat_mounts (
     UNIQUE (mechanism,revision),
     CHECK ((revision=1) = (parent IS NULL))
 );
+
+-- Each workpiece holding record belongs to one pinned mounting edition.
+CREATE TABLE IF NOT EXISTS cad_work_holds (
+    id uuid PRIMARY KEY,
+    mount uuid NOT NULL REFERENCES cad_seat_mounts(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid UNIQUE REFERENCES cad_work_holds(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (mount,revision),
+    CHECK ((revision=1) = (parent IS NULL))
+);

@@ -1,0 +1,88 @@
+{
+  "step-cpu": {
+    "browser": "147.0.7727.15",
+    "cpu": true,
+    "seconds": {
+      "entry": 8.127,
+      "commit1": 45.5173,
+      "collision": 51.5894,
+      "restored": 56.5742,
+      "undo": 65.2159,
+      "commit2": 102.6414,
+      "reopened": 111.7549,
+      "returned": 138.2526
+    },
+    "clicks": {
+      "entry": 1,
+      "commit1": 13,
+      "collision": 15,
+      "restored": 26,
+      "undo": 29,
+      "commit2": 36,
+      "reopened": 36,
+      "returned": 41
+    },
+    "reopened": true,
+    "firstContact": 3,
+    "restore": 8,
+    "withdraw": 7
+  },
+  "step-gl": {
+    "browser": "147.0.7727.15",
+    "cpu": false,
+    "seconds": {
+      "entry": 5.9752,
+      "commit1": 27.328,
+      "collision": 31.5417,
+      "restored": 37.7354,
+      "undo": 45.2775,
+      "commit2": 76.9919,
+      "reopened": 86.0367,
+      "returned": 114.6248
+    },
+    "clicks": {
+      "entry": 1,
+      "commit1": 8,
+      "collision": 10,
+      "restored": 21,
+      "undo": 24,
+      "commit2": 31,
+      "reopened": 31,
+      "returned": 36
+    },
+    "reopened": true,
+    "firstContact": 3,
+    "restore": 8,
+    "withdraw": 7
+  },
+  "local-cpu": {
+    "browser": "147.0.7727.15",
+    "cpu": true,
+    "seconds": {
+      "miss": 6.5351,
+      "entry": 14.6841,
+      "commit1": 29.9897,
+      "collision": 34.0589,
+      "restored": 38.7861,
+      "undo": 46.3696,
+      "commit2": 75.6206,
+      "reopened": 82.64,
+      "returned": 110.466
+    },
+    "clicks": {
+      "miss": 1,
+      "entry": 6,
+      "commit1": 13,
+      "collision": 15,
+      "restored": 26,
+      "undo": 29,
+      "commit2": 36,
+      "reopened": 36,
+      "returned": 41
+    },
+    "reopened": true,
+    "firstContact": 3,
+    "restore": 8,
+    "withdraw": 7
+  }
+}
