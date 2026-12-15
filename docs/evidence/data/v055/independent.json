@@ -1,0 +1,289 @@
+{
+  "archiveSha256": {
+    "cpu/first.zip": "f0bc50231d426c91119b86bbfd27194a3113a44685e98cb744247ef83498b094",
+    "cpu/second.zip": "7427807c6eca1d032f41571420a3b7682a0b2b48a899efe8e2d1416d847e2eea",
+    "gl/first.zip": "92c7985c88cd82f018885874320638bd1abe72abad9efd34a30d0af4db66b410",
+    "gl/second.zip": "1b58b93d779102e714e79fe0f4a956153fd1c8a8e5234bb263840f3c8a2eafd8",
+    "service/first.zip": "d810747d75cd88e0ac1ed5fd53c38bdc0c05667b40ff85e67a4d5e3e582caec5",
+    "service/second.zip": "3be168080317dc2e284939650f514efbba034f6b2cbc1d004f3d34abc6492aa6",
+    "service/third.zip": "d9e4f3584d7325082590c4af0ef7cc736d479b41157fd2e926320a0befcc828c",
+    "transfer/first.zip": "cad8fc50701c239db081f4d176119cf135c22b737349a6a01914a05f0514e52b",
+    "transfer/second.zip": "a06a341b1b36be9cb32ad4c23f3bb1df03a80d755689ecf968b2f0c1284f76e9",
+    "transfer/windows.zip": "a06a341b1b36be9cb32ad4c23f3bb1df03a80d755689ecf968b2f0c1284f76e9"
+  },
+  "gridPerBatch": 81,
+  "reports": {
+    "cpu": {
+      "editions": {
+        "first": {
+          "axis": true,
+          "coverage": "outside",
+          "focus": {
+            "code": "P01",
+            "diameter": 20,
+            "kind": "distance",
+            "pose": "far"
+          },
+          "margin": -5.644013937,
+          "rows": 12
+        },
+        "second": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P02",
+            "diameter": 32,
+            "kind": "distance",
+            "pose": "near"
+          },
+          "margin": 0.000494205,
+          "rows": 12
+        }
+      },
+      "extra": 11,
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ]
+    },
+    "gl": {
+      "editions": {
+        "first": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P01",
+            "diameter": 20,
+            "kind": "distance",
+            "pose": "far"
+          },
+          "margin": 0.000986063,
+          "rows": 12
+        },
+        "second": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P02",
+            "diameter": 32,
+            "kind": "distance",
+            "pose": "near"
+          },
+          "margin": 0.000494205,
+          "rows": 12
+        }
+      },
+      "extra": 11,
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "8759e162666ed8beacc6a82d0c157e5eac10bd3b734a9a9d038ae6eb6c068ee5",
+          "witnesses": {},
+          "work": "16e1c8a24828d63e089754c710b0aafabef6c5a10b6e89ca63f17d171e5f8858"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ]
+    },
+    "service": {
+      "editions": {
+        "first": {
+          "axis": true,
+          "coverage": "outside",
+          "focus": {
+            "code": "P01",
+            "diameter": 20,
+            "kind": "distance",
+            "pose": "far"
+          },
+          "margin": -5.644013937,
+          "rows": 12
+        },
+        "second": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P02",
+            "diameter": 32,
+            "kind": "distance",
+            "pose": "near"
+          },
+          "margin": 0.000494205,
+          "rows": 12
+        },
+        "third": {
+          "axis": true,
+          "coverage": "outside",
+          "focus": {
+            "code": "P01",
+            "diameter": 20,
+            "kind": "distance",
+            "pose": "far"
+          },
+          "margin": -5.644013937,
+          "rows": 12
+        }
+      },
+      "extra": 12,
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ]
+    },
+    "transfer": {
+      "editions": {
+        "first": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P01",
+            "diameter": 20,
+            "kind": "distance",
+            "pose": "far"
+          },
+          "margin": 0.000986063,
+          "rows": 12
+        },
+        "second": {
+          "axis": true,
+          "coverage": "inside",
+          "focus": {
+            "code": "P02",
+            "diameter": 32,
+            "kind": "distance",
+            "pose": "near"
+          },
+          "margin": 0.000494205,
+          "rows": 12
+        }
+      },
+      "extra": 0,
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "9648a35f5a693944ff70dc5e2e79260c147d4a302532a6faccefdff096997d9a",
+          "witnesses": {},
+          "work": "6ddfc980b72a75a22833931cf39c7caca537b47ab347cc7d531111141b785f04"
+        }
+      ]
+    }
+  }
+}

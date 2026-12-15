@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-15 文档基线 v0.54 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-15 文档基线 v0.55 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.55 双规格测线与尺寸链](METROLOGY.md) · [CHG-0079 验收](changes/CHG-0079.md) · [ADR-0051 计算与边界](decisions/ADR-0051.md) · [EV-0092 实测](evidence/EV-0092.md) · [归档、界面与复算](evidence/data/v055/)
 
 [V0.54 工件保持与取件](HOLDING.md) · [CHG-0078 验收](changes/CHG-0078.md) · [ADR-0050 取舍](decisions/ADR-0050.md) · [EV-0091 实测](evidence/EV-0091.md) · [实体、窗口操作与独立复核](evidence/data/v054/)
 

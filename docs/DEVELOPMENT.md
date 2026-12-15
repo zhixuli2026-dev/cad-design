@@ -1,8 +1,8 @@
-# V0.54 开发、隔离运行与恢复
+# V0.55 开发、隔离运行与恢复
 
-修订 r54 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
+修订 r55 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0091.md) · [受控范围](changes/CHG-0078.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0092.md) · [受控范围](changes/CHG-0079.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v054 .
+docker build -t cad-design-workbench:v055 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v054
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v055
 ```
 
 ## 5　回归与离线交接
@@ -841,6 +841,52 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
 
+### V0.55　测线、量程需求和尺寸链
+
+[操作](METROLOGY.md) · [数据与公式](decisions/ADR-0051.md) · [验收](changes/CHG-0079.md) · [实测](evidence/EV-0092.md) · [输入和计算](../server/metrology.py) · [原件](../server/metrology_source.py) · [短句](../server/metrology_plan.py) · [版本控制](../server/metrology_records.py) · [界面](../web/src/Metrology.tsx) · [三维与截面](../web/src/MetrologyScene.tsx) · [回执](../web/src/metrologyStudy.ts)
+
+#### 调用与定位
+
+从保持版进入时保留 batches、mechanism、mount、hold 和 CPU 选项，meter 为空时取当前量程版，没有版时初始条件来自封存的评审。保存后在地址中带入明确的量程 UUID，刷新逐层复核。退出量程工作区时清除 meter。每个保存版归属于一个确定的保持版，不能把另一个工位的测量段或旧量程版混入。当前查询只读已采用记录，未采用的候选不自动成为依据。
+
+本机 POST 路径、字段和运算见 [ADR-0051](decisions/ADR-0051.md)。由工作台发送本机请求头，示例客户端见 [metrology_cases.py](../scripts/metrology_cases.py)。试算发送的 spec 只含 hold、p01、p02、root20、root32、reserve。每个窗口为 near 与 far。意图为可选的 120 字以内短句。生产签认、测头坐标、对象存储位置不在输入内。保存说明为 1 至 160 字的单行可打印文字。保存前复算，写入的每个归档不超过 40 MiB。错误输入返回 422，版本或计算冲突返回 409，存储不可用返回 503。语句歧义和硬点冲突保留可核对的草案与建议，不作为写入请求处理。
+
+新表 cad_range_studies 使用保持版、序号、父版、版本快照及摘要。服务重开自动增量建表，不迁移或回填原有工程记录。旧应用不读取这张表。部署回退保留表和原对象版本。实测使用隔离实例。新的测量方法、单位、支承形式或封印内容要求升级格式并为旧版提供独立重放路径。
+
+#### 复核、重放与重新采集
+
+前两条命令对已入库的合成资料运行，不接项目库。独立程序从交接包重新识别 STEP 中的零件，重算读数、边界和余量。第二条从同一保持版和三组输入重放，核对重建后的每个包内文件。
+
+```powershell
+python -m scripts.check_metrology
+python -m scripts.rebuild_metrology
+python -m pytest -q tests/test_metrology_evidence.py
+node --experimental-strip-types --test web/tests/metrology.test.mjs
+```
+
+重新采集须先按本文准备本机独立 PG、MinIO、CLI、Playwright 和已构建的 web/dist，以及本机 Docker 的 v054、v055 镜像。下述命令使用临时目录。每一步成功后继续，失败时保留现场。不要把项目或业务数据配置成测试源。
+
+```powershell
+$run = Join-Path '.runtime' ('recheck-range-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $run
+python -m pytest -q tests/test_metrology.py
+python -m scripts.metrology_cases "$run/service"
+python -m scripts.profile_metrology "$run/cpu" --ui web/dist --cpu
+python -m scripts.profile_metrology "$run/gl" --ui web/dist
+$env:CAD_SCREENSHOTS = $run
+$env:CAD_LINUX_TEST = '1'
+$env:CAD_METER_PREVIOUS_IMAGE = 'cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE = 'cad-design-workbench:v055'
+python -m pytest -q tests/test_linux.py::test_metrology_handover
+python -m scripts.check_metrology_precision --image cad-design-workbench:v055
+Copy-Item -LiteralPath "$run/metrology" -Destination "$run/transfer" -Recurse
+python -m scripts.check_metrology --root $run
+```
+
+[方向精度复核](../scripts/check_metrology_precision.py)使用 V0.54 的三组已存保持包，向指定的本机镜像送入合成参数和测线依据，禁用容器网络和自动拉取。逐份比较主机与容器的完整结果，再比对存档的 57 个报告摘要。
+
+外层四组目录分别来自服务、CPU、WebGL 和跨端交接。操作号、对象版本和计时会变化，应比对同次出包的字节与内层几何关系。重复使用同一输出目录会中断采集。运行跨代全套测试时还要按下文提供早期镜像环境变量。不要覆盖上轮证据。
+
 ### V0.54　工件保持和取件
 
 [工程师操作](HOLDING.md) · [接触和路径假设](decisions/ADR-0050.md) · [验收](changes/CHG-0078.md) · [证据](evidence/EV-0091.md) · [读取与建模](../server/holding_shape.py) · [几何检查](../server/holding_checks.py) · [输入、导出](../server/holding.py) · [版本](../server/holding_records.py) · [视图](../web/src/Holding.tsx) · [渲染](../web/src/HoldingScene.tsx) · [回执核对](../web/src/holdingStudy.ts)
@@ -871,7 +917,7 @@ python -m scripts.rebuild_holding
 python -m pytest -q tests/test_holding_evidence.py
 ```
 
-重新采集需要独立临时 PG、版本化对象、CLI、浏览器、已构建网页以及 Docker 中的 v053 和 v054 服务镜像。仅在隔离测试环境运行。逐步确认上一步成功，改用全新输出目录以免覆盖原证据。
+重新采集需要独立临时 PG、版本化对象、CLI、浏览器、已构建网页以及 Docker 中的 v053 和 v055 服务镜像。仅在隔离测试环境运行。逐步确认上一步成功，改用全新输出目录以免覆盖原证据。
 
 ```powershell
 $run = Join-Path '.runtime' ('recheck-hold-' + [guid]::NewGuid())
@@ -885,7 +931,7 @@ python -m scripts.profile_holding "$run/step/cpu" --step --cpu --ui web/dist
 $env:CAD_SCREENSHOTS = $run
 $env:CAD_LINUX_TEST = '1'
 $env:CAD_HOLD_PREVIOUS_IMAGE = 'cad-design-workbench:v053'
-$env:CAD_LINUX_IMAGE = 'cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE = 'cad-design-workbench:v055'
 python -m pytest -q tests/test_linux.py::test_holding_handover tests/test_linux.py::test_pressure_land_handover
 ```
 
@@ -930,7 +976,7 @@ python -m pytest -q tests/test_mounting.py tests/test_mounting_evidence.py
 npm --prefix web test
 ```
 
-完整重采集使用全新目录和已准备的旧版 v052、当前 v054 Linux 服务镜像。网页脚本采用 Playwright，先构建本版 web/dist。每步确认成功后再继续。不要将研究输入或测试版本写到业务存储。
+完整重采集使用全新目录和已准备的旧版 v052、当前 v055 Linux 服务镜像。网页脚本采用 Playwright，先构建本版 web/dist。每步确认成功后再继续。不要将研究输入或测试版本写到业务存储。
 
 ```powershell
 $env:CAD_ENABLE_DEEPSEEK='0'
@@ -941,7 +987,7 @@ python -m scripts.profile_mounting "$run/gl"
 $env:CAD_SCREENSHOTS=$run
 $env:CAD_LINUX_TEST='1'
 $env:CAD_MOUNT_PREVIOUS_IMAGE='cad-design-workbench:v052'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 python -m pytest -q tests/test_linux.py::test_mounting_handover
 $audit=Join-Path $run 'audit'
 $null=New-Item -ItemType Directory -Path $audit
@@ -1008,7 +1054,7 @@ python -m scripts.profile_continuous "$run/ux-cpu" --cpu
 python -m scripts.profile_continuous "$run/ux-gl"
 python -m scripts.mechanism_cases "$run/service"
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_MECHANISM_PREVIOUS_IMAGE='cad-design-workbench:v050'
 $env:CAD_CONTINUOUS_PREVIOUS_IMAGE='cad-design-workbench:v051'
 $env:CAD_SCREENSHOTS="$run/linux"
@@ -1061,7 +1107,7 @@ python -m pytest -q tests/test_mechanism_evidence.py tests/test_mechanism.py
 node --experimental-strip-types --test web/tests/mechanism.test.mjs
 ```
 
-新采集需要准备与基线 b019017 相同的 V0.50 旧镜像，以及当前 V0.54 镜像。旧版用来创建上游评审。临时对象服务地址需允许本机与测试容器访问。
+新采集需要准备与基线 b019017 相同的 V0.50 旧镜像，以及当前 V0.55 镜像。旧版用来创建上游评审。临时对象服务地址需允许本机与测试容器访问。
 
 ```powershell
 $run='.runtime/mechanism-recheck'
@@ -1071,7 +1117,7 @@ python -m scripts.measure_mechanism "$run/timing"
 python -m scripts.profile_mechanism "$run/cpu" --cpu
 python -m scripts.profile_mechanism "$run/gl"
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_MECHANISM_PREVIOUS_IMAGE='cad-design-workbench:v050'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_mechanism_handover
@@ -1134,7 +1180,7 @@ python -m scripts.batch_cases "$run/service"
 python -m scripts.profile_batch "$run/cpu" --cpu
 python -m scripts.profile_batch "$run/gl"
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_BATCH_PREVIOUS_IMAGE='cad-design-workbench:v049'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_batch_handover
@@ -1198,7 +1244,7 @@ python -m scripts.precedent_cases "$run/service"
 python -m scripts.profile_precedent "$run/cpu" --cpu
 python -m scripts.profile_precedent "$run/gl"
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_PRECEDENT_PREVIOUS_IMAGE='cad-design-workbench:v048'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_precedent_handover
@@ -1251,7 +1297,7 @@ python -m scripts.goal_cases "$run/service"
 python -m scripts.profile_position "$run/cpu" --cpu
 python -m scripts.profile_position "$run/gl"
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_GOAL_PREVIOUS_IMAGE='cad-design-workbench:v047'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_position_handover
@@ -1330,7 +1376,7 @@ python -m scripts.profile_parts "$run/cpu" --cpu
 python -m scripts.profile_parts "$run/gl"
 python -m pytest -q tests/test_part_progress.py
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_PROGRESS_PREVIOUS_IMAGE='cad-design-workbench:v046'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_progress_handover
@@ -1410,7 +1456,7 @@ $env:CAD_BROWSER_TEST='1'
 python -m pytest -q tests/test_parts_browser.py
 ```
 
-全量重采集需 Windows、Playwright、Docker Desktop、主机与容器都能访问的临时 PG 及版本化对象存储、v045 和 v054 服务镜像。用已激活的开发环境从仓库根目录执行。逐步检查返回值，先后运行，保持每次目录独立。
+全量重采集需 Windows、Playwright、Docker Desktop、主机与容器都能访问的临时 PG 及版本化对象存储、v045 和 v055 服务镜像。用已激活的开发环境从仓库根目录执行。逐步检查返回值，先后运行，保持每次目录独立。
 
 ```powershell
 $run='.runtime/part-list-new'
@@ -1421,7 +1467,7 @@ python -m scripts.profile_parts "$run/cpu" --cpu
 python -m scripts.profile_parts "$run/gl"
 python -m scripts.time_parts "$run/time"
 $env:CAD_PARTS_PREVIOUS_IMAGE='cad-design-workbench:v045'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_LINUX_TEST='1'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_parts_handover
@@ -1486,7 +1532,7 @@ python -m pytest -q tests/test_duty_change_evidence.py tests/test_duty_change.py
 npm.cmd --prefix web test
 ```
 
-重采集需 Windows、Docker Desktop、Playwright、可供主机和容器共同访问的临时 PG 与版本化存储、独立的 v044 和 v054 服务镜像。提前按本文完成网页构建。逐步确认成功后再运行下一条。命令从仓库根目录运行，在新的测试目录写入合成证据。
+重采集需 Windows、Docker Desktop、Playwright、可供主机和容器共同访问的临时 PG 与版本化存储、独立的 v044 和 v055 服务镜像。提前按本文完成网页构建。逐步确认成功后再运行下一条。命令从仓库根目录运行，在新的测试目录写入合成证据。
 
 ```powershell
 $run='.runtime/changed-stops-new'
@@ -1496,7 +1542,7 @@ python -m scripts.duty_change_cases "$run/service"
 python -m scripts.profile_duty_change "$run/cpu" --cpu
 python -m scripts.profile_duty_change "$run/gl"
 $env:CAD_CHANGE_PREVIOUS_IMAGE='cad-design-workbench:v044'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_LINUX_TEST='1'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_two_stop_change
@@ -1549,7 +1595,7 @@ python -m pytest -q tests/test_duty_evidence.py tests/test_duties.py
 npm.cmd --prefix web test
 ```
 
-重采集需 Windows 和可访问同一隔离测试环境的 v043、v054 两个 Linux 镜像。每条命令成功后再继续。以下脚本用合成件，写入全新输出目录，避免覆盖保留的观测。
+重采集需 Windows 和可访问同一隔离测试环境的 v043、v055 两个 Linux 镜像。每条命令成功后再继续。以下脚本用合成件，写入全新输出目录，避免覆盖保留的观测。
 
 ```powershell
 $run='.runtime/duties-new'
@@ -1560,7 +1606,7 @@ python -m scripts.profile_duties "$run/cpu" --cpu
 python -m scripts.profile_duty_revision "$run/revision" --cpu
 python -m scripts.probe_duty_reuse "$run/reuse"
 $env:CAD_DUTY_PREVIOUS_IMAGE='cad-design-workbench:v043'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_LINUX_TEST='1'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_duty_handover
@@ -1613,7 +1659,7 @@ python -m pytest -q tests/test_export_evidence.py tests/test_exports.py
 npm.cmd --prefix web test
 ```
 
-完整采集用同一个全新目录。准备 v042 与 v054 两个本地镜像。Linux 测试的临时存储须可从主机和容器共同访问。以下命令在仓库根目录的虚拟环境运行，每步成功后再进行下一步。
+完整采集用同一个全新目录。准备 v042 与 v055 两个本地镜像。Linux 测试的临时存储须可从主机和容器共同访问。以下命令在仓库根目录的虚拟环境运行，每步成功后再进行下一步。
 
 ```powershell
 $run='.runtime/export-new'
@@ -1622,7 +1668,7 @@ python -m scripts.export_cases "$run/service"
 python -m scripts.profile_exports "$run/gl"
 python -m scripts.profile_exports "$run/cpu" --cpu
 $env:CAD_EXPORT_PREVIOUS_IMAGE='cad-design-workbench:v042'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_LINUX_TEST='1'
 $env:CAD_SCREENSHOTS="$run/linux"
 python -m pytest -q tests/test_linux.py::test_background_export_resume
@@ -1680,7 +1726,7 @@ python -m scripts.time_reach_export '.runtime/reach-new/overlap'
 python -m scripts.profile_reach "$run/web"
 python -m scripts.profile_reach "$run/cpu" --cpu
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_PREVIOUS_IMAGE='cad-design-workbench:v041'
 $env:CAD_SCREENSHOTS='.runtime/reach-new/linux'
 python -m pytest -q tests/test_linux.py::test_reach_cross_platform
@@ -1740,7 +1786,7 @@ python -m scripts.station_cases .runtime/station-new/run
 python -m scripts.profile_station .runtime/station-new/run/gl
 python -m scripts.profile_station .runtime/station-new/run/cpu --cpu
 $env:CAD_LINUX_TEST='1'
-$env:CAD_LINUX_IMAGE='cad-design-workbench:v054'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v055'
 $env:CAD_SCREENSHOTS='.runtime/station-new/linux'
 python -m pytest -q tests/test_linux.py
 ```

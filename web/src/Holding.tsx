@@ -19,6 +19,7 @@ import {
   type Mode,
   type Save,
 } from './holdingStudy'
+import Metrology from './Metrology'
 import HoldingScene from './HoldingScene'
 import './holding.css'
 
@@ -46,6 +47,9 @@ const messages = {
 }
 
 export default function Holding({ source, detail, identity, link, brand, back }: Base) {
+  const [meter, setMeter] = useState<string | null>(() =>
+    identity ? new URLSearchParams(location.search).get('meter') : null
+  )
   const [data, show] = useState<Data>(),
     [draft, update] = useState<Input>(initial(source.ref))
   const [small, setSmall] = useState('8'),
@@ -78,7 +82,14 @@ export default function Holding({ source, detail, identity, link, brand, back }:
     setLarge(String(q.release32))
   }
   function address(id = '') {
-    history.replaceState(null, '', link + '&hold=' + encodeURIComponent(id))
+    history.replaceState(
+      null,
+      '',
+      link +
+        '&hold=' +
+        encodeURIComponent(id) +
+        (id && meter !== null ? '&meter=' + encodeURIComponent(meter) : '')
+    )
   }
   async function run(message: string, fn: (signal: AbortSignal) => Promise<void>) {
     request.current?.abort()
@@ -242,6 +253,22 @@ export default function Holding({ source, detail, identity, link, brand, back }:
         <div className="mt-wait">{status}</div>
       </div>
     )
+  if (meter !== null && saved && item && !dirty) {
+    const url = link + '&hold=' + encodeURIComponent(item.ref.id)
+    return (
+      <Metrology
+        brand={brand}
+        parent={item}
+        assembly={data.preview}
+        link={url}
+        identity={meter}
+        back={() => {
+          setMeter(null)
+          history.replaceState(null, '', url)
+        }}
+      />
+    )
+  }
   const q = r.spec,
     s = r.states[active],
     spot = s.interface,
@@ -722,10 +749,19 @@ export default function Holding({ source, detail, identity, link, brand, back }:
                   </button>
                 ) : null}
                 {saved && !dirty ? (
-                  <button className="primary" disabled={!!busy || !!problem} onClick={download}>
-                    <ArrowDownToLine size={16} />
-                    下载保持包
-                  </button>
+                  <>
+                    <button disabled={!!busy || !!problem} onClick={download}>
+                      <ArrowDownToLine size={16} />
+                      下载保持包
+                    </button>
+                    <button
+                      className="primary"
+                      disabled={!!busy || !!problem}
+                      onClick={() => setMeter('')}
+                    >
+                      量程评审 <ArrowUpRight size={15} />
+                    </button>
+                  </>
                 ) : (
                   <button className="primary" disabled={fixed || dirty || !!issue} onClick={action}>
                     保存保持版

@@ -1,0 +1,23 @@
+{
+  "editions": [
+    {
+      "covered": false,
+      "csv": "c4112fd1c5aa8d42b6c58532e280cc30ed420c63f5d867da1e9a64b730df57ec",
+      "fingerprint": "e6888216dd2c004e68df3ce90c0fb05f6fd64f49626355705be7175032e5681b",
+      "revision": 1
+    },
+    {
+      "covered": true,
+      "csv": "72945d6e93b97294cd09a21b67e4df41c2ab508423532a9cf63cf3ea5208d0a8",
+      "fingerprint": "dcc52026630b10359a42bcde662652b10f85ed692cee339c58da33ac397c7dee",
+      "revision": 2
+    },
+    {
+      "covered": false,
+      "csv": "c4112fd1c5aa8d42b6c58532e280cc30ed420c63f5d867da1e9a64b730df57ec",
+      "fingerprint": "e6888216dd2c004e68df3ce90c0fb05f6fd64f49626355705be7175032e5681b",
+      "revision": 3
+    }
+  ],
+  "parent": "e1610dc28038e593f28581db2f8c319cc01302db4bdd5317e8aa83215979ab29"
+}

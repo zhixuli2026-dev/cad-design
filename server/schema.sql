@@ -197,3 +197,16 @@ CREATE TABLE IF NOT EXISTS cad_work_holds (
     UNIQUE (mount,revision),
     CHECK ((revision=1) = (parent IS NULL))
 );
+
+-- Each saved range study is a request for review only.
+CREATE TABLE IF NOT EXISTS cad_range_studies (
+    id uuid PRIMARY KEY,
+    holding_id uuid NOT NULL REFERENCES cad_work_holds(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid UNIQUE REFERENCES cad_range_studies(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (holding_id,revision),
+    CHECK ((revision=1) = (parent IS NULL))
+);

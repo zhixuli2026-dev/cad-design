@@ -137,7 +137,15 @@ export function numbers(q: Input, a: string, b: string) {
   return { ...q, release20: +a, release32: +b }
 }
 export function withHold(url: string, id: string | null) {
-  return id === null ? url : url + '&hold=' + encodeURIComponent(id)
+  if (id === null) return url
+  const saved =
+    typeof location !== 'undefined' && id ? new URLSearchParams(location.search).get('meter') : null
+  return (
+    url +
+    '&hold=' +
+    encodeURIComponent(id) +
+    (saved === null ? '' : '&meter=' + encodeURIComponent(saved))
+  )
 }
 export const holdParam = () => new URLSearchParams(location.search).get('hold')
 export const releaseKey = (d: number) => (d === 20 ? 'release20' : 'release32')
