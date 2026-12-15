@@ -4,6 +4,8 @@
 
 本表按验收条款索引。一项需求可以对应多个规格，一条验收条款可由多个用例共同验证。实施与验证状态分别维护。点击列标题可以打开对应定义。文档中的编号可直接搜索。
 
+**首轮试用 2/3　授权改型与改回**　[工艺通知](validation/TEST-0020.md) · [CHG-0082](changes/CHG-0082.md) · [ADR-0054](decisions/ADR-0054.md) · [EV-0095](evidence/EV-0095.md) · [工程师操作](REBUILD.md)。[版本与授权](../server/rebuild.py)限制只改大轴，[实体重建](../server/rebuild_shape.py)重测位置、极限和运动，[工作台](../web/src/Insert.tsx)及[三维](../web/src/InsertScene.tsx)展示反例与手改依据。[竞争与缺包](../tests/test_insert.py) · [浏览器](../scripts/profile_insert.py) · [服务及改回](../scripts/insert_cases.py) · [独立复核](../scripts/check_insert.py) · [剩余一项](PILOT.md)。脚本通过，量测缺口保留，无原库续改和真人接收未验。
+
 **首轮试用 1/3　委托与总体方案**　[第一次委托](validation/data/blueprint24/brief.md) · [TEST-0020 选择原理](validation/TEST-0020.md) · [CHG-0081](changes/CHG-0081.md) · [ADR-0053](decisions/ADR-0053.md) · [EV-0094](evidence/EV-0094.md) · [工程师步骤](CONCEPT.md)。[限定语义](../server/concept_intent.py)与[截面枚举](../server/concept.py)输出[三维确认](../web/src/Concept.tsx)和[不可变首版](../server/concept_records.py)。[错选与回滚](../tests/test_concept.py)、[浏览器交接](../scripts/profile_concept.py)、[独立反算](../scripts/check_concept.py)覆盖目标切换、缺项、硬点、两件原版及另存。技术脚本通过，真实分角重建、脱库导入、真人接手见[余项](PILOT.md)。
 
 **V0.56 工程接手与变更影响**　[CHG-0080](changes/CHG-0080.md) · [ADR-0052](decisions/ADR-0052.md) · [EV-0093](evidence/EV-0093.md) · [操作](TAKEOVER.md) · [首轮试用清单](PILOT.md)。从已存量程版直接恢复两套工作位。分析限定工程语句，区分使用点受影响与数值变化，保护已存决定，另存评审假设。对照 [TEST-0020](validation/TEST-0020.md) 的工艺变更和接手部分，未作整机独立验收。

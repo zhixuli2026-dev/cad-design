@@ -64,6 +64,7 @@ from . import (
     performance,
     practice,
     reach_policy,
+    rebuild,
     retainer,
     retainer_exports,
     retainer_plan,
@@ -248,7 +249,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.57.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.58.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     projects.takeover_memo = mechanism_memo.Memo(app.version)
@@ -564,6 +565,26 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             concept_records.archive(projects, ref),
             media_type="application/zip",
             headers={"Content-Disposition": 'attachment; filename="concept.zip"'},
+        )
+
+    @app.post("/api/practice/inserts/open")
+    def open_insert(request: rebuild.Open):
+        return rebuild.opening(projects, request)
+
+    @app.post("/api/practice/inserts/preview")
+    def rebuild_insert(trial: rebuild.Trial):
+        return rebuild.preview(projects, trial)
+
+    @app.post("/api/practice/inserts/save")
+    def commit_insert(form: rebuild.Save):
+        return rebuild.save(projects, form)
+
+    @app.post("/api/practice/inserts/handover")
+    def insert_delivery(ref: metrology.Ref):
+        return Response(
+            rebuild.handover(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="insert.zip"'},
         )
 
     @app.get("/api/practice/takeover")

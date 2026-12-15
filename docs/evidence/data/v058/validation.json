@@ -1,0 +1,144 @@
+{
+  "scope": "M12 authorized rebuild, public synthetic inputs, targeted regression only",
+  "goal": 2,
+  "of": 3,
+  "openedAt": "2026-12-15T22:03:52+08:00",
+  "base": "7ee0adc",
+  "service": "0.58.0",
+  "scriptedTechnicalAcceptance": true,
+  "humanAcceptance": null,
+  "realWorkpiece": false,
+  "externalLLM": false,
+  "isolatedStorage": true,
+  "cleanRoomImportTested": false,
+  "suites": [
+    {
+      "coverage": "test_concept test_service test_batch test_metrology test_takeover",
+      "passed": 195,
+      "seconds": 647.448
+    },
+    {
+      "coverage": "test_linux::test_concept_handover test_linux::test_insert_handover",
+      "passed": 2,
+      "seconds": 241.975
+    },
+    {
+      "coverage": "test_insert",
+      "passed": 12,
+      "seconds": 176.999
+    }
+  ],
+  "node": {
+    "pass": 328,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ui": {
+    "assets/Chain-B6ZEUcyR.css": "b7b77f28cfb3b17c2776c7111679cf573939255067169bac1cd5acfea211d41f",
+    "assets/Chain-BeljEkzZ.js": "5bac52f7138df58060a93e7e67b6d27f91c8dfa86fab2c4543553b63497f1747",
+    "assets/geometry-CESWWNVb.js": "259a00b888cf6514c6186b49cfc43d610def50a07ba7a8e278b49b771d22ab4b",
+    "assets/index-CnQdr9IX.css": "2c8d645edd02413a9765dbf852f2f07490c6d817571d9cd1f310b96b60e549b1",
+    "assets/index-DVOgW0xp.js": "39fbd2ac9efc0e869fcc1793a3c70f9763a944f478c105a34b595286528a266d",
+    "assets/jointView-BK_uDPXU.css": "acbec2d612477fa01f8b7e4f21d71e3278f3f60bb86f630ba8faa656f8125ba0",
+    "assets/jointView-C7KW5L1p.js": "8daca0a7b3fd1c8636439719a7515f91be66cf778fd1ff979e772a24df6cff97",
+    "assets/Practice-Bq2CXZGA.css": "f8b06b73c5feacf66c6a2488b5aab1d4ba02fd84959c15e007bf7dce20e061d3",
+    "assets/Practice-CxvcRRRg.js": "a3e67e83e52ca0a45787e3edf7d6609f4f1cfe68938b796c2e7c499b7407f91c",
+    "assets/react-Cb4AM5Ez.js": "aa89ca3e624d526159c8e4ae50fac425ed8297ad93729f7725764c8398fda63d",
+    "index.html": "8fba0fc71e1b9ab474dadacead7d32eea1d38a45feb89b629e9674ca2bbe5b95"
+  },
+  "cases": {
+    "cpu": {
+      "cpu": true,
+      "browser": "147.0.7727.15",
+      "seconds": {
+        "upstream": 76.887,
+        "locked": 3.867,
+        "read": 7.561,
+        "counterexample": 17.404,
+        "first": 40.271,
+        "manual": 60.912,
+        "reopened": 64.224,
+        "return": 85.361,
+        "prior": 95.491
+      },
+      "clicks": {
+        "locked": 1,
+        "read": 2,
+        "counterexample": 11,
+        "first": 21,
+        "manual": 27,
+        "reopened": 27,
+        "return": 33,
+        "prior": 35
+      },
+      "firstSHA256": "3e915f077a99e01ab4cb8b494f813c76e94909bf9a3df93f7ec8f519544153db",
+      "manualSHA256": "6121f0109509519e705405517c6da664e3f53f1db24261add13145f1937734d2",
+      "returnSHA256": "584223db19c5badac58f1a6944ce5ea8d654bfd1da6bdfa1de5d63c2b4d89349"
+    },
+    "gl": {
+      "cpu": false,
+      "browser": "147.0.7727.15",
+      "seconds": {
+        "upstream": 75.183,
+        "locked": 4.294,
+        "read": 7.991,
+        "counterexample": 21.715,
+        "first": 44.837,
+        "manual": 67.3,
+        "reopened": 70.657,
+        "return": 91.767,
+        "prior": 101.898
+      },
+      "clicks": {
+        "locked": 1,
+        "read": 2,
+        "counterexample": 11,
+        "first": 21,
+        "manual": 27,
+        "reopened": 27,
+        "return": 33,
+        "prior": 35
+      },
+      "firstSHA256": "7ac4de0e7093571409372c1eeb91aa5f17dcbb19efeb674f15d043584d8666c7",
+      "manualSHA256": "c27de9b5c7a896fe033f62a3229c1add3ae57768800d67868bf3206ddf3ff7fe",
+      "returnSHA256": "af651269d33db470032d7fef08ae974975d025ed367ca68da53d69bc21abb008"
+    },
+    "service": {
+      "seconds": {
+        "station": 71.561,
+        "locks": 74.514,
+        "obstacle": 82.518,
+        "first": 101.205,
+        "manual": 133.713,
+        "return": 160.084
+      },
+      "firstSHA256": "8524844da327cc5fc7c54349cd301cc858d882589e67b9cccc037af51fbd5371",
+      "manualSHA256": "ac7c5c1ecc73fbf14f9cc26d9b1530bebb70e3c2871f4d3d458e2f6e3a5d55c4",
+      "returnSHA256": "ffc091009d419bf5e49061a1006c8bc5247826968b90bdeb9505f27fa5e2ffb7"
+    },
+    "transfer": {
+      "firstSHA256": "312371be68d7c5e3c417a16dd3c1daa2566d71f4b53c357eebc127a34c6b83fb",
+      "manualSHA256": "aae1c2d776d22f6951d8664a8541267c939ca9cd010cfba309a8e6dabbd63c79",
+      "returnSHA256": "bbb4bacf7921b63a0297e5ce6125df9a2f97701d098323c2582214ec64e7bc5d"
+    }
+  },
+  "rendering": {
+    "cpu": "Chromium --disable-webgl --disable-gpu",
+    "gl": "Chromium --enable-unsafe-swiftshader, WebGL path. Physical GPU performance unmeasured."
+  },
+  "linux": {
+    "id": "sha256:7e8287859c2b5edf81c7918b7da5b56f658dc1542b0b713c2104e8ab1efa94ad",
+    "verifiedFiles": 168,
+    "offline": true,
+    "sharedIsolatedStorage": true,
+    "check": "current server and web copy over locally cached verified runtime, not an official release image"
+  },
+  "previousFailures": [
+    "The first offline profile check mistook the relief floor for the intersection of the flanks. Corrected to the extension of the measured flank and verified all archives."
+  ],
+  "warnings": [
+    "TestClient httpx and timeout deprecations"
+  ],
+  "hardwareTest": false,
+  "production": false
+}
