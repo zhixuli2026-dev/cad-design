@@ -410,6 +410,9 @@ export default function Batch({ brand }: { brand: ReactNode }) {
                   试用两份样件
                   <ArrowUpRight size={16} />
                 </button>
+                <a className="ba-link" href={recordURL() + '&takeover='}>
+                  接手已存工位
+                </a>
               </div>
             </fieldset>
             {flag}

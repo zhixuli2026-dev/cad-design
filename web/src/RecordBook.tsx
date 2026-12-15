@@ -22,6 +22,7 @@ import { ExportList, ExportPanel } from './ExportPanel'
 import PartList from './PartList'
 import DutyBook from './DutyBook'
 import Batch from './Batch'
+import Takeover from './Takeover'
 import { ReachPanel } from './ReachPanel'
 
 const when = (iso: string) =>
@@ -161,6 +162,7 @@ function Preview({
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  if (new URLSearchParams(location.search).has('takeover')) return <Takeover brand={brand} />
   if (new URLSearchParams(location.search).has('batches')) return <Batch brand={brand} />
   if (new URLSearchParams(location.search).has('duties')) return <DutyBook brand={brand} />
   return <Records brand={brand} />
@@ -354,7 +356,9 @@ function Records({ brand }: { brand: ReactNode }) {
           ) : (
             <>
               <div className="rs-heading ex-caption">
-                <small>按保存时间排序</small>
+                <a href={recordURL() + '&takeover='} className="wc-open">
+                  接手双规格工位
+                </a>
                 <button aria-label="刷新方案" disabled={listing} onClick={() => void refresh()}>
                   <RefreshCw size={16} />
                 </button>

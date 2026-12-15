@@ -1,0 +1,220 @@
+{
+  "archiveSha256": {
+    "cpu/line.zip": "7df13159244358e407dfe037cbb3c6b1bfaa8e7ac2c0eb1bf2fcc71a24857b0b",
+    "cpu/root.zip": "2fa3cecc71cbe06343cc8d1f7bebab0de494b16d28cd2784e42b6092c836618c",
+    "cpu/second.zip": "a95a1e3f5f605b60d6617e5b878f2d5a611327b4fee80c16b5696d367e5e32ff",
+    "gl/line.zip": "89f19f3ca364fd6f8a028dc1321a07fc8ae23212e323fd07c82da76af18074d5",
+    "gl/root.zip": "732117cff3dd1c6b1e63297a60f23a42503d79069b0472e1f7a014fa1bc2d237",
+    "gl/second.zip": "d4a9d8aa490e50e90132de29bdc7a4b95e01bf939b4ca1484904d7904093e4bc",
+    "service/line.zip": "b501c8e1c491737c17fc0b7cbd7defae0da7aa07e677f3f05c5ec688d26f1b79",
+    "service/root.zip": "28c8243db47fb5e6b622e47a40eb7a58fc71daeb69e0ae803ca8875712f09b4b",
+    "service/second.zip": "90db32d78ce2947566c7ec0ab4e0c5755d26cf5568c5118e3c9056e462ac8a55",
+    "transfer/line.zip": "51378e283cb29dcaf5beed562ddd8ce4b4ba6e5cc2daee5fb85aa2d7f6107c76",
+    "transfer/root.zip": "e624c8d2c6abe9f163a66461a065810893b5eb005f1e1e08bfb68ac93ec5c3a1",
+    "transfer/second.zip": "6d481b676310a4092442a046410ec551c6840649f681b4c854bf35b536642c14",
+    "transfer/windows.zip": "51378e283cb29dcaf5beed562ddd8ce4b4ba6e5cc2daee5fb85aa2d7f6107c76"
+  },
+  "gridPerBatch": 81,
+  "reports": {
+    "cpu": {
+      "axisMargin": -0.000223513,
+      "distanceMargin": -0.344013937,
+      "extra": 5,
+      "line": [
+        "20-P01",
+        "32-P01"
+      ],
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "physicalMargin": -5.644013937,
+      "root": [
+        "32-P01",
+        "32-P02"
+      ]
+    },
+    "gl": {
+      "axisMargin": -0.000223513,
+      "distanceMargin": -0.344013937,
+      "extra": 5,
+      "line": [
+        "20-P01",
+        "32-P01"
+      ],
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            8.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": -1,
+          "gap": 2,
+          "out": "8759e162666ed8beacc6a82d0c157e5eac10bd3b734a9a9d038ae6eb6c068ee5",
+          "witnesses": {},
+          "work": "16e1c8a24828d63e089754c710b0aafabef6c5a10b6e89ca63f17d171e5f8858"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "physicalMargin": -5.644013937,
+      "root": [
+        "32-P01",
+        "32-P02"
+      ]
+    },
+    "service": {
+      "axisMargin": -0.000223513,
+      "distanceMargin": -0.344013937,
+      "extra": 12,
+      "line": [
+        "20-P01",
+        "32-P01"
+      ],
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "cb1b5bd5064fa1c631222131e9e8328a26e818f180db4b7b9154c3d54d129706",
+          "witnesses": {},
+          "work": "251d579d9aeea22617070c109b88ad431c9a0156ee8489cdfbd6e0345a33ef16"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        }
+      ],
+      "physicalMargin": -5.644013937,
+      "root": [
+        "32-P01",
+        "32-P02"
+      ]
+    },
+    "transfer": {
+      "axisMargin": -0.000223513,
+      "distanceMargin": -0.344013937,
+      "extra": 0,
+      "line": [
+        "20-P01",
+        "32-P01"
+      ],
+      "mechanical": [
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 32,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "8306a813e27b8dfb1c315cb0fb2d88c969354e6ba9286d320172ebeb7774c8db",
+          "witnesses": {},
+          "work": "3a88623feb0c95ec8f8b2ee830aca0d99dc6905368cd11b1c67c07c93a0f0ce1"
+        },
+        {
+          "beams": [
+            6.75,
+            4.75
+          ],
+          "bodies": [
+            24,
+            20
+          ],
+          "contacts": 14,
+          "diameter": 20,
+          "freeSide": 1,
+          "gap": 2,
+          "out": "9648a35f5a693944ff70dc5e2e79260c147d4a302532a6faccefdff096997d9a",
+          "witnesses": {},
+          "work": "6ddfc980b72a75a22833931cf39c7caca537b47ab347cc7d531111141b785f04"
+        }
+      ],
+      "physicalMargin": -5.644013937,
+      "root": [
+        "32-P01",
+        "32-P02"
+      ]
+    }
+  }
+}

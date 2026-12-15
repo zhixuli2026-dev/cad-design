@@ -71,6 +71,8 @@ from . import (
     saddle_plan,
     shaft,
     station_start,
+    takeover_impact,
+    takeover_records,
     workpiece_change,
 )
 from .allowances import Changes, Replacement
@@ -243,9 +245,10 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.55.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.56.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
+    projects.takeover_memo = mechanism_memo.Memo(app.version)
     projects.holding_memo = mechanism_memo.Memo(app.version)
     projects.assembly_memo = mechanism_memo.Memo(app.version)
     app.state.projects = projects
@@ -526,6 +529,30 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.get("/api/practice/takeover")
+    def takeover_history(before: UUID | None = None):
+        return takeover_records.history(projects, before)
+
+    @app.post("/api/practice/takeover/open")
+    def open_takeover(request: takeover_impact.Open):
+        return takeover_records.open_study(projects, request)
+
+    @app.post("/api/practice/takeover/analyze")
+    def analyze_takeover(request: takeover_impact.Query):
+        return takeover_records.analyze(projects, request)
+
+    @app.post("/api/practice/takeover/save")
+    def save_takeover(request: takeover_impact.Save):
+        return takeover_records.save(projects, request)
+
+    @app.post("/api/practice/takeover/handover")
+    def export_takeover(ref: metrology.Ref):
+        return Response(
+            takeover_records.delivery(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="impact.zip"'},
+        )
 
     @app.post("/api/practice/metrology/open")
     def open_measurement(request: metrology.Open):

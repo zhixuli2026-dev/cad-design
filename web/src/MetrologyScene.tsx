@@ -26,6 +26,10 @@ const colors: Record<string, number> = {
   end: 0xca7d38,
 }
 const names: Record<string, string> = {
+  base: '基座',
+  frame: '端架',
+  carrier: '安装架',
+  jaw: '止挡',
   seat: '支承座',
   head: '固定测头',
   shaft: '工件',
@@ -149,8 +153,16 @@ export default function MetrologyScene({
   line,
   pose,
   choose,
+  station,
   reserve,
 }: {
+  station?: {
+    trial: boolean
+    mode: Mode
+    selected: string
+    setMode: (v: Mode) => void
+    highlight: (name: string) => void
+  }
   assembly: Result
   b: Batch
   line: Beam
@@ -161,8 +173,14 @@ export default function MetrologyScene({
   const host = useRef<HTMLDivElement>(null),
     view = useRef<CADScene | null>(null)
   const [projection, project] = useState<Pose>(),
-    [mode, change] = useState<Mode>('local'),
-    [picked, pick] = useState('')
+    [simple, change] = useState<Mode>('local'),
+    [localPick, pick] = useState('')
+  const mode = station?.mode ?? simple
+  const picked = station?.selected ?? localPick
+  const active = useRef(station)
+  useLayoutEffect(() => {
+    active.current = station
+  }, [station])
   const t = b.chain.poses[pose],
     y = line.origin[1],
     local = mode === 'local',
@@ -189,18 +207,23 @@ export default function MetrologyScene({
         mesh,
         color: key === picked ? 0x3987ee : (colors[key] ?? 0x819bb8),
         instance: key,
-        selectable: key in names,
+        selectable: key in names && (!!station || !['base', 'frame', 'carrier', 'jaw'].includes(key)),
       })
     }
     const bounds = local ? [-22, -32, 36, 36, 32, 85] : [-40, -68, 6, 46, 68, 112]
     return { mesh: v.base, layers, bounds, blocked: false }
-  }, [assembly, b, line, t, y, local, picked])
+  }, [assembly, b, line, t, y, local, picked, !!station])
   useLayoutEffect(() => {
     if (section) return
     const v = new CADScene(
       host.current!,
       project,
-      (h) => pick(h.instance && h.instance in names ? h.instance : ''),
+      (h) => {
+        const target = h.instance && h.instance in names ? h.instance : ''
+        if (active.current) {
+          if (target) active.current.highlight(target)
+        } else pick(target)
+      },
       () => {}
     )
     view.current = v
@@ -304,7 +327,11 @@ export default function MetrologyScene({
         )}
         <div className="pr-tabs">
           {(Object.keys(modes) as Mode[]).map((k) => (
-            <button key={k} aria-pressed={mode === k} onClick={() => change(k)}>
+            <button
+              key={k}
+              aria-pressed={mode === k}
+              onClick={() => (station ? station.setMode(k) : change(k))}
+            >
               {modes[k]}
             </button>
           ))}
@@ -315,7 +342,7 @@ export default function MetrologyScene({
             {section
               ? 'Ø' + b.diameter + ' · V 面投影 · 固定测头'
               : picked
-                ? names[picked]
+                ? names[picked] + (station ? ' · ' + labels[pose] + '截线' : '')
                 : (local ? '局部' : '总装') + ' · 名义实体与' + labels[pose] + '截线'}
           </b>
         </div>
@@ -344,7 +371,16 @@ export default function MetrologyScene({
         <div
           className="mr-scale"
           role="img"
-          aria-label={'试案范围 ' + lo + ' 至 ' + hi + '，需求 ' + mm(a, 6) + ' 至 ' + mm(c, 6)}
+          aria-label={
+            (station ? (station.trial ? '试算范围 ' : '已存范围 ') : '试案范围 ') +
+            lo +
+            ' 至 ' +
+            hi +
+            '，需求 ' +
+            mm(a, 6) +
+            ' 至 ' +
+            mm(c, 6)
+          }
         >
           <i style={{ left: pct(lo - min), width: pct(hi - lo) }} />
           <b style={{ left: pct(a - min), width: pct(c - a) }} />
@@ -352,7 +388,7 @@ export default function MetrologyScene({
         </div>
         <div className="mr-values">
           <span>
-            试案 {lo} – {hi}
+            {station ? (station.trial ? '试算' : '已存') : '试案'} {lo} – {hi}
           </span>
           <span>
             读数 <strong>{mm(t.reading, 6)}</strong>
