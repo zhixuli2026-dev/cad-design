@@ -22,6 +22,8 @@ import { ExportList, ExportPanel } from './ExportPanel'
 import PartList from './PartList'
 import DutyBook from './DutyBook'
 import Batch from './Batch'
+import Concept from './Concept'
+import Takeover from './Takeover'
 import { ReachPanel } from './ReachPanel'
 
 const when = (iso: string) =>
@@ -161,6 +163,8 @@ function Preview({
 }
 
 export default function RecordBook({ brand }: { brand: ReactNode }) {
+  if (new URLSearchParams(location.search).has('concept')) return <Concept brand={brand} />
+  if (new URLSearchParams(location.search).has('takeover')) return <Takeover brand={brand} />
   if (new URLSearchParams(location.search).has('batches')) return <Batch brand={brand} />
   if (new URLSearchParams(location.search).has('duties')) return <DutyBook brand={brand} />
   return <Records brand={brand} />
@@ -325,6 +329,7 @@ function Records({ brand }: { brand: ReactNode }) {
         <b>工位方案</b>
         <span className="pr-sub">M12 · 止挡固定</span>
         <div className="pr-actions">
+          <a href={recordURL() + '&concept='}>总体方案</a>
           <a href={recordURL() + '&batches='}>双规格评审</a>
           <button type="button" className="st-new" onClick={() => start(true)}>
             <Plus size={16} />从 STEP 新建
@@ -354,7 +359,9 @@ function Records({ brand }: { brand: ReactNode }) {
           ) : (
             <>
               <div className="rs-heading ex-caption">
-                <small>按保存时间排序</small>
+                <a href={recordURL() + '&takeover='} className="wc-open">
+                  接手双规格工位
+                </a>
                 <button aria-label="刷新方案" disabled={listing} onClick={() => void refresh()}>
                   <RefreshCw size={16} />
                 </button>

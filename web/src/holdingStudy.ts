@@ -49,6 +49,7 @@ export type Position = {
     step?: { ring: number[]; edge: number; height: number; tipLength: number }
     pad: number[] | null
     free: number
+    limits: number[]
     stop: number
     removed: string[]
     seatTop: number

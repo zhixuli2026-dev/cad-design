@@ -1,0 +1,27 @@
+{
+  "editions": [
+    {
+      "affected": [
+        "32-P01",
+        "32-P02"
+      ],
+      "cause": "height",
+      "covered": false,
+      "fingerprint": "e6021d6548fd866aacf471ff10c4b3e6d0764528c9df1bb820cd6b94f3eef792",
+      "kind": "root",
+      "payload": "5cdabeefe523225aa083c7c185405eca334e5984a5436831460e0e8898513824"
+    },
+    {
+      "affected": [
+        "20-P01",
+        "32-P01"
+      ],
+      "cause": "coverage",
+      "covered": false,
+      "fingerprint": "f0e15c8c6f8950a73df2a2923325f38241811372f52b22348ab7ce9b1a97c1f9",
+      "kind": "line",
+      "payload": "c47f4ec0fcebb8a4c13b07a3e1d386415feec07396f095b2c219340139e533e2"
+    }
+  ],
+  "parent": "028f0f947b5455bad561e762b80c420b5d5879799e6d380c89c3ce7b8ffaa6e7"
+}

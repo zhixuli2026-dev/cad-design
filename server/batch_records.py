@@ -157,22 +157,28 @@ def save(projects, form, body):
         db.execute("SELECT pg_advisory_xact_lock(44129,2)")
         if old := fetch(db, form.operation):
             return replay(db, old, command)
-        series, num = parent(db, form)
-        snap = encoded(
-            {
-                "series": str(series),
-                "revision": num,
-                "form": command,
-                "proof": proof,
-                "objects": objects,
-            }
-        )
-        row = db.execute(
-            """INSERT INTO cad_batch_reviews (id,series,revision,parent,snapshot,seal)
-            VALUES (%s,%s,%s,%s,%s,%s) RETURNING *""",
-            (form.operation, series, num, form.base.id if form.base else None, snap, digest(snap)),
-        ).fetchone()
-        return {"record": describe(db, row), "replayed": False}
+        return insert(db, form, proof, objects)
+
+
+def insert(db, form, proof, objects):
+    """Caller holds the review transaction lock and has checked replay and the proof."""
+    command = form.model_dump(mode="json")
+    series, num = parent(db, form)
+    snap = encoded(
+        {
+            "series": str(series),
+            "revision": num,
+            "form": command,
+            "proof": proof,
+            "objects": objects,
+        }
+    )
+    row = db.execute(
+        """INSERT INTO cad_batch_reviews (id,series,revision,parent,snapshot,seal)
+        VALUES (%s,%s,%s,%s,%s,%s) RETURNING *""",
+        (form.operation, series, num, form.base.id if form.base else None, snap, digest(snap)),
+    ).fetchone()
+    return {"record": describe(db, row), "replayed": False}
 
 
 def handover(projects, base):
@@ -218,6 +224,10 @@ def handover(projects, base):
         ]
     )
     files["readme.txt"] = ("\n".join(notes) + "\n").encode()
+    return archive(files)
+
+
+def archive(files):
     files["sha256.txt"] = "".join(
         f"{digest(data)}  {name}\n" for name, data in sorted(files.items())
     ).encode()

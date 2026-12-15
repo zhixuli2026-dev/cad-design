@@ -4,6 +4,14 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.57　从一张设计委托开始**　[打开总体方案](http://127.0.0.1:7310/?practice=1&records=&concept=) · [工程师上手](docs/CONCEPT.md) · [原理对比](docs/evidence/data/v057/cpu/principles.png) · [实际三维](docs/evidence/data/v057/gl/large.png) · [复验证据](docs/evidence/EV-0094.md) · [剩余两项](docs/PILOT.md)
+
+首轮试用第 1 项已在合成工位脚本中通过。两份阶梯轴和图纸条件进入原理比较，可纠正高度对象、选面、建立首版并另存量程假设。受控规则和截面计算可重放。还没有真实分角改型、脱库导入或独立工程师验收。
+
+**V0.56　同事交来一座工位，变更影响到哪里？**　[首轮试用还有多远](docs/PILOT.md) · [工位列表](http://127.0.0.1:7310/?practice=1&records=&takeover=) · [上手与独立样例](docs/TAKEOVER.md) · [装配](docs/evidence/data/v056/cpu/installed.png) · [影响分析](docs/evidence/data/v056/gl/root.png) · [实测](docs/evidence/EV-0093.md)
+
+打开已保存的 M12 双规格量程版，问「大轴交线总偏差改为 ±32 μm，哪里受影响？」从回答定位到原装配和支承，核对为什么不能用扩大测头量程解决轴高超差。分析可单独保存，带入试算再确认才另存量程版。当前能重放这类工位的设计判断，尚未通过新设备从空项目到第二位工程师独立改型的完整验收。
+
 **V0.55　测线通了，量程够吗？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/METROLOGY.md) · [截面](docs/evidence/data/v055/cpu/far.png) · [实测](docs/evidence/EV-0092.md)
 
 从已存保持版点「量程评审」，试「试名义量程」。切换 Ø20 的名义和最远截面，核对为什么 12.5 mm 仍不够。输入「两批各留 0.2 mm」，看两条测线哪些端点要改、原支承是否允许，另存方案并下载原始依据。支持本地工程短句和直接改值。限 M12 合成工位的距离评审，量测组仍要确认方法和能力。

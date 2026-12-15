@@ -516,6 +516,14 @@ function Workbench({ initial, openProject }: { initial: State; openProject: (id:
                 <label>版本历史 · 恢复会生成新版本</label>
                 <a
                   className="rs-entry"
+                  href={'?practice=1&records=&concept=' + querySuffix}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  从设计委托出发 · 总体方案
+                </a>
+                <a
+                  className="rs-entry"
                   target="_blank"
                   rel="noreferrer"
                   href={'?practice=1&records=' + querySuffix}

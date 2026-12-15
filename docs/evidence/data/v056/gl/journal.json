@@ -1,0 +1,4860 @@
+{
+  "parent": {
+    "ref": {
+      "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+      "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+    },
+    "revision": 1,
+    "form": {
+      "spec": {
+        "mount": {
+          "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+          "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff"
+        },
+        "style": "both",
+        "bar": "off",
+        "release20": 8.0,
+        "release32": 8.0,
+        "draw": 6,
+        "size": 8,
+        "driver": 10
+      },
+      "base": null,
+      "operation": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+      "expected": "2f57d70354c5eacbd6aec00cd7e24be57b4456126a9ae28ecb968ce81e7423c4",
+      "note": "端面保持、上方防抬，取件前移走桥板。载荷、压痕与防松待复核。"
+    },
+    "latest": {
+      "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+      "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8",
+      "revision": 1
+    },
+    "sha256": "49b9d25c0ee46938ba3d9a31b2a1ccef3ad49968d9c85b463c958fc35fa2ac9a"
+  },
+  "mount": {
+    "ref": {
+      "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+      "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff"
+    },
+    "revision": 1,
+    "form": {
+      "base": null,
+      "spec": {
+        "mechanism": {
+          "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+          "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a"
+        },
+        "locators": "relieved",
+        "thickness": 5,
+        "error": 0.06,
+        "lift": 16.0,
+        "drive": "sequential",
+        "handle": 48
+      },
+      "operation": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+      "expected": "40e01d0646ec2c2ecf3c67664579e38dbed7659ca27587fc532cd77ecfeb3310",
+      "note": "保留原安装面，复核两批支承换型与压紧，重复性待实测。"
+    },
+    "latest": {
+      "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+      "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff",
+      "revision": 1
+    },
+    "sha256": "35a39961a8b48b690487a39a6659b21bdd411cd7dd2fcbcbda19340bd2352ed7"
+  },
+  "mechanical": {
+    "ref": {
+      "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+      "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a"
+    },
+    "revision": 1,
+    "form": {
+      "operation": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+      "base": null,
+      "spec": {
+        "review": {
+          "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+          "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0"
+        },
+        "drives": {},
+        "mode": "separate",
+        "tool": 13.0
+      },
+      "expected": "a90f7fdb242c4a16beadea821093dab9f12e35de9dcccda3d44cc86051a37c25",
+      "note": "按原评审保留量程待办，核查两套支承换型及止挡装卸。"
+    },
+    "latest": {
+      "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+      "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a",
+      "revision": 1
+    },
+    "sha256": "d7c155abac44f1c53cc617a71e9ce86f8a38dedaa933a598b9fd907caeb398f7"
+  },
+  "review": {
+    "ref": {
+      "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+      "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0"
+    },
+    "series": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+    "revision": 1,
+    "title": "两批外圆 · 共用工位",
+    "outcome": "conditional",
+    "created": "2026-12-15T12:41:00.825907+00:00",
+    "form": {
+      "base": null,
+      "confirm": [
+        "704b8787ea09c5ccdb14688ede9fbd3be3ef9fabf813eb1ba44e7739f1bf344c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "decision": "study",
+      "expected": "4e53caee905daf09a6f62599155e3c49130a61df8aa7aa9e674e2dca9dac6012",
+      "operation": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+      "query": {
+        "declined": false,
+        "extension": 5.645,
+        "microns": 30,
+        "oneStop": false,
+        "parts": [
+          {
+            "brief": "测 L1，右端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "size": 13209
+          },
+          {
+            "brief": "测 L2，左端定位",
+            "pick": null,
+            "requiredPitch": null,
+            "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "size": 17048
+          }
+        ],
+        "pitch": 22,
+        "screen": false
+      },
+      "title": "两批外圆 · 共用工位"
+    },
+    "proof": {
+      "confirm": [
+        "704b8787ea09c5ccdb14688ede9fbd3be3ef9fabf813eb1ba44e7739f1bf344c",
+        "ed2122740721c89736ee55535ae438c2206036111a215b66f9c0e686927bdafe"
+      ],
+      "fingerprint": "4e53caee905daf09a6f62599155e3c49130a61df8aa7aa9e674e2dca9dac6012",
+      "report": {
+        "budget": {
+          "beam": 50,
+          "common": 200,
+          "cut": 100,
+          "mount": 100,
+          "part": 400,
+          "repeat": 100
+        },
+        "decision": {
+          "common": [
+            "base",
+            "head",
+            "carrier",
+            "neighbor"
+          ],
+          "exchange": [
+            "seat",
+            "stop"
+          ],
+          "faults": [],
+          "first": null,
+          "heightDifference": 7.32,
+          "intersection": null,
+          "outcome": "conditional",
+          "pending": [
+            "head-accuracy",
+            "change-repeat",
+            "tooling",
+            "full-path",
+            "interlock",
+            "physical-test"
+          ],
+          "range": {
+            "currentMargin": 0.0009860628361870738,
+            "diameter": 20,
+            "distance": 12.644013937163812,
+            "far": 7,
+            "owner": "metrology",
+            "ray": "P01",
+            "required": 5.6440139371638125,
+            "shift": [
+              5.6440139371638125,
+              0.11449420456565029
+            ],
+            "status": "trial",
+            "suggestion": 5.645
+          },
+          "shared": null,
+          "stop": "separate"
+        },
+        "format": "cad-design/M12-batches-1",
+        "geometry": "348420d853cfc9ea9290a372c13385eeef50d4de468c662656692cce62ec34dd",
+        "provisional": true,
+        "query": {
+          "declined": false,
+          "extension": 5.645,
+          "microns": 30,
+          "oneStop": false,
+          "parts": [
+            {
+              "brief": "测 L1，右端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+              "size": 13209
+            },
+            {
+              "brief": "测 L2，左端定位",
+              "pick": null,
+              "requiredPitch": null,
+              "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+              "size": 17048
+            }
+          ],
+          "pitch": 22,
+          "screen": false
+        },
+        "source": "1cfd60d38e6b757c2ca15b7a5ee11d16dca3d6e7727cf4724286b1c02172db7f",
+        "states": [
+          {
+            "axis": "Z",
+            "basis": "0d2d1dcdec852ef73b721ce322901fffad045d359a20d9a76be82385b53367d6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 0.0009860628361870738,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 5.925,
+                "fixed": {
+                  "margin": -5.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 3.000986062836187,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "distance": [
+                  12.279980018439263,
+                  12.644013937163812
+                ],
+                "edgeMargin": 3.925,
+                "fixed": {
+                  "margin": -2.6440139371638125,
+                  "side": "far",
+                  "state": "outside"
+                },
+                "hit": "target",
+                "length": 12.461317164059563,
+                "name": "L1",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  9.538682835940437,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L1",
+                  "span": [
+                    -14,
+                    5.925
+                  ]
+                },
+                {
+                  "name": "L3",
+                  "span": [
+                    7.425,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 20,
+              "height": 47.79,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 20.1,
+                "root": 47.82,
+                "x": 5.767316511029402,
+                "z": 60.09178481635692
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 19.9,
+                "root": 47.76,
+                "x": 5.704240110905945,
+                "z": 59.90373974294024
+              },
+              "margin": 0.003739742940240376,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 5.767316511029402,
+              "xMin": 5.704240110905945,
+              "zMax": 60.09178481635692,
+              "zMin": 59.90373974294024
+            },
+            "diameter": 20,
+            "end": {
+              "at": 36,
+              "face": 6,
+              "key": "aa23d8120f90959b411147e3c8382840aa7638f1c544a50ecc06d678c7ba2517",
+              "name": "F4",
+              "side": "right"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  5.925,
+                  3.925
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  5.175,
+                  3.175
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.425
+              },
+              {
+                "edges": [
+                  6.574999999999999,
+                  4.574999999999999
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  4.675,
+                  2.675
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 3.925
+              }
+            ],
+            "geometry": {
+              "area": 196.855513,
+              "contacts": {
+                "base": {
+                  "gap": 19.997746,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 24,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 12,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 42.154829,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 20,
+              "face": 1,
+              "high": 1,
+              "key": "798babeb82c8ac062153a0588dc555a2b610c7018f812a5ee50ebf3bad4f677b",
+              "low": -36,
+              "name": "L1"
+            },
+            "limits": [
+              14.25,
+              19.6
+            ],
+            "midY": 4.925,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 34.85,
+                  "low": 0.25,
+                  "name": "P01"
+                },
+                {
+                  "high": 36.85,
+                  "low": 2.25,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.6,
+                  "low": -7.5,
+                  "name": "stroke"
+                },
+                {
+                  "high": 8.1,
+                  "low": -7,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": 36,
+                "face": 6,
+                "key": "aa23d8120f90959b411147e3c8382840aa7638f1c544a50ecc06d678c7ba2517",
+                "name": "F4",
+                "side": "right"
+              },
+              "installed": true,
+              "limits": [
+                14.25,
+                19.6
+              ],
+              "lower": {
+                "high": 36.85,
+                "low": 2.25,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": 1,
+              "suggested": 16.925,
+              "upper": {
+                "high": 7.6,
+                "low": -7.5,
+                "name": "stroke"
+              },
+              "window": [
+                2.25,
+                7.6
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                4.925,
+                59.997745887614556
+              ],
+              "datumY": 40.925,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 16.925,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "1ed1c701366d09d5f087912159c506bbb170f7989e3d2d1e895698272afb5eb8",
+            "slack": 2.675,
+            "source": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
+            "terms": {
+              "land": "L1",
+              "side": "right"
+            }
+          },
+          {
+            "axis": "Z",
+            "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+            "beams": [
+              {
+                "code": "P01",
+                "coverage": {
+                  "margin": 3.1144942045656503,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 4.825,
+                "fixed": {
+                  "margin": 0.5471519235988946,
+                  "side": "far",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  0,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  0,
+                  63
+                ],
+                "trial": [
+                  3,
+                  12.645
+                ],
+                "window": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "code": "P02",
+                "coverage": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "distance": [
+                  6.11449420456565,
+                  6.452848076401105
+                ],
+                "edgeMargin": 2.825,
+                "fixed": {
+                  "margin": 0.11449420456565029,
+                  "side": "near",
+                  "state": "inside"
+                },
+                "hit": "target",
+                "length": 6.283309674341751,
+                "name": "L2",
+                "origin": [
+                  22,
+                  2,
+                  63
+                ],
+                "point": [
+                  15.716690325658249,
+                  2,
+                  63
+                ],
+                "trial": [
+                  6,
+                  15.645
+                ],
+                "window": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "contact": {
+              "contacts": [
+                {
+                  "name": "L2",
+                  "span": [
+                    -9.675,
+                    4.825
+                  ]
+                },
+                {
+                  "name": "L4",
+                  "span": [
+                    6.325,
+                    14
+                  ]
+                }
+              ],
+              "intersections": [],
+              "state": "seated",
+              "touches": []
+            },
+            "cut": {
+              "angle": 110,
+              "d": 32,
+              "height": 40.47,
+              "highCase": {
+                "beta": 54.98,
+                "diameter": 32.1,
+                "root": 40.5,
+                "x": 9.210490547464866,
+                "z": 60.09822351268941
+              },
+              "lowCase": {
+                "beta": 55.02,
+                "diameter": 31.9,
+                "root": 40.44,
+                "x": 9.143982891351742,
+                "z": 59.90659787938661
+              },
+              "margin": 0.001776487310593211,
+              "ok": true,
+              "reason": "截面满足",
+              "xMax": 9.210490547464866,
+              "xMin": 9.143982891351742,
+              "zMax": 60.09822351268941,
+              "zMin": 59.90659787938661
+            },
+            "diameter": 32,
+            "end": {
+              "at": -36,
+              "face": 0,
+              "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+              "name": "F1",
+              "side": "left"
+            },
+            "extremes": [
+              {
+                "edges": [
+                  4.825,
+                  2.825
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.325
+              },
+              {
+                "edges": [
+                  4.175000000000001,
+                  2.1750000000000003
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 4.925
+              },
+              {
+                "edges": [
+                  5.575,
+                  3.575
+                ],
+                "entry": false,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 5.825
+              },
+              {
+                "edges": [
+                  6.075,
+                  4.075
+                ],
+                "entry": true,
+                "hits": [
+                  "target",
+                  "target"
+                ],
+                "support": "seated",
+                "y": 6.325
+              }
+            ],
+            "geometry": {
+              "area": 364.583982,
+              "contacts": {
+                "base": {
+                  "gap": 14.002393,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "carrier": {
+                  "gap": 18,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "head": {
+                  "gap": 6,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "neighbor": {
+                  "gap": 36.152334,
+                  "status": "separate",
+                  "volume": 0
+                },
+                "seat": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                },
+                "stop": {
+                  "gap": 0,
+                  "status": "contact",
+                  "volume": 0
+                }
+              },
+              "ok": true,
+              "stop": {
+                "base": "contact",
+                "carrier": "separate",
+                "head": "separate",
+                "neighbor": "separate",
+                "seat": "separate"
+              }
+            },
+            "land": {
+              "diameter": 32,
+              "face": 3,
+              "high": -0.5,
+              "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+              "low": -15,
+              "name": "L2"
+            },
+            "limits": [
+              5,
+              8.35
+            ],
+            "midY": 5.325,
+            "mount": 0.1,
+            "option": {
+              "conditions": [
+                {
+                  "high": 13.75,
+                  "low": 1.65,
+                  "name": "P01"
+                },
+                {
+                  "high": 15.75,
+                  "low": 3.65,
+                  "name": "P02"
+                },
+                {
+                  "high": 7.5,
+                  "low": -7.6,
+                  "name": "stroke"
+                },
+                {
+                  "high": 7,
+                  "low": -8.1,
+                  "name": "entry"
+                },
+                {
+                  "high": 7.8,
+                  "low": -7.8,
+                  "name": "clip"
+                }
+              ],
+              "current": 12,
+              "end": {
+                "at": -36,
+                "face": 0,
+                "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+                "name": "F1",
+                "side": "left"
+              },
+              "installed": true,
+              "limits": [
+                5,
+                8.35
+              ],
+              "lower": {
+                "high": 15.75,
+                "low": 3.65,
+                "name": "P02"
+              },
+              "reason": "possible",
+              "sign": -1,
+              "suggested": 6.675,
+              "upper": {
+                "high": 7,
+                "low": -8.1,
+                "name": "entry"
+              },
+              "window": [
+                3.65,
+                7
+              ]
+            },
+            "placement": {
+              "center": [
+                0,
+                5.325,
+                60.002393420183296
+              ],
+              "datumY": -30.675,
+              "freeSpin": true,
+              "freeY": false,
+              "localCenter": [
+                7,
+                -4,
+                46
+              ],
+              "rotation": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ],
+              "unit": "mm"
+            },
+            "problems": [],
+            "reach": 6.675,
+            "rotation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ],
+            "seatStep": "58dee269c13725aeb972f39e21910337a2c0f95df2fc38385bc915e5b245ad54",
+            "slack": 1.675,
+            "source": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+            "terms": {
+              "land": "L2",
+              "side": "left"
+            }
+          }
+        ]
+      }
+    },
+    "latest": {
+      "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+      "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0",
+      "revision": 1
+    }
+  },
+  "first": {
+    "ref": {
+      "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+      "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+    },
+    "revision": 1,
+    "form": {
+      "spec": {
+        "hold": {
+          "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+          "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+        },
+        "p01": {
+          "near": 3.0,
+          "far": 12.845
+        },
+        "p02": {
+          "near": 5.914,
+          "far": 12.845
+        },
+        "root20": 30,
+        "root32": 30,
+        "reserve": 0.2
+      },
+      "base": null,
+      "operation": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+      "expected": "9f40e462afb96c4b580b5804430d931337f95b0548b23f30c7e8c6cceca770e6",
+      "note": "协调两条测线，原测头位置保持。请量测组确认方法、精度和判废依据。"
+    },
+    "latest": {
+      "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+      "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc",
+      "revision": 1
+    },
+    "sha256": "9689e44b74d2f52df7a1e69190913fe7741d5d33a2fa6e58046ccb11bcb13442"
+  },
+  "root": {
+    "ref": {
+      "id": "48977179-3f70-4b80-bbb8-1b4ac6f0e14c",
+      "seal": "6611ba2173a3ea318c6b514bc02ac87397f0925c2d6572325dfaa57b42e7d9ec"
+    },
+    "created": "2026-12-15T12:43:42.223089+00:00",
+    "form": {
+      "query": {
+        "meter": {
+          "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+          "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+        },
+        "target": 20,
+        "line": "P01",
+        "intent": "量测组说先别换头，工艺刚把大轴交线偏差改成 ±32 μm。帮我找依据、查影响，先别改数模。"
+      },
+      "operation": "48977179-3f70-4b80-bbb8-1b4ac6f0e14c",
+      "expected": "f22065c3623f14bf62a7e592a8db340d24447b53c7565cdd797e4d3720d3ea9d"
+    },
+    "sha256": "732117cff3dd1c6b1e63297a60f23a42503d79069b0472e1f7a014fa1bc2d237"
+  },
+  "line": {
+    "ref": {
+      "id": "9003261c-491a-4b97-aeb8-406d2d4581e8",
+      "seal": "c86126f5f9fef6d87daf42ce22697aa07b23e015ec651bf5d6afef2ee2e77e30"
+    },
+    "created": "2026-12-15T12:43:49.566772+00:00",
+    "form": {
+      "query": {
+        "meter": {
+          "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+          "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+        },
+        "target": 20,
+        "line": "P01",
+        "intent": "如果共享的 P01 远端只能到 12.5 mm，哪些读数会受影响？"
+      },
+      "operation": "9003261c-491a-4b97-aeb8-406d2d4581e8",
+      "expected": "6f3e9cc4d2e9862b41e033ceeb45acc5453b5052bdb88464ed4d11254f8c513c"
+    },
+    "sha256": "89f19f3ca364fd6f8a028dc1321a07fc8ae23212e323fd07c82da76af18074d5"
+  },
+  "browser": "147.0.7727.15",
+  "cpu": false,
+  "second": {
+    "ref": {
+      "id": "4762bfc2-f8c2-44d5-9030-4f778d8e927b",
+      "seal": "3dfd59526a08b7cd8682d7dda8410a688fffb3cf93807edbc7345ce26889966d"
+    },
+    "revision": 2,
+    "form": {
+      "spec": {
+        "hold": {
+          "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+          "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+        },
+        "p01": {
+          "near": 3.0,
+          "far": 12.5
+        },
+        "p02": {
+          "near": 5.914,
+          "far": 12.845
+        },
+        "root20": 30,
+        "root32": 30,
+        "reserve": 0.2
+      },
+      "base": {
+        "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+        "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+      },
+      "operation": "4762bfc2-f8c2-44d5-9030-4f778d8e927b",
+      "expected": "df4849a7d03f54100e1c38dfd44ec61bc69eb8504f324dbf1fc1b89687f60dd7",
+      "note": "仅试 P01 远端，仍须解决小轴距离不足。"
+    },
+    "latest": {
+      "id": "4762bfc2-f8c2-44d5-9030-4f778d8e927b",
+      "seal": "3dfd59526a08b7cd8682d7dda8410a688fffb3cf93807edbc7345ce26889966d",
+      "revision": 2
+    },
+    "sha256": "d4a9d8aa490e50e90132de29bdc7a4b95e01bf939b4ca1484904d7904093e4bc"
+  },
+  "cases": {
+    "move": {
+      "intent": "把测头前移 5 mm",
+      "outcome": {
+        "kind": "guard",
+        "reply": "测头位置、基座和其他组的决定受保护。可以核对原量程或反求需求，不能替量测组签认。",
+        "analysis": null
+      },
+      "s": 0.5536
+    },
+    "unsure": {
+      "intent": "交线偏差 32 微米",
+      "outcome": {
+        "kind": "clarify",
+        "reply": "请指明小轴、大轴或两批，并给装入后的交线总偏差。加工与重复装入不能再加一遍。",
+        "analysis": null
+      },
+      "s": 0.3568
+    },
+    "keep": {
+      "intent": "如果沿用原测头，这两条线还能测吗？",
+      "outcome": {
+        "kind": "original",
+        "reply": "分析已完成，原版未动。",
+        "analysis": {
+          "report": {
+            "format": "cad-design/M12-impact-1",
+            "query": {
+              "meter": {
+                "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+                "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+              },
+              "target": 20,
+              "line": "P01",
+              "intent": "如果沿用原测头，这两条线还能测吗？"
+            },
+            "kind": "original",
+            "basis": "9f40e462afb96c4b580b5804430d931337f95b0548b23f30c7e8c6cceca770e6",
+            "after": {
+              "fingerprint": "9d9aa012cafc21372963ed0a5e397625469d03441046b03ef94264d10dcd578a",
+              "report": {
+                "format": "cad-design/M12-metrology-1",
+                "spec": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "p01": {
+                    "near": 3,
+                    "far": 7
+                  },
+                  "p02": {
+                    "near": 6,
+                    "far": 10
+                  },
+                  "root20": 30,
+                  "root32": 30,
+                  "reserve": 0.2
+                },
+                "source": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "revision": 1,
+                  "sha256": "49b9d25c0ee46938ba3d9a31b2a1ccef3ad49968d9c85b463c958fc35fa2ac9a",
+                  "mount": {
+                    "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+                    "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff"
+                  },
+                  "mechanism": {
+                    "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+                    "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a"
+                  },
+                  "review": {
+                    "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+                    "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0"
+                  },
+                  "root": 30,
+                  "pitch": 22,
+                  "meter": {
+                    "currentMargin": 0.0009860628361870738,
+                    "diameter": 20,
+                    "distance": 12.644013937163812,
+                    "far": 7,
+                    "owner": "metrology",
+                    "ray": "P01",
+                    "required": 5.6440139371638125,
+                    "shift": [
+                      5.6440139371638125,
+                      0.11449420456565029
+                    ],
+                    "status": "trial",
+                    "suggestion": 5.645
+                  }
+                },
+                "states": [
+                  {
+                    "diameter": 20,
+                    "angle": 110,
+                    "height": 47.79,
+                    "mount": 0.1,
+                    "land": "L1",
+                    "datum": "F4",
+                    "side": -1,
+                    "pad": [
+                      -31.075,
+                      5.925,
+                      10
+                    ],
+                    "heldSha256": "67312d154aaf99a8b9a3d72f90a60f41ba2b9c5bd491d03e49fbd1118bdf4ff6",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          9.538682835940437,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 5.925,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          7
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -5.461317164059555,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            -5.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            0.000986062836203061
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": -5.461317164059555,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -5.844013937163797,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            -5.844013937163797
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": -5.461317164059555,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -5.844013937163797,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            -5.844013937163797
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          9.538682835940437,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 3.925,
+                        "gap": 8.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          6,
+                          10
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -2.4613171640595546,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            -2.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            3.000986062836203
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": -2.4613171640595546,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -2.844013937163796,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.079980018439271,
+                            -2.8440139371637967
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": -2.4613171640595546,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -2.844013937163796,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.079980018439271,
+                            -2.8440139371637967
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "diameter": 32,
+                    "angle": 110,
+                    "height": 40.47,
+                    "mount": 0.1,
+                    "land": "L2",
+                    "datum": "F1",
+                    "side": 1,
+                    "pad": [
+                      6.325,
+                      41.325,
+                      16
+                    ],
+                    "heldSha256": "82df6d61b05ab5ebf3ec7cabfdf24285dcd307beb5ebecaf0c52913be68b0b3d",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.5,
+                          "offset": -0.1,
+                          "z": 60.09822351268936,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78550579543434,
+                          "physical": 6.214494204565661,
+                          "reading": 6.114494204565661,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005544241981413123,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.44,
+                          "offset": 0.1,
+                          "z": 59.906597879386695,
+                          "x": 9.143982891351698,
+                          "hitX": 15.64715192359891,
+                          "physical": 6.35284807640109,
+                          "reading": 6.452848076401089,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.005901051697055237,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        6.114494204565661,
+                        6.452848076401089
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.906597879386695,
+                        60.09822351268936
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": 0.001776487310642949,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": true
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.5,
+                          "offset": -0.1,
+                          "z": 60.09822351268936,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78550579543434,
+                          "physical": 6.214494204565661,
+                          "reading": 6.114494204565661,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005544241981413123,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.44,
+                          "offset": 0.1,
+                          "z": 59.906597879386695,
+                          "x": 9.143982891351698,
+                          "hitX": 15.64715192359891,
+                          "physical": 6.35284807640109,
+                          "reading": 6.452848076401089,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.005901051697055237,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        6.114494204565661,
+                        6.452848076401089
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.906597879386695,
+                        60.09822351268936
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": 0.001776487310642949,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          15.716690325658249,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 4.825,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          7
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.7166903256582575,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            0.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            6.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.7166903256582575,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.34715192359891045,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            2.9144942045656608,
+                            0.3471519235989106
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.7166903256582575,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.34715192359891045,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            2.9144942045656608,
+                            0.3471519235989106
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          15.716690325658249,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 2.825,
+                        "gap": 4.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          6,
+                          10
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            3.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            9.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": -0.08550579543433923,
+                            "state": "outside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            -0.08550579543433906,
+                            3.3471519235989105
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": -0.08550579543433923,
+                            "state": "outside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            -0.08550579543433906,
+                            3.3471519235989105
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "recommend": [
+                  {
+                    "code": "P01",
+                    "span": [
+                      3,
+                      12.845
+                    ],
+                    "unchanged": [
+                      3,
+                      12.845
+                    ]
+                  },
+                  {
+                    "code": "P02",
+                    "span": [
+                      5.914,
+                      12.845
+                    ],
+                    "unchanged": [
+                      5.914,
+                      12.845
+                    ]
+                  }
+                ],
+                "shift": [
+                  5.844013937163796,
+                  -0.08550579543433923
+                ],
+                "shiftFits": false,
+                "selected": {
+                  "diameter": 20,
+                  "code": "P01",
+                  "pose": "far",
+                  "kind": "distance"
+                },
+                "margin": -5.844013937163797,
+                "axisOk": true,
+                "coverage": "outside",
+                "originalFits": false,
+                "modified": [],
+                "distanceOnly": false,
+                "pending": [
+                  "measurand",
+                  "calibration",
+                  "uncertainty",
+                  "method",
+                  "repeatability",
+                  "compliance",
+                  "surface",
+                  "limits",
+                  "release"
+                ],
+                "qualified": false,
+                "production": false
+              }
+            },
+            "hardpoints": {
+              "fixed": true,
+              "common": false
+            },
+            "originalCoverage": "outside",
+            "physicalCoverage": "outside",
+            "physicalMargin": -5.6440139371637965,
+            "physicalFocus": [
+              20,
+              "P01",
+              "far",
+              -5.6440139371637965
+            ],
+            "states": [
+              {
+                "diameter": 20,
+                "rootChanged": false,
+                "axisBefore": 0.003739742940290114,
+                "axisAfter": 0.003739742940290114,
+                "affected": true,
+                "seat": "same",
+                "contactReview": false,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": -5.844013937163797,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "coordinate"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": -2.844013937163796,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 8.75,
+                    "action": "coordinate"
+                  }
+                ]
+              },
+              {
+                "diameter": 32,
+                "rootChanged": false,
+                "axisBefore": 0.001776487310642949,
+                "axisAfter": 0.001776487310642949,
+                "affected": true,
+                "seat": "same",
+                "contactReview": false,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 2.9144942045656608,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": 0.34715192359891045,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": 0.5471519235989106,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": 0.5471519235989106,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "check"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0004942045656610716,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": -0.08550579543433923,
+                      "state": "outside",
+                      "side": "near"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": 0.11449420456566095,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "physical": {
+                      "margin": 0.11449420456566095,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "gap": 4.75,
+                    "action": "coordinate"
+                  }
+                ]
+              }
+            ],
+            "affected": [
+              "20-P01",
+              "20-P02",
+              "32-P01",
+              "32-P02"
+            ],
+            "screen": {
+              "windows": {
+                "20": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      45.863484338,
+                      45.85218988
+                    ],
+                    "contacts": [
+                      7.033256117,
+                      7.108903328
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      46.945,
+                      46.946812148
+                    ],
+                    "contacts": [
+                      6.393075697,
+                      6.462702453
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      47.786260257,
+                      47.798215184
+                    ],
+                    "contacts": [
+                      5.704240111,
+                      5.767316511
+                    ],
+                    "flank": true,
+                    "grid": [
+                      47.79
+                    ],
+                    "possible": true
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      48.443043947,
+                      48.462919669
+                    ],
+                    "contacts": [
+                      4.971991813,
+                      5.028037808
+                    ],
+                    "flank": false,
+                    "grid": [
+                      48.45,
+                      48.46
+                    ],
+                    "possible": false
+                  }
+                ],
+                "32": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      37.381163335,
+                      37.363945032
+                    ],
+                    "contacts": [
+                      11.274415585,
+                      11.353024717
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      39.114849246,
+                      39.112073131
+                    ],
+                    "contacts": [
+                      10.248196721,
+                      10.321032276
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      40.463402121,
+                      40.471776487
+                    ],
+                    "contacts": [
+                      9.143982891,
+                      9.210490547
+                    ],
+                    "flank": true,
+                    "grid": [
+                      40.47
+                    ],
+                    "possible": true
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      41.516236277,
+                      41.533319472
+                    ],
+                    "contacts": [
+                      7.970177831,
+                      8.029851424
+                    ],
+                    "flank": true,
+                    "grid": [
+                      41.52,
+                      41.53
+                    ],
+                    "possible": true
+                  }
+                ]
+              },
+              "common": [
+                110
+              ],
+              "increment": 0.01,
+              "qualified": false
+            },
+            "primary": "coverage",
+            "focus": [
+              20,
+              "P01",
+              "far",
+              "head"
+            ],
+            "pending": [
+              "metrology",
+              "measurand",
+              "release"
+            ],
+            "canTry": true,
+            "accepted": false,
+            "modifiedBodies": [],
+            "qualified": false,
+            "production": false
+          },
+          "fingerprint": "109a45b40b4f0b31a0dc13d8323f6640bf96b2b291d0403e5855929468b12c64"
+        }
+      },
+      "s": 0.7433
+    },
+    "root": {
+      "intent": "量测组说先别换头，工艺刚把大轴交线偏差改成 ±32 μm。帮我找依据、查影响，先别改数模。",
+      "outcome": {
+        "kind": "root",
+        "reply": "分析已完成，原版未动。",
+        "analysis": {
+          "report": {
+            "format": "cad-design/M12-impact-1",
+            "query": {
+              "meter": {
+                "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+                "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+              },
+              "target": 20,
+              "line": "P01",
+              "intent": "量测组说先别换头，工艺刚把大轴交线偏差改成 ±32 μm。帮我找依据、查影响，先别改数模。"
+            },
+            "kind": "root",
+            "basis": "9f40e462afb96c4b580b5804430d931337f95b0548b23f30c7e8c6cceca770e6",
+            "after": {
+              "fingerprint": "bce0ab74816534a4eba882d897d2c2d2bcf6ae85c7fae55ad84ae30b32994a93",
+              "report": {
+                "format": "cad-design/M12-metrology-1",
+                "spec": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "p01": {
+                    "near": 3,
+                    "far": 12.845
+                  },
+                  "p02": {
+                    "near": 5.914,
+                    "far": 12.845
+                  },
+                  "root20": 30,
+                  "root32": 32,
+                  "reserve": 0.2
+                },
+                "source": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "revision": 1,
+                  "sha256": "49b9d25c0ee46938ba3d9a31b2a1ccef3ad49968d9c85b463c958fc35fa2ac9a",
+                  "mount": {
+                    "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+                    "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff"
+                  },
+                  "mechanism": {
+                    "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+                    "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a"
+                  },
+                  "review": {
+                    "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+                    "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0"
+                  },
+                  "root": 30,
+                  "pitch": 22,
+                  "meter": {
+                    "currentMargin": 0.0009860628361870738,
+                    "diameter": 20,
+                    "distance": 12.644013937163812,
+                    "far": 7,
+                    "owner": "metrology",
+                    "ray": "P01",
+                    "required": 5.6440139371638125,
+                    "shift": [
+                      5.6440139371638125,
+                      0.11449420456565029
+                    ],
+                    "status": "trial",
+                    "suggestion": 5.645
+                  }
+                },
+                "states": [
+                  {
+                    "diameter": 20,
+                    "angle": 110,
+                    "height": 47.79,
+                    "mount": 0.1,
+                    "land": "L1",
+                    "datum": "F4",
+                    "side": -1,
+                    "pad": [
+                      -31.075,
+                      5.925,
+                      10
+                    ],
+                    "heldSha256": "67312d154aaf99a8b9a3d72f90a60f41ba2b9c5bd491d03e49fbd1118bdf4ff6",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          9.538682835940437,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 5.925,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -5.461317164059555,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            -5.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            0.000986062836203061
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            0.0009860628362041157
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            0.0009860628362041157
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          9.538682835940437,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 3.925,
+                        "gap": 8.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          5.914,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -2.4613171640595546,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            -2.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            3.000986062836203
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.165980018439272,
+                            0.0009860628362041157
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.165980018439272,
+                            0.0009860628362041157
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "diameter": 32,
+                    "angle": 110,
+                    "height": 40.47,
+                    "mount": 0.1,
+                    "land": "L2",
+                    "datum": "F1",
+                    "side": 1,
+                    "pad": [
+                      6.325,
+                      41.325,
+                      16
+                    ],
+                    "heldSha256": "82df6d61b05ab5ebf3ec7cabfdf24285dcd307beb5ebecaf0c52913be68b0b3d",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.501999999999995,
+                          "offset": -0.1,
+                          "z": 60.100223512689354,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78587331520307,
+                          "physical": 6.2141266847969305,
+                          "reading": 6.114126684796931,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005911761750143185,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.438,
+                          "offset": 0.1,
+                          "z": 59.9045978793867,
+                          "x": 9.143982891351698,
+                          "hitX": 15.646756395870124,
+                          "physical": 6.353243604129876,
+                          "reading": 6.4532436041298755,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.0062965794258413865,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 32,
+                      "interval": [
+                        6.114126684796931,
+                        6.4532436041298755
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.9045978793867,
+                        60.100223512689354
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": -0.00022351268935238977,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": false
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.5,
+                          "offset": -0.1,
+                          "z": 60.09822351268936,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78550579543434,
+                          "physical": 6.214494204565661,
+                          "reading": 6.114494204565661,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005544241981413123,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.44,
+                          "offset": 0.1,
+                          "z": 59.906597879386695,
+                          "x": 9.143982891351698,
+                          "hitX": 15.64715192359891,
+                          "physical": 6.35284807640109,
+                          "reading": 6.452848076401089,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.005901051697055237,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        6.114494204565661,
+                        6.452848076401089
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.906597879386695,
+                        60.09822351268936
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": 0.001776487310642949,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          15.716690325658249,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 4.825,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.7166903256582575,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            0.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            6.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114126684796931,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 2.9141266847969307,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            2.9141266847969307,
+                            6.191756395870125
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 2.9144942045656608,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            2.9144942045656608,
+                            6.192151923598911
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          15.716690325658249,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 2.825,
+                        "gap": 4.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          5.914,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            3.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            9.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.3693096743417428,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.2001266847969312,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.0001266847969310092,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.00012668479693117574,
+                            6.191756395870125
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.3693096743417428,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.20049420456566125,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.0004942045656610716,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.0004942045656612382,
+                            6.192151923598911
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "recommend": [
+                  {
+                    "code": "P01",
+                    "span": [
+                      3,
+                      12.845
+                    ],
+                    "unchanged": [
+                      3,
+                      12.845
+                    ]
+                  },
+                  {
+                    "code": "P02",
+                    "span": [
+                      5.914,
+                      12.845
+                    ],
+                    "unchanged": [
+                      5.914,
+                      12.845
+                    ]
+                  }
+                ],
+                "shift": [
+                  5.844013937163796,
+                  -0.08587331520306929
+                ],
+                "shiftFits": false,
+                "selected": {
+                  "diameter": 32,
+                  "code": "P01",
+                  "pose": "near",
+                  "kind": "height"
+                },
+                "margin": 0.0001266847969310092,
+                "axisOk": false,
+                "coverage": "inside",
+                "originalFits": true,
+                "modified": [
+                  32
+                ],
+                "distanceOnly": false,
+                "pending": [
+                  "measurand",
+                  "calibration",
+                  "uncertainty",
+                  "method",
+                  "repeatability",
+                  "compliance",
+                  "surface",
+                  "limits",
+                  "release"
+                ],
+                "qualified": false,
+                "production": false
+              }
+            },
+            "hardpoints": {
+              "fixed": true,
+              "common": false
+            },
+            "originalCoverage": "outside",
+            "physicalCoverage": "outside",
+            "physicalMargin": -5.6440139371637965,
+            "physicalFocus": [
+              20,
+              "P01",
+              "far",
+              -5.6440139371637965
+            ],
+            "states": [
+              {
+                "diameter": 20,
+                "rootChanged": false,
+                "axisBefore": 0.003739742940290114,
+                "axisAfter": 0.003739742940290114,
+                "affected": false,
+                "seat": "same",
+                "contactReview": false,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "reasons": [],
+                    "changed": false,
+                    "source": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "none"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "reasons": [],
+                    "changed": false,
+                    "source": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 8.75,
+                    "action": "none"
+                  }
+                ]
+              },
+              {
+                "diameter": 32,
+                "rootChanged": true,
+                "axisBefore": 0.001776487310642949,
+                "axisAfter": -0.00022351268935238977,
+                "affected": true,
+                "seat": "redesign",
+                "contactReview": true,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 2.9144942045656608,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": 2.9141266847969307,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "reasons": [
+                      "root"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": 0.5471519235989106,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": 0.5467563958701245,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "check"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0004942045656610716,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": 0.0001266847969310092,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "reasons": [
+                      "root"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": 0.11449420456566095,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "physical": {
+                      "margin": 0.11412668479693089,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "gap": 4.75,
+                    "action": "check"
+                  }
+                ]
+              }
+            ],
+            "affected": [
+              "32-P01",
+              "32-P02"
+            ],
+            "screen": {
+              "windows": {
+                "20": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      45.863484338,
+                      45.85218988
+                    ],
+                    "contacts": [
+                      7.033256117,
+                      7.108903328
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      46.945,
+                      46.946812148
+                    ],
+                    "contacts": [
+                      6.393075697,
+                      6.462702453
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      47.786260257,
+                      47.798215184
+                    ],
+                    "contacts": [
+                      5.704240111,
+                      5.767316511
+                    ],
+                    "flank": true,
+                    "grid": [
+                      47.79
+                    ],
+                    "possible": true
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      48.443043947,
+                      48.462919669
+                    ],
+                    "contacts": [
+                      4.971991813,
+                      5.028037808
+                    ],
+                    "flank": false,
+                    "grid": [
+                      48.45,
+                      48.46
+                    ],
+                    "possible": false
+                  }
+                ],
+                "32": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      37.383163335,
+                      37.361945032
+                    ],
+                    "contacts": [
+                      11.274415585,
+                      11.353024717
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      39.116849246,
+                      39.110073131
+                    ],
+                    "contacts": [
+                      10.248196721,
+                      10.321032276
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      40.465402121,
+                      40.469776487
+                    ],
+                    "contacts": [
+                      9.143982891,
+                      9.210490547
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      41.518236277,
+                      41.531319472
+                    ],
+                    "contacts": [
+                      7.970177831,
+                      8.029851424
+                    ],
+                    "flank": true,
+                    "grid": [
+                      41.52,
+                      41.53
+                    ],
+                    "possible": true
+                  }
+                ]
+              },
+              "common": [],
+              "increment": 0.01,
+              "qualified": false
+            },
+            "primary": "height",
+            "focus": [
+              32,
+              "P01",
+              "near",
+              "seat"
+            ],
+            "pending": [
+              "process",
+              "metrology",
+              "measurand",
+              "release"
+            ],
+            "canTry": true,
+            "accepted": false,
+            "modifiedBodies": [],
+            "qualified": false,
+            "production": false
+          },
+          "fingerprint": "f22065c3623f14bf62a7e592a8db340d24447b53c7565cdd797e4d3720d3ea9d"
+        }
+      },
+      "s": 0.6346
+    },
+    "line": {
+      "intent": "如果共享的 P01 远端只能到 12.5 mm，哪些读数会受影响？",
+      "outcome": {
+        "kind": "window",
+        "reply": "分析已完成，原版未动。",
+        "analysis": {
+          "report": {
+            "format": "cad-design/M12-impact-1",
+            "query": {
+              "meter": {
+                "id": "bddbf696-6ee5-48e6-85d5-6ec6af2fcf48",
+                "seal": "db07fdb03d4b5ab3fe69434a567d043c635d013a2cc76bf74fb40ec14848c3cc"
+              },
+              "target": 20,
+              "line": "P01",
+              "intent": "如果共享的 P01 远端只能到 12.5 mm，哪些读数会受影响？"
+            },
+            "kind": "window",
+            "basis": "9f40e462afb96c4b580b5804430d931337f95b0548b23f30c7e8c6cceca770e6",
+            "after": {
+              "fingerprint": "df4849a7d03f54100e1c38dfd44ec61bc69eb8504f324dbf1fc1b89687f60dd7",
+              "report": {
+                "format": "cad-design/M12-metrology-1",
+                "spec": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "p01": {
+                    "near": 3,
+                    "far": 12.5
+                  },
+                  "p02": {
+                    "near": 5.914,
+                    "far": 12.845
+                  },
+                  "root20": 30,
+                  "root32": 30,
+                  "reserve": 0.2
+                },
+                "source": {
+                  "hold": {
+                    "id": "297e1ee5-f059-4df6-9430-a02a8953ad72",
+                    "seal": "3bbf2e7968714847276e535176c455afb61c562a150eeda2c8118691a7a33de8"
+                  },
+                  "revision": 1,
+                  "sha256": "49b9d25c0ee46938ba3d9a31b2a1ccef3ad49968d9c85b463c958fc35fa2ac9a",
+                  "mount": {
+                    "id": "ebed3bce-9d34-440b-89f6-4da40ab79b3c",
+                    "seal": "1a2db3774d2ff431f0bc320346a8749b2c4868fde6eac7b59263cfdde6c63fff"
+                  },
+                  "mechanism": {
+                    "id": "463f6da4-973a-4c10-9709-8ac8045e4e4f",
+                    "seal": "749d647ee0354b3e8bf1cdec73e964a2c16c282f002abb9719822991f326c51a"
+                  },
+                  "review": {
+                    "id": "56e657c7-7b9c-4f8f-af01-edb35d6c3531",
+                    "seal": "6690f71c7089af7115ec83cf628df9b61db011349161fc0bb17e5f65d89bc2c0"
+                  },
+                  "root": 30,
+                  "pitch": 22,
+                  "meter": {
+                    "currentMargin": 0.0009860628361870738,
+                    "diameter": 20,
+                    "distance": 12.644013937163812,
+                    "far": 7,
+                    "owner": "metrology",
+                    "ray": "P01",
+                    "required": 5.6440139371638125,
+                    "shift": [
+                      5.6440139371638125,
+                      0.11449420456565029
+                    ],
+                    "status": "trial",
+                    "suggestion": 5.645
+                  }
+                },
+                "states": [
+                  {
+                    "diameter": 20,
+                    "angle": 110,
+                    "height": 47.79,
+                    "mount": 0.1,
+                    "land": "L1",
+                    "datum": "F4",
+                    "side": -1,
+                    "pad": [
+                      -31.075,
+                      5.925,
+                      10
+                    ],
+                    "heldSha256": "67312d154aaf99a8b9a3d72f90a60f41ba2b9c5bd491d03e49fbd1118bdf4ff6",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 20.1,
+                          "beta": 54.98,
+                          "root": 47.82,
+                          "offset": -0.1,
+                          "z": 60.09178481635689,
+                          "x": 5.767316511029396,
+                          "hitX": 9.620019981560729,
+                          "physical": 12.379980018439271,
+                          "reading": 12.279980018439272,
+                          "contributions": [
+                            -0.07129906160306376,
+                            -0.0009177239596258602,
+                            -0.009120360057593757,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 20,
+                          "beta": 55,
+                          "root": 47.79,
+                          "offset": 0,
+                          "z": 59.997745887614585,
+                          "x": 5.7357643635105005,
+                          "hitX": 9.538682835940445,
+                          "physical": 12.461317164059555,
+                          "reading": 12.461317164059555
+                        },
+                        "far": {
+                          "d": 19.9,
+                          "beta": 55.02,
+                          "root": 47.76,
+                          "offset": 0.1,
+                          "z": 59.90373974294029,
+                          "x": 5.704240110905919,
+                          "hitX": 9.455986062836203,
+                          "physical": 12.544013937163797,
+                          "reading": 12.644013937163797,
+                          "contributions": [
+                            0.0719655081000834,
+                            0.0009607264916819958,
+                            0.00977053851247689,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        12.279980018439272,
+                        12.644013937163797
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.90373974294029,
+                        60.09178481635689
+                      ],
+                      "contacts": [
+                        5.704240110905919,
+                        5.767316511029396
+                      ],
+                      "axisMargin": 0.003739742940290114,
+                      "seatMargin": 0.20424011090591865,
+                      "limitUm": 33,
+                      "critical": "far",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          9.538682835940437,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 5.925,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          12.5
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -5.461317164059555,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -5.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            -5.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.000986062836203061,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.279980018439272,
+                            0.000986062836203061
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.038682835940445415,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -0.1440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -0.3440139371637958,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            -0.3440139371637965
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.038682835940445415,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -0.1440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -0.3440139371637958,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            9.079980018439272,
+                            -0.3440139371637965
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          9.538682835940437,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          12.279980018439263,
+                          12.644013937163812
+                        ],
+                        "length": 12.461317164059563,
+                        "edgeMargin": 3.925,
+                        "gap": 8.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          5.914,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": -2.4613171640595546,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": -2.6440139371637965,
+                            "state": "outside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            -2.6440139371637965
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.183682835940445,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 3.000986062836203,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.279980018439272,
+                            3.000986062836203
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.165980018439272,
+                            0.0009860628362041157
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.38368283594044605,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.20098606283620413,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.0009860628362048374,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            6.165980018439272,
+                            0.0009860628362041157
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "diameter": 32,
+                    "angle": 110,
+                    "height": 40.47,
+                    "mount": 0.1,
+                    "land": "L2",
+                    "datum": "F1",
+                    "side": 1,
+                    "pad": [
+                      6.325,
+                      41.325,
+                      16
+                    ],
+                    "heldSha256": "82df6d61b05ab5ebf3ec7cabfdf24285dcd307beb5ebecaf0c52913be68b0b3d",
+                    "chain": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.5,
+                          "offset": -0.1,
+                          "z": 60.09822351268936,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78550579543434,
+                          "physical": 6.214494204565661,
+                          "reading": 6.114494204565661,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005544241981413123,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.44,
+                          "offset": 0.1,
+                          "z": 59.906597879386695,
+                          "x": 9.143982891351698,
+                          "hitX": 15.64715192359891,
+                          "physical": 6.35284807640109,
+                          "reading": 6.452848076401089,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.005901051697055237,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        6.114494204565661,
+                        6.452848076401089
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.906597879386695,
+                        60.09822351268936
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": 0.001776487310642949,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": true
+                    },
+                    "original": {
+                      "poses": {
+                        "near": {
+                          "d": 32.1,
+                          "beta": 54.98,
+                          "root": 40.5,
+                          "offset": -0.1,
+                          "z": 60.09822351268936,
+                          "x": 9.210490547464856,
+                          "hitX": 15.78550579543434,
+                          "physical": 6.214494204565661,
+                          "reading": 6.114494204565661,
+                          "contributions": [
+                            -0.062380282591231406,
+                            -0.0008909452034373544,
+                            -0.005544241981413123,
+                            -0.09999999999999964
+                          ]
+                        },
+                        "nominal": {
+                          "d": 32,
+                          "beta": 55,
+                          "root": 40.47,
+                          "offset": 0,
+                          "z": 60.00239342018334,
+                          "x": 9.1772229816168,
+                          "hitX": 15.716690325658258,
+                          "physical": 6.2833096743417425,
+                          "reading": 6.2833096743417425
+                        },
+                        "far": {
+                          "d": 31.9,
+                          "beta": 55.02,
+                          "root": 40.44,
+                          "offset": 0.1,
+                          "z": 59.906597879386695,
+                          "x": 9.143982891351698,
+                          "hitX": 15.64715192359891,
+                          "physical": 6.35284807640109,
+                          "reading": 6.452848076401089,
+                          "contributions": [
+                            0.06270716250856623,
+                            0.0009301878537257835,
+                            0.005901051697055237,
+                            0.09999999999999964
+                          ]
+                        }
+                      },
+                      "rootUm": 30,
+                      "interval": [
+                        6.114494204565661,
+                        6.452848076401089
+                      ],
+                      "corners": 16,
+                      "heights": [
+                        59.906597879386695,
+                        60.09822351268936
+                      ],
+                      "contacts": [
+                        9.143982891351698,
+                        9.210490547464856
+                      ],
+                      "axisMargin": 0.001776487310642949,
+                      "seatMargin": 2.7895094525351443,
+                      "limitUm": 31,
+                      "critical": "near",
+                      "axisOk": true
+                    },
+                    "lines": [
+                      {
+                        "code": "P01",
+                        "point": [
+                          15.716690325658249,
+                          0,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          0,
+                          63
+                        ],
+                        "window": [
+                          3,
+                          7
+                        ],
+                        "trial": [
+                          3,
+                          12.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 4.825,
+                        "gap": 6.75,
+                        "nearest": "frame",
+                        "band": [
+                          -2,
+                          2
+                        ],
+                        "test": [
+                          3,
+                          12.5
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.7166903256582575,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "full": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "net": {
+                            "margin": 0.5471519235989106,
+                            "state": "inside",
+                            "side": "far"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            0.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            3.114494204565661,
+                            6.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 2.9144942045656608,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            2.9144942045656608,
+                            5.8471519235989105
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 3.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 3.114494204565661,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 2.9144942045656608,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            2.9144942045656608,
+                            5.8471519235989105
+                          ]
+                        }
+                      },
+                      {
+                        "code": "P02",
+                        "point": [
+                          15.716690325658249,
+                          2,
+                          63
+                        ],
+                        "origin": [
+                          22,
+                          2,
+                          63
+                        ],
+                        "window": [
+                          6,
+                          10
+                        ],
+                        "trial": [
+                          6,
+                          15.645
+                        ],
+                        "distance": [
+                          6.11449420456565,
+                          6.452848076401105
+                        ],
+                        "length": 6.283309674341751,
+                        "edgeMargin": 2.825,
+                        "gap": 4.75,
+                        "nearest": "frame",
+                        "band": [
+                          1,
+                          3
+                        ],
+                        "test": [
+                          5.914,
+                          12.845
+                        ],
+                        "fixed": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            3.5471519235989106
+                          ]
+                        },
+                        "upstream": {
+                          "nominal": {
+                            "margin": 0.2833096743417425,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.11449420456566095,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.11449420456566095,
+                            9.19215192359891
+                          ]
+                        },
+                        "candidate": {
+                          "nominal": {
+                            "margin": 0.3693096743417428,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.20049420456566125,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.0004942045656610716,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.0004942045656612382,
+                            6.192151923598911
+                          ]
+                        },
+                        "originalTolerance": {
+                          "nominal": {
+                            "margin": 0.3693096743417428,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "full": {
+                            "margin": 0.20049420456566125,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "net": {
+                            "margin": 0.0004942045656610716,
+                            "state": "inside",
+                            "side": "near"
+                          },
+                          "sides": [
+                            0.0004942045656612382,
+                            6.192151923598911
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "recommend": [
+                  {
+                    "code": "P01",
+                    "span": [
+                      3,
+                      12.845
+                    ],
+                    "unchanged": [
+                      3,
+                      12.845
+                    ]
+                  },
+                  {
+                    "code": "P02",
+                    "span": [
+                      5.914,
+                      12.845
+                    ],
+                    "unchanged": [
+                      5.914,
+                      12.845
+                    ]
+                  }
+                ],
+                "shift": [
+                  5.844013937163796,
+                  -0.08550579543433923
+                ],
+                "shiftFits": false,
+                "selected": {
+                  "diameter": 20,
+                  "code": "P01",
+                  "pose": "far",
+                  "kind": "distance"
+                },
+                "margin": -0.3440139371637958,
+                "axisOk": true,
+                "coverage": "outside",
+                "originalFits": false,
+                "modified": [],
+                "distanceOnly": false,
+                "pending": [
+                  "measurand",
+                  "calibration",
+                  "uncertainty",
+                  "method",
+                  "repeatability",
+                  "compliance",
+                  "surface",
+                  "limits",
+                  "release"
+                ],
+                "qualified": false,
+                "production": false
+              }
+            },
+            "hardpoints": {
+              "fixed": false,
+              "common": false
+            },
+            "originalCoverage": "outside",
+            "physicalCoverage": "outside",
+            "physicalMargin": -5.6440139371637965,
+            "physicalFocus": [
+              20,
+              "P01",
+              "far",
+              -5.6440139371637965
+            ],
+            "states": [
+              {
+                "diameter": 20,
+                "rootChanged": false,
+                "axisBefore": 0.003739742940290114,
+                "axisAfter": 0.003739742940290114,
+                "affected": true,
+                "seat": "same",
+                "contactReview": false,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": -0.3440139371637958,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": true,
+                    "source": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -5.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "coordinate"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "to": {
+                      "margin": 0.0009860628362048374,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "reasons": [],
+                    "changed": false,
+                    "source": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": -2.6440139371637965,
+                      "state": "outside",
+                      "side": "far"
+                    },
+                    "gap": 8.75,
+                    "action": "none"
+                  }
+                ]
+              },
+              {
+                "diameter": 32,
+                "rootChanged": false,
+                "axisBefore": 0.001776487310642949,
+                "axisAfter": 0.001776487310642949,
+                "affected": true,
+                "seat": "same",
+                "contactReview": false,
+                "lines": [
+                  {
+                    "code": "P01",
+                    "from": {
+                      "margin": 2.9144942045656608,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": 2.9144942045656608,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "reasons": [
+                      "window"
+                    ],
+                    "changed": false,
+                    "source": {
+                      "margin": 0.5471519235989106,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "physical": {
+                      "margin": 0.5471519235989106,
+                      "state": "inside",
+                      "side": "far"
+                    },
+                    "gap": 6.75,
+                    "action": "check"
+                  },
+                  {
+                    "code": "P02",
+                    "from": {
+                      "margin": 0.0004942045656610716,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "to": {
+                      "margin": 0.0004942045656610716,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "reasons": [],
+                    "changed": false,
+                    "source": {
+                      "margin": 0.11449420456566095,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "physical": {
+                      "margin": 0.11449420456566095,
+                      "state": "inside",
+                      "side": "near"
+                    },
+                    "gap": 4.75,
+                    "action": "none"
+                  }
+                ]
+              }
+            ],
+            "affected": [
+              "20-P01",
+              "32-P01"
+            ],
+            "screen": {
+              "windows": {
+                "20": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      45.863484338,
+                      45.85218988
+                    ],
+                    "contacts": [
+                      7.033256117,
+                      7.108903328
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      46.945,
+                      46.946812148
+                    ],
+                    "contacts": [
+                      6.393075697,
+                      6.462702453
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      47.786260257,
+                      47.798215184
+                    ],
+                    "contacts": [
+                      5.704240111,
+                      5.767316511
+                    ],
+                    "flank": true,
+                    "grid": [
+                      47.79
+                    ],
+                    "possible": true
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      48.443043947,
+                      48.462919669
+                    ],
+                    "contacts": [
+                      4.971991813,
+                      5.028037808
+                    ],
+                    "flank": false,
+                    "grid": [
+                      48.45,
+                      48.46
+                    ],
+                    "possible": false
+                  }
+                ],
+                "32": [
+                  {
+                    "angle": 90,
+                    "interval": [
+                      37.381163335,
+                      37.363945032
+                    ],
+                    "contacts": [
+                      11.274415585,
+                      11.353024717
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 100,
+                    "interval": [
+                      39.114849246,
+                      39.112073131
+                    ],
+                    "contacts": [
+                      10.248196721,
+                      10.321032276
+                    ],
+                    "flank": true,
+                    "grid": [],
+                    "possible": false
+                  },
+                  {
+                    "angle": 110,
+                    "interval": [
+                      40.463402121,
+                      40.471776487
+                    ],
+                    "contacts": [
+                      9.143982891,
+                      9.210490547
+                    ],
+                    "flank": true,
+                    "grid": [
+                      40.47
+                    ],
+                    "possible": true
+                  },
+                  {
+                    "angle": 120,
+                    "interval": [
+                      41.516236277,
+                      41.533319472
+                    ],
+                    "contacts": [
+                      7.970177831,
+                      8.029851424
+                    ],
+                    "flank": true,
+                    "grid": [
+                      41.52,
+                      41.53
+                    ],
+                    "possible": true
+                  }
+                ]
+              },
+              "common": [
+                110
+              ],
+              "increment": 0.01,
+              "qualified": false
+            },
+            "primary": "coverage",
+            "focus": [
+              20,
+              "P01",
+              "far",
+              "head"
+            ],
+            "pending": [
+              "metrology",
+              "measurand",
+              "release"
+            ],
+            "canTry": true,
+            "accepted": false,
+            "modifiedBodies": [],
+            "qualified": false,
+            "production": false
+          },
+          "fingerprint": "6f3e9cc4d2e9862b41e033ceeb45acc5453b5052bdb88464ed4d11254f8c513c"
+        }
+      },
+      "s": 0.3988
+    }
+  },
+  "seconds": {
+    "cold-model": 5.1184,
+    "cold-action": 5.4949,
+    "before-reload": 6.2704,
+    "warm-model": 9.3139,
+    "warm-action": 9.703,
+    "move": 13.1977,
+    "unsure": 13.9046,
+    "keep": 14.6758,
+    "root": 15.6851,
+    "kept-root": 18.2224,
+    "restored-note": 20.8825,
+    "undo": 22.5096,
+    "line": 23.1133,
+    "kept-line": 25.6538,
+    "second": 35.381,
+    "latest": 41.3725
+  },
+  "clicks": {
+    "cold-model": 1,
+    "cold-action": 2,
+    "before-reload": 3,
+    "warm-model": 3,
+    "warm-action": 4,
+    "move": 10,
+    "unsure": 11,
+    "keep": 12,
+    "root": 13,
+    "kept-root": 15,
+    "restored-note": 18,
+    "undo": 20,
+    "line": 22,
+    "kept-line": 24,
+    "second": 36,
+    "latest": 39
+  },
+  "undo": true,
+  "readonly": true,
+  "restored": true
+}

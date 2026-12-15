@@ -210,3 +210,23 @@ CREATE TABLE IF NOT EXISTS cad_range_studies (
     UNIQUE (holding_id,revision),
     CHECK ((revision=1) = (parent IS NULL))
 );
+
+-- Multiple review notes may refer to one immutable range edition.
+CREATE TABLE IF NOT EXISTS cad_impact_notes (
+    id uuid PRIMARY KEY,
+    meter_id uuid NOT NULL REFERENCES cad_range_studies(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS cad_impact_history ON cad_impact_notes (meter_id, created_at DESC, id DESC);
+
+
+-- First-edition design decision and its exact two-part review commit together.
+CREATE TABLE IF NOT EXISTS cad_station_concepts (
+    review_id uuid PRIMARY KEY REFERENCES cad_batch_reviews(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS cad_concept_history ON cad_station_concepts (created_at DESC,review_id DESC);

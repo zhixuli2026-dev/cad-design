@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowUp, ArrowUpRight, RefreshCw } from 'lucide-react'
 import { api } from './practiceData'
+import { recordURL } from './recordStudy'
+import { address as resumeLink } from './takeoverStudy'
 import { mm } from './batchStudy'
 import type { Edition as Holding, Result as Assembly } from './holdingStudy'
 import {
@@ -168,6 +170,11 @@ export default function Metrology({ parent, assembly, identity, link, brand, bac
         {item ? ' · 量程 ' + item.revision : ''}
       </span>
       <div className="pr-actions">
+        {item && stored && !dirty && !confirm && (
+          <a className="ba-link" href={resumeLink(recordURL(), item.ref)}>
+            接手工位
+          </a>
+        )}
         <button disabled={!!busy && confirm} onClick={back}>
           <ArrowLeft size={16} />
           返回保持版
