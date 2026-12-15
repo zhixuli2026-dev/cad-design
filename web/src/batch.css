@@ -1,0 +1,353 @@
+.ba-shell {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ink, #172d44);
+  font-variant-numeric: tabular-nums;
+}
+.ba-shell fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ba-shell .pr-actions a,
+.ba-actions button,
+.ba-link,
+.ba-file,
+.ba-problems button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ba-shell .pr-actions a {
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.ba-shell input[hidden] {
+  display: none;
+}
+.ba-shell .ba-lines button[aria-pressed='true'],
+.ba-shell .ba-rays button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--blue);
+}
+.ba-entry {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 330px);
+  justify-content: center;
+  gap: clamp(30px, 6vw, 100px);
+  padding: clamp(28px, 7vh, 86px) 5% 64px;
+  font-size: 15px;
+  line-height: 1.65;
+  background: linear-gradient(180deg, #f3f7fd 0, white 18rem);
+}
+.ba-entry h1 {
+  margin: 7px 0 10px;
+  font-size: clamp(23px, 2.3vw, 32px);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.ba-entry h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.ba-entry p {
+  margin: 6px 0 16px;
+}
+.ba-kicker,
+.ba-muted,
+.ba-status,
+.ba-row small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.ba-shell input::placeholder {
+  color: #566d85;
+  opacity: 1;
+}
+.ba-shell .wc-scene {
+  position: relative;
+}
+.ba-shell .ba-wait {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: #17364f;
+  color: white;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  border-radius: 6px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.ba-kicker {
+  font-weight: 600;
+}
+.ba-wrap,
+.ba-actions,
+.ba-face,
+.ba-edition {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 12px 0;
+}
+.ba-wrap {
+  justify-content: space-between;
+}
+.ba-actions {
+  gap: 8px;
+}
+.ba-actions button,
+.ba-file,
+.ba-face button {
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 14px;
+  min-height: 35px;
+}
+.ba-shell .ba-link,
+.ba-shell .ba-file {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+}
+.ba-shell .ba-link {
+  min-height: 32px;
+}
+.ba-file {
+  border: 1px solid var(--stroke);
+}
+.ba-shell .ba-warn {
+  color: #9a4209;
+}
+.ba-input,
+.ba-data,
+.ba-bottom,
+.ba-tune,
+.ba-row {
+  border-top: 1px solid var(--stroke);
+  padding-top: 13px;
+  margin-top: 16px;
+}
+.ba-input p,
+.ba-row {
+  overflow-wrap: anywhere;
+}
+.ba-entry .ba-input {
+  margin: 16px 0 23px;
+}
+.ba-input .ba-wrap {
+  margin-top: 0;
+}
+.ba-shell label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ba-shell input:not([type='checkbox']):not([type='file']),
+.ba-shell select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 37px;
+  color: inherit;
+  background: white;
+  border: 1px solid #a5b6c8;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font: inherit;
+}
+.ba-shell select {
+  width: auto;
+}
+.ba-input input {
+  margin: 10px 0;
+}
+.ba-shell input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+.ba-shell .ba-tune input:not([type='checkbox']) {
+  width: 103px;
+}
+.ba-shell .ba-confirm label {
+  display: flex;
+  margin: 21px 0;
+  flex-wrap: wrap;
+}
+.ba-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 2px;
+  width: 100%;
+  text-align: left;
+  margin: 0;
+}
+.ba-entry .ba-row span {
+  font-weight: 600;
+}
+.ba-shell .wc-scroll h1 {
+  margin: 5px 0 12px;
+}
+.ba-shell .wc-scroll h2 {
+  font-size: 16px;
+  margin-top: 18px;
+}
+.ba-shell .wc-scroll p {
+  margin: 5px 0;
+}
+.ba-shell .wc-panel footer {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ba-shell footer .ba-status,
+.ba-shell footer .ba-warn {
+  flex: 1 1 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ba-shell .ba-status:empty {
+  display: none;
+}
+.ba-shell .ba-status:not(:empty) {
+  padding: 6px 0;
+  color: var(--blue);
+}
+.ba-range {
+  margin: 14px 0 8px;
+  background: #f3f7fd;
+  padding: 10px 14px 12px;
+  border-radius: 6px;
+}
+.ba-range details {
+  font-size: 13px;
+}
+.ba-range .ba-actions {
+  margin: 8px 0;
+}
+.ba-shell summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.ba-problems button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  padding: 6px 0;
+  color: #8f4008;
+}
+.ba-problems span {
+  margin-left: auto;
+}
+.ba-problems {
+  margin: 8px 0;
+}
+.ba-lines,
+.ba-rays {
+  margin: 15px 0;
+}
+.ba-lines button,
+.ba-rays button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.05fr;
+  gap: 4px;
+  text-align: left;
+  font-size: 13px;
+  padding: 9px 8px;
+  border-radius: 4px;
+}
+.ba-lines button > span:last-child,
+.ba-rays button > span:last-child {
+  text-align: right;
+}
+.ba-lines b,
+.ba-lines span,
+.ba-rays b,
+.ba-rays span {
+  white-space: nowrap;
+}
+.ba-face {
+  gap: 6px;
+}
+.ba-face button {
+  border: 1px solid var(--stroke);
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.ba-face button[aria-pressed='true'] {
+  border-color: var(--blue);
+}
+.ba-tune {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--stroke);
+}
+.ba-bottom {
+  margin: 14px 0;
+}
+.ba-edition {
+  margin: 0 0 10px;
+}
+@media (max-width: 820px) {
+  .ba-shell .pr-body {
+    display: block;
+    overflow: visible;
+  }
+  .ba-shell .wc-scene {
+    display: block;
+  }
+  .ba-shell .wc-scroll {
+    padding: 18px;
+  }
+  .ba-entry {
+    overflow: visible;
+    grid-template-columns: minmax(0, 570px);
+    padding-top: 28px;
+    gap: 18px;
+  }
+  .ba-shell .pr-actions a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 420px) {
+  .ba-shell .wc-scroll {
+    padding: 13px;
+  }
+  .ba-shell header .pr-actions svg {
+    display: none;
+  }
+  .ba-shell .pr-actions a {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ba-shell .wc-scroll h1 {
+    font-size: 19px;
+  }
+  .ba-range {
+    padding-inline: 9px;
+  }
+  .ba-shell .ba-lines button,
+  .ba-shell .ba-rays button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .ba-entry .ba-actions button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}

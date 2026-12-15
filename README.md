@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.50　两种轴能否共用一台检测工位？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 模式](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作演练](docs/BATCH.md) · [原量程](docs/evidence/data/v050/cpu/range.png) · [换止挡](docs/evidence/data/v050/gl/separate.png) · [实测](docs/evidence/EV-0087.md)
+
+从两份 STEP 出发，切换同一总装的两个工作状态。测 Ø20 的 L1 和 Ø32 的 L2 时，工件要换支承，可以共用止挡。小轴 P01 距原量程远端还差约 5.644 mm。可保留原条件、改值试算或换件重评。结论、输入与未决项一并交接。限指定 M12 研究条件，未验证实际量具和车间能力。
+
 **V0.49　第三次拿到工件，上次的办法还适用吗？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无独显](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [演练](docs/PRECEDENT.md) · [需要调整](docs/evidence/data/v049/cpu/comparison.png) · [可以保持](docs/evidence/data/v049/gl/comparison.png) · [实测](docs/evidence/EV-0086.md)
 
 在同一分工里继续换件，工作台会找回上次的定位目标、外伸改变和限制条件。核实新件的两段外圆后，可以按上次目标试算，改写再算，或忽略先例。原版核准不会自动带入。相同的 0.5 mm 要求，C → D → E 需再动 0.5 mm，C → E → D 保留原位。限 M12 研究工位内已采用的设计记录，实际工艺需另核。

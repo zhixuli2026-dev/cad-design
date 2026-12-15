@@ -33,6 +33,8 @@ export default function ShaftScene({
   compare?: {
     stop: MeshData | null
     first?: boolean
+    focus?: string
+    focusEvent?: number
     old: boolean
     label: string
     changes?: { y: [number, number]; old: number; new: number }[]
@@ -58,15 +60,20 @@ export default function ShaftScene({
     }
     if (whole) {
       layers.chunks.push(
-        { mesh: world.seat, color: 0x7696bc },
-        { mesh: world.head, color: 0x21978c },
-        { mesh: world.base, color: 0x92a8bf },
+        { mesh: world.seat, color: compare?.focus === 'seat' ? 0xec6340 : 0x7696bc },
+        { mesh: world.head, color: compare?.focus === 'head' ? 0xec6340 : 0x21978c },
+        { mesh: world.base, color: compare?.focus === 'base' ? 0xec6340 : 0x92a8bf },
         { mesh: world.neighbor, color: 0xbc9663 },
-        { mesh: world.carrier, color: 0x356cca }
+        { mesh: world.carrier, color: compare?.focus === 'carrier' ? 0xec6340 : 0x356cca }
       )
     }
-    if (whole && compare?.stop) layers.chunks.push({ mesh: compare.stop, color: 0xd29045 })
-    if (study.request.screen && world.screen) layers.chunks.push({ mesh: world.screen, color: 0xbc5926 })
+    if (whole && compare?.stop)
+      layers.chunks.push({ mesh: compare.stop, color: compare?.focus === 'stop' ? 0xec6340 : 0xd29045 })
+    if (study.request.screen && world.screen)
+      layers.chunks.push({
+        mesh: world.screen,
+        color: compare?.focus === 'screen' ? 0xec6340 : 0xbc5926,
+      })
     for (const [i, face] of shaft.mesh.faces.entries()) {
       const land = lands.find((s) => s.face === face.id)
       const plane = planes.find((s) => s.face === face.id)
@@ -110,6 +117,7 @@ export default function ShaftScene({
     result.meshes,
     compare?.stop,
     compare?.old,
+    compare?.focus,
   ])
   useLayoutEffect(() => {
     pick.current = select
@@ -135,6 +143,9 @@ export default function ShaftScene({
   // A replacement must stay in the original camera, even when face identities change.
   const cameraKey = compare ? 'workpiece-change' : shaft.basis
   useLayoutEffect(() => reset(view.current!, whole, !!compare), [whole, cameraKey])
+  useLayoutEffect(() => {
+    if (compare?.focusEvent) show(true)
+  }, [compare?.focusEvent])
   const probe = pose?.probe
   const pos = (y: number) => 50 + (100 * y) / (length + 16) + '%'
   return (

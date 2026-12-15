@@ -23,6 +23,8 @@ from . import (
     adjust,
     assessment,
     attitude,
+    batch_plan,
+    batch_records,
     carrier,
     chain,
     chain_plan,
@@ -231,7 +233,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.49.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.50.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     app.state.projects = projects
@@ -381,7 +383,11 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if request.headers.get("content-encoding", "identity") != "identity":
             raise HTTPException(415, "请提供未压缩的 STEP 原件")
         length = request.headers.get("content-length", "")
-        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
+        pair = form_type in (batch_plan.Query, batch_plan.Accept)
+        limit = 2 * MAX_BYTES if pair else MAX_BYTES
+        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= limit:
+            if pair:
+                raise HTTPException(413, "需要两份工件，每件最多 2 MiB")
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
         maximum = (
@@ -391,6 +397,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 workpiece_change.FileAdopt,
                 workpiece_change.FileAmend,
                 station_start.Accept,
+                batch_plan.Accept,
                 duty_plan.Accept,
                 duty_change.Adopt,
             )
@@ -401,6 +408,8 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
+            if pair:
+                raise HTTPException(422, "请核对两份工件、选段、基座与量程条件") from exc
             if form_type in (
                 duty_plan.Query,
                 duty_plan.Accept,
@@ -505,6 +514,37 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/batches/plan")
+    async def plan_batches(request: Request):
+        form, body = await replacement_body(request, batch_plan.Query)
+        return await run_in_threadpool(batch_plan.plan, form, body)
+
+    @app.post("/api/practice/batches/save")
+    async def save_batches(request: Request):
+        form, body = await replacement_body(request, batch_plan.Accept)
+        return await run_in_threadpool(batch_records.save, projects, form, body)
+
+    @app.post("/api/practice/batches/source")
+    def batch_source(base: retainer_records.Ref):
+        _, body = batch_records.source(projects, base)
+        return Response(body, media_type="application/octet-stream")
+
+    @app.post("/api/practice/batches/handover")
+    def batch_handover(base: retainer_records.Ref):
+        return Response(
+            batch_records.handover(projects, base),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="batch-study.zip"'},
+        )
+
+    @app.get("/api/practice/batches")
+    def batch_list(before: UUID | None = None):
+        return batch_records.history(projects, before)
+
+    @app.get("/api/practice/batches/{identity}")
+    def batch_record(identity: UUID):
+        return batch_records.read(projects, identity)
 
     @app.post("/api/practice/duties/review")
     async def review_duties(request: Request):

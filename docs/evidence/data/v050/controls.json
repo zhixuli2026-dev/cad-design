@@ -1,0 +1,263 @@
+{
+  "version": "0.50.0",
+  "browser": "147.0.7727.15",
+  "cpu": true,
+  "measure": "seconds from triggering the requested calculation to rendered status on a local workstation",
+  "results": [
+    {
+      "action": "samples",
+      "title": "两批分别测哪一段？",
+      "first": {
+        "stage": "select",
+        "code": "land",
+        "item": "shaft",
+        "diameter": 20,
+        "ray": null
+      },
+      "extension": 0,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "unresolved",
+      "suggestion": null,
+      "seconds": 3.1123
+    },
+    {
+      "action": "L1",
+      "title": "两批分别测哪一段？",
+      "first": {
+        "stage": "select",
+        "code": "land",
+        "item": "shaft",
+        "diameter": 32,
+        "ray": null
+      },
+      "extension": 0,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "unresolved",
+      "suggestion": null,
+      "seconds": 3.6422
+    },
+    {
+      "action": "L2",
+      "title": "原量程不能覆盖两批",
+      "first": {
+        "stage": "range",
+        "code": "outside",
+        "item": "head",
+        "diameter": 20,
+        "ray": "P01"
+      },
+      "extension": 0,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.4805
+    },
+    {
+      "action": "short",
+      "title": "试算量程仍不足",
+      "first": {
+        "stage": "range",
+        "code": "outside",
+        "item": "head",
+        "diameter": 20,
+        "ray": "P01"
+      },
+      "extension": 5.64401,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.0464
+    },
+    {
+      "action": "edge",
+      "title": "量程临界，需复核",
+      "first": {
+        "stage": "range",
+        "code": "edge",
+        "item": "head",
+        "diameter": 20,
+        "ray": "P01"
+      },
+      "extension": 5.644014,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.0515
+    },
+    {
+      "action": "expanded",
+      "title": "两批试算覆盖，待量测组确认",
+      "first": null,
+      "extension": 5.645,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.8843
+    },
+    {
+      "action": "height",
+      "title": "Ø32 · 轴高超限",
+      "first": {
+        "stage": "height",
+        "code": "height",
+        "item": "seat",
+        "diameter": 32,
+        "ray": null
+      },
+      "extension": 5.645,
+      "oneStop": false,
+      "microns": 32,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": null,
+      "seconds": 3.0553
+    },
+    {
+      "action": "height-restored",
+      "title": "两批试算覆盖，待量测组确认",
+      "first": null,
+      "extension": 5.645,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.3508
+    },
+    {
+      "action": "carrier",
+      "title": "Ø32 · 安装孔距不符",
+      "first": {
+        "stage": "interface",
+        "code": "pitch",
+        "item": "carrier",
+        "diameter": 32,
+        "ray": null
+      },
+      "extension": 5.645,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        21
+      ],
+      "stop": "shared",
+      "suggestion": null,
+      "seconds": 3.67
+    },
+    {
+      "action": "carrier-restored",
+      "title": "两批试算覆盖，待量测组确认",
+      "first": null,
+      "extension": 5.645,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.2594
+    },
+    {
+      "action": "head-restored",
+      "title": "原量程不能覆盖两批",
+      "first": {
+        "stage": "range",
+        "code": "outside",
+        "item": "head",
+        "diameter": 20,
+        "ray": "P01"
+      },
+      "extension": 0,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "shared",
+      "suggestion": 5.645,
+      "seconds": 3.5424
+    },
+    {
+      "action": "two-locks",
+      "title": "原量程不能覆盖两批",
+      "first": {
+        "stage": "range",
+        "code": "outside",
+        "item": "head",
+        "diameter": 20,
+        "ray": "P01"
+      },
+      "extension": 0,
+      "oneStop": false,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "separate",
+      "suggestion": 5.645,
+      "seconds": 3.9974
+    },
+    {
+      "action": "incompatible-locks",
+      "title": "两批 · 同一止挡无法覆盖",
+      "first": {
+        "stage": "stop",
+        "code": "split",
+        "item": "stop",
+        "diameter": null,
+        "ray": null
+      },
+      "extension": 0,
+      "oneStop": true,
+      "microns": 30,
+      "installation": [
+        null,
+        null
+      ],
+      "stop": "separate",
+      "suggestion": null,
+      "seconds": 4.3736
+    }
+  ]
+}

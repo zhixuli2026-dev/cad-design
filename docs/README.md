@@ -1,10 +1,12 @@
 # CAD Design 文档中心
 
-2026-12-15 文档基线 v0.49 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-15 文档基线 v0.50 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.50 双规格共用工位](BATCH.md) · [CHG-0074 验收](changes/CHG-0074.md) · [ADR-0046 两批共用判断](decisions/ADR-0046.md) · [EV-0087 实测](evidence/EV-0087.md) · [原始输入与交接](evidence/data/v050/)
 
 [V0.49 连续换件的设计依据](PRECEDENT.md) · [CHG-0073 验收](changes/CHG-0073.md) · [ADR-0045 来源与适用性](decisions/ADR-0045.md) · [EV-0086 验算](evidence/EV-0086.md) · [独立结果](evidence/data/v049/independent.json)
 

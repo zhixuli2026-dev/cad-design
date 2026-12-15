@@ -142,3 +142,18 @@ CREATE TABLE IF NOT EXISTS cad_duty_plans (
     CHECK (first_record <> second_record)
 );
 CREATE INDEX IF NOT EXISTS cad_duty_date ON cad_duty_plans(created_at DESC,id DESC);
+
+-- Mutually exclusive batch states, independent of production station editions.
+CREATE TABLE IF NOT EXISTS cad_batch_reviews (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_batch_reviews(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (series,revision),
+    CHECK ((revision=1) = (parent IS NULL)),
+    CHECK ((revision=1) = (series=id))
+);
+CREATE INDEX IF NOT EXISTS cad_batch_date ON cad_batch_reviews(created_at DESC,id DESC);
