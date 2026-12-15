@@ -1,0 +1,44 @@
+{
+  "editions": [
+    {
+      "bodies": {
+        "bolt.step": "78e35569a5c24f71efb3b1eef824326c6064b8662a72d8e474409b630e19bc07",
+        "driver.step": "9a9ea88daf0a433be69288c472b63f990f0f4f1846ce9223a3efa88ef7d1f56e",
+        "installed-20.step": "1f02c8d74ce09427a69ab21dcf94bc7a43210f953df747f2bc88613aa494f2db",
+        "installed-32.step": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+        "shoe.step": "d83a51299fa08d4b14c91be1fbe88d752d9a40952a35b66263cc88661db51529",
+        "yoke.step": "596a0330a9e4a08308dc226b8877bade3b264a556b5e689d47b90f1e3de27941"
+      },
+      "fingerprint": "25a316694d1f115f96c1a7ac598624409afad5d215fc40b2b3e7d3fba6f9b808",
+      "revision": 1,
+      "thickness": 5
+    },
+    {
+      "bodies": {
+        "bolt.step": "817eb0cd3e0ce8f95d39d47fd68cd389292773ccee680f8acde0fe24118d85f1",
+        "driver.step": "bdca30616fd9cc2dc44ee6e6e8a005f2bbecf1fec3816927987cc1321a5d3ca0",
+        "installed-20.step": "5eea014fe05cefb9d652e2eaedaa6863320f055eac53286c3f05b39cda2f2ef8",
+        "installed-32.step": "151983eb6cb70ce4935a362a21133e7d54ebf44b053f6015a39572608f5eb98b",
+        "shoe.step": "d83a51299fa08d4b14c91be1fbe88d752d9a40952a35b66263cc88661db51529",
+        "yoke.step": "d0ae27bea01b2fcd4dd752736f6bcbdd19c2026081ecae768248d171a43d84db"
+      },
+      "fingerprint": "204fe84ca6a59b43f1193d88d96d250a96d2dac11be07d7d047ff7b1eb89a425",
+      "revision": 2,
+      "thickness": 6
+    },
+    {
+      "bodies": {
+        "bolt.step": "78e35569a5c24f71efb3b1eef824326c6064b8662a72d8e474409b630e19bc07",
+        "driver.step": "9a9ea88daf0a433be69288c472b63f990f0f4f1846ce9223a3efa88ef7d1f56e",
+        "installed-20.step": "1f02c8d74ce09427a69ab21dcf94bc7a43210f953df747f2bc88613aa494f2db",
+        "installed-32.step": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+        "shoe.step": "d83a51299fa08d4b14c91be1fbe88d752d9a40952a35b66263cc88661db51529",
+        "yoke.step": "596a0330a9e4a08308dc226b8877bade3b264a556b5e689d47b90f1e3de27941"
+      },
+      "fingerprint": "25a316694d1f115f96c1a7ac598624409afad5d215fc40b2b3e7d3fba6f9b808",
+      "revision": 3,
+      "thickness": 5
+    }
+  ],
+  "parent": "5f3371ccd1734a78f8273dba64bd9943b91780ae76fd1fa7e8a7cec2ae45887f"
+}

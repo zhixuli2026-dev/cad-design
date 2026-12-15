@@ -1,0 +1,118 @@
+{
+  "cli": "0.62.0",
+  "results": {
+    "D": {
+      "fence": {
+        "amount": [
+          6.3,
+          5.8,
+          6.3
+        ],
+        "cacheDifferences": [
+          "cache/model.json"
+        ],
+        "document": "05a5b1a6257d9e43b60fc95445430c6b29fde727dca6eefdf3e1bd75a3461d53",
+        "parameter": "reach",
+        "step": [
+          "b27b15c26351ef28b9845deb85a515cbf8a8a4a93ff9cd339efc61ab465a3a31",
+          "b3b5905cef81a851b4364a6a0235128bde8636570552e675266b7ef49fa3bdcc",
+          "b27b15c26351ef28b9845deb85a515cbf8a8a4a93ff9cd339efc61ab465a3a31"
+        ]
+      },
+      "jaw": {
+        "amount": [
+          6.3,
+          5.8,
+          6.3
+        ],
+        "cacheDifferences": [
+          "cache/model.json"
+        ],
+        "document": "21efe6a76e8dfb593c2899f231b1d60db072789644d724d79c8f29e82e37aaa1",
+        "parameter": "reach",
+        "step": [
+          "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+          "361b03328f1f7a603a0497551201ee71a26707df11b60025c9352560ac2d29bf",
+          "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790"
+        ]
+      },
+      "screw": {
+        "amount": [
+          10.5,
+          10.0,
+          10.5
+        ],
+        "cacheDifferences": [
+          "cache/model.json"
+        ],
+        "document": "4c0ba66e0182d83cff3a724ef4a552ec7ccbcff43aaa1330e077fd34aa5dae86",
+        "parameter": "stem",
+        "step": [
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+          "16a216d4dfb8a126107fa46e2ab1a691f9d06cdc9c4b909262f60118e16f575e",
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754"
+        ]
+      }
+    },
+    "shifted": {
+      "fence": {
+        "amount": [
+          17.2,
+          16.7,
+          17.2
+        ],
+        "cacheDifferences": [
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "6c0eb408a9d5c9722ea2fabb5a0ec8efe11d3195ace17d5d4a0244892b4b69f0",
+        "parameter": "reach",
+        "step": [
+          "f524fa22fb1a88d08f3d364dce8b53aea05e9c7957aee455236df3ddb09e6a08",
+          "e7454d84fc9cbc8171bafdd61e34ff4350c641137d6cca7bbf1f8ece53a5aacc",
+          "f524fa22fb1a88d08f3d364dce8b53aea05e9c7957aee455236df3ddb09e6a08"
+        ]
+      },
+      "jaw": {
+        "amount": [
+          17.2,
+          16.7,
+          17.2
+        ],
+        "cacheDifferences": [
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "b2b7719637fe6785c108124f7cb286bbf972b95da2f5c3514aee1ad3d45fe71a",
+        "parameter": "reach",
+        "step": [
+          "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+          "f73f61d18c906388e4cec8f1c8d0ceda98ee62694c6e8d0d0c947d0f772d3145",
+          "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c"
+        ]
+      },
+      "screw": {
+        "amount": [
+          10.5,
+          10.0,
+          10.5
+        ],
+        "cacheDifferences": [
+          "cache/bodies.bin",
+          "cache/model.json",
+          "cache/thumbnail.json",
+          "cache/thumbnail.png"
+        ],
+        "document": "4c0ba66e0182d83cff3a724ef4a552ec7ccbcff43aaa1330e077fd34aa5dae86",
+        "parameter": "stem",
+        "step": [
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+          "16a216d4dfb8a126107fa46e2ab1a691f9d06cdc9c4b909262f60118e16f575e",
+          "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754"
+        ]
+      }
+    }
+  }
+}

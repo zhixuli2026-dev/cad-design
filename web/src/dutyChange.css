@@ -1,0 +1,138 @@
+.du-state .dc-enter {
+  color: white;
+  background: var(--blue);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 7px 13px;
+}
+.du-state .dc-enter:hover {
+  color: white;
+  text-decoration: none;
+  filter: brightness(0.91);
+}
+.dc-origin {
+  border-top: 1px solid var(--stroke);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.dc-note {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dc-note a,
+.dc-text,
+.dc-check button,
+.dc-shell .wc-select button {
+  color: var(--blue);
+  font-weight: 600;
+}
+.dc-shell .wc-scroll h1 {
+  margin: 12px 0;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.dc-shell .wc-scroll h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.dc-shell .wc-scroll p {
+  margin: 5px 0;
+}
+.dc-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+.dc-tabs button,
+.dc-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  border-radius: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  gap: 3px;
+}
+.dc-tabs button:hover,
+.dc-options button:hover {
+  border-color: var(--blue);
+}
+.dc-tabs button[aria-pressed='true'],
+.dc-options button[aria-pressed='true'] {
+  border-color: var(--blue);
+  background: #f1f6ff;
+  color: var(--blue);
+}
+.dc-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dc-options span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.dc-options small,
+.dc-tabs small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.dc-check,
+.dc-options h2 {
+  border-top: 1px solid var(--stroke);
+  padding-top: 13px;
+}
+.dc-check {
+  margin-top: 10px;
+}
+.dc-edge {
+  color: #136142;
+  padding-block: 3px;
+  margin-top: 12px;
+}
+.dc-edge p {
+  font-size: 13px;
+}
+.dc-edge button {
+  margin-right: 10px;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+.dc-fail {
+  color: #914014;
+}
+.dc-shell .du-ack {
+  margin-block: 10px;
+}
+.dc-shell .wc-switch {
+  align-items: center;
+}
+.dc-shell .wc-switch button {
+  white-space: nowrap;
+}
+.dc-shell button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 500px) {
+  .dc-shell .wc-scroll h1 {
+    font-size: 18px;
+  }
+  .dc-shell .wc-scroll {
+    padding: 16px;
+  }
+  .dc-shell .wc-panel footer {
+    padding-inline: 10px;
+  }
+  .dc-shell .wc-switch button {
+    padding-inline: 5px;
+  }
+  .dc-tabs button {
+    padding-inline: 8px;
+  }
+}

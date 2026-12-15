@@ -217,7 +217,7 @@ def solve(req):
     t = parent["study"]
     if not t["target"]:
         raise ValueError("请先在工件上选择目标外圆")
-    p = datum.get(shaft.CATALOG, req.trial.basis, req.trial.source)["part"]
+    p = datum.get(shaft.catalog(req.trial), req.trial.basis, req.trial.source)["part"]
     ends = [p["planes"][0], p["planes"][-1]]
     lands = p["lands"]
     options = [restrict(lands, t, end, req) for end in ends]

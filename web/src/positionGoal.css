@@ -1,0 +1,147 @@
+.dc-shell .pg-open {
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  margin: -6px 0 10px;
+  font-weight: 600;
+}
+.pg-open svg:last-child {
+  margin-left: auto;
+}
+.pg-open:hover,
+.pg-why summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pg-edit,
+.pg-answer {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-edit select,
+.pg-edit textarea {
+  border: 1px solid var(--stroke);
+  background: white;
+  border-radius: 6px;
+  padding: 7px;
+  font: inherit;
+  color: var(--ink);
+  caret-color: var(--blue);
+}
+.pg-edit select {
+  margin-left: 6px;
+}
+.pg-edit textarea {
+  display: block;
+  resize: vertical;
+  min-height: 62px;
+  width: 100%;
+  margin: 10px 0 6px;
+  padding: 9px;
+}
+.pg-edit textarea::placeholder {
+  color: var(--muted);
+}
+.pg-edit textarea:focus,
+.pg-edit select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.pg-edit .du-line,
+.pg-range .du-line {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pg-edit .du-line span,
+.pg-range,
+.pg-why,
+.pg-brief {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pg-brief {
+  overflow-wrap: anywhere;
+}
+.dc-shell .pg-answer h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 10px 0 7px;
+}
+.pg-values {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+}
+.pg-values b {
+  font-weight: 600;
+  text-align: right;
+}
+.pg-band {
+  margin: 9px 4px;
+  height: 6px;
+  background: #dfe5ed;
+  position: relative;
+  border-radius: 4px;
+}
+.pg-range {
+  margin: 10px 0;
+}
+.pg-band span {
+  display: block;
+  position: absolute;
+  height: 100%;
+  min-width: 1px;
+  background: #168679;
+}
+.pg-band i {
+  position: absolute;
+  width: 3px;
+  top: -4px;
+  bottom: -4px;
+  background: var(--blue);
+  outline: 1px solid white;
+}
+.pg-range p {
+  color: #126454;
+}
+.pg-why summary {
+  color: var(--blue);
+  padding: 6px 0;
+  cursor: pointer;
+}
+.pg-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pg-reset button {
+  min-height: 36px;
+}
+.pg-hold {
+  color: #126454;
+  font-size: 14px;
+}
+.dc-shell .pg-answer + .du-line {
+  border-top: 1px solid var(--stroke);
+  padding-top: 12px;
+}
+@media (max-width: 450px) {
+  .pg-edit,
+  .pg-answer {
+    font-size: 13px;
+  }
+  .pg-values {
+    gap: 5px;
+  }
+  .dc-shell .pg-answer h2 {
+    font-size: 16px;
+  }
+}

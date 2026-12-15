@@ -81,3 +81,106 @@ CREATE TABLE IF NOT EXISTS cad_carrier_exports (
     PRIMARY KEY (project,sha256),
     FOREIGN KEY (project,review_id) REFERENCES cad_incoming_reviews(project,id)
 );
+-- M12 research versions do not advance any project head.
+CREATE TABLE IF NOT EXISTS cad_retainer_records (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK(revision > 0),
+    parent uuid REFERENCES cad_retainer_records(id),
+    request_hash text NOT NULL,
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (series,revision),
+    CHECK ((id=series) = (revision=1))
+);
+CREATE INDEX IF NOT EXISTS cad_retainer_date ON cad_retainer_records(created_at DESC,id DESC);
+
+-- One immutable engineering input per export attempt. A later revision has its own jobs.
+CREATE TABLE IF NOT EXISTS cad_retainer_exports (
+    id uuid PRIMARY KEY,
+    record_id uuid NOT NULL REFERENCES cad_retainer_records(id),
+    seal text NOT NULL,
+    design text NOT NULL,
+    source_sha text NOT NULL,
+    attempt integer NOT NULL CHECK (attempt > 0),
+    previous uuid REFERENCES cad_retainer_exports(id),
+    runs integer NOT NULL DEFAULT 0 CHECK (runs >= 0),
+    phase text NOT NULL CHECK (phase IN
+        ('queued','original','fence','parts','checking','storing','ready','failed','cancelled')),
+    failure text,
+    receipt bytea,
+    checksum text,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE(record_id,attempt),
+    CHECK ((attempt=1)=(previous IS NULL)),
+    CHECK ((phase='failed')=(failure IS NOT NULL)),
+    CHECK ((phase='ready')=(receipt IS NOT NULL)),
+    CHECK ((phase='ready')=(checksum IS NOT NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS cad_retainer_one_export ON cad_retainer_exports(record_id)
+    WHERE phase NOT IN ('cancelled','failed');
+CREATE INDEX IF NOT EXISTS cad_retainer_export_work ON cad_retainer_exports(created_at,id)
+    WHERE phase NOT IN ('cancelled','failed','ready');
+
+-- Each measurement decision references exact, immutable station editions.
+CREATE TABLE IF NOT EXISTS cad_duty_plans (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_duty_plans(id),
+    first_record uuid REFERENCES cad_retainer_records(id),
+    second_record uuid REFERENCES cad_retainer_records(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (series,revision),
+    CHECK ((revision=1) = (parent IS NULL)),
+    CHECK ((revision=1) = (series=id)),
+    CHECK (first_record IS NOT NULL OR second_record IS NOT NULL),
+    CHECK (first_record <> second_record)
+);
+CREATE INDEX IF NOT EXISTS cad_duty_date ON cad_duty_plans(created_at DESC,id DESC);
+
+-- Mutually exclusive batch states, independent of production station editions.
+CREATE TABLE IF NOT EXISTS cad_batch_reviews (
+    id uuid PRIMARY KEY,
+    series uuid NOT NULL,
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_batch_reviews(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (series,revision),
+    CHECK ((revision=1) = (parent IS NULL)),
+    CHECK ((revision=1) = (series=id))
+);
+CREATE INDEX IF NOT EXISTS cad_batch_date ON cad_batch_reviews(created_at DESC,id DESC);
+
+-- A review can own one independent sequence of two-state mechanical assemblies.
+CREATE TABLE IF NOT EXISTS cad_batch_mechanisms (
+    id uuid PRIMARY KEY,
+    review uuid NOT NULL REFERENCES cad_batch_reviews(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_batch_mechanisms(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (review,revision),
+    UNIQUE (parent),
+    CHECK ((revision=1) = (parent IS NULL))
+);
+
+-- A removable seat mounting is subordinate to one immutable mechanical edition.
+CREATE TABLE IF NOT EXISTS cad_seat_mounts (
+    id uuid PRIMARY KEY,
+    mechanism uuid NOT NULL REFERENCES cad_batch_mechanisms(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid UNIQUE REFERENCES cad_seat_mounts(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (mechanism,revision),
+    CHECK ((revision=1) = (parent IS NULL))
+);

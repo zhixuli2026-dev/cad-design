@@ -1,8 +1,8 @@
-# V0.36 开发、隔离运行与恢复
+# V0.53 开发、隔离运行与恢复
 
-修订 r36 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-14
+修订 r53 · 工作区实现说明 · 维护角色为研发与工程服务负责人 · 2026-12-15
 
-[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0073.md) · [受控范围](changes/CHG-0060.md) · [长期契约](contracts/CON-0012.md)
+[使用手册](WORKBENCH.md) · [本轮证据](evidence/EV-0090.md) · [受控范围](changes/CHG-0077.md) · [长期契约](contracts/CON-0012.md)
 
 ## 1　Windows 开发机
 
@@ -97,7 +97,7 @@ POST `/support/interrupt`、POST `/support/commit` 和 GET `/support/handoff/{re
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/solidcraft.py --platform linux-x86_64 --dest .runtime/linux-bin
-docker build -t cad-design-workbench:v036 .
+docker build -t cad-design-workbench:v053 .
 $env:CAD_LINUX_TEST = '1'
 .\.venv\Scripts\python.exe -m pytest tests/test_linux.py -q
 ```
@@ -122,7 +122,7 @@ $env:CAD_LINUX_TEST = '1'
 docker run --rm --read-only --cap-drop ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g -p 127.0.0.1:7310:7310 \
   -e CAD_PG_DSN -e CAD_S3_BUCKET -e CAD_S3_URL -e CAD_S3_REGION \
-  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v036
+  -e CAD_S3_KEY -e CAD_S3_SECRET cad-design-workbench:v053
 ```
 
 ## 5　回归与离线交接
@@ -840,6 +840,1065 @@ V0.4 沿用原表，新增路径清单字段。不要以 V0.3 或更早版本写
 - 单次改错使用工作台的撤销或历史恢复。采用超时需用原操作重试。工程交接包只覆盖两个时点的受控零件，缺少中间历史、操作日志和数据库一致性状态。
 - 若某对象缺失，保留当前工程、数据库与受影响的确切对象版本。先停止新写入，再按工作区标识核对容器、卷、桶和版本号。符合同一时点的 PG 与 S3 备份应恢复到隔离环境，核对清单、版本、摘要、硬点及至少一次再编辑。确认前不切换原服务。
 - 数据库镜像冷启动及历史原件恢复与灾难备份是不同试验。仓库尚无生产备份脚本、恢复点目标或恢复时间承诺。不要单独迁移 `.data`、只复制当前 STEP，或删除对象旧版本来节省空间。
+
+### V0.53　支承安装和压架送入
+
+[演练](MOUNTING.md) · [定位与路径依据](decisions/ADR-0049.md) · [交付实测](evidence/EV-0090.md) · [实体识别](../server/mounting_shape.py) · [位置、约束与运动](../server/mounting_motion.py) · [模型、归档](../server/mounting.py) · [存取](../server/mounting_records.py) · [页面](../web/src/Mounting.tsx) · [视口](../web/src/MountingScene.tsx) · [回执核对](../web/src/mountingStudy.ts)
+
+#### 输入与版次
+
+沿用双规格评审、机械版及其各自的版本引用 {id, seal}。工作台 URL 的 batches、mechanism、mount 依次确定评审、机械和支承安装。选定历史版后刷新还回该版。返回上层删除下层参数。地址不能代替内容核验。机械试改尚未保存时不将预览作为安装依据。
+
+同一服务的 `/api/practice/mounts/` 下使用 POST。沿用本机工作台请求约束，不新增独立端口。引用与归档 SHA-256 分开，前者是 PG 快照的摘要，后者核验指定对象版本。所有字段必须明确提供，不接受额外字段。
+
+| 后缀 | 请求 | 成功时 |
+| --- | --- | --- |
+| open | mechanism 引用，identity 为安装 UUID 或 null | 返回 parent、record、preview。未指定版取该机械版最新，尚无记录时取初始提案，record 为 null |
+| preview | spec、base。base 为安装引用，第一版前传 null | 只读计算，仍附原已存安装记录。依据改变时冲突 |
+| save | 在 preview 请求上增加 operation、expected、note | 重算、写对象、事务核对后返回 record 和 replayed |
+| handover | 安装引用 | 复查上游与结果后取指定归档，保留原字节 |
+
+spec 必填 mechanism、locators、thickness、error、lift、drive、handle。locators 为 single、rounds 或 relieved。板厚取 4 至 10 的整数。孔距偏差绝对值从 0 至 0.300，最多三位小数。抬高从 10 到 22，最多一位小数。drive 为 sequential 或 paired。手柄外径只取整数 44 或 48。长度为 mm。布尔值不能代替数值。operation 为一次保存意图的 UUID，expected 是预览报告摘要，note 为去掉两端空白后 1 至 160 字的单行可打印说明。相同回执重放要求整个请求相同。重放发生在重新读取对象之前，不能用来证明归档仍可下载。
+
+报告格式为 `cad-design/M12-mounting-1`。浏览器可往返的数字参与摘要，网格不参与。report 保留机械指纹、原包摘要、评审、原量程决定、两个工作位置、压架与单件定义、位姿、工具轴线、判据、待办和阻断项。items 给出已放置的新件和工具，views 按轴径给出原装配。服务按两批完整计算，未继承上一节机械试改的进度流和增量缓存。网页回读比对输入、标识、两批位置、路径、工具与必要部件，保存以服务重算为准。输入改动时原画面保留，未提交的数值不更新图形。
+
+#### 错误、并发与恢复
+
+- 422 表示结构或输入不正确。409 包括引用、依据、版本或者计算条件冲突。缺失的来源、对象或损坏快照会阻止后续操作，存储不可用返回 503。先从已确认的上游重新打开，不以最近的同名文件替换。
+- 启动时幂等增加 `cad_seat_mounts` 表。每行关联一个已存机械版本，parent 指向上一次安装版，序号在机械版本内唯一。历史版在更新上游后仍可按引用读取。上游另一机械版须独立开始。旧程序看不到新增功能，保留原表和版本化对象以便回退。
+- 读取时指定对象存储版本，外层归档上限 24 MiB。对象逻辑范围为 `seat-mounts/{机械版 UUID}`。先写版本化归档，提交前与机械版共用 PG 事务锁 (44129, 3)，再次核对基版、父版和操作号。重建和对象上传在锁外。两次核对之间若出现其他提交，早发请求不得覆盖胜出版本。失败可能留下无记录引用的对象版本，自动重试不应清桶或删除历史版本。
+- 预览读取原评审来源和指定机械归档，保存与下载另外执行上游完整核对。源归档和测量条件要随 PG 一并恢复。离线包可用于审阅，不能直接导入为可信历史。
+
+#### 重现
+
+使用上文的 Windows 开发环境，在仓库根目录运行。独立读包只需要仓库的合成件和 OCCT 依赖。离线重建重用服务的建模代码，标准输出含 OCCT 传输记录，结果 JSON 从 editions 所在的外层对象开始。测试使用项目临时环境，先确认本机 PG 容器、版本化对象测试程序和 SolidCraft CLI 就绪。
+
+```powershell
+python -m scripts.check_mounting
+python -m scripts.rebuild_mounting
+python -m pytest -q tests/test_mounting.py tests/test_mounting_evidence.py
+npm --prefix web test
+```
+
+完整重采集使用全新目录和已准备的旧版 v052、本版 v053 Linux 服务镜像。网页脚本采用 Playwright，先构建本版 web/dist。每步确认成功后再继续。不要将研究输入或测试版本写到业务存储。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$run=Join-Path '.runtime' ('mount-' + [guid]::NewGuid().ToString('N'))
+python -m scripts.mounting_cases "$run/service"
+python -m scripts.profile_mounting "$run/cpu" --cpu
+python -m scripts.profile_mounting "$run/gl"
+$env:CAD_SCREENSHOTS=$run
+$env:CAD_LINUX_TEST='1'
+$env:CAD_MOUNT_PREVIOUS_IMAGE='cad-design-workbench:v052'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+python -m pytest -q tests/test_linux.py::test_mounting_handover
+$audit=Join-Path $run 'audit'
+$null=New-Item -ItemType Directory -Path $audit
+foreach ($part in @('service','cpu','gl')) {
+  Copy-Item -LiteralPath (Join-Path $run $part) -Destination (Join-Path $audit $part) -Recurse
+}
+Copy-Item -LiteralPath "$run/mounts" -Destination "$audit/transfer" -Recurse
+python -m scripts.check_mounting --root $audit
+```
+
+独立脚本要求根目录只有四组归档。上例在全新核对目录中只放 service、cpu、gl、transfer。不要对第三方压缩包使用此脚本。比较实体位置与几何性质，重建 STEP 的文件头可变化。历史交付的原归档仍要求逐字节相同。
+
+### V0.52　连续试改、取消与过期恢复
+
+[使用步骤](CONTINUOUS.md) · [为何按位置重建](decisions/ADR-0048.md) · [实测](evidence/EV-0089.md) · [会话](../server/mechanism_run.py) · [临时结果](../server/mechanism_memo.py) · [网页收件](../web/src/mechanismProgress.ts) · [交互](../web/src/Mechanism.tsx)
+
+#### 兼容性
+
+保留 V0.51 四个路由、格式和表结构。没有新增对象前缀或迁移。同步 open 与 preview 经过同一试算逻辑，仍给原 JSON。旧 preview 入口未提供用户看到的机械基版，无法发现请求开始前的本地视图过期。新网页使用带基版的 progress。保存与下载路径继续执行完整计算。以下 V0.51 小节中有关每次完全重建、操作期间锁输入的描述适用于原版本。
+
+#### 试算协议
+
+POST `/api/practice/mechanisms/progress`，JSON 加 `X-Cad-Intent: local-workbench`。顶层字段必须含 attempt、request、fresh。每次请求使用全新 UUID。fresh 为严格布尔，true 清除该评审下的短期条目并让旧计算不能重新发布。request 二选一。
+
+- 打开用 review 和 identity。review 含已保存评审的 id 与 seal，identity 指定已存机械 UUID，null 取这条评审下的最新版或起始方案。
+- 试改用 spec 和 base。spec 结构见下节，base 是当前机械版 id 和 seal，首次设计传 null。开始时核对基版，结束时复读引用。试改无权改另一条评审或跳到其他保存点。
+
+结构不符返回 422。受理后 HTTP 200，类型 application/x-ndjson，UTF-8，Cache-Control 为 no-store，X-Accel-Buffering 为 no。每条一行，以 LF 结束，每行带相同 attempt。HTTP 分块和字符、行没有对齐保证。代理需允许逐段传输。长间隔时代理超时会导致重试，本轮未测公网代理。
+
+| 顺序 | type | 收到后可知道什么 |
+| --- | --- | --- |
+| 1 | source | origin 是评审证明指纹，record 为这次选择的机械引用或 null。已读取两份原件 |
+| 2 | plan | order 是原件顺序的两个直径。reused 只说明是否沿用上游识别，不能推断几何是否已算 |
+| 3、4 | position | 按 order 依次给 diameter、reach 和 reused，单位 mm。直径标识工作位置，不能假设第一件是 Ø20 |
+| 5 | result | record 是完整记录或 null，preview 与同步打开的详细预览一致。尚不可替换画面 |
+| 6 | done | sha256 对第 5 行的原始 UTF-8 字节计算，含行末 LF。还要等流正常结束 |
+
+任一计算阶段失败可以 error 结尾，reason 只区分 input、changed、unavailable，依次为检查输入、重开最新、核对依赖和存储。断连可能得不到任何结束帧。六行之外的内容、缺最后换行、解码失败、超过 24 MiB、请求号错、强制重算却报复用、摘要或版本不符均不得提交给图形和保存。浏览器涉摘要和 UUID 的 API 需要本地可信源或 HTTPS。收到完整结果还要用 [checkDetail 与 checkDetailRecord](../web/src/batchStudy.ts)核对报告和引用。
+
+停止或键入新值会取消上次浏览器读取。服务端的长计算在工作线程执行，检查连接的时机在读件、上游、两个位置和汇总各自开始之前。已启动的原生调用可能继续。停用本轮复用可以用全部复算，重启服务也清空所有进程内条目。保存状态不靠这些数据恢复。若在保存时连接断开，核查操作号与当前记录，勿盲发新操作号。
+
+#### 复核与复测
+
+用仓库所附样件复核。下面的命令在已激活开发环境的仓库根目录执行。脚本使用断言，保留正常 Python 模式。离线重建只执行摘要已固定的合成演练件。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_SOLIDCRAFT_CLI=(Resolve-Path .runtime/bin/solidcraft-cli.exe).Path
+python -m scripts.check_continuous
+python -m scripts.rebuild_mechanism --continuous
+python -m pytest -q tests/test_mechanism_run.py tests/test_continuous_evidence.py
+node --experimental-strip-types --test web/tests/mechanismProgress.test.mjs
+```
+
+完整采集要先按前文准备临时 PostgreSQL、版本化对象服务、浏览器、构建后的网页和本地 Linux 镜像。V0.50 建评审，V0.51 建机械版，当前版负责后续读写。各步骤成功后再继续。输出到新目录。前后对比时，先在基线 9930f24 使用该版服务及网页对同一套 measure_mechanism、profile_mechanism 串行采集，再在本版重复。避免同时运行其他高负载任务。
+
+```powershell
+$run='.runtime/continuous-recheck'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh output path' }
+python -m scripts.measure_mechanism "$run/after"
+python -m scripts.profile_mechanism "$run/cpu" --cpu
+python -m scripts.profile_mechanism "$run/gl"
+python -m scripts.profile_continuous "$run/ux-cpu" --cpu
+python -m scripts.profile_continuous "$run/ux-gl"
+python -m scripts.mechanism_cases "$run/service"
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_MECHANISM_PREVIOUS_IMAGE='cad-design-workbench:v050'
+$env:CAD_CONTINUOUS_PREVIOUS_IMAGE='cad-design-workbench:v051'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_mechanism_handover tests/test_linux.py::test_continuous_handover
+if ($LASTEXITCODE) { throw 'Check both transfers' }
+Copy-Item -LiteralPath "$run/linux/mechanisms" -Destination "$run/transfer" -Recurse
+Copy-Item -LiteralPath "$run/linux/continuous" -Destination "$run/upgrade" -Recurse
+Copy-Item -LiteralPath "$run/after/latency.json" -Destination "$run/latency.json"
+```
+
+若要用 `python -m scripts.check_continuous $run` 重验完整对照，把同机同浏览器采集的基线计时放入该目录的 before 子目录。保留 latency.json，另将两份旧版网页 journal.json 分别存为 cpu.json 与 gl.json。仓库只为旧版保留 browser、cpu、clicks、seconds、reopened 五项。检查器复核这条固定演练路径的动作和计算次数，换输入、点击或渲染模式时需要建立新实验。时间差仅作观测。归档包会带新编号和摘要，不要改动已发表的摘要去执行来源不明的原生文件。
+
+### V0.51　评审下的可编辑装配
+
+[演练](MECHANISM.md) · [设计决定](decisions/ADR-0047.md) · [实测与偏差](evidence/EV-0088.md) · [接口](../server/api.py) · [计算](../server/mechanism.py) · [实体](../server/mechanism_geometry.py) · [交接文件](../server/mechanism_files.py) · [历史](../server/mechanism_records.py) · [视图](../web/src/Mechanism.tsx)
+
+#### 交互与计算边界
+
+从双规格评审的指定 UUID 进入。网页参数 batches 标识评审，mechanism 为空值时打开该评审下最新机械版，没有记录则从评审起步。给定机械 UUID 时只开对应的历史。浏览器先重放原评审，核对两件原文、输入和结论，再用评审引用向服务发起机械请求。四个 POST 路由均以 `/api/practice/mechanisms` 为前缀，JSON 请求使用本地工作台意图头。引用由 id 和 seal 构成。seal 是快照校验值，不承担用户身份认证。
+
+| 动作 | 输入 | 返回与条件 |
+| --- | --- | --- |
+| /open | review 和 identity，后者显式给 UUID 或 null | record 和 preview。首次设计的 record 为空。已存版先核对归档对象、来源和重算结果 |
+| /preview | review、drives、mode、tool | report、fingerprint 和两组 views。工具干涉属于可见的设计结果，返回 blocked 且不生成安装成功证据 |
+| /save | operation、新版的 base 或首版 null、spec、expected、note | 服务重新计算并出两套总装。成功返回 record 和 replayed。note 是 1 至 160 字符可打印单行说明。没有可写的放行字段 |
+| /handover | 所选机械版 id 和 seal | 复核评审与工程结论，再读该版 ZIP。浏览器核对完整包 SHA-256 后提供下载 |
+
+drives 为空对象表示回到评审初值，否则必须一次传完整的一组关联。共用为 `{"common":7}`，分挡为 `{"20":16.75,"32":6.675}`。按 mm 输入数字，统一外界 4 至 20，步距 0.001，再受该次评审区间和锁定值限制。mode 为 separate 或 together，tool 为 13 或 11.5。不能提交别的支承、定位面或量程以绕过原评审。操作时禁用保存和相应输入，刷新或离开会丢弃未存的草案。取消浏览器请求没有撤回已到服务端的保存事务的效果。
+
+每次计算先依据[评审版本](../server/batch_records.py)按原顺序取件，重新核对两件的内容和确认，随后才计算轴向条件、压紧接口及实体。机械指纹覆盖工程报告，包含评审摘要、组、状态、种子、检查与待办。传输网格不进入指纹。物理证据中的指定实体读数取六位小数以减少跨端尾差。求解和触发条件仍沿用各自精度，屏显精度不可用作放行判断。
+
+#### 存储、重试与恢复
+
+启动时按 [schema.sql](../server/schema.sql) 为现有评审增加 cad_batch_mechanisms 表。历史评审无需回填。主键为操作 UUID，外键指向确切评审及上一机械版。每个评审下 revision 唯一且从 1 开始，父版最多一个后继。snapshot 保留请求、版次和归档回执，seal 取快照摘要。对象路径为 `cad-retainer/v1/mechanisms/{review}/{operation}/fixed.zip`，上限 16 MiB。按桶、版本、长度和摘要核验，禁止以同名当前对象代替。
+
+- 先查同号命令，检查前版，读原件并复算。写对象和读回通过后，在 PG 事务内取 advisory lock (44129,3)，再查命令、当前版和评审，最后插入。锁不覆盖长时间内核计算。相同命令重试返回原回执，改内容却复用操作号或基于旧版另存时拒绝。发现分叉时重新打开最新机械版，用自己的交接说明重新核对，不能自动合并尺寸。
+- 422 检查输入类型、缺项、步距和区间。409 检查来源、版本、过期结果、是否仍有干涉。对象缺失、回执异常或存储故障按 503 处理。出错不应宣称保存成功。中断可能留下未被版本引用的孤立对象。先对照数据库和对象版本，禁止以覆盖当前对象或清空桶恢复。
+- 恢复需同一时间点的 PG、评审原件、机械交接对象及各自版本、兼容 CLI 和计算版本。回退应用时保留新表和对象，V0.50 能继续读原评审，无法使用新机械入口。恢复后抽查两个版次及下载摘要。这里仅试验了从旧版评审升级和重启读取，未执行现场灾备或降级演练。
+
+#### 复核
+
+先准备前文 Python 环境、CLI 0.62.0、Chromium、网页产物、隔离 PG 和版本化对象服务。使用合成资料，本机隔离启动器会检查依赖。每条命令失败时保留当前输出，定位后换空目录重新采集。避免把旧项目证据当成新测量。第一组针对随库原件，离线改参脚本只接受内置摘要匹配的演练包。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_SOLIDCRAFT_CLI=(Resolve-Path .runtime/bin/solidcraft-cli.exe).Path
+python -m scripts.check_mechanism
+python -m scripts.rebuild_mechanism
+python -m pytest -q tests/test_mechanism_evidence.py tests/test_mechanism.py
+node --experimental-strip-types --test web/tests/mechanism.test.mjs
+```
+
+新采集需要准备与基线 b019017 相同的 V0.50 旧镜像，以及当前 V0.53 镜像。旧版用来创建上游评审。临时对象服务地址需允许本机与测试容器访问。
+
+```powershell
+$run='.runtime/mechanism-recheck'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh output path' }
+python -m scripts.mechanism_cases "$run/service"
+python -m scripts.measure_mechanism "$run/timing"
+python -m scripts.profile_mechanism "$run/cpu" --cpu
+python -m scripts.profile_mechanism "$run/gl"
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_MECHANISM_PREVIOUS_IMAGE='cad-design-workbench:v050'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_mechanism_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the transfer run' }
+Copy-Item -LiteralPath "$run/linux/mechanisms" -Destination "$run/transfer" -Recurse
+python -m scripts.check_mechanism $run
+```
+
+复核脚本仅适用于这些已知来源、左端、22 mm 孔距和约定的两份脚本行程。断言是检查的一部分，使用正常 Python 模式。不要对未知包直接执行原生命令。重采集会产生新的操作编号，比较工程判据和当前回执。Windows 与 Linux 对同一个已保存的对象应取回逐字节相同的 ZIP。
+
+### V0.50　互斥批次与共用工位评审
+
+[设计取舍](decisions/ADR-0046.md) · [演练](BATCH.md) · [采集与失败记录](evidence/EV-0087.md) · [计算](../server/batch_plan.py) · [版本](../server/batch_records.py) · [交互](../web/src/Batch.tsx) · [校验](../web/src/batchStudy.ts)
+
+#### 请求边界与不变量
+
+所有路由位于 `/api/practice/batches`，沿用本机工作台意图头和同源边界。读件采用浏览器本机或 HTTPS 的 Web Crypto 计算 SHA-256。现有单件请求的长度限制保持不变。表中的路径相对这个前缀。
+
+| 请求 | 输入与用途 | 失效处理 |
+| --- | --- | --- |
+| POST /plan | 两份 STEP 字节按 parts 顺序无分隔连续传输。表单为 Query。返回 report、fingerprint、confirm 和两套视图 | 字节不符、重复规格、版本不同或与委托冲突时不更新方案。合法但尚缺选段时返回待选 |
+| POST /save | 原样再次传输两个文件。表单为 Accept。只允许明确保存 study，重算与现场核准独立 | 旧结果、错序确认、换件、分叉、不同命令重用编号均拒绝。相同请求可重取原结果 |
+| GET 根路径 | 按时间与编号降序，单页 30 项。before 为前一页最后一项的 UUID | 缺失游标拒绝。摘要损坏项标明不可用，其他记录仍可列出 |
+| GET /{identity} | 读取不可变表单、结论、原引用和同系列最新引用 | 不凭标题找原件。按所选版核验，不将当前版替成最新 |
+| POST /source | JSON 原版 id、seal，按保存顺序拼回两份原件，浏览器依据原始长度拆分并核对两份摘要 | 缺一份或对象版本不符时整次失败。视图按两份实际输入重新生成 |
+| POST /handover | 同一 JSON 引用。复读原件，重算并完整匹配已存报告，输出 ZIP | 不导出暂缺原件、篡改或重算不一致的方案 |
+
+对 plan 和 save，Content-Type 限 application/octet-stream，禁压缩，需确切 Content-Length。每件大于零且最多 2 MiB。两件总计至多 4 MiB。X-Cad-Placement 为转义成 ASCII 的 JSON，分别限 4096 和 6144 字符。传输超时 30 秒。统一拒绝未知字段。422 对应格式、参数、几何范围或委托不符，409 对应内容或版本冲突，503 包括原始存储不可复核。此处的时间上限只约束接收原文，求解和读包另计。
+
+Query.parts 为两个 Part，顺序与文件一致，含 sha256、size、brief、pick、requiredPitch。选面 pick 包含基于当前件识别结果的 basis、外圆 target 和端面 end。可选键允许空值。每件最多 96 字的简短委托。产品层不会把文件路径、查看记录的 UI 状态或选面名称当成稳定引用。公共条件 pitch 为 21 或 22，网页固定 22。oneStop 要求止挡共用，microns 选择 30 或 32，screen 加入试挡片，extension 为 0 至 7 并限六位小数，declined 仅在 extension 为 0 时可设。界面换件清空该件委托、几何选择和公共试扩量程，保留安装架接口要求与另一件条件。
+
+Accept 中 operation 为新 UUID，base 为空或原版引用，title 为 1 至 48 个可显示字符。query 对应本次完整请求，expected 对应本次计算摘要，confirm 依次核对两个原件、轴向、几何依据、所选外圆和定位端。decision 限 study。允许保存有明确问题的评审，拒绝未指定测量对象的半成品。所有方案始终为 provisional。判定仅覆盖约定范围。
+
+#### 存储、升级与恢复
+
+首次初始化时在项目自己的隔离 PG 中增加 [cad_batch_reviews](../server/schema.sql)。无原表变更或历史记录回填。每条记录的系列与版次组合唯一。第一版 ID 等于系列 ID。后继保留原 ID、摘要和同一系列。PG 中的规范字节及摘要绑定两个原件的桶名、版本、摘要与大小。网页与交接包均不含存储定位凭据。
+
+先读取基版和当前版，在事务外复算。每份原文以独立的对象版本保存并读回。最后在短事务持有评审写锁，再查操作重放及基版，追加一条快照。某一原件上传失败或另一编辑先落库，可能留下未被引用的对象版本，不会产生只保留一件的半版。没有自动清理对象的任务。需要恢复时，应同时恢复同一时点的数据库与全部原始对象版本到隔离副本。先核对系列、摘要和交接包，再决定是否切换。旧版程序不展示该表，回退需保留新版表与对应对象。
+
+交接 ZIP 中的 shaft-20.step 和 shaft-32.step 为原始工件，文件名按已识别的规格固定。review.json 包含方案引用、表单、两批报告与判断，readme.txt 为评审说明。sha256.txt 列出其余四项。导出采用确定性顺序与固定 ZIP 时间戳，中央目录中建档系统字段统一为 0，避免默认值随操作系统变化。两个平台对同一版按完整文件比对，未对不同压缩库版本作出保证。交接包不包含工位可制造图纸和外部部门授权。
+
+#### 离线复核与独立重采集
+
+从仓库根目录、已激活的开发环境运行。离线核验只接收仓库中约定的合成样件和采集目录，需保持 Python 断言启用。
+
+```powershell
+python -m scripts.check_batch
+python -m pytest -q tests/test_batch_evidence.py
+npm.cmd --prefix web test
+```
+
+重采集前准备 Windows 临时 PG、临时版本化 MinIO、Solidcraft CLI、Chromium、已构建的 web/dist，以及可由主机和容器共同访问的隔离环境。旧版镜像使用 7a174f0 对应的 V0.49。当前镜像使用本版文件。避免覆盖已有实测，逐步核查每条命令的退出码。换到未使用的目录名不影响结果。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$run='.runtime/batch-recheck'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh output path' }
+python -m pytest -q tests/test_batch.py
+python -m scripts.batch_cases "$run/service"
+python -m scripts.profile_batch "$run/cpu" --cpu
+python -m scripts.profile_batch "$run/gl"
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_BATCH_PREVIOUS_IMAGE='cad-design-workbench:v049'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_batch_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the transfer run' }
+Copy-Item -LiteralPath "$run/linux/batches" -Destination "$run/transfer" -Recurse
+python -m scripts.check_batch $run
+```
+
+V0.50 离线构建的两个中间镜像分别保留为 v050-prezip 和 v050-ui。最终镜像修复归档字段，本机 v050 与 v050-zip 均指向该镜像。用当前测试重新采集时请使用当前服务镜像，旧镜像保留用于复查当时的实现。重采集会产生独立 UUID 和计时。按本次资料重算，不能要求与历史记录逐字节相同。不同系统读取同一条记录时，应能取回相同版本的交付。
+
+### V0.49　连续换件与设计依据
+
+[演练说明](PRECEDENT.md) · [工程判断](decisions/ADR-0045.md) · [实测与反例](evidence/EV-0086.md) · [查找与比对](../server/precedent.py) · [原位复核与提交](../server/duty_change.py) · [工作台交互](../web/src/Precedent.tsx) · [前端校验](../web/src/dutyChangeStudy.ts)
+
+#### 只读提示和已采用结果的区别
+
+使用上一节开发环境及下方 V0.48 的 STEP 二进制接口。首次打开新件时无需附加请求。工作台在响应中查找可选字段 `precedent`。对应的提示是读取时计算的，不改变原分工、工位和已签历史报告。无历史时不附提示。
+
+| 提示 status | 判据与行为 |
+| --- | --- |
+| available | 在当前分工或连续的祖先版本找到已采用目标。沿途两项的工位引用和分工未变。各有唯一正重叠外圆。待工程师核对新选段 |
+| reassigned | 曾变化过职责或分工方式。回看来源，不提供引用入口 |
+| edited | 关联工位版本变过。需要按当前版独立复核 |
+| ambiguous | 可能的同规格外圆不唯一、没有正重叠，或用户选择错段。clarify 自 0 起标识需要消歧的任务 |
+| unavailable | 父引用、版次或封存记录无法验证。不提供未核实的历史内容 |
+
+提示的 `basis` 只携带已采用设计的出处、两工位引用、被检工件、方向、目标、端面、保护项、外伸前后值、窗口、实得余量和是否改过硬点。`evidence` 固定为 `accepted-design`。不可用的记录不带 basis。页面允许打开原版分工，并在新件上分别点选两段。同一按钮只对当前显示的选段和目标求解。
+
+#### 有来源的委托
+
+工程师明确参考先例时，在原 review 的 JSON 头中同时提供以下内容。
+
+- `base` 仍是当前分工的 id 与 seal。`selection` 来自本次 STEP 的轴向、识别依据和两个不同目标键。文件长度与 SHA-256 仍按本次原始字节校核。
+- `precedent` 是来源分工的 id 和 seal，取自先例提示的 basis.source。来源可以是当前版，或引用关系仍完全连续的较早版本。服务从 base 独立回查并比较，不能按请求中的任意 ID 搜索其他分工。
+- `goal` 指向本次要调整的新外圆键和本次明确的受控中文条件。可以改写下限。改换工位应退出先例引用，独立发起新要求。单独给来源、没有明确目标、缺少任一外圆、越出责任范围或依据不符时停止。只使用普通手动或普通目标时无需 precedent。
+
+引用成功后 `report.comparison` 记录 basis、本次原位定位余量 atCurrent、本次窗口 currentWindow、下限是否变化 changedGoal 与结果 result。保持和调整分别为 keep、adjust。其他结果沿用 V0.48 的不通过状态。原位诊断的数值不能用作采用凭据。新的目标仍要经过原几何检查，采用仍要求本次完整的 expected、操作编号、两项动作和必要的硬点变更依据。
+
+写入前重新读取来源并核对分工和关联的工位版本，必要时锁住查到的父记录。内容冲突返回 409。由原分工、工位或文件损坏导致的不可恢复读取错误仍按原失败处理。旧手动换件的 query 及指纹不添加空引用。已采用的新分工在重开时保留比较结论，[改动清单](PART_LIST.md)和交接文字也保留来源。若最新分工不带目标，后续回查仍会验证经过的各个版本。旧分工原文不可通过改签或删除字段来适配旧程序。
+
+#### 复现、升级与回退
+
+不增加外部推理、索引服务、依赖或数据库表。生产页面、API 和工作进程要使用兼容版本。在隔离副本上以旧版分工试算，核对既有记录与同工件选择，再验证新版本出件。备份 PG 和对象版本时保留同一时间范围。在途任务、已交付内容和新决定应另行保全。旧服务无法理解新引用，回退时使用可恢复的配套快照。
+
+离线复核已提交的合成资料。使用启用断言的开发环境，先确认源文件完整。
+
+```powershell
+python -m scripts.check_precedent
+python -m pytest -q tests/test_precedent_evidence.py
+npm.cmd --prefix web test
+```
+
+重新采集使用 Windows 本机隔离 PG、启用对象版本的临时 MinIO、Solidcraft CLI、构建好的生产网页、Chromium 和 Linux 容器。旧镜像基线 80c87c3。按下列次序从仓库根目录执行，每一步成功后继续。目录已存在时选择新的目录，保留原有试验资料。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$run='.runtime/precedent-new'
+if (Test-Path -LiteralPath $run) { throw 'Choose a new run directory' }
+python -m pytest -q tests/test_precedent.py
+python -m scripts.precedent_cases "$run/service"
+python -m scripts.profile_precedent "$run/cpu" --cpu
+python -m scripts.profile_precedent "$run/gl"
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_PRECEDENT_PREVIOUS_IMAGE='cad-design-workbench:v048'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_precedent_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the transfer' }
+Copy-Item -LiteralPath "$run/linux/precedent" -Destination "$run/transfer" -Recurse
+python -m scripts.check_precedent $run
+```
+
+[服务采集](../scripts/precedent_cases.py)与[浏览器试验](../scripts/profile_precedent.py)分别从空白测试环境运行。平台用例内部跨进程共享隔离存储。未配置旧镜像只能做同版读写，不能满足旧版接手的离线证据要求。[核验器](../scripts/check_precedent.py)按每次运行的记录判断父版、工位、实际工装和清单是否一致，不跨独立样本复制库内标识。
+
+### V0.48　按定位余量反求止挡
+
+[操作](POSITION_GOAL.md) · [取舍与公式](decisions/ADR-0044.md) · [实测](evidence/EV-0085.md) · [解释和求解](../server/position_goal.py) · [两项复核与采用](../server/duty_change.py) · [实体校验](../server/workpiece_change.py) · [界面](../web/src/PositionGoal.tsx) · [浏览器核对](../web/src/dutyChangeStudy.ts)
+
+#### 接口和状态
+
+沿用二进制 STEP、`Content-Type: application/octet-stream` 和 `X-Cad-Placement`。请求头为 ASCII 转义的 JSON，文件不嵌入请求头。支持两项独立、原设计仍有效的测量职责。必须先有一次带文件、未选段的复核，从响应取得方向、识别依据和可选外圆键。委托的输入可以更早，不会在对象还未绑定时产生求解或采用指令。
+
+| 阶段 | 合同增量 |
+| --- | --- |
+| `POST /api/practice/duties/review` | 原有 `base`、`size`、`sha256`、`selection` 不变。有目标时加 `goal`，仅有原文 `text` 和所选新外圆键 `target`。该键必须在 `selection.targets` 内，顺序沿用原分工。不存在由调用方指定最优值的参数 |
+| 复核结果 | `report.query` 原样携带有效请求。新增的 `report.objective` 记录所属工位、保护项、目标位置和端面、下限、窗口约束名、缩减区间、设计网格上下限、最大可留、建议值、状态及最坏测线。有效候选放在该项 `byGoal`。原 `check`、`near` 保留用于对照。视口取对应的 `goalStudy` 与 `goalStop`，显示数据不参与授权 |
+| `POST /api/practice/duties/adopt` | 原文件、同一份 query、复核指纹 expected、操作 UUID、换件理由和有序两项 actions。选择动作分别是指定项 `goal` 和另一项 `keep`。变更硬点需对应原规则版本、旧值、新值、变更理由。改口、修改目标或换段后丢弃旧确认。端点重算原位与候选，检查记录版本后才续版 |
+| 重新打开与交付 | 新分工 `change.command` 和 `change.review` 保留委托原文和结论，所选工位换件回执包含求解条件 `criterion`。换件分工的工装改动清单携带 `instruction` 和 `objective`，交接 ZIP 的 JSON 与文字同时保留。单独打开工位时以分工版次追溯本次全部职责 |
+
+`ready` 只表示方案通过本版限定的复核，可以交由工程师核准。`protected` 表示保持项原位复算未通过。`blocked` 表示没有原始窗口。`insufficient` 表示没有达到下限的可用位置。`geometry` 表示具体候选的后续检查未通过。除 ready 外不得采用，返回中的几何上限或数字候选只能用于解释。语意或格式问题通常返回 422，目标关系、已签结论、硬点或版本冲突返回 409。读取期间对象存储不可用时保留原版，恢复后重新核对。网络中断若需确认原操作是否成功，按同一操作编号和完整参数重试。
+
+#### 兼容性与恢复
+
+没有新依赖、数据库迁移或新存储服务。保持未带目标的旧数据格式、指纹路径与手动复核。当前网页、API、出件进程和校验器配套升级。旧服务不能解释 `goal` 动作。先在副本用旧版分工核实无目标复核，保全升级前 PG 与所有对象版本及在途任务的配套备份。若要回退，另外保全新增版本和交付，再恢复兼容的数据与程序。禁止在业务数据上删除新字段或重签记录。
+
+#### 离线复核与重新采集
+
+使用已装开发依赖的独立环境，先在仓库根目录复核已提交的合成数据。离线读取不要求在线 CAD 服务。完整性校验以正常 Python 模式运行，不能使用忽略断言的优化模式。
+
+```powershell
+python -m scripts.check_position_goal
+python -m pytest -q tests/test_position_evidence.py
+npm.cmd --prefix web test
+```
+
+重新采集需要生产网页、Solidcraft CLI、本机测试浏览器、Docker Desktop、隔离 PG 与启用版本控制的临时 MinIO。按本文的 Windows 环境准备好旧版 1022bc2 与当前版 Linux 镜像。使用同一全新目录，以下各步成功后再运行下一步。没有旧镜像只能验证同版流转，完整验收需要旧版。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$run='.runtime/position-new'
+if (Test-Path -LiteralPath $run) { throw 'Choose a new run directory' }
+python -m pytest -q tests/test_position_goal.py
+python -m scripts.goal_cases "$run/service"
+python -m scripts.profile_position "$run/cpu" --cpu
+python -m scripts.profile_position "$run/gl"
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_GOAL_PREVIOUS_IMAGE='cad-design-workbench:v047'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_position_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the transfer' }
+Copy-Item -LiteralPath "$run/linux/objective" -Destination "$run/transfer" -Recurse
+python -m scripts.check_position_goal $run
+```
+
+运行[采集器](../scripts/goal_cases.py)、[界面旅程](../scripts/profile_position.py)与[跨端用例](../tests/test_linux.py)时，各自创建隔离数据。跨端用例内部共用一份临时数据，核实旧版创建、Windows 试算、新版 Linux 采用与出件、Windows 回读、Linux 重启。独立核验先读 STEP 轮廓并枚举误差极限和外伸，再按每次采集内部的版本、实体和清单逐一对照。不同次运行间操作 UUID、对象版本和耗时不同，不能以文件整体散列跨批次判等。
+
+以下小节保留已有清单和历史路径的技术说明。当前镜像命令对应本版，旧版定量复现请切回对应提交。
+
+### V0.47　逐项核对和复用几何
+
+[操作路径](PART_PROGRESS.md) · [设计依据](decisions/ADR-0043.md) · [原始观察与限制](evidence/EV-0084.md) · [计算与快照](../server/part_list.py) · [短时存储](../server/part_memo.py) · [事件](../server/part_stream.py) · [浏览器校验](../web/src/partStudy.ts) · [交互](../web/src/PartList.tsx)
+
+#### 运行条件与升级
+
+沿用 V0.46 的进程、数据库、对象版本控制和依赖。服务与网页成套更新，无新增迁移。升级前保留可恢复的 PG 和对象存储一致副本，核实在途出件，先在副本验证。回退时保全新增数据和已下载的清单，再恢复配套版本。复查的短时计算留在进程中，无恢复步骤。内核或服务更新后要重启进程。
+
+新网页需要支持 Fetch 响应流、TextDecoder、AbortController 与 Web Crypto 的浏览器。保留原预览、同步核对和下载三个入口。就绪版增加出件回执摘要 `packageSeal`，供快照和最终指纹区分相同内容的不同绑定。升级后按旧已出件回执下载可能返回 409，重新核对后按本次指纹下载。旧 ZIP 可按原格式离线读。新旧服务不得在一个请求序列中交替使用。
+
+#### POST /api/practice/parts/progress
+
+沿用 JSON 与 `X-Cad-Intent: local-workbench`，请求含 `kind`、`base` 和必填严格布尔 `fresh`。下例在已配置意图头的 httpx 客户端上使用刚读取的工位版本，供开发调试。生产页面还执行逐字段、长度和结束状态校验。
+
+```python
+import json
+
+q = {"kind": "records", "base": edition["ref"], "fresh": False}
+with web.stream("POST", "/api/practice/parts/progress", json=q, timeout=180) as res:
+    res.raise_for_status()
+    assert res.headers["content-type"].split(";")[0] == "application/x-ndjson"
+    for line in res.iter_lines():
+        event = json.loads(line)
+        print(event["type"], event.get("when"), event.get("mode"))
+```
+
+| 事件 | 消费规则 |
+| --- | --- |
+| start | 第一条，含 fresh 和预览 proof。核验来源和所选版后，按 stations 的顺序列出已存在的 before、after。只有初版或暂缓时不伪造另一侧 |
+| side | 对应下一条预定的 index、when 和 ref。computed 为本次重算，retained 为本次已核实输入并复用计算，incomplete 为未就绪、受阻或校验缺口。核对 state、evidence 和三行 lines，更新这一项 |
+| done | 仅在所有侧都返回且末次快照吻合后给出 proof。浏览器核验过程累计的所有字段与终帧一致。checked 可以为真而 complete 为假，此时只可导出待补清单 |
+| error | 中途快照或任务冲突为 changed，服务异常为 unavailable。整轮作废，重新发起。单侧缺件属正常 side 事件 |
+
+UTF-8，每条以换行结尾，服务器规范编码排序键。响应禁 HTTP 缓存，并要求不缓冲转发。反向代理也需支持流式转发，避免响应合并和过小的空闲超时。浏览器对总量设 2 MiB 上限，按增量解码。截断、乱序、混入其他版本、多终帧、结束后有多余消息、读取失败都不能导出。服务发出首条前仍按 HTTP 状态处理 403、409 和 422 等错误。发出后 HTTP 200 只能说明请求开始。
+
+关闭、停止及组件卸载会中止连接。服务在进入下个步骤和结束复查前检查断开。无后台清单续跑、跨进程进度恢复或原生调用硬中断。浏览器切换模型只改变观察对象。核对就绪版时，每次都按封存记录重新读对象，不能因前次成功跳过存储检查。短时存储的容量、失效和并发取舍见 ADR-0043。更改几何判定、模板或内核时需检查身份覆盖和版本标识。
+
+#### 离线复核和负例
+
+以下命令从仓库根目录执行。准备好锁定依赖，启用 Python 断言。前两条用已有的合成证据，无需运行服务、PG 或 MinIO。前端测试也重放已采集的事件。逐条检查退出结果。
+
+```powershell
+python -m scripts.check_part_progress
+python -m pytest -q tests/test_part_timing.py
+npm.cmd --prefix web test
+```
+
+核验器读取 before、after、service、cpu、gl、transfer，复核调用次数、单次缺项、三个时间样本、交付包、清单内容和九组事件。它复用 [V0.46 独立几何校验](../scripts/check_parts.py)，不依赖在线清单服务的判定。输出可与 [independent.json](evidence/data/v047/independent.json) 对照。
+
+#### 在独立环境重新采集
+
+先按本文准备临时 PG、启用版本控制的 MinIO、Solidcraft CLI 和生产网页。CPU 和 WebGL 使用同一前端。关闭在线推理，逐条运行，任一步失败时保留对应目录。基线和新版要在同一机型、相同依赖和可比负载下使用相同的 [bench_parts.py](../scripts/bench_parts.py)。
+
+1. 从提交 `4c2af08` 准备独立的 V0.46 源码目录，在该目录的 scripts 中仅加上本版 bench_parts.py。使用配套环境与 CLI，先执行 `python -m scripts.bench_parts <本轮绝对路径>/before`。下方选定的本轮目录应当全新，before 由这个命令创建。已有归档可直接做离线复核，无需改动任何原目录。
+2. 切回 V0.47 仓库，配置同一次采集的路径。先单独计时，避免同时跑其他重型用例。再跑浏览器、服务与平台验证。没有 V0.46 镜像只可验证同版接手，不能通过完整离线复核。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$run='.runtime/part-progress-new'
+if (!(Test-Path -LiteralPath "$run/before/stem.json")) { throw 'Missing baseline' }
+python -m scripts.bench_parts "$run/after"
+python -m scripts.parts_cases "$run/service"
+python -m scripts.profile_parts "$run/cpu" --cpu
+python -m scripts.profile_parts "$run/gl"
+python -m pytest -q tests/test_part_progress.py
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_PROGRESS_PREVIOUS_IMAGE='cad-design-workbench:v046'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_progress_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the transfer' }
+Copy-Item -LiteralPath "$run/linux/progress" -Destination "$run/transfer" -Recurse
+python -m scripts.check_part_progress $run
+```
+
+测试环境自动使用隔离数据。服务、浏览器和跨平台采集为独立运行。比较输入时对照原件摘要、研究指纹及完整几何证据，单次生成的库内标识和对象版本不在跨环境直接比较范围内。核对同一次试验中的重复回执时必须逐字段相同。时长用于观察分布，未用硬编码时间门槛判断成败。
+
+#### 外来件等待时间
+
+原有外来件页面在 CPU 方式检查袖套与轴的接触时，保留 Playwright 原断言。另用以下命令把同一输入分成点击、请求、服务、隔离进程和页面出现文字的时段。多次采集时换用新目录，记录当时重型回归是否在运行。
+
+```powershell
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS="$run/incoming"
+python -m pytest -q tests/test_support_browser.py::test_incoming_journey
+python -m scripts.profile_incoming "$run/contact" --cpu
+```
+
+诊断脚本读同一合成 STEP，重复三次。在专用测试进程内计时原有服务调用，不替换实际计算。页面通过 MutationObserver 观察首次出现「存在接触」。诊断采集独立于回归的时间限制，记录 DOM 信号，不代表最终像素呈现。
+
+以下 V0.46 小节继续说明三个兼容入口和原有文件格式。以本节的重新读取、复用和失效语义为准。
+
+### V0.46　按已保存的版本核对工装改动
+
+[工程师操作](PART_LIST.md) · [ADR-0042](decisions/ADR-0042.md) · [验收结果](evidence/EV-0083.md) · [范围和状态](../server/part_list.py) · [核验证据](../server/part_files.py) · [离线包](../server/part_sheet.py) · [工作台](../web/src/PartList.tsx) · [浏览器校验](../web/src/partStudy.ts)
+
+#### 运行与升级
+
+沿用已有单用户工作台、PG 和启用版本控制的对象存储。无迁移、无新依赖和新的常驻进程。读取旧版时，需要原工件对象、版本信息、对应模型的依赖和可兼容的内核。先保存配套服务、网页以及 PG 和对象的一致备份。停止新增写入并核实在途出件，替换服务和页面，在副本确认读取、取回和交接。回退时保全新资料，按原有程序版本与存储恢复。清单可重新计算，下载文件需由交接人留存。数据库没有新增清单副本。
+
+#### 三个请求
+
+使用 JSON 和工作台的 `X-Cad-Intent: local-workbench` 头。POST 入口位于 `/api/practice/parts`。传入已保存的具体引用，不接收客户端拼接的前后件、模型、路径、场景、目标或版本范围。
+
+| 路径 | 载荷 | 结果 |
+| --- | --- | --- |
+| `/api/practice/parts` | `kind` 为 duties 或 records，`base` 含该版 id 和 seal | 读取设计和当前任务状态。checked 与 complete 均为 false，已生成文件显示 pending |
+| `/api/practice/parts/check` | 同上 | 仅对 ready 且可核验的侧读取文件。返回 report 与 fingerprint。checked 为 true，全部前后版均已核验才 complete |
+| `/api/practice/parts/download` | 同上，加 `expected` 为上一次 check 的 fingerprint | 重新检查。匹配则返回 application/zip，携带 X-Cad-Parts 和 X-Cad-Sha256。名称含所选 id 前 8 字符与 checked 或 partial |
+
+示例用工作台已读到的一条具体工位引用。下载示例只检查响应，写盘前还需按上表核对附件名和长度。以下 Python 在已有 `web` 客户端具备工作台请求头、`edition` 来自该连接时执行。
+
+```python
+from hashlib import sha256
+
+url = "/api/practice/parts"
+q = {"kind": "records", "base": edition["ref"]}
+preview = web.post(url, json=q).raise_for_status().json()
+proof = web.post(url + "/check", json=q).raise_for_status().json()
+key = proof["fingerprint"]
+response = web.post(url + "/download", json={**q, "expected": key}).raise_for_status()
+assert response.headers["X-Cad-Parts"] == key
+assert sha256(response.content).hexdigest() == response.headers["X-Cad-Sha256"]
+```
+
+- report 的 format 为 `cad-design/M12-parts-1`，unit 为 mm。query 保持原引用。previous 是直接来源版或空，latest 表示当时的最新版本。fingerprint 为按键排序、紧凑 UTF-8 JSON 的 SHA-256。它绑定整份报告，包含任务状态，不能用作永久物料号。
+- stations 含每项的 owner、target、decision、amendment、before、after 和 lines。换件关联两项，单工位一项。每侧含具体引用、系列、工件摘要、登记版本、位置、工装规格、硬点、依据、未决问题、当前任务及文件证据。引用缺失和存在但未出件不同。多次暂缓允许两侧都空。
+- lines 固定为 jaw、screw、fence，quantity 为 1、2、0，单位为件。plan 为 keep、adjust、move、initial、independent、defer 或 blocked。result 表达文件核验后的 same、changed、moved、review 或 unknown、initial、independent、defer、blocked。两侧证据齐全时 same 对象分列 step、document、value、poses。逐项判断以 [ADR-0042](decisions/ADR-0042.md) 为准。
+- evidence 只有 verified 才存在，含父研究摘要、实体和原生文档摘要、控制参数、体积、局部包围盒、绕 Z 角度及总装平移、简化螺纹与邻近工具条件。网页截断的摘要用于辨认。完整值在 JSON 内。读取 `.sc` 只查唯一 `document.json` 的一个用户参数和度量单位，文档上限 2 MiB，不自动执行任何转交的原生文件。
+- failed、cancelled、队列和各运行阶段沿用后台语义。missing 表示还没有任务。source 表示无法复核原件或已存研究，receipt 表示交付凭据异常，unavailable 表示无法读取对象，invalid 表示大小、摘要、包、几何或研究校验失败。可定位到单侧的缺口保留另一侧证据。blocked 仍需处理设计问题。
+- 缺意图头返回 403。请求不合法返回 422。不存在的引用、分工无换件依据、关联被换、快照变化或过期下载返回 409。按需处理 503 等服务异常。清单不排队、不上传、不自动重试出件。页面从现有工位接口按版重建视图，旧请求中止后忽略迟到结果。查看任务的即时进度与核对观察时点分开，按版补齐后需手动重新核对。
+- `parts.json` 保存完整回执，`change-list.txt` 是带 BOM 的 UTF-8，`sha256.txt` 登记这两份内容。导出不含 STEP、原生文件或存储地址。浏览器验证类型、状态、回执、附件名、长度上限 2 MiB 和 ZIP 摘要。跨平台比较三个条目的实际内容。
+
+#### 重放与重新采集
+
+按下文准备依赖。先独立重放仓库合成资料。这一步不要求启动业务服务。浏览器回归需先构建生产网页并准备隔离测试环境。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_parts
+python -m pytest -q tests/test_parts_evidence.py tests/test_parts.py
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+python -m pytest -q tests/test_parts_browser.py
+```
+
+全量重采集需 Windows、Playwright、Docker Desktop、主机与容器都能访问的临时 PG 及版本化对象存储、v045 和 v053 服务镜像。用已激活的开发环境从仓库根目录执行。逐步检查返回值，先后运行，保持每次目录独立。
+
+```powershell
+$run='.runtime/part-list-new'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh directory' }
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.parts_cases "$run/service"
+python -m scripts.profile_parts "$run/cpu" --cpu
+python -m scripts.profile_parts "$run/gl"
+python -m scripts.time_parts "$run/time"
+$env:CAD_PARTS_PREVIOUS_IMAGE='cad-design-workbench:v045'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_LINUX_TEST='1'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_parts_handover
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the test output' }
+Copy-Item -LiteralPath "$run/linux/parts" -Destination "$run/transfer" -Recurse
+python -m scripts.check_parts $run
+```
+
+省略 CAD_PARTS_PREVIOUS_IMAGE 仅测试同版接力。完整核查要求原版确实由旧版 Linux 生成。时间、操作号、交付凭据随本轮试验变化，独立核验器读取本次实际文件，并重新检查合成 C、D、E、包内 STEP、安装位置和文档。核验器使用 Python 断言，在启用断言的环境下运行。计时脚本仅记录调用，真实执行隔离的四包出件、预览、两次核对和一次下载。
+
+### V0.45　同一次换件检查两项已投用的工位
+
+[操作与数值示例](DUTY_CHANGE.md) · [ADR-0041](decisions/ADR-0041.md) · [实测与失败记录](evidence/EV-0082.md) · [换件计算](../server/duty_change.py) · [事务与分工](../server/duty_records.py) · [浏览器校验](../web/src/dutyChangeStudy.ts)
+
+#### 运行与数据
+
+- 入口沿用 `/?practice=1&records=&duties=`。打开已有分工后进入「复核两项换件」。无独显时可用 `/?practice=1&records=&cpu&duties=`。CPU 视口、三维投影选择和文字编号选择共用服务器的精确几何判定。没有新后台进程、外部推理或收费调用。
+- 一次 POST 对应一个输入文件，两阶段复核和保存各需重新发送同一份原文。浏览器保留本次文件至放弃或重选，提交时按原文件摘要再核对。单个请求中复用新旧轴的识别结果。服务从已存版本读取原始对象，用单工位计算逐项复核。不跨请求信任已有试算。
+- 使用现有 PostgreSQL 表与启用版本的 S3 兼容存储。新增字段在快照中，未更改 SQL 模式。旧版无 change 字段，既有分工表单的 picks.installations 为缺省时不写入。新快照含换件依据、工具和任务标识，不在代理、队列和日志中转存原文或请求头。授权范围仍是受控本地工作台。
+- 安装前停写并核实在途出件，备份同一时点 PG、引用的对象版本及旧程序。一起切换服务和网页。先在隔离副本读取旧分工与硬点，再做换件。旧程序不了解新快照和试算起点。需要回退时先保全新数据，停止写入，在副本恢复配套旧程序、库与对象，核对旧版本后再切换。
+
+#### 两阶段复核与确认
+
+请求在 `/api/practice/duties` 下。POST 要求 `X-Cad-Intent: local-workbench`、`application/octet-stream` 和已知长度的 STEP 原文（1 至 2097152 字节）。`X-Cad-Placement` 为紧凑 ASCII JSON，中文用 Unicode 转义。review 限 4096 字符，adopt 限 6144。单位为 mm。引用为具体版 id 与 seal，目标键属于对应来件。
+
+| 接口 | 所需输入 | 响应与验证 |
+| --- | --- | --- |
+| POST `/review` 初次 | base 为当前分工，sha256 与 size 绑定新件，selection 为 null | 复查原分工与关联工位。返回新旧件、轴向与总装依据、每项原段、定位端、可选外圆与轴向重叠长度。未指定对应时不得保存 |
+| POST `/review` 指定 | 其余相同。selection 包括新版 axis、basis 和按职责顺序的两个 targets | report 和 fingerprint 是确认依据。另返用于观察的场景、原件和工件。slots 分别包括旧引用、对应段、按原位的 check、可选的 near、worst 和独立设计 independent。未落实项没有原位报告 |
+| POST `/adopt` | operation 为新 UUID，query 为第二次请求，expected 为整单复核摘要，reason 为 1 至 156 字单行依据，actions 恰好两项 | 返回 board 和 replayed。每项重算。新分工为原系列后继，引用各自实际采用的工位。两项确认同一原版发生竞争时，过期一方不会生成部分新版 |
+
+每个 action 均有 prior（原工位引用或 null）、target、end、decision、reach、amendment。字段为空时明确传 null。reach 为 4 至 20 的数值或暂缓时的 null，必须等于选项报告里的原值，不由客户端另算。决策有以下约束。
+
+| decision | 要求 | 写入方式 |
+| --- | --- | --- |
+| keep | 原位通过 | 原工位追加新件依据，保留硬点 |
+| nearest | 重建可行且最接近原挡的方案与余量方案有别 | 使用近端报告续版 |
+| margin | 重建可行 | 采用余量方案续版 |
+| new | 已分配、确有独立可行设计、原工位无项目硬点 | 新工位第一版。原工位不变 |
+| defer | 两项仍须对应到有效段。不得携带外伸或变更核准 | 新分工该项的 owner 和关联为空，原工位保留。最多暂缓一项 |
+
+硬点变动时 amendment 放入规则的 updated 标识 rule、before、after 和 1 至 180 字单行 reason，其他情况传 null。每项还会核对旧工位的通道、预算、工具、原目标与端面、固定与父研究。原分工有显式指定时，暂缓只将新版留待落实。原先的分配可从该版换件复核及前版查看。
+
+普通 `/plan` 与 `/save` 仍可按既有方式使用。新版分工继续编辑时保留 picks.installations 两组 side、reach、initialY。initialY 在 −8 至 8 之间，表示该工位的试算起点。沿用或调整复现原中点，独立新建或未落实按初始布置计算。继续引用工位须通过实际计算和匹配检查。改号时按新目标重建短句并核对顺序、职责、路线与委托限制。
+
+#### 提交异常与恢复
+
+1. 请求体大小、标识、目标和重复选择出错，按服务提示修正。写入意图不符为 403。格式错误或缺少所需任务为 422。依据、硬点、状态不符或操作号已用于另一请求为 409。依赖的原始对象不可用会阻断复核，实测为 503。
+2. 在写前完成几何重算与对象版本准备。PG 短事务取得与普通分工相同的建议锁 (44129, 1)，对相关工位复查当前版并加锁。分工和新工位共享一次提交。数据库回滚后可能遗留未引用的对象版本。保留供后续审计，禁止凭空列表或一次失败推断可以删除。
+3. 保存响应丢失时，用完全相同的操作号、请求和原文件重试。已有相同结果时返回原分工并标记 replayed。修改参数或改用新文件要重新复核。浏览器刷新丢失未保存试算，先从记录确认是否已落库。最新版有变化时重新核准，不自动覆盖。
+4. 从本次各条工位引用分别提交出件，按原工位系列、版次、摘要与出件任务核对结果。交付资格、生成进度和实物复用分别记录。旧版仍可从历史入口取回已有包。没有自动下发、实物审批或自动清理。
+
+#### 复验与重采集
+
+已存证据可以离线核验。改参脚本只处理仓库中两份固定摘要的合成接手包，使用本机 SolidCraft CLI。服务测试用隔离环境。先按下文安装依赖。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_duty_change
+python -m scripts.rebuild_duty_change
+python -m pytest -q tests/test_duty_change_evidence.py tests/test_duty_change.py
+npm.cmd --prefix web test
+```
+
+重采集需 Windows、Docker Desktop、Playwright、可供主机和容器共同访问的临时 PG 与版本化存储、独立的 v044 和 v053 服务镜像。提前按本文完成网页构建。逐步确认成功后再运行下一条。命令从仓库根目录运行，在新的测试目录写入合成证据。
+
+```powershell
+$run='.runtime/changed-stops-new'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh directory' }
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.duty_change_cases "$run/service"
+python -m scripts.profile_duty_change "$run/cpu" --cpu
+python -m scripts.profile_duty_change "$run/gl"
+$env:CAD_CHANGE_PREVIOUS_IMAGE='cad-design-workbench:v044'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_LINUX_TEST='1'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_two_stop_change
+if ($LASTEXITCODE -or (Test-Path -LiteralPath "$run/transfer")) { throw 'Check the test output' }
+Copy-Item -LiteralPath "$run/linux/change" -Destination "$run/transfer" -Recurse
+python -m scripts.check_duty_change $run
+```
+
+省略 CAD_CHANGE_PREVIOUS_IMAGE 只验证同版交接。完整核对要求实际 V0.44 起点。新运行的时间、操作号、缓存和档案散列都会变化。核对计算、原件、责任、版本、实物几何与文件关联。不可为了让改参程序执行外部文件而替换可信包摘要。
+
+### V0.44　同一来件的两项测量职责
+
+[工程师操作](DUTIES.md) · [分工和版本决定](decisions/ADR-0040.md) · [实测](evidence/EV-0081.md) · [试算](../server/duty_plan.py) · [保存](../server/duty_records.py) · [网页核对](../web/src/dutyStudy.ts)
+
+#### 运行与升级
+
+- 使用相同的工作台依赖和启动方式。未新增在线推理、共享账号或常驻计算器。受限中文解释与单工位研究均在工程服务运行。新建入口为 `/?practice=1&records=&duties=`，已存分工在 duties 后指定该版操作 UUID。保留 cpu 查询参数可复核降级视口。
+- 升级前停止新提交，核查在途出件，保留同一时点的 PG 及所有引用的对象版本和配套旧程序。升级应用时同时升级静态资源。首次启动需允许服务建表及索引。只新增 cad_duty_plans 和 cad_duty_date。既有工位不需要补写分工。先读已知旧版，确认记录和约束，再在隔离副本复现下述接手路径。
+- 每一版分工保存两项计算、文字与选面、版本和关联。新工位沿用既有原件保存与固定研究格式。分工不单独复制 STEP，允许从任一已关联工位取得相同原始字节。当前从第一个有引用的工位取回。读取失败时先恢复该版指定对象，不临时切换来源或用同名文件替代。
+- 保存期间的事务级建议锁为 (44129, 1)。需要 PG 外键、唯一约束和正常的锁语义。两个工位与分工的数据库提交可以一同回滚。原件入库先于最终检查，未引用对象可能留在版本化存储。不要根据空列表手工删除原件。回退前停写并单独保全新增记录和对象。旧服务无法显示分工。用对应的整套备份恢复到隔离环境并核对后再切换。
+- 保持与已有工位入口相同的私有部署边界。不要将 STEP 请求体、X-Cad-Placement 或分工响应记入反向代理日志。内含工程任务和依据。浏览器中的工位地址只提取 records 标识，读取仍在同一工作台。页面没有跨组织授权。
+
+#### HTTP 合约
+
+根路径 `/api/practice/duties`，写请求沿用 `X-Cad-Intent: local-workbench`。引用均为完整 id 和 seal。plan、save 发送 `application/octet-stream`，正文为一份未压缩的 STEP，Content-Length 必须为 1 至 2097152。X-Cad-Placement 为紧凑 ASCII JSON，中文用 JSON Unicode 转义。plan 限 4096 字符，save 限 6144。源文件名不参与校验。
+
+| 操作 | 输入 | 返回 |
+| --- | --- | --- |
+| POST `/plan` | query 包含原始 sha256、size、brief 和 picks。brief 最多 144 字。picks 可为 null，否则含 basis、两个可空目标键 targets 及共同 side | report、fingerprint、workpiece、data、result 及与两项同序的 scenes。report 格式 cad-design/M12-duties-1，含 query、intent、tasks、advice。试算不写分工、原件或工位 |
+| POST `/save` | operation、base、query、expected、axis、basis、title、reason、decision、duties。expected 是提案指纹。首版 base 为 null，续版引用所选版本。单行标题 1 至 40 字，依据 1 至 156 字 | board 及 replayed。服务从 STEP 重算并验证选择。相同操作号和相同表单重试可获得原分工 |
+| GET 根路径 | 可带 before，取上一页末行的 id | items 与 more，按时间及 id 倒序，每页 30 条，包含历史版。损坏摘要仅显示 unavailable 和对应 id |
+| GET `/{identity}` | 分工版本 UUID | ref、series、revision、created、title、source、decision、targets、owners、form、proof、links、stations、latest。每个已选工位有 item 和其系列当前 latest |
+| POST `/source` | JSON 分工引用 | application/step。核对原件版本及所选工位。编辑时仍需两项复算，原件摘要变化不能直接沿用 |
+
+duties 固定两项，依序含 target、end、owner 和 link。前两项是完整几何键。owner 只收 A、B 或 null。安排新工位时 link 为 null，沿用时指定准确工位版本。至少落实一个，未落实的一项不能挂工位。decision 根据分配分别为 split、relocate 或 partial。无明确分工时 A/B 为建议。intent 中显式的工位必须保持。先后由 ordered 单独表示。
+
+advice.route 为 choose 时补目标，blocked 时查单项问题，incompatible 表示一次装夹与固定测线冲突，datum 表示换位时定位端不同。只有 split 或 relocate 允许进入分配确认。ends 按左、右端列出两区间、可用性、该端是否获准、交集、间隔及所选位移，单位 mm。可用性与委托许可分开。详见 [ADR-0040](decisions/ADR-0040.md)。
+
+表单、语言、目标重复等返回 422，用户意图头不符返回 403，上传超限或无长度返回 413，不支持的正文格式返回 415。原件、依据、引用、版本或决策冲突返回 409，原件存储不可用或损坏可返回 503。连接中断时先核对已有分工或原样重放，不随意换操作号。若 409 涉及基版或工位已有后续版，重新读取后要求再次确认。分工详情展示的匹配数不能代替出件状态。出件、取消、重试与下载使用下节的工位版接口。
+
+#### 复算与重新采集
+
+在本地虚拟环境和仓库根目录运行。第一组读取已保存的证据。改参程序只打开已核对摘要的两个合成跨平台包，需要本机 SolidCraft CLI。其余自动化集成测试须提供独立临时 PG、版本化存储，网页需完成构建和 Playwright 安装。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_duties
+python -m scripts.rebuild_duty_transfer
+python -m pytest -q tests/test_duty_evidence.py tests/test_duties.py
+npm.cmd --prefix web test
+```
+
+重采集需 Windows 和可访问同一隔离测试环境的 v043、v053 两个 Linux 镜像。每条命令成功后再继续。以下脚本用合成件，写入全新输出目录，避免覆盖保留的观测。
+
+```powershell
+$run='.runtime/duties-new'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh directory' }
+python -m scripts.duty_cases "$run/service"
+python -m scripts.profile_duties "$run/gl"
+python -m scripts.profile_duties "$run/cpu" --cpu
+python -m scripts.profile_duty_revision "$run/revision" --cpu
+python -m scripts.probe_duty_reuse "$run/reuse"
+$env:CAD_DUTY_PREVIOUS_IMAGE='cad-design-workbench:v043'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_LINUX_TEST='1'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_duty_handover
+if ($LASTEXITCODE -or (Test-Path "$run/transfer")) { throw 'Check the test output' }
+Copy-Item -LiteralPath "$run/linux/duties" -Destination "$run/transfer" -Recurse
+python -m scripts.check_duties $run
+```
+
+未指定 CAD_DUTY_PREVIOUS_IMAGE 时仅验证同版接手。完整审查要求确实从 V0.43 过来。新采集会出现新的 UUID、时间、缓存和包摘要，对照关联关系与几何。不要解除改参脚本的包摘要限制去执行来自外部的文件。V0.44 换件探针调用单工位的核对接口，V0.45 已将两项原位判定集成到分工页。
+
+### V0.43　异步提交与按版下载
+
+[工位操作](BACKGROUND_EXPORT.md) · [并发与存储决策](decisions/ADR-0039.md) · [工程实测](evidence/EV-0080.md) · [接口处理](../server/retainer_exports.py) · [执行器](../server/retainer_worker.py) · [数据定义](../server/schema.sql) · [工作台](../web/src/ExportPanel.tsx)
+
+#### 运行环境与恢复
+
+用工作台本身启动队列，不需要另装调度服务。FastAPI 生命周期先执行已有的初始化，再启动每进程一个监督线程。使用当前 Python 解释器的 spawn 子进程，原生 CLI 需能从服务运行环境解析。自建 Python 启动脚本应按主模块约定保护入口，防止启动子进程时重复执行顶层逻辑。Windows 正常入口为 dev.py，Linux 为镜像默认的应用入口。
+
+- PG 初始化增加 cad_retainer_exports 及索引，原有工位表不变。服务角色需要正常建表、索引、外键及建议锁权限。建议锁使用独立会话，勿通过不保留会话语义的事务池复用该连接。每个活跃队列实例另需一条持锁连接，读取工位时仍会使用短连接。
+- 继续用原有版本化 S3 兼容存储，写入独立前缀 `cad-retainer/v1/{record}/{operation}/fixed.zip`，要求能写、读指定版本及查询版本控制。不要允许针对该前缀的自动过期策略破坏仍被引用的文件。系统不发出公共链接。
+- 队列上限八项未终结任务，同一数据库一项后台几何计算。几何子进程启动前检查临时盘至少余 256 MiB。单次计算超时 360 秒。HTTP 提交不等子进程完成。服务关闭时未终结的任务保留，下次从头计算。同一尝试若已启动三次仍中断则标为失败。
+- 下线前先停接新的后台出件，查看「出件记录」确认在途任务。备份 PG 与配套的原件和结果对象版本。升级应同时更新应用端和页面。旧服务没有后台队列，不能靠切回旧镜像恢复正在等待的结果。回退应使用对应数据库和对象备份，保留现有文件供复核。不要直接改表把失败项标为成功。
+- 若长期停在同一阶段，核对应用是否仍在运行、原生 CLI 可用性、PG 会话和对象存储连通性。只按记录的具体任务查证。任务日志避免工程内容、签名链接、桶配置和凭据。若遇存储故障，先恢复配套版本，再验证原件和当前任务。手工清理孤立对象前需要完整引用盘点，本版未实现自动回收。
+
+#### HTTP 合约
+
+根路径 `/api/practice/exports`。POST 使用 JSON 和 `X-Cad-Intent: local-workbench`。API 均设置 no-store。引用 base 为工位记录已有的 id 和 seal。出件尝试的 id 与工位 id 分开。标题、摘要短标和版次只供识别。
+
+| 操作 | 请求 | 结果 |
+| --- | --- | --- |
+| GET 根路径 | 可选 before，上一页末项的出件 id | items 和 more。每个工位版本只返回最近的尝试，按发起时间及 id 倒序，每页最多 30 个 |
+| GET `/{recordId}` | 工位记录 UUID | 基版引用、series、revision、latest、source、design、land、datum、reach、unit、job。尚未发起时 job 为 null |
+| POST 根路径 | base、operation、previous | 首次发起生成新 UUID，previous 显式传 null。失败或取消后用新 UUID，previous 传所选版本最近一次任务的 id。返回当前版本状态 |
+| POST `/cancel` | base、id | 只取消指定尝试。已取消可重放，已完成或引用陈旧时冲突 |
+| POST `/download` | base、id、sha256 | 仅就绪结果可下载。返回 application/zip，X-Cad-Export、X-Cad-Record、X-Cad-Seal、X-Cad-Sha256 分别绑定任务、记录、保存摘要和结果摘要 |
+
+job 含 id、previous、attempt、runs、phase、failure、created、updated、file。只有 ready 时 file 含 size 与完整 sha256。阶段含义见[工程决策](decisions/ADR-0039.md)。任务状态按服务时钟保存带时区的时间，前端按浏览器当地时间呈现。客户端只轮询当前版本，不把列表里排在最前的任务当成本版结果。发起后可立即查到任一已经实际到达的阶段，客户端不应强制每个阶段都可见。
+
+请求字段无效时返回 422，引用、动作或状态冲突返回 409，未带本地写意图返回 403，存储或凭据核对失败可返回 503。worker 失败保存在 job.failure。source 先查原件及设计，space 先查临时空间，storage、artifact 查结果存储，compute 核对建模和固定条件，timeout、interrupted 查运行时。网络断开后先查同一版本的状态。相同请求可按原操作号重发。若这次尝试已被后续命令取代，不自动追到下一次尝试执行旧命令。
+
+#### 复现
+
+先安装当前环境并构建网页。浏览器采集和服务用例需要合成文件、可用的本机 PG 测试容器、临时启用版本的对象存储和 CLI。严禁以业务库、桶替换测试夹具。离线验证只需已封存数据和几何依赖，原生件改参另需本机 CLI。二改脚本只打开已核对摘要的两个已知测试包。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_exports
+python -m scripts.rebuild_export_transfer
+python -m pytest -q tests/test_export_evidence.py tests/test_exports.py
+npm.cmd --prefix web test
+```
+
+完整采集用同一个全新目录。准备 v042 与 v053 两个本地镜像。Linux 测试的临时存储须可从主机和容器共同访问。以下命令在仓库根目录的虚拟环境运行，每步成功后再进行下一步。
+
+```powershell
+$run='.runtime/export-new'
+if (Test-Path -LiteralPath $run) { throw 'Use a fresh output directory' }
+python -m scripts.export_cases "$run/service"
+python -m scripts.profile_exports "$run/gl"
+python -m scripts.profile_exports "$run/cpu" --cpu
+$env:CAD_EXPORT_PREVIOUS_IMAGE='cad-design-workbench:v042'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_LINUX_TEST='1'
+$env:CAD_SCREENSHOTS="$run/linux"
+python -m pytest -q tests/test_linux.py::test_background_export_resume
+if ($LASTEXITCODE -or (Test-Path "$run/transfer")) { throw 'Check the test output' }
+Copy-Item -LiteralPath "$run/linux/exports" -Destination "$run/transfer" -Recurse
+python -m scripts.check_exports $run
+```
+
+上述完整验收要求真实旧版和 Windows 客户端。未设置 CAD_EXPORT_PREVIOUS_IMAGE 时跨系统测试仍可演练同版恢复，但不会得到旧版升级证据。离线审查会检查服务及浏览器记录中第 5 版早于第 4 版出件完成的实际交叠。若机器上旧件完成太快，应保留本次时序，另行采集确有交叠的证据。不同运行的任务 UUID、压缩包字节、缓存内容和用时都可能不同，比较各自绑定关系与实际几何。
+
+### V0.42　外伸范围、继承和显式变更
+
+[工位操作](REACH_CONTROL.md) · [工程决策与坐标约定](decisions/ADR-0038.md) · [服务证据](evidence/EV-0079.md) · [条件与迁移](../server/reach_policy.py) · [存档](../server/retainer_records.py) · [换件计算](../server/workpiece_change.py) · [声明与比较](../web/src/ReachPanel.tsx) · [回执核对](../web/src/recordStudy.ts)
+
+沿用原数据库和版本化对象引用，无新增表。前端和服务需一起更新。旧版本的读写程序不了解 control，不能用旧服务写入含新约束的库。升级前保留可配对的数据库与对象版本备份。本次从旧版读取后继续设计，未验证带新记录的原地降级。
+
+#### 接口与调用顺序
+
+下表为 POST，根路径 `/api/practice/records`，均要求 `X-Cad-Intent: local-workbench`。登记件命令与声明使用 JSON。本地文件沿用原始 STEP 正文和 ASCII JSON 请求头，详见下节。不要记录文件内容、输入依据和请求头。
+
+| 相对路径 | 命令 | 用途 |
+| --- | --- | --- |
+| `/reach` | Declare | 基于已保存版补录、改变范围或明确解除硬点。追加同一几何版本 |
+| `/compare`、`/files/compare` | Query、FileQuery | 显式选面后复核条件、原位、建议和影响，不写入 |
+| `/adopt`、`/files/adopt` | Adopt、FileAdopt | 可沿用的硬点及无硬点冲突的普通采纳 |
+| `/amend`、`/files/amend` | Amend、FileAmend | 仅用于换件确需调整生效硬点，并在新值上继续锁定 |
+
+- Declare 传 operation、base、decision、previous、scope、side、reach、reason。operation 为本次新 UUID。base 为当前记录的 ref，含 id 和 seal。previous 必填，取当前 control.updated，没有时为 null。scope 取 trial、prefer、hard。原范围为 hard 时仅允许 release 并降低范围，其他情况用 declare。不能重复声明相同范围。side 取 left 或 right。reach 为当前外伸的 mm 数值。不得借声明另行传参。reason 为 1 至 180 字符的单行非空说明。
+- 比较保留原 Query 和 FileQuery 字段。默认省略 strategy。需要比较最小改动时，不改轴向、选面和基版，加 `"strategy":"nearest"` 再提交。只有生效的 hard 或 prefer 可进入。默认报告没有额外的空策略字段，历史评估可重算。已可保持的方案不允许强行指定最近点。
+- 生效时 report.control 描述原约束。report.impact.available 是可用外伸闭区间，nearest 为最接近旧值的格点。窗口未形成或没有格点时两者为 null。delta 为建议值减旧值，没有建议时为 null。requiresChange 仅在硬点冲突且形成可行重建提案时为真。仍需结合 outcome 判定，不能把 false 解读成允许保存。
+- Amend 保留 operation、query、expected、title、reason、todo。query 使用最后一次明确确认的完整比较请求。expected 用该次响应的 fingerprint。decision 必须为 amend-reach。新增 amendment 对象，rule 为当前生效 control.updated，before 和 after 为原值及本次明确选择的建议值，reason 为独立变更依据。顶层 reason 仍说明测量职责。文件接口使用 `Content-Type: application/octet-stream`，正文为 1 字节至 2 MiB 的原始文件。X-Cad-Placement 头比较最多 4096 字符，采纳或变更最多 6144 字符。
+- 写入响应为 record 和 replayed。先核对实际返回的操作标识、父版、装配、选面、来源及变化，成功才切换版本。操作结果不明时，可保持内容与操作标识原样重试。已存在后继、过期、动作错误或串用条件会冲突，错误字段可被校验层拒绝。不要自动重取最新头后覆盖提交。列表只给 scope，详情含 control。普通接续和另存不接受客户端指定 control。
+
+#### 重现本次验证
+
+使用本节开头所列隔离运行条件和已构建的本版 UI。以下在仓库根目录、已激活的虚拟环境中执行。复核已归档的合成包不需要在线模型。原生改参命令固定了两份已验证的输出摘要，不能对用户输入直接执行。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_reach
+python -m scripts.rebuild_reach_transfer
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/reach-new/rules'
+python -m pytest -q tests/test_reach_policy.py tests/test_reach_evidence.py tests/test_reach_browser.py
+```
+
+全新采集使用单独的输出目录。首个命令产生 service 的两包和完整决策链。第二个脚本单独观察第 4 版导出与第 5 版变更交叠，记录请求时序，核对两版实际包，并在混用定位依据时检查拒绝。后两次浏览器操作各自建立新系列。测试用临时 PG、版本化对象存储和合成件，不要指向日常库或桶。下列两个镜像均须已构建并通过本机运行检查，两个版本通过同一组临时服务交接。未设置 CAD_PREVIOUS_IMAGE 时仅能验证同版往返。
+
+```powershell
+$run = '.runtime/reach-new/run'
+if (Test-Path -LiteralPath $run) { throw 'Choose a new run directory' }
+python -m scripts.reach_cases $run
+python -m scripts.time_reach_export '.runtime/reach-new/overlap'
+python -m scripts.profile_reach "$run/web"
+python -m scripts.profile_reach "$run/cpu" --cpu
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_PREVIOUS_IMAGE='cad-design-workbench:v041'
+$env:CAD_SCREENSHOTS='.runtime/reach-new/linux'
+python -m pytest -q tests/test_linux.py::test_reach_cross_platform
+if ($LASTEXITCODE -or (Test-Path "$run/transfer")) { throw 'Check the transfer run' }
+Copy-Item -LiteralPath "$env:CAD_SCREENSHOTS/reach" -Destination "$run/transfer" -Recurse
+python -m scripts.check_reach $run
+```
+
+只复算首组时加 `--service-only`。完整检查要同时有三个独立采集目录 web、cpu、transfer。使用仓库内 V0.41 原 STEP 和首版证据，按当前几何再认面、枚举 16001 个格点、复查不动位置及建议，核对六个固定件包。独立比较 UUID 关系及实际几何，不要求新旧运行生成相同 UUID 或缓存内容。测试输出目录不要与旧组复用。
+
+### V0.41　工件与委托驱动的首版
+
+[试用](STATION_START.md) · [技术决策](decisions/ADR-0037.md) · [证据](evidence/EV-0078.md) · [服务](../server/station_start.py) · [三维交互](../web/src/StationStart.tsx) · [请求类型](../web/src/startStudy.ts) · [响应一致性](../web/src/recordStudy.ts)
+
+运行方式同下节本机来件。四个接口共用文件接收层，传输原始字节而非 JSON 文件内容。委托与控制条件包含工程信息，不得将请求头和正文写进日志。新建不接受已有版本号、样件名、文件路径或客户端报告。
+
+| POST | X-Cad-Placement 的 ASCII JSON | 服务端结果 |
+| --- | --- | --- |
+| `/api/practice/records/files/plan` | Query，最多 4096 字符 | 首版报告、指纹、工件、居中和候选位置、显示模型。仅本次计算 |
+| `/api/practice/records/files/create` | Accept，最多 6144 字符 | 复算成功后返回 record 和 replayed。独立系列第 1 版 |
+
+Query 含 sha256、size、brief、locks。数值为 mm。初次读件用 locks = null。补充分段或条件时，locks 必须含 basis、target、side、drive、tool、reach。后五者允许 null，target 用具体圆柱面键。side 为 left 或 right，drive 为 separate 或 together。委托最多 160 字符。适用条件和数值范围见[手册](STATION_START.md)。下面把工程师操作标明为注释，不能将选择或采纳挪入自动回调。
+
+```ts
+const input = await readLocalPart(selectedFile, signal)
+const query = inquiry(input, { ...initial, brief })
+const view = await postPart<ProposalView>("plan", input, signal, query)
+assertPlan(view, query)
+// 用户核对工件、点选目标外圆、修改外伸等，controls 反映此时的实际输入。
+const refined = inquiry(input, controls, view.report.basis)
+const checked = await postPart<ProposalView>("plan", input, signal, refined)
+assertPlan(checked, refined)
+// 仅在 ready 且用户明确确认安装方向、两面和保存操作后进入。
+const form = startCommand(checked, title, reason, todo)
+const saved = await postPart<{record: Edition, replayed: boolean}>("create", input, signal, form)
+assertCreated(saved.record, form, checked)
+```
+
+- `choose` 表示有多个同径候选尚未决定。保留居中模型，不能保存。`blocked` 表示计算有结论但存在冲突，显示原因与另一侧的结果。不得用另一端覆盖委托。`ready` 表示可送审。三者均为正常试算响应，未生成数据库记录。
+- Accept 绑定 operation UUID、query、expected、decision = create、axis、confirm、title、reason、todo。confirm 含 basis、target、end。服务端重读相同字节，重算提案与固定件，核对选择。未知语句、条件冲突和不支持的工件返回 422，过期文件依据、面键不符、确认错位和同号异内容返回 409。其他传输与同源要求见下节。
+- 若创建回执丢失，保留命令和原始文件，以同一个 operation 重试。保持快照中的 start、原件版本、操作请求摘要与已存工位一致。新建不需要数据库迁移。老服务不理解新版首版快照，降级前须另行验证读取与恢复。跨存储事务和硬点跨版继承限制见[决策](decisions/ADR-0037.md)。
+
+#### 复现
+
+在仓库根目录使用已安装的 CLI 和虚拟环境。先运行离线检查。涉及应用的用例需要临时 PostgreSQL、启用版本的隔离对象存储、已构建的 web/dist 和 Chromium。下方每次采集都用新目录，禁止指向业务实例。仅生成 6 个合成件可执行 `python -m scripts.station_cases .runtime/station-samples-new --samples-only`。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_station
+python -m scripts.rebuild_station_transfer
+python -m scripts.time_station_export .runtime/station-timing-new
+npm.cmd --prefix web test
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/station-new/delay'
+python -m pytest -q tests/test_station_start.py tests/test_station_evidence.py tests/test_station_axes.py tests/test_station_start_browser.py
+python -m scripts.station_cases .runtime/station-new/run
+python -m scripts.profile_station .runtime/station-new/run/gl
+python -m scripts.profile_station .runtime/station-new/run/cpu --cpu
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v053'
+$env:CAD_SCREENSHOTS='.runtime/station-new/linux'
+python -m pytest -q tests/test_linux.py
+```
+
+镜像和主机须能连接同一套本次演练的隔离服务。上述完整采集成功后可将本次首版专用目录整理到新的 run 下复算。不要将上一版的 transfer 子目录与本次 from-file 混用。仅在目标目录尚不存在时复制。
+
+```powershell
+$run = '.runtime/station-new/run'
+if ((Test-Path "$run/delay") -or (Test-Path "$run/transfer")) { throw 'Use a fresh run directory' }
+Copy-Item -LiteralPath '.runtime/station-new/delay' -Destination "$run/delay" -Recurse
+Copy-Item -LiteralPath '.runtime/station-new/linux/from-file' -Destination "$run/transfer" -Recurse
+python -m scripts.check_station $run
+```
+
+离线脚本只核对上述已知合成工件和输出。核算坐标、直径段、端面、轴向预算、实体、测线、装入和工具，核对首版与换件后的实际包。CLI 改参实验单独固定两份已封存的输出包摘要，只在受信任的归档上执行。用户来件不靠摘要名单识别。复现时 UUID、对象版本、归档摘要和耗时可能变化，应比较各自内部的几何、引用与重放结果。
+
+### V0.40　本机 STEP 换件
+
+[试用](LOCAL_STEP.md) · [决策](decisions/ADR-0036.md) · [实测](evidence/EV-0077.md) · [请求](../web/src/localStep.ts) · [服务](../server/api.py) · [复算](../server/workpiece_change.py) · [存储](../server/retainer_records.py)
+
+已有方案的登记件比较沿用 V0.39 接口。下面两个 POST 只接受单份 STEP 的原始字节，两次比较和最终采纳都提交相同内容。前端需在本机或 HTTPS 环境使用 Web Crypto。保留同源与请求意图检查。正文为二进制，元数据为单个 JSON 请求头。不要把文件路径、文件名、网格、报告内容或存储地址放入请求。部署代理须保留二进制长度，允许所需的头长度，避免将含工程信息的头与正文写入日志。
+
+| 约束 | 首次对照、确认复算 | 明确采纳 |
+| --- | --- | --- |
+| 路径 | `/api/practice/records/files/compare` | `/api/practice/records/files/adopt` |
+| `X-Cad-Placement` | 最多 4096 个字符，FileQuery | 最多 6144 个字符，FileAdopt |
+| 返回 | 评估、指纹及显示用模型 | record 与 replayed |
+| 状态 | 只在当前请求使用新字节 | 固定原始对象版本并在原系列追加 |
+
+- `X-Cad-Intent: local-workbench`、`Content-Type: application/octet-stream`。不压缩，`Content-Length` 在 1 至 2097152 之间，等于收到的字节数和查询中的 size。浏览器用 Blob 自动带长度。头值按 JSON 序列化后，非 ASCII 字符按 UTF-16 码元写成 `\uXXXX`。正文接收上限 30 s。既有支承来件接口仍限 640 字符。
+- 首读与复读都由[隔离进程](../server/incoming_worker.py)识别。每次进程调用上限 24 s，进程内存限制 1 GiB，输出上限 8 MiB。一次接口调用可能含多步运算，这些时间不能当作请求总时限。
+- 下例使用 [readLocalPart、postPart](../web/src/localStep.ts)，`record.ref` 含 id 和 seal。中间两处注释表示独立的用户操作，须等待实际确认。重选时中止旧的读取，清空选面与审批，响应返回后仍应比较当前请求和文件身份。客户端校验见 [recordStudy](../web/src/recordStudy.ts)。
+
+```js
+const part = await readLocalPart(selectedFile, signal)
+const initial = {
+  base: record.ref, sample: "local", sha256: part.sha256, size: part.raw.size,
+  axis: null, selection: null
+}
+const first = await postPart("compare", part, signal, initial)
+const r = first.report
+// 工程师已确认局部正轴、定位侧和图样所指的 chosen 外圆。
+const query = {
+  ...initial, axis: first.newPart.part.axis,
+  selection: { basis: r.new.basis, target: chosen.land.key, end: r.current.end.key }
+}
+const trial = await postPart("compare", part, signal, query)
+// 仅对 keep 或 rebuild，在工程师确认采纳后发送。丢回执时复用同一请求。
+const form = {
+  operation: crypto.randomUUID(), query, expected: trial.fingerprint,
+  decision: "adopt", title, reason, todo
+}
+const saved = await postPart("adopt", part, signal, form)
+```
+
+轴名只允许 X、Y、Z，必须等于实际识别的正轴。标题 1 至 48 字、依据 1 至 180 字、待办 0 至 180 字，沿用记录文本规则。错误包括 403 请求来源或意图不符、408 传输超时、413 长度越界、415 编码或类型不符、422 输入或任务不支持、409 来件与声明、选面、父版或采纳依据冲突。收到冲突先重新查阅原版，不能自动更换文件或定位侧。
+
+对象范围为 `M12-retainer/local/<采纳操作 UUID>`，外部逻辑名为 `workpiece.step`。读取绑定版本并核验长度与摘要。普通追加或分支继承原件来源。无数据库迁移。恢复时保留版本化对象、快照、依赖与对应服务。旧程序不能继续新格式的本机件。数据库和对象存储间没有分布式事务，孤立版本后续需按引用复核。对外提供服务之前还需单独做身份、权限和隔离设计。
+
+#### 复现和回归
+
+以下从仓库根目录执行。准备当前虚拟环境、SolidCraft CLI、临时 PostgreSQL、启用版本的隔离 MinIO、已构建的 web/dist 和 Chromium。每个采集目录用空的新路径。禁止在业务桶上执行。前两项只核对仓库内已审查的合成证据。原生重建命令只认两份已封存的输出包摘要，用户来件不走这个检查。生成的测试数据会含新的 UUID、时间和对象版本，比较对应实体与结论。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+python -m scripts.check_local_shaft
+python -m scripts.rebuild_local_transfer
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/local-step-browser-new'
+python -m pytest -q tests/test_local_shaft.py tests/test_local_shaft_browser.py tests/test_local_shaft_evidence.py
+python -m scripts.local_shaft_cases .runtime/local-step-new
+python -m scripts.profile_local_shaft .runtime/local-step-new/web
+python -m scripts.profile_local_shaft .runtime/local-step-new/cpu --cpu
+python -m scripts.check_local_shaft .runtime/local-step-new
+```
+
+仅需四个示例文件时可单独执行 `python -m scripts.local_shaft_cases .runtime/samples-new --samples-only`。服务与浏览器分别建隔离数据。Linux 镜像准备好后，另用 Docker Desktop 运行冷启动与跨平台往返。
+
+```powershell
+$env:CAD_LINUX_TEST='1'
+$env:CAD_LINUX_IMAGE='cad-design-workbench:v044'
+$env:CAD_SCREENSHOTS='.runtime/local-step-linux-new'
+python -m pytest -q tests/test_linux.py
+```
+
+### V0.39　工件换版影响评估
+
+[操作](WORKPIECE_CHANGE.md) · [决策](decisions/ADR-0035.md) · [证据](evidence/EV-0076.md) · [接口](../server/api.py) · [计算](../server/workpiece_change.py) · [前端类型](../web/src/replacementStudy.ts) · [回执校验](../web/src/recordStudy.ts)
+
+使用下节的 Ref 和记录系列，POST 仍需 `X-Cad-Intent: local-workbench`、同源请求和 JSON 正文。比较和采纳共用 Query。下例中的变量来自查阅或前一步返回，不接受客户端文件路径、网格、测量坐标、建议外伸或整份评估报告作为输入。
+
+```js
+const query = { base: record.ref, sample: "revision", selection: null }
+const first = await post("/api/practice/records/compare", query)
+const r = first.report
+// chosen 是工程师在 r.choices 中选中的项。当前只允许保留定位侧。
+const selection = { basis: r.new.basis, target: chosen.land.key, end: r.current.end.key }
+const confirmed = { ...query, selection }
+const trial = await post("/api/practice/records/compare", confirmed)
+// 仅在用户确认测量职责和采纳后创建下列请求。首次发送前保存请求，重试时原样复用。
+const adoption = {
+  operation: crypto.randomUUID(), query: confirmed, expected: trial.fingerprint,
+  decision: "adopt", title, reason, todo
+}
+const saved = await post("/api/practice/records/adopt", adoption)
+```
+
+- `sample` 允许 groove、revision、shoulder、narrow、translated，实际规格来自已存任务。先传必填字段 `selection: null`，再用选定的新依据、外圆与端面键复算。报告格式为 `cad-design/M12-replacement-1`，fingerprint 为服务按约定序列化报告的 SHA-256。独立模型和网格在报告之外，显示层在目标、版本、实例或姿态不匹配时中止。
+- `changes` 用总装 Y 区间表示原位增减径，`choices` 给出重合量和实际命中。original、current、before、after 为移动前的测量与实体检查。limits 为确认目标后的原止挡限制，proposal 为重新验证的建议。长度 mm、接触面积 mm²、交叠体积 mm³。未确认时 limits、proposal 为空。只允许 keep 或 rebuild 追加版本，same、choose、fixing、blocked 均不可采纳。
+- `title`、`reason`、`todo` 沿用普通记录约束。采纳返回 record 与 replayed，record.change 存 report、fingerprint。新版本保留原安装方向与固定点，默认到总装最后一步选中工件。换件限最新版本追加，历史记录仍按原封存规则读取。一般保存不接收 change。查询、复算、重新出件沿用下节接口。
+- 输入错误、决策不成立或选了非任务直径会返回 422。版本冲突、过期依据、改装定位侧、报告指纹不匹配或同一操作号换内容会返回 409。遇到缺失的对象版本或存储异常，保留原版并检查服务，不能改用同名最新件。服务端重新核对原件与新件，复算后再用记录层事务追加。恢复时保留各自对象版本、表、登记样件与生成依赖，回滚之前只读核对旧记录。无需改表。
+
+以下在本仓库根目录运行。先启用上文虚拟环境并设置 SolidCraft CLI，准备临时 PostgreSQL、版本化 MinIO、已构建的 web/dist 和 Playwright Chromium。使用尚未创建过的输出目录，勿给脚本配置业务存储。前两条验证既有输出，后四条用各自隔离的服务采集并核对新记录。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/workpiece-ui-new'
+python -m pytest -q tests/test_workpiece_change.py tests/test_workpiece_evidence.py tests/test_workpiece_browser.py
+python -m scripts.check_workpiece
+python -m scripts.workpiece_cases .runtime/workpiece-new
+python -m scripts.profile_workpiece .runtime/workpiece-new/web
+python -m scripts.profile_workpiece .runtime/workpiece-new/cpu --cpu
+python -m scripts.check_workpiece .runtime/workpiece-new
+```
+
+[对照件生成](../scripts/shifted_shaft.py)与 [STEP 输入](../server/shaft.py)配套。[服务案例](../scripts/workpiece_cases.py)保存原工位与 L2 方案。[跨浏览器采集](../scripts/profile_workpiece.py)产生 L4 包，支持 `--ui` 指定另一份前端构建。只在 WebGL 路径额外注入错误应答与丢回执。[独立复算](../scripts/check_workpiece.py)从登记 STEP、采纳前后的记录和下载包计算。脚本仅检查仓库内的受控演练数据。换容器另用 [Linux 测试](../tests/test_linux.py)。
+
+### V0.38　工位方案的保存、查阅与复算
+
+[操作演练](RECORDS.md) · [存储决策](decisions/ADR-0034.md) · [实测与反例](evidence/EV-0075.md) · [列表与查阅](../web/src/RecordBook.tsx) · [试改与保存](../web/src/RecordControls.tsx) · [记录服务](../server/retainer_records.py)
+
+从 `/?practice=1&records=` 查阅，`records=<uuid>` 直达版本，追加 `&cpu` 走 Canvas2D。空库先点「新方案」，由下节的固定研究显式保存。现有工程的头版本、文件与审查记录不随此次保存改变。服务端保留工作台已有的同源校验。写请求须带 `X-Cad-Intent: local-workbench` 与 JSON 内容类型，禁止在请求中放入存储凭证。
+
+下表路径相对 `/api/practice/records`。引用 Ref 含 id 和 seal，使用读取返回的完整版本 UUID 和摘要。job 含 request 和 expected，分别取当前固定报告里的 request 和对应的 fingerprint。不能拿父止挡摘要代替固定摘要。
+
+| 接口 | 内容与作用 |
+| --- | --- |
+| GET 根路径 | 按最新优先，每次至多 30 条。网页下一页带 before，值为上页末条 UUID，按更早的时间与编号继续读。兼容按行号给 offset，默认 0，范围 0 至 2147483647，非零时不能与 before 并用。行号会受新增记录影响。要查看新记录主动刷新，筛选只覆盖已加载页 |
+| GET /{id} | 只读该版，核对记录结构与摘要，无需读取原件。历史报告只反映上次保存时的结论 |
+| POST 根路径 | 保存请求含 operation、base、mode、title、reason、todo、view 和 job。回传 record 和 replayed。原样重试可复用保存编号，不重复写入 |
+| POST /reopen | 直接发送 Ref。强制重读原件，重算后返回 record、parent、result、design 和 data。前端核对请求与返回上下文后恢复视图 |
+| POST /revise | base 为 Ref，setup 用下节固定参数的完整集合。返回重算后的设计与 delta。保留原工件和止挡请求，不产生新版 |
+| POST /generate | base 为 Ref，另传 job。重新核实历史记录与当前请求后生成下节格式的出件包。可导出尚未保存的试改，不改变历史 |
+
+- operation 是本次确认的随机 UUID，同时用作版本 id。mode 为 new 时 base 必须为 null。append 和 fork 均带 Ref。append 必须从系列最新版本追加。fork 可由旧版本产生独立系列，第一版保留原引用。相同编号对应不同内容、过期追加、依据变化均会拒绝。保存超时先用原始请求重试，再核对列表。
+- title 为 1 至 48 字符，reason 为 1 至 180 字符，todo 最多 180 字符，可空，均为可打印单行文本。view.index 为原装入步骤的零基索引，reverse 表示是否反向浏览。mode 的 0、1、2 依次表示下方接口、总装、仰视。picked 允许 A、B、toolA、toolB、table、base、floor、jaw、shaft 或 null。实际可用值取决于动作及视图。
+- [建表脚本](../server/schema.sql)新增 cad_retainer_records，格式 `cad-design/M12-history-1`。S3 兼容桶须开启版本控制。存储范围 `M12-retainer`，保留对象版本标识。恢复时连同项目专用的表、同一桶的相应版本、合成样件、生成种子和引擎一起还原，在隔离环境核对原始摘要。禁止用同名最新对象补缺或直接更新旧记录。存储或服务版本不一致时，仅在记录本身完好时允许查阅。恢复后用 /reopen 复验。
+
+在仓库根目录准备好 CLI、构建好的网页、Chromium 和隔离的 PostgreSQL 与对象存储测试环境。使用未占用的输出路径。两次采集分别启动临时服务，使用不同浏览器上下文读回已存记录，无需向常用工作区写入。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/records-ui-new'
+python -m pytest -q tests/test_retainer_records.py tests/test_record_browser.py tests/test_records_evidence.py
+python -m scripts.check_records
+python -m scripts.profile_records .runtime/records-new/web
+python -m scripts.profile_records .runtime/records-new/cpu --cpu
+python -m scripts.check_records .runtime/records-new
+```
+
+[采集脚本](../scripts/profile_records.py)采用受控故障模拟回执丢失、返回不符与出件失败。[复算脚本](../scripts/check_records.py)只读本仓库合成演练，按版本关系、输入、独立几何计算和下载包交叉检查。不能用来执行外部脚本或导入他人的文件。换容器另按上文运行 [Linux 用例](../tests/test_linux.py)，确认两次启动使用不同容器和同一组临时存储。
+
+### V0.37　止挡固定与装卸
+
+[操作演练](RETAINER.md) · [尺寸与假设](decisions/ADR-0033.md) · [数据](evidence/EV-0074.md) · [界面](../web/src/RetainerStage.tsx) · [求解器](../server/retainer_plan.py) · [出件](../server/retainer.py)
+
+在下节的有效止挡方案中点「验证固定」，或直接打开 `/?practice=1&review=1&changeover&stepped&fence&hold`。追加 `&cpu` 强制 Canvas2D。沿用同源请求、`X-Cad-Intent: local-workbench`、单服务进程和 STEP 临时身份。父请求嵌套传递，不接收客户端几何或脚本。两个接口均无原工程写入。
+
+| 路由 | 请求和响应 |
+| --- | --- |
+| `POST /api/practice/retainer/plan` | JSON 含 parent、setup。parent 结构与下节 fence/generate 请求一致，含止挡 request 和 expected 摘要。返回 report、fingerprint、meshes。夹口、底部边界与工具的网格由服务建立，和上一层装配网格组合 |
+| `POST /api/practice/retainer/generate` | JSON 含 request 和 expected，分别取本次 report.request 和 fingerprint。服务先重算定位和止挡。无问题才生成。返回 Base64 的 archive、压缩字节的 sha256、manifest 和 checks。含原止挡源包、一份派生止挡和一份螺钉定义，后者实例化两次 |
+
+setup 的字段均必需，额外字段拒绝。除 spread 外的尺寸用 mm，最多三位小数。它们只定义演练范围。
+
+| 字段 | 类型与范围 | 默认演练 | 含义 |
+| --- | --- | --- | --- |
+| length | 8 至 16 | 11 | 头部顶面到平端的杆长 |
+| diameter | 11 至 18 | 13 | 操作套筒外径 |
+| setback | 0 至 20 | 12 | 工作台从基座两端各退让的距离 |
+| drop | 12 至 50 | 33 | 从基座下表面向下的可达净深 |
+| advance | 0 至 5 | 3 | 可用旋进行程 |
+| spread | 整数 0 至 500 | 200 | 夹口偏差半宽，单位 μm |
+| relief | 0 至 2 | 0.6 | 有效接合两端各扣除的长度 |
+| drive | separate 或 together | separate | 一个工具依次操作或两处同时操作 |
+| thread | 严格布尔值 | true | true 表示仅在派生候选采用同径螺纹包络，false 保留通孔并拒绝生成 |
+
+report.path 依次包含 20 或 12 个位置。slide 为含方向的止挡外移，advance 按实例 A、B 排列，drivers 标记当前使用工具的零基下标，toolSlide 和 withdraw 指工具的侧向和竖直退回量。拆卸反序读。旋进中点采用转过 90° 的等效六角网格，未执行动画插值。checks 逐项记录 actual、required、slack 和 stage。limits 的长度、工具直径和台面条件分别有效。issues 非空时禁止出件。位置或上游版本过期返回 409。字段错误、父研究有问题或生成时条件未满足返回 422。provisional 固定为 true，几何成功不表示载荷或工艺合格。
+
+在仓库根、现有本地开发环境运行。准备 CLI 和网页产物、Chromium，使用未占用的输出路径。不带 --isolated 的计时需服务监听 127.0.0.1 的 7310 端口。两个 --isolated 命令各自启动一个新进程和临时服务，测完释放，不共用进程内的几何缓存。
+
+```powershell
+$env:CAD_ENABLE_DEEPSEEK='0'
+$env:CAD_BROWSER_TEST='1'
+$env:CAD_SCREENSHOTS='.runtime/retainer-browser-new'
+python -m pytest -q tests/test_retainer.py tests/test_retainer_evidence.py tests/test_retainer_browser.py
+python -m scripts.check_retainer
+python -m scripts.retainer_cases .runtime/retainer-new
+Copy-Item -LiteralPath .runtime/retainer-browser-new/browser-retainer.zip -Destination .runtime/retainer-new
+python -m scripts.check_retainer .runtime/retainer-new
+python -m scripts.profile_retainer --output .runtime/retainer-profile-new.json
+python -m scripts.profile_retainer --isolated webgl --output .runtime/retainer-profile-webgl-new.json
+python -m scripts.profile_retainer --isolated cpu --output .runtime/retainer-profile-cpu-new.json
+```
+
+[取数脚本](../scripts/retainer_cases.py)只使用仓库样件与刚生成的原生文件。[独立检查](../scripts/check_retainer.py)只为这些合成样例设计，不执行归档脚本，不能当作通用 CAD 文件验证服务。换容器需重新读入工件，旧摘要不能直接作为编辑权限。
 
 ### V0.36　端面止挡和轴向尺寸链
 

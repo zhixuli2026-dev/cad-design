@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -22,6 +23,8 @@ from . import (
     adjust,
     assessment,
     attitude,
+    batch_plan,
+    batch_records,
     carrier,
     chain,
     chain_plan,
@@ -29,6 +32,9 @@ from . import (
     changeover,
     changes,
     datum,
+    duty_change,
+    duty_plan,
+    duty_records,
     fence,
     fence_plan,
     guide,
@@ -37,13 +43,31 @@ from . import (
     joint_plan,
     locator,
     locator_plan,
+    mechanism,
+    mechanism_memo,
+    mechanism_records,
+    mechanism_run,
+    mounting,
+    mounting_records,
+    part_list,
+    part_memo,
+    part_sheet,
+    part_stream,
     passage,
     performance,
     practice,
+    reach_policy,
+    retainer,
+    retainer_exports,
+    retainer_plan,
+    retainer_records,
+    retainer_worker,
     reviews,
     saddle,
     saddle_plan,
     shaft,
+    station_start,
+    workpiece_change,
 )
 from .allowances import Changes, Replacement
 from .bracket import normalized_thickness
@@ -206,11 +230,19 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @asynccontextmanager
     async def lifespan(app):
         projects.initialize()
-        yield
+        runner = retainer_worker.Runner(projects)
+        app.state.exports = runner
+        runner.start()
+        try:
+            yield
+        finally:
+            await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.36.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.53.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
+    projects.verified_models = part_memo.VerifiedModels(app.version)
+    projects.assembly_memo = mechanism_memo.Memo(app.version)
     app.state.projects = projects
     app.add_middleware(
         TrustedHostMiddleware,
@@ -358,14 +390,50 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
         if request.headers.get("content-encoding", "identity") != "identity":
             raise HTTPException(415, "请提供未压缩的 STEP 原件")
         length = request.headers.get("content-length", "")
-        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= MAX_BYTES:
+        pair = form_type in (batch_plan.Query, batch_plan.Accept)
+        limit = 2 * MAX_BYTES if pair else MAX_BYTES
+        if not length.isdecimal() or len(length) > 9 or not 0 < int(length) <= limit:
+            if pair:
+                raise HTTPException(413, "需要两份工件，每件最多 2 MiB")
             raise HTTPException(413, "单件限 2 MiB，不能使用空文件")
         data = request.headers.get("x-cad-placement", "")
-        if not data or len(data) > (640 if form_type is Placement else 4096):
+        maximum = (
+            6144
+            if form_type
+            in (
+                workpiece_change.FileAdopt,
+                workpiece_change.FileAmend,
+                station_start.Accept,
+                batch_plan.Accept,
+                duty_plan.Accept,
+                duty_change.Adopt,
+            )
+            else 4096
+        )
+        if not data or len(data) > (640 if form_type is Placement else maximum):
             raise HTTPException(422, "需指定工位基版、摘要和位姿")
         try:
             placement = form_type.model_validate_json(data)
         except ValueError as exc:
+            if pair:
+                raise HTTPException(422, "请核对两份工件、选段、基座与量程条件") from exc
+            if form_type in (
+                duty_plan.Query,
+                duty_plan.Accept,
+                duty_change.Query,
+                duty_change.Adopt,
+            ):
+                raise HTTPException(422, "请核对来件、两项职责、工位版本与分工依据") from exc
+            if form_type in (station_start.Query, station_start.Accept):
+                raise HTTPException(
+                    422, "请检查委托、来件、选面和数值范围。尺寸最多三位小数"
+                ) from exc
+            if form_type in (
+                workpiece_change.FileQuery,
+                workpiece_change.FileAdopt,
+                workpiece_change.FileAmend,
+            ):
+                raise HTTPException(422, "请核对方案版本、来件摘要、选面和确认信息") from exc
             raise HTTPException(422, "请核对工位、摘要、平移量与旋转角") from exc
         buf = bytearray()
         async for chunk in request.stream():
@@ -403,6 +471,238 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
     @app.post("/api/practice/fence/generate")
     def generate_fence(form: fence_plan.Generate):
         return fence.generate(form)
+
+    @app.post("/api/practice/retainer/plan")
+    def plan_retainer(form: retainer_plan.Ask):
+        return retainer.plan(form)
+
+    @app.post("/api/practice/retainer/generate")
+    def generate_retainer(form: retainer_plan.Generate):
+        return retainer.generate(form)
+
+    @app.get("/api/practice/records")
+    def records(offset: int = 0, before: UUID | None = None):
+        if not 0 <= offset <= 2**31 - 1 or (offset and before is not None):
+            raise ValueError("请核对列表位置")
+        return retainer_records.history(projects, offset, before)
+
+    @app.get("/api/practice/records/{identity}")
+    def record(identity: UUID):
+        return retainer_records.read(projects, identity)
+
+    @app.post("/api/practice/records")
+    def save_record(form: retainer_records.Save):
+        return retainer_records.save(projects, form)
+
+    @app.post("/api/practice/records/reach")
+    def set_reach(form: reach_policy.Declare):
+        return retainer_records.declare(projects, form)
+
+    @app.post("/api/practice/records/amend")
+    def amend_reach(form: workpiece_change.Amend):
+        return workpiece_change.adopt(projects, form)
+
+    @app.post("/api/practice/records/files/amend")
+    async def amend_file(request: Request):
+        form, raw = await replacement_body(request, workpiece_change.FileAmend)
+        return await run_in_threadpool(workpiece_change.adopt, projects, form, upload=raw)
+
+    @app.post("/api/practice/records/compare")
+    def compare_workpiece(form: workpiece_change.Query):
+        return workpiece_change.assess(projects, form)[0]
+
+    @app.post("/api/practice/records/adopt")
+    def adopt_workpiece(form: workpiece_change.Adopt):
+        return workpiece_change.adopt(projects, form)
+
+    async def replacement_body(request, model):
+        try:
+            async with asyncio.timeout(30):
+                return await incoming_body(request, form_type=model)
+        except TimeoutError as exc:
+            raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/mounts/open")
+    def open_seat_mount(request: mounting.Open):
+        return mounting_records.preview(projects, request)
+
+    @app.post("/api/practice/mounts/preview")
+    def check_seat_mount(request: mounting.Trial):
+        return mounting_records.preview(projects, request)
+
+    @app.post("/api/practice/mounts/save")
+    def save_seat_mount(request: mounting.Save):
+        return mounting_records.save(projects, request)
+
+    @app.post("/api/practice/mounts/handover")
+    def export_seat_mount(ref: retainer_records.Ref):
+        return Response(
+            mounting_records.delivery(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="seat-mount.zip"'},
+        )
+
+    @app.post("/api/practice/mechanisms/open")
+    def read_mechanism(request: mechanism.Open):
+        return mechanism_run.open_version(projects, request)
+
+    @app.post("/api/practice/mechanisms/preview")
+    def preview_mechanism(request: mechanism.Spec):
+        return mechanism_run.trial(projects, request)
+
+    @app.post("/api/practice/mechanisms/progress")
+    async def assembly_progress(request: Request, form: mechanism_run.Follow):
+        return await mechanism_run.stream(request, projects, form)
+
+    @app.post("/api/practice/mechanisms/save")
+    def save_mechanism(request: mechanism.Save):
+        return mechanism_records.save(projects, request)
+
+    @app.post("/api/practice/mechanisms/handover")
+    def deliver_mechanism(base: retainer_records.Ref):
+        return Response(
+            mechanism_records.delivery(projects, base),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="mechanical-assembly.zip"'},
+        )
+
+    @app.post("/api/practice/batches/plan")
+    async def plan_batches(request: Request):
+        form, body = await replacement_body(request, batch_plan.Query)
+        return await run_in_threadpool(batch_plan.plan, form, body)
+
+    @app.post("/api/practice/batches/save")
+    async def save_batches(request: Request):
+        form, body = await replacement_body(request, batch_plan.Accept)
+        return await run_in_threadpool(batch_records.save, projects, form, body)
+
+    @app.post("/api/practice/batches/source")
+    def batch_source(base: retainer_records.Ref):
+        _, body = batch_records.source(projects, base)
+        return Response(body, media_type="application/octet-stream")
+
+    @app.post("/api/practice/batches/handover")
+    def batch_handover(base: retainer_records.Ref):
+        return Response(
+            batch_records.handover(projects, base),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="batch-study.zip"'},
+        )
+
+    @app.get("/api/practice/batches")
+    def batch_list(before: UUID | None = None):
+        return batch_records.history(projects, before)
+
+    @app.get("/api/practice/batches/{identity}")
+    def batch_record(identity: UUID):
+        return batch_records.read(projects, identity)
+
+    @app.post("/api/practice/duties/review")
+    async def review_duties(request: Request):
+        form, raw = await replacement_body(request, duty_change.Query)
+        preview, _ = await run_in_threadpool(duty_change.assess, projects, form, raw)
+        return preview
+
+    @app.post("/api/practice/duties/adopt")
+    async def adopt_duties(request: Request):
+        form, raw = await replacement_body(request, duty_change.Adopt)
+        return await run_in_threadpool(duty_change.adopt, projects, form, raw)
+
+    @app.post("/api/practice/duties/plan")
+    async def plan_duties(request: Request):
+        form, raw = await replacement_body(request, duty_plan.Query)
+        preview, _ = await run_in_threadpool(duty_plan.plan, form, raw)
+        return preview
+
+    @app.post("/api/practice/duties/save")
+    async def save_duties(request: Request):
+        form, raw = await replacement_body(request, duty_plan.Accept)
+        return await run_in_threadpool(duty_records.save, projects, form, raw)
+
+    @app.post("/api/practice/duties/source")
+    def duty_source(base: retainer_records.Ref):
+        return Response(duty_records.source(projects, base), media_type="application/step")
+
+    @app.get("/api/practice/duties")
+    def duty_list(before: UUID | None = None):
+        return duty_records.history(projects, before)
+
+    @app.get("/api/practice/duties/{identity}")
+    def duty_record(identity: UUID):
+        return duty_records.read(projects, identity)
+
+    @app.post("/api/practice/records/files/plan")
+    async def design_station(request: Request):
+        query, raw = await replacement_body(request, station_start.Query)
+        answer, _ = await run_in_threadpool(station_start.plan, query, raw)
+        return answer
+
+    @app.post("/api/practice/records/files/create")
+    async def create_station(request: Request):
+        form, raw = await replacement_body(request, station_start.Accept)
+        return await run_in_threadpool(station_start.create, projects, form, raw)
+
+    @app.post("/api/practice/records/files/compare")
+    async def compare_file(request: Request):
+        query, raw = await replacement_body(request, workpiece_change.FileQuery)
+        answer, _ = await run_in_threadpool(workpiece_change.assess, projects, query, upload=raw)
+        return answer
+
+    @app.post("/api/practice/records/files/adopt")
+    async def adopt_file(request: Request):
+        form, raw = await replacement_body(request, workpiece_change.FileAdopt)
+        return await run_in_threadpool(workpiece_change.adopt, projects, form, upload=raw)
+
+    @app.post("/api/practice/records/reopen")
+    def reopen_record(form: retainer_records.Ref):
+        return retainer_records.reopen(projects, form)
+
+    @app.post("/api/practice/records/revise")
+    def revise_record(form: retainer_records.Change):
+        return retainer_records.revise(projects, form)
+
+    @app.post("/api/practice/records/generate")
+    def generate_record(form: retainer_records.Export):
+        return retainer_records.generate(projects, form)
+
+    @app.post("/api/practice/parts")
+    def part_plan(query: part_list.Query):
+        return part_list.build(projects, query, check=False)
+
+    @app.post("/api/practice/parts/check")
+    def part_check(query: part_list.Query):
+        return part_list.build(projects, query, check=True)
+
+    @app.post("/api/practice/parts/progress")
+    async def part_progress(request: Request, form: part_stream.Follow):
+        return await part_stream.follow(request, projects, form)
+
+    @app.post("/api/practice/parts/download")
+    def part_download(query: part_list.Download):
+        return part_sheet.download(projects, query)
+
+    @app.get("/api/practice/exports")
+    def export_list(before: UUID | None = None):
+        return retainer_exports.recent(projects, before)
+
+    @app.get("/api/practice/exports/{identity}")
+    def export_status(identity: UUID):
+        return retainer_exports.status(projects, identity)
+
+    @app.post("/api/practice/exports")
+    def request_export(cmd: retainer_exports.Start):
+        retainer_exports.enqueue(projects, cmd)
+        app.state.exports.wake.set()
+        return retainer_exports.status(projects, cmd.base.id)
+
+    @app.post("/api/practice/exports/cancel")
+    def cancel_export(cmd: retainer_exports.Target):
+        retainer_exports.cancel(projects, cmd)
+        return retainer_exports.status(projects, cmd.base.id)
+
+    @app.post("/api/practice/exports/download")
+    def download_export(cmd: retainer_exports.Download):
+        return retainer_exports.download(projects, cmd)
 
     @app.post("/api/practice/guide/read")
     async def read_practice_guide(request: Request):

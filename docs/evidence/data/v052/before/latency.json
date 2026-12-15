@@ -1,0 +1,381 @@
+{
+  "kernel": "0.62.0",
+  "common": {
+    "open": {
+      "seconds": 18.38209,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 15.87252
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01468
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.0504
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.34975
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 4.42125
+        }
+      }
+    },
+    "change": {
+      "seconds": 9.59388,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 7.1433
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01548
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02694
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.33286
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 2.31532
+        }
+      }
+    },
+    "repeat": {
+      "seconds": 4.74326,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.34159
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01474
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.0558
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.25674
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "restore": {
+      "seconds": 4.84886,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.32986
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01519
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02765
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.40103
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "save": {
+      "seconds": 5.78771,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.32784
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01476
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02656
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.26885
+        },
+        "withinGeometryAssemble": {
+          "calls": 2,
+          "seconds": 0.27951
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "reopen": {
+      "seconds": 4.91618,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.42297
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01508
+        },
+        "readArchive": {
+          "calls": 1,
+          "seconds": 0.01772
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02578
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.34111
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "download": {
+      "seconds": 4.35589,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.03124
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01458
+        },
+        "readArchive": {
+          "calls": 1,
+          "seconds": 0.019
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02604
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.24006
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    }
+  },
+  "split": {
+    "open": {
+      "seconds": 9.55944,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 7.05301
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01455
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02676
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.37026
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 2.27959
+        }
+      }
+    },
+    "change": {
+      "seconds": 9.29981,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 6.89311
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.0152
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.0499
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.26481
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 2.21864
+        }
+      }
+    },
+    "repeat": {
+      "seconds": 4.75682,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.3765
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01501
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02603
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.26167
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "restore": {
+      "seconds": 5.00867,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.50363
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01534
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.05142
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.36168
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "save": {
+      "seconds": 6.02477,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.37737
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01472
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.05032
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.41443
+        },
+        "withinGeometryAssemble": {
+          "calls": 2,
+          "seconds": 0.28562
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "reopen": {
+      "seconds": 4.85372,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.40244
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01479
+        },
+        "readArchive": {
+          "calls": 1,
+          "seconds": 0.00489
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.05902
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.27749
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    },
+    "download": {
+      "seconds": 4.43051,
+      "inside": {
+        "geometry": {
+          "calls": 2,
+          "seconds": 2.07662
+        },
+        "position": {
+          "calls": 2,
+          "seconds": 0.01476
+        },
+        "readArchive": {
+          "calls": 1,
+          "seconds": 0.02241
+        },
+        "readSource": {
+          "calls": 1,
+          "seconds": 0.02536
+        },
+        "upstreamPlan": {
+          "calls": 1,
+          "seconds": 2.2683
+        },
+        "withinGeometryJaw": {
+          "calls": 2,
+          "seconds": 0.0
+        }
+      }
+    }
+  }
+}

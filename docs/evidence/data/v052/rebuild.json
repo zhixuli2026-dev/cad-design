@@ -1,0 +1,64 @@
+{
+  "kernel": "solidcraft-cli 0.62.0",
+  "parts": {
+    "stop-common/blank": [
+      {
+        "reach": 7,
+        "volume": 10393.746917,
+        "symmetricDifference": 0.0
+      },
+      {
+        "reach": 6.675,
+        "volume": 10354.746917,
+        "symmetricDifference": 0.0
+      }
+    ],
+    "stop-common/jaw": [
+      {
+        "reach": 7,
+        "volume": 10324.380551,
+        "symmetricDifference": 0.0
+      },
+      {
+        "reach": 6.675,
+        "volume": 10285.380551,
+        "symmetricDifference": 0.0
+      }
+    ],
+    "screw": [
+      {
+        "stem": 12,
+        "volume": 457.321952
+      },
+      {
+        "stem": 11,
+        "volume": 437.686998,
+        "symmetricDifference": 0.0
+      }
+    ],
+    "stop-20/blank": [
+      {
+        "reach": 16.75,
+        "volume": 11563.746917,
+        "symmetricDifference": 0.0
+      },
+      {
+        "reach": 16.925,
+        "volume": 11584.746917,
+        "symmetricDifference": 0.0
+      }
+    ],
+    "stop-20/jaw": [
+      {
+        "reach": 16.75,
+        "volume": 11494.380551,
+        "symmetricDifference": 0.0
+      },
+      {
+        "reach": 16.925,
+        "volume": 11515.380551,
+        "symmetricDifference": 0.0
+      }
+    ]
+  }
+}

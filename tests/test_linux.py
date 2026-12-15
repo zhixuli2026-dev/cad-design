@@ -14,12 +14,13 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from dev import docker, isolated, loopback_port
+from dev import docker, find_cli, isolated, loopback_port
+from scripts import local_shaft_cases as local_files
 from scripts.verify_support import verify
 
 
 @contextmanager
-def service(settings, image):
+def service(settings, image, version="0.53.0"):
     env = {
         "CAD_PG_DSN": settings.dsn.replace("127.0.0.1", "host.docker.internal"),
         "CAD_S3_URL": settings.url.replace("127.0.0.1", "host.docker.internal"),
@@ -62,7 +63,7 @@ def service(settings, image):
                 time.sleep(0.4)
             else:
                 pytest.fail("Linux app failed to become ready")
-            assert api.get("/api/health").raise_for_status().json()["version"] == "0.36.0"
+            assert api.get("/api/health").raise_for_status().json()["version"] == version
             yield api
     finally:
         if (
@@ -103,7 +104,7 @@ def try_placement(api, revision, x=25, meta=None, outer=False):
     reason="Set CAD_LINUX_TEST=1 after building the Linux amd64 image on Docker Desktop",
 )
 def test_linux_cold_reopen(tmp_path):
-    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v036")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
     path = "/api/projects/bracket"
     editor = str(uuid4())
 
@@ -1267,6 +1268,92 @@ def test_linux_cold_reopen(tmp_path):
             clip = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
             assert clip["checks"]["topArea"] == 216 and clip["manifest"]["provisional"]
             assert clip["checks"]["placement"]["rotateZ"] == 180
+            hold_url = "/api/practice/retainer"
+            setup = {
+                "length": 11,
+                "diameter": 13,
+                "setback": 12,
+                "drop": 33,
+                "drive": "separate",
+                "advance": 3,
+                "spread": 200,
+                "relief": 0.6,
+                "thread": True,
+            }
+            holding = {"parent": output_req, "setup": setup}
+            clear = api.post(hold_url + "/plan", json=holding).raise_for_status().json()
+            assert clear["report"]["limits"]["length"] == [9.9, 12.7]
+            fastener = {"request": holding, "expected": clear["fingerprint"]}
+            package = api.post(hold_url + "/generate", json=fastener).raise_for_status().json()
+            assert package["manifest"]["screwCount"] == 2 and package["manifest"]["provisional"]
+            assert package["checks"]["screws"][0]["toolToFloor"] == 2.5
+            records_url = "/api/practice/records"
+            recipe = {
+                "operation": str(uuid4()),
+                "title": "下方工具通道",
+                "reason": "原工位保持不动",
+                "todo": "复核接杆长度",
+                "mode": "new",
+                "base": None,
+                "job": fastener,
+                "view": {"mode": 1, "reverse": True, "index": 6, "picked": "toolA"},
+            }
+            old_source = (
+                api.post(records_url, json={**recipe, "operation": str(uuid4())})
+                .raise_for_status()
+                .json()["record"]
+            )
+            workpiece_url = records_url + "/compare"
+            adopt_url = records_url + "/adopt"
+            examine = {"base": old_source["ref"], "sample": "revision", "selection": None}
+            view = api.post(workpiece_url, json=examine).raise_for_status().json()["report"]
+            assert view["outcome"] == "choose" and view["proposal"] is None
+            assert [c["land"]["name"] for c in view["choices"]] == ["L2", "L4"]
+            examine["selection"] = {
+                "basis": view["new"]["basis"],
+                "target": view["choices"][1]["land"]["key"],
+                "end": view["current"]["end"]["key"],
+            }
+            check = api.post(workpiece_url, json=examine).raise_for_status().json()
+            assert check["report"]["proposal"]["reach"] == 16.925
+            adopt_command = {
+                "operation": str(uuid4()),
+                "query": examine,
+                "decision": "adopt",
+                "title": "换版复核",
+                "reason": "测量任务已指定右段 L4",
+                "todo": "核实接触面积",
+                "expected": check["fingerprint"],
+            }
+            replacement = (
+                api.post(adopt_url, json=adopt_command).raise_for_status().json()["record"]
+            )
+            assert replacement["revision"] == 2 and replacement["location"]["midY"] == -4.925
+            assert replacement["change"]["report"] == check["report"]
+            # None of the incoming files are distributed in the runtime image.
+            file_root = (
+                api.post(records_url, json={**recipe, "operation": str(uuid4())})
+                .raise_for_status()
+                .json()["record"]
+            )
+            file_a = local_files.make_inputs()["A"]
+            file_view = local_files.check(api, file_root, file_a)
+            file_choice = local_files.check(
+                api, file_root, file_a, local_files.select(file_view, "L4")
+            )
+            file_cmd = local_files.adoption(file_choice)
+            file_saved = (
+                local_files.send(api, file_a, file_cmd, "adopt").raise_for_status().json()["record"]
+            )
+            assert (
+                file_saved["location"]["midY"] == -5.925 and file_saved["report"]["reach"] == 17.925
+            )
+            assert (
+                file_saved["dependencies"]["files"]["workpiece.step"] == sha256(file_a).hexdigest()
+            )
+            del file_a
+            rec = api.post(records_url, json=recipe).raise_for_status().json()["record"]
+            assert rec["revision"] == 1 and rec["report"] == clear["report"]
             assert not original_mini["trial"]["inWindow"]
             assert original_mini["trial"]["rays"][0]["hit"] == "shaft"
             assert original_mini["trial"]["other"]["cut"]["margin"] < 0
@@ -1362,6 +1449,134 @@ def test_linux_cold_reopen(tmp_path):
             assert reopened_assessment == {**board, "initial": {"pitch": 21, "microns": 32}}
             assert api.post(shaft_url + "/solve", json=land_query).status_code == 409
             assert api.post(fence_url + "/generate", json=output_req).status_code == 409
+            assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            history_item = api.get(records_url + "/" + rec["ref"]["id"]).raise_for_status().json()
+            assert (
+                history_item == rec and api.get(records_url).json()["items"][0]["ref"] == rec["ref"]
+            )
+            # The history view must not warm up the session or silently accept the old job.
+            assert api.post(hold_url + "/generate", json=fastener).status_code == 409
+            # The client gives only an immutable reference. No upload before cold re-open or export.
+            local_state = (
+                api.post(records_url + "/reopen", json=file_saved["ref"]).raise_for_status().json()
+            )
+            assert (
+                local_state["record"] == file_saved
+                and local_state["design"]["report"] == file_saved["report"]
+            )
+            assert local_state["parent"]["report"]["target"]["name"] == "L4"
+            local_job = {
+                "request": file_saved["report"]["request"],
+                "expected": file_saved["fingerprint"],
+            }
+            local_delivery = (
+                api.post(
+                    records_url + "/generate",
+                    json={"base": file_saved["ref"], "job": local_job},
+                    timeout=210,
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                local_delivery["manifest"]["sha256"]["jaw.step"]
+                != package["manifest"]["sha256"]["jaw.step"]
+            )
+            assert (
+                local_delivery["manifest"]["sha256"]["screw.step"]
+                == package["manifest"]["sha256"]["screw.step"]
+            )
+            assert [s["xyz"] for s in local_delivery["checks"]["screws"]] == [
+                [-6, -19.5, 9],
+                [6, -19.5, 9],
+            ]
+            file_b = local_files.make_inputs()["B"]
+            file_view = local_files.check(api, file_saved, file_b)
+            assert file_view["report"]["original"]["center"][1] == -5.925
+            file_choice = local_files.check(
+                api, file_saved, file_b, local_files.select(file_view, "L2")
+            )
+            file_next = local_files.accept(api, file_b, file_choice)
+            assert file_next["base"] == file_saved["ref"] and file_next["revision"] == 3
+            assert file_next["report"]["reach"] == 6.55 and file_next["location"]["midY"] == 5.45
+            assert (
+                api.post(records_url + "/reopen", json=file_next["ref"])
+                .raise_for_status()
+                .json()["record"]
+                == file_next
+            )
+            assert api.get(records_url + "/" + file_root["ref"]["id"]).json() == file_root
+            assert api.get(records_url + "/" + replacement["ref"]["id"]).json() == replacement
+            changed_job = {
+                "request": replacement["report"]["request"],
+                "expected": replacement["fingerprint"],
+            }
+            assert api.post(hold_url + "/generate", json=changed_job).status_code == 409
+            changed = (
+                api.post(records_url + "/reopen", json=replacement["ref"]).raise_for_status().json()
+            )
+            assert (
+                changed["design"]["report"] == replacement["report"]
+                and changed["record"] == replacement
+            )
+            assert changed["parent"]["report"]["target"]["name"] == "L4"
+            assert api.post(adopt_url, json=adopt_command).raise_for_status().json()["replayed"]
+            assert (
+                api.post(adopt_url, json={**adopt_command, "operation": str(uuid4())}).status_code
+                == 409
+            )
+            delivered = (
+                api.post(
+                    records_url + "/generate", json={"base": replacement["ref"], "job": changed_job}
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (
+                delivered["manifest"]["sha256"]["screw.step"]
+                == package["manifest"]["sha256"]["screw.step"]
+            )
+            assert (
+                delivered["manifest"]["sha256"]["jaw.step"]
+                != package["manifest"]["sha256"]["jaw.step"]
+            )
+            assert [s["xyz"] for s in delivered["checks"]["screws"]] == [
+                [-6, -19.5, 9],
+                [6, -19.5, 9],
+            ]
+            assert api.get(records_url + "/" + old_source["ref"]["id"]).json() == old_source
+            resumed = api.post(records_url + "/reopen", json=rec["ref"]).raise_for_status().json()
+            assert resumed["record"] == rec and resumed["design"]["report"] == clear["report"]
+            assert resumed["parent"]["report"] == fence_case["report"]
+            assert api.post(records_url, json=recipe).raise_for_status().json()["replayed"]
+            next_setup = {**setup, "drive": "together", "diameter": 11.5}
+            adjustment = {"base": rec["ref"], "setup": next_setup}
+            revised = api.post(records_url + "/revise", json=adjustment).raise_for_status().json()
+            assert revised["delta"]["affected"] == ["tool"]
+            cont = {
+                **recipe,
+                "mode": "append",
+                "operation": str(uuid4()),
+                "base": rec["ref"],
+                "job": {
+                    "request": revised["report"]["request"],
+                    "expected": revised["fingerprint"],
+                },
+            }
+            saved = api.post(records_url, json=cont).raise_for_status().json()["record"]
+            assert saved["revision"] == 2 and saved["delta"] == revised["delta"]
+            assert (
+                api.post(records_url, json={**cont, "operation": str(uuid4())}).status_code == 409
+            )
+            after = (
+                api.post(records_url + "/generate", json={"base": saved["ref"], "job": cont["job"]})
+                .raise_for_status()
+                .json()
+            )
+            assert after["checks"]["screws"][0]["toolToNeighbor"] == 0.5
+            for name in ("jaw.step", "screw.step"):
+                assert after["manifest"]["sha256"][name] == package["manifest"]["sha256"][name]
+            assert api.get(records_url + "/" + rec["ref"]["id"]).json() == rec
             restored_land = (
                 api.post(shaft_url + "/read", headers=shaft_headers, content=shaft_bytes)
                 .raise_for_status()
@@ -1375,6 +1590,35 @@ def test_linux_cold_reopen(tmp_path):
             )
             rebuilt = api.post(fence_url + "/generate", json=output_req).raise_for_status().json()
             assert rebuilt["checks"] == clip["checks"]
+            restored = api.post(hold_url + "/plan", json=holding).raise_for_status().json()
+            assert (
+                restored["report"] == clear["report"]
+                and restored["fingerprint"] == clear["fingerprint"]
+            )
+            replay = api.post(hold_url + "/generate", json=fastener).raise_for_status().json()
+            assert replay["checks"] == package["checks"]
+            for item in ("jaw.step", "screw.step"):
+                assert replay["manifest"]["sha256"][item] == package["manifest"]["sha256"][item]
+            thin = {**holding, "setup": {**setup, "relief": 1}}
+            too_thin = api.post(hold_url + "/plan", json=thin).raise_for_status().json()["report"]
+            assert too_thin["issues"] == ["engagement"]
+            assert too_thin["limits"]["length"] is too_thin["limits"]["suggested"] is None
+            narrow_band = {**holding, "setup": {**setup, "drop": 30.201}}
+            limited = api.post(hold_url + "/plan", json=narrow_band).raise_for_status().json()
+            limits = limited["report"]["limits"]
+            assert limits["length"] == [9.9, 9.901] and limits["suggested"] == 9.9
+            narrow_band["setup"]["length"] = limits["suggested"]
+            fixed = api.post(hold_url + "/plan", json=narrow_band).raise_for_status().json()
+            assert not fixed["report"]["issues"]
+            dual = {**holding, "setup": {**setup, "drive": "together"}}
+            both = api.post(hold_url + "/plan", json=dual).raise_for_status().json()
+            assert both["report"]["issues"] == ["adjacent"]
+            assert (
+                api.post(
+                    hold_url + "/generate", json={"request": dual, "expected": both["fingerprint"]}
+                ).status_code
+                == 422
+            )
             assert (
                 rebuilt["manifest"]["sha256"]["fence.step"]
                 == clip["manifest"]["sha256"]["fence.step"]
@@ -1591,3 +1835,1109 @@ def test_linux_cold_reopen(tmp_path):
                 record["coverage"] == batch["coverage"]
                 and record["positions"][0]["readings"] == rays
             )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the same isolated storage to be reachable by both the host and Linux image",
+)
+def test_local_step_platform_round_trip(web, isolated_settings, tmp_path):
+    """Share only the project's immutable versions across the host and Linux."""
+    from scripts.check_retainer import check_archive
+    from server import shaft
+
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "transfer"
+    target.mkdir(parents=True, exist_ok=True)
+    url = local_files.URL
+    a = local_files.make_inputs()["A"]
+    v2 = local_files.baseline(web)
+    first = local_files.check(web, v2, a)
+    confirmed = local_files.check(web, v2, a, local_files.select(first, "L4"))
+    v3 = local_files.accept(web, a, confirmed)
+    assert v3["revision"] == 3 and v3["report"]["reach"] == 17.925
+    del a
+    shaft.CATALOG.clear()
+    with service(isolated_settings, image) as linux:
+        restored = linux.post(url + "/reopen", json=v3["ref"]).raise_for_status().json()
+        assert restored["record"] == v3 and restored["design"]["report"] == v3["report"]
+        (target / "A.zip").write_bytes(local_files.package(linux, v3))
+        b = local_files.make_inputs()["B"]
+        incoming = local_files.check(linux, v3, b)
+        assert incoming["report"]["original"]["center"][1] == -5.925
+        selected = local_files.check(linux, v3, b, local_files.select(incoming, "L2"))
+        v4 = local_files.accept(linux, b, selected)
+        assert v4["base"] == v3["ref"] and v4["revision"] == 4 and v4["report"]["reach"] == 6.55
+        del b
+    # No further file request before reopening and generating from the other host.
+    shaft.CATALOG.clear()
+    for item in (v4, v3, v2):
+        reopened = web.post(url + "/reopen", json=item["ref"]).raise_for_status().json()
+        assert reopened["record"] == item and reopened["design"]["report"] == item["report"]
+    (target / "B.zip").write_bytes(local_files.package(web, v4))
+    artifacts = {}
+    for name, land, reach in [("A", "L4", 17.925), ("B", "L2", 6.55)]:
+        data = local_files.make_inputs()[name]
+        artifacts[name] = check_archive(target / (name + ".zip"), local=(data, land, reach))
+    assert artifacts["A"]["jaw"] != artifacts["B"]["jaw"]
+    assert artifacts["A"]["screw"] == artifacts["B"]["screw"]
+    local_files.emit(
+        target,
+        "round-trip.json",
+        {
+            "host": os.name,
+            "image": image,
+            "versions": [v2, v3, v4],
+            "createdOn": ["host", "host", "linux"],
+            "exportedOn": {"A": "linux", "B": "host"},
+            "artifacts": artifacts,
+        },
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local Linux image and Docker Desktop",
+)
+def test_first_station_transferred_twice(tmp_path):
+    """Commit the Windows proposal on Linux. Reopen by reference in another container."""
+    from fastapi.testclient import TestClient
+
+    from scripts import station_cases as cases
+    from scripts.check_retainer import check_archive
+    from server.api import create_app
+
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    target = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "from-file"
+    target.mkdir(parents=True, exist_ok=True)
+    url = cases.URL
+    find_cli()
+    with isolated(tmp_path / "first-database", temporary=True) as settings:
+
+        def local():
+            return TestClient(create_app(settings), headers={"X-Cad-Intent": "local-workbench"})
+
+        with local() as web:
+            assert web.get(url).json()["items"] == []
+            part = cases.samples()["C"]
+            initial = cases.design(web, part)["report"]
+            task = cases.edit(initial, "L4", reach=17.2)
+            plan = cases.design(web, part, cases.BRIEF, task)
+            assert plan["report"]["outcome"] == "ready"
+            cmd = cases.approval(plan)
+            assert web.get(url).json()["items"] == []
+        with service(settings, image) as linux:
+            result = cases.send(linux, part, cmd, "create").raise_for_status().json()
+            v1 = result["record"]
+            assert not result["replayed"] and v1["start"] == plan
+            assert v1["revision"] == 1 and v1["base"] is None
+            assert v1["location"]["midY"] == -5.2 and v1["report"]["reach"] == 17.2
+            assert cases.send(linux, part, cmd, "create").json() == {"record": v1, "replayed": True}
+            assert len(linux.get(url).json()["items"]) == 1
+        del part
+        with service(settings, image) as next_app:
+            restored = next_app.post(url + "/reopen", json=v1["ref"]).raise_for_status().json()
+            assert restored["record"] == v1 and restored["design"]["report"] == v1["report"]
+            setup = v1["report"]["request"]["setup"] | {"length": 10.5}
+            edited = (
+                next_app.post(url + "/revise", json={"base": v1["ref"], "setup": setup})
+                .raise_for_status()
+                .json()
+            )
+            assert edited["delta"]["edits"] == {"length": [11, 10.5]}
+            (target / "C.zip").write_bytes(cases.package(next_app, v1))
+            fresh = cases.samples()["D"]
+            draft = cases.check(next_app, v1, fresh)
+            changed = cases.check(next_app, v1, fresh, cases.select(draft, "L2"))
+            v2 = cases.accept(next_app, fresh, changed)
+            assert v2["base"] == v1["ref"] and v2["revision"] == 2
+            assert v2["location"]["midY"] == 5.7 and v2["report"]["reach"] == 6.3
+        del fresh
+        with local() as web:
+            for v in (v2, v1):
+                proof = web.post(url + "/reopen", json=v["ref"]).raise_for_status().json()
+                assert proof["record"] == v and proof["design"]["report"] == v["report"]
+            assert len(web.get(url).json()["items"]) == 2
+            (target / "D.zip").write_bytes(cases.package(web, v2))
+    results = {}
+    data = cases.samples()
+    for key, land, reach in (("C", "L4", 17.2), ("D", "L2", 6.3)):
+        results[key] = check_archive(target / (key + ".zip"), local=(data[key], land, reach))
+    cases.emit(
+        target,
+        "handover.json",
+        {
+            "image": image,
+            "planned": os.name,
+            "created": "linux",
+            "versions": [v1, v2],
+            "revise": edited["delta"],
+            "exported": {"C": "linux", "D": os.name},
+            "artifacts": results,
+        },
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_reach_cross_platform(tmp_path):
+    """Use the V0.41 first edition when the previous QA image is available."""
+    from fastapi.testclient import TestClient
+
+    from scripts import reach_cases as cases
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "reach"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_PREVIOUS_IMAGE")
+    files = cases.samples()
+    c, m, d = (files[n] for n in ("C", "shifted", "D"))
+    with isolated(tmp_path / "reach-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers={"X-Cad-Intent": "local-workbench"})
+
+        with service(settings, legacy, version="0.41.0") if legacy else host() as first:
+            old = cases.first(first, c)
+            assert "control" not in old
+        with host() as web:
+            cases.reopen(web, old)
+            cmd = cases.declare(old)
+            locked = cases.post(web, cmd, "/reach")
+            branch = cases.post(web, cases.copy_command(locked))
+            assert branch["control"] == locked["control"] and branch["series"] != locked["series"]
+        with service(settings, image) as api:
+            assert cases.post(api, cmd, "/reach") == locked
+            cases.reopen(api, branch)
+            edited = cases.revise(api, locked)
+            assert edited["control"] == locked["control"]
+            comp = cases.compare(api, edited, m, "L4")
+            kept = (
+                cases.send(api, m, cases.adoption(comp), "adopt")
+                .raise_for_status()
+                .json()["record"]
+            )
+            assert kept["control"] == locked["control"]
+            (out / "shifted.zip").write_bytes(cases.package(api, kept))
+        with host() as web:
+            cases.reopen(web, kept)
+            assessment = cases.compare(web, kept, d, "L2")
+            close = cases.compare(web, kept, d, "L2", near=True)
+            assert close["report"]["proposal"]["reach"] == 7.6
+            assert cases.send(web, d, cases.adoption(assessment), "adopt").status_code == 409
+            change = cases.amend(assessment)
+        with service(settings, image) as api:
+            changed = cases.send(api, d, change, "amend").raise_for_status().json()["record"]
+            assert changed["revision"] == 5 and changed["control"]["source"] == cases.SOURCE
+            assert changed["control"]["event"] == "amend" and changed["control"]["reach"] == 6.3
+            assert cases.send(api, d, cases.amend(close), "amend").status_code == 409
+            assert cases.post(api, cmd, "/reach") == locked
+            cases.reopen(api, old)
+        with host() as web:
+            assert cases.send(web, d, change, "amend").json() == {
+                "record": changed,
+                "replayed": True,
+            }
+            cases.reopen(web, changed)
+            assert len(web.get(cases.URL).json()["items"]) == 6
+            (out / "D.zip").write_bytes(cases.package(web, changed))
+        cases.emit(
+            out,
+            "handover.json",
+            {
+                "oldVersion": "0.41.0" if legacy else "0.53.0",
+                "oldPlatform": "linux" if legacy else os.name,
+                "client": os.name,
+                "amendedOn": "linux",
+                "exported": {"shifted": "linux", "D": os.name},
+                "versions": [old, locked, edited, kept, changed],
+                "fork": branch,
+                "nearest": close,
+                "deniedOrdinary": 409,
+                "deniedStale": 409,
+                "recordCountAfterRetry": 6,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_background_export_resume(tmp_path):
+    """Resume the identical operation in a fresh Linux container, then cross-download."""
+    from fastapi.testclient import TestClient
+
+    from scripts import export_cases as cases
+    from server.api import create_app
+    from server.projects import Projects
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "exports"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_EXPORT_PREVIOUS_IMAGE")
+    url = cases.URL
+    with isolated(tmp_path / "exports-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=cases.HEADERS)
+
+        with service(settings, legacy, version="0.42.0") if legacy else host() as prior:
+            old, amendment = cases.prepare(prior)
+        if legacy:
+            with Projects(settings).connect() as db:
+                assert (
+                    db.execute("SELECT to_regclass('cad_retainer_exports') AS jobs").fetchone()[
+                        "jobs"
+                    ]
+                    is None
+                )
+
+        request = cases.start(old)
+        with host() as app:
+            assert cases.check(app, old)["job"] is None
+            app.post(url, json=request).raise_for_status()
+            started = cases.wait(app, old, ("original", "fence"))
+            assert started["job"]["runs"] == 1
+        # Lifespan exit while the worker owns the queue, before a usable artifact exists.
+        with service(settings, image) as remote:
+            resumed = cases.wait(remote, old, ("fence", "parts", "checking", "ready"))
+            assert resumed["job"]["id"] == request["operation"] and resumed["job"]["runs"] == 2
+            assert remote.post(url, json=request).json()["job"]["id"] == request["operation"]
+            new = cases.change(remote, amendment)
+            finished = cases.wait(remote, old)
+            assert finished["latest"]["id"] == new["ref"]["id"]
+            assert cases.check(remote, new)["job"] is None
+        with host() as app:
+            assert cases.check(app, old) == finished
+            (out / "shifted.zip").write_bytes(cases.download(app, finished))
+            next_request = cases.start(new)
+            app.post(url, json=next_request).raise_for_status()
+            changed = cases.wait(app, new)
+            assert changed["job"]["runs"] == 1 and changed["job"]["attempt"] == 1
+        with service(settings, image) as remote:
+            assert cases.check(remote, new) == changed
+            assert remote.post(url, json=next_request).json() == changed
+            (out / "D.zip").write_bytes(cases.download(remote, changed))
+            assert cases.download(remote, finished) == (out / "shifted.zip").read_bytes()
+            assert (
+                remote.post(
+                    url + "/download", json=cases.ticket(finished) | {"base": new["ref"]}
+                ).status_code
+                == 409
+            )
+            history = remote.get(url).json()
+            assert [x["ref"] for x in history["items"]] == [new["ref"], old["ref"]]
+        results = {
+            name: cases.verify(out, name, item) for name, item in (("shifted", old), ("D", new))
+        }
+        cases.emit(
+            out,
+            "journal.json",
+            {
+                "oldVersion": "0.42.0" if legacy else "0.53.0",
+                "upgraded": bool(legacy),
+                "started": started,
+                "resumed": resumed,
+                "versions": [old, new],
+                "produced": {"shifted": "linux", "D": os.name},
+                "downloaded": {"shifted": os.name, "D": "linux"},
+                "status": [finished, changed],
+                "history": history,
+                "archives": results,
+                "mixed": 409,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_duty_handover(tmp_path):
+    """Adopt an existing V0.43 hard point, complete on Linux, cross-check both packages."""
+    from fastapi.testclient import TestClient
+
+    from scripts import duty_cases as duties
+    from scripts import export_cases as jobs
+    from scripts import reach_cases as reach
+    from scripts import station_cases as single
+    from server.api import create_app
+    from server.projects import Projects
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "duties"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_DUTY_PREVIOUS_IMAGE")
+    c = duties.samples()["C"]
+    with isolated(tmp_path / "duties-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=jobs.HEADERS)
+
+        with service(settings, legacy, version="0.43.0") if legacy else host() as previous:
+            initial = single.design(previous, c, "测 L2，左端定位")
+            create = single.approval(initial) | {"title": "左端 L2 样件", "reason": "Q17 先确认 L2"}
+            first = single.send(previous, c, create, "create").raise_for_status().json()["record"]
+            old = reach.post(
+                previous, reach.declare(first, why="Q17 已确定 F1 外伸 7.3 mm"), "/reach"
+            )
+            assert old["control"]["scope"] == "hard" and old["control"]["reach"] == 7.3
+        if legacy:
+            with Projects(settings).connect() as db:
+                assert (
+                    db.execute("SELECT to_regclass('cad_duty_plans') AS plans").fetchone()["plans"]
+                    is None
+                )
+        with host() as w:
+            proof = duties.plan(w, c)
+            request = duties.confirm(proof, ("A", None), links=(old["ref"], None))
+            partial = duties.save(w, c, request)
+            assert partial["stations"][0]["item"] == old and partial["stations"][1] is None
+            assert len(w.get(duties.RECORDS).json()["items"]) == 2
+        with service(settings, image) as remote:
+            assert duties.read(remote, partial["ref"]) == partial
+            assert remote.post(duties.URL + "/source", json=partial["ref"]).content == c
+            cmd = duties.confirm(
+                proof,
+                base=partial["ref"],
+                links=partial["links"],
+                reason="补充工位 B，原工位硬点保留",
+            )
+            complete = duties.save(remote, c, cmd)
+            assert complete["stations"][0]["item"] == old
+            new = complete["stations"][1]["item"]
+            assert new["land"] == "L4" and new["report"]["reach"] == 17.425
+            remote.post(jobs.URL, json=jobs.start(new)).raise_for_status()
+            right = jobs.wait(remote, new)
+        with host() as w:
+            assert duties.read(w, complete["ref"]) == complete
+            assert duties.send(w, c, cmd, "save").json()["replayed"]
+            assert len(w.get(duties.RECORDS).json()["items"]) == 3
+            (out / "L4.zip").write_bytes(jobs.download(w, right))
+            w.post(jobs.URL, json=jobs.start(old)).raise_for_status()
+            left = jobs.wait(w, old)
+            assert (
+                w.post(
+                    jobs.URL + "/download", json=jobs.ticket(right) | {"base": old["ref"]}
+                ).status_code
+                == 409
+            )
+        with service(settings, image) as remote:
+            assert duties.read(remote, complete["ref"]) == complete
+            assert jobs.download(remote, right) == (out / "L4.zip").read_bytes()
+            (out / "L2.zip").write_bytes(jobs.download(remote, left))
+            history = remote.get(duties.URL).json()
+            assert len(history["items"]) == 2
+        duties.emit(
+            out,
+            "journal.json",
+            {
+                "prior": "0.43.0" if legacy else "0.53.0",
+                "upgraded": bool(legacy),
+                "boards": [partial, complete],
+                "history": history,
+                "status": [left, right],
+                "produced": {"L2": os.name, "L4": "linux"},
+                "mixed": 409,
+                "archives": duties.outputs(out, complete, c),
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_two_stop_change(tmp_path):
+    """Reuse both V0.44 records and approve a single changed hard point across platforms."""
+    from fastapi.testclient import TestClient
+
+    from scripts import duty_cases as duties
+    from scripts import duty_change_cases as cases
+    from scripts import export_cases as jobs
+    from scripts import reach_cases as reach
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "change"
+    out.mkdir(parents=True, exist_ok=False)
+    legacy = os.environ.get("CAD_CHANGE_PREVIOUS_IMAGE")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    raw = cases.parts()["E"]
+    with isolated(tmp_path / "change-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=jobs.HEADERS)
+
+        with service(settings, legacy, version="0.44.0") if legacy else host() as previous:
+            origin = cases.installed(previous)
+        with host() as w:
+            assert duties.read(w, origin["ref"]) == origin
+            proof = cases.study(w, origin, raw)
+            cmd = cases.adopt(proof, ("nearest", "keep"))
+        with service(settings, image) as remote:
+            board = cases.save(remote, raw, cmd)
+            assert board["revision"] == 3
+            left, right = (s["item"] for s in board["stations"])
+            assert left["report"]["reach"] == 7.1 and right["report"]["reach"] == 17.425
+            for item in (left, right):
+                assert item["revision"] == 3 and item["control"]["scope"] == "hard"
+                reach.reopen(remote, item)
+            remote.post(jobs.URL, json=jobs.start(right)).raise_for_status()
+            st4 = jobs.wait(remote, right)
+        with host() as w:
+            assert cases.send(w, raw, cmd).json()["replayed"]
+            assert duties.read(w, board["ref"]) == board
+            history = duties.read(w, origin["ref"])
+            assert (
+                history["links"] == origin["links"]
+                and history["latest"]["id"] == board["ref"]["id"]
+            )
+            assert len(w.get(duties.RECORDS).json()["items"]) == 6
+            (out / "L4.zip").write_bytes(jobs.download(w, st4))
+            w.post(jobs.URL, json=jobs.start(left)).raise_for_status()
+            st2 = jobs.wait(w, left)
+            assert (
+                w.post(
+                    jobs.URL + "/download", json=jobs.ticket(st4) | {"base": left["ref"]}
+                ).status_code
+                == 409
+            )
+        with service(settings, image) as remote:
+            assert duties.read(remote, board["ref"]) == board
+            assert jobs.download(remote, st4) == (out / "L4.zip").read_bytes()
+            (out / "L2.zip").write_bytes(jobs.download(remote, st2))
+        duties.emit(
+            out,
+            "journal.json",
+            {
+                "before": origin,
+                "board": board,
+                "history": history,
+                "status": [st2, st4],
+                "archives": duties.outputs(out, board, raw),
+                "prior": "0.44.0" if legacy else "0.53.0",
+                "produced": {"L2": os.name, "L4": "linux"},
+                "mixed": 409,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires the local workbench image and Docker Desktop",
+)
+def test_parts_handover(tmp_path):
+    """Read two existing V0.45 exports, complete on both hosts and compare the actual lists."""
+    from zipfile import ZipFile
+
+    from fastapi.testclient import TestClient
+
+    from scripts import export_cases as jobs
+    from scripts import parts_cases as c
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "parts"
+    out.mkdir(parents=True, exist_ok=False)
+    legacy = os.environ.get("CAD_PARTS_PREVIOUS_IMAGE")
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    with isolated(tmp_path / "parts-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=jobs.HEADERS)
+
+        with service(settings, legacy, version="0.45.0") if legacy else host() as prior:
+            old, board = c.install(prior, modes=("nearest", "keep"))
+            pairs = c.tasks(old, board)
+            c.submit(prior, [item for _, item in pairs[:2]])
+            for _, item in pairs[:2]:
+                jobs.wait(prior, item, deadline=360)
+        with host() as w:
+            c.pickup(w, out, pairs[:2])
+            missing = c.study(w, board, True)
+            assert all(
+                s["before"]["state"] == "verified" and s["after"]["state"] == "missing"
+                for s in missing["report"]["stations"]
+            )
+            (out / "missing.zip").write_bytes(c.handover(w, missing))
+            c.submit(w, [pairs[3][1]])
+            jobs.wait(w, pairs[3][1], deadline=300)
+        with service(settings, image) as remote:
+            assert remote.post(c.URL + "/download", json=c.request(missing)).status_code == 409
+            c.submit(remote, [pairs[2][1]])
+            jobs.wait(remote, pairs[2][1], deadline=300)
+            c.pickup(remote, out, [pairs[3]])
+            proof = c.study(remote, board, True)
+            c.check_lines(proof, [["changed", "same", "changed"], ["same"] * 3])
+            (out / "handover.zip").write_bytes(c.handover(remote, proof))
+        with host() as w:
+            c.pickup(w, out, [pairs[2]])
+            assert c.study(w, board, True) == proof
+            (out / "windows.zip").write_bytes(c.handover(w, proof))
+            with ZipFile(out / "windows.zip") as a, ZipFile(out / "handover.zip") as b:
+                assert a.namelist() == b.namelist() and all(
+                    a.read(k) == b.read(k) for k in a.namelist()
+                )
+            assert len(w.get(jobs.URL).json()["items"]) == 4
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "prior": "0.45.0" if legacy else "0.53.0",
+                "produced": ["linux" if legacy else os.name] * 2 + ["linux", os.name],
+                "missing": missing,
+                "checked": proof,
+                "stale": 409,
+                "identicalMembers": True,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and the isolated workbench images",
+)
+def test_progress_handover(tmp_path):
+    """Re-prove a V0.46 handover on both platforms, and after a cold Linux start."""
+    from copy import deepcopy
+    from zipfile import ZipFile
+
+    from fastapi.testclient import TestClient
+
+    from scripts import parts_cases as c
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "progress"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_PROGRESS_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "progress-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=c.jobs.HEADERS)
+
+        with service(settings, legacy, version="0.46.0") if legacy else host() as api:
+            old, board = c.install(api, modes=("nearest", "keep"))
+            pairs = c.tasks(old, board)
+            c.submit(api, [item for _, item in pairs])
+            c.pickup(api, out, pairs)
+            original = c.study(api, board, True)
+            (out / "legacy.zip").write_bytes(c.handover(api, original))
+
+        def capture(client, mode, fresh=False):
+            r = client.post(
+                c.URL + "/progress", json=c.query(board) | {"fresh": fresh}
+            ).raise_for_status()
+            rows = [json.loads(line) for line in r.iter_lines()]
+            assert [x["type"] for x in rows] == ["start"] + 4 * ["side"] + ["done"]
+            assert [x["mode"] for x in rows[1:-1]] == [mode] * 4
+            return rows
+
+        with host() as w:
+            windows = capture(w, "computed")
+            proof = windows[-1]["proof"]
+            c.check_lines(proof, [["changed", "same", "changed"], ["same"] * 3])
+            adjusted = deepcopy(proof["report"])
+            if legacy:
+                for station in adjusted["stations"]:
+                    for k in ("before", "after"):
+                        assert len(station[k].pop("packageSeal")) == 64
+                assert w.post(c.URL + "/download", json=c.request(original)).status_code == 409
+            assert adjusted == original["report"]
+            (out / "windows.zip").write_bytes(c.handover(w, proof))
+            warm = capture(w, "retained")
+            assert warm[-1] == windows[-1]
+        with service(settings, image) as linux:
+            cold = capture(linux, "computed")
+            assert cold == windows
+            assert capture(linux, "retained") == warm
+            force = capture(linux, "computed", fresh=True)
+            assert force[-1] == windows[-1]
+            (out / "handover.zip").write_bytes(c.handover(linux, proof))
+        with service(settings, image) as restarted:
+            assert capture(restarted, "computed") == cold
+            assert len(restarted.get(c.jobs.URL).json()["items"]) == 4
+            (out / "restart.zip").write_bytes(c.handover(restarted, proof))
+        with ZipFile(out / "windows.zip") as archive:
+            for name in ("handover", "restart"):
+                with ZipFile(out / (name + ".zip")) as other:
+                    assert archive.namelist() == other.namelist()
+                    assert all(archive.read(n) == other.read(n) for n in archive.namelist())
+        for key, frames in (("cold", cold), ("warm", warm), ("force", force)):
+            c.emit(out, key + ".json", frames)
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "prior": "0.46.0" if legacy else "0.53.0",
+                "checked": proof,
+                "legacy": original,
+                "restarted": True,
+                "membersEqual": True,
+                "stale": 409 if legacy else None,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and the isolated workbench images",
+)
+def test_position_handover(tmp_path):
+    """Carry a saved hard point through Windows planning and Linux adoption."""
+    from uuid import uuid4
+    from zipfile import ZipFile
+
+    from fastapi.testclient import TestClient
+
+    from scripts import goal_cases as g
+    from server.api import create_app
+
+    find_cli()
+    c, p = g.c, g.p
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "objective"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_GOAL_PREVIOUS_IMAGE")
+    raw = c.parts()["E"]
+    with isolated(tmp_path / "goal-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=p.jobs.HEADERS)
+
+        with service(settings, legacy, version="0.47.0") if legacy else host() as api:
+            old = c.installed(api)
+            original = c.study(api, old, raw)
+        with host() as w:
+            assert c.study(w, old, raw) == original
+            ready = g.evaluate(w, old)
+            cmd = c.adopt(ready, g.MODES)
+        with service(settings, image) as linux:
+            assert g.evaluate(linux, old) == ready
+            board = c.save(linux, raw, cmd)
+            pairs = p.tasks(old, board)
+            p.submit(linux, [item for _, item in pairs])
+            p.pickup(linux, out, pairs)
+            proof = p.study(linux, board, True)
+            p.check_lines(proof, [["changed", "same", "changed"], ["same"] * 3])
+            (out / "handover.zip").write_bytes(p.handover(linux, proof))
+        entry = c.boards.URL + "/" + board["ref"]["id"]
+        with host() as w:
+            assert w.get(entry).raise_for_status().json() == board
+            history = w.get(c.boards.URL + "/" + old["ref"]["id"]).raise_for_status().json()
+            assert c.send(w, raw, cmd).raise_for_status().json()["replayed"]
+            assert c.send(w, raw, cmd | {"operation": str(uuid4())}).status_code == 409
+            assert p.study(w, board, True) == proof
+            (out / "windows.zip").write_bytes(p.handover(w, proof))
+        with service(settings, image) as restarted:
+            assert restarted.get(entry).raise_for_status().json() == board
+            assert p.study(restarted, board, True) == proof
+        with ZipFile(out / "windows.zip") as z, ZipFile(out / "handover.zip") as other:
+            assert z.namelist() == other.namelist()
+            assert all(z.read(n) == other.read(n) for n in z.namelist())
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "prior": "0.47.0" if legacy else "0.53.0",
+                "before": old,
+                "board": board,
+                "history": history,
+                "checked": proof,
+                "study": ready,
+                "command": cmd,
+                "replayed": True,
+                "stale": 409,
+                "manual": original,
+                "restarted": True,
+                "membersEqual": True,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and the isolated workbench images",
+)
+def test_precedent_handover(tmp_path):
+    """Adopt a new workpiece on a different system without applying the last amendment twice."""
+    from uuid import uuid4
+    from zipfile import ZipFile
+
+    from fastapi.testclient import TestClient
+
+    from scripts import precedent_cases as h
+    from server.api import create_app
+
+    find_cli()
+    c, p = h.c, h.p
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "precedent"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    legacy = os.environ.get("CAD_PRECEDENT_PREVIOUS_IMAGE")
+    raw = c.parts()["D"]
+    with isolated(tmp_path / "precedent-db", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=p.jobs.HEADERS)
+
+        with service(settings, legacy, version="0.48.0") if legacy else host() as api:
+            old, prior = h.seed(api, "E")
+            manual = c.study(api, prior, raw)
+        with host() as w:
+            assert c.study(w, prior, raw) == manual
+            notice, study = h.follow(w, prior, "D")
+            assert study["report"]["comparison"]["result"] == "keep"
+            cmd = c.adopt(study, h.g.MODES)
+            assert all(not a["amendment"] for a in cmd["actions"])
+        with service(settings, image) as linux:
+            assert h.follow(linux, prior, "D") == (notice, study)
+            board = c.save(linux, raw, cmd)
+            proof = h.deliver(linux, out, prior, board, keep=True)
+        with host() as w:
+            assert c.boards.read(w, board["ref"]) == board
+            history = c.boards.read(w, prior["ref"])
+            assert c.send(w, raw, cmd).raise_for_status().json()["replayed"]
+            assert c.send(w, raw, cmd | {"operation": str(uuid4())}).status_code == 409
+            assert p.study(w, board, True) == proof
+            (out / "windows.zip").write_bytes(p.handover(w, proof))
+        with service(settings, image) as restarted:
+            assert c.boards.read(restarted, board["ref"]) == board
+            assert p.study(restarted, board, True) == proof
+            # After a third workpiece the latest accepted comparison is the one to cite.
+            current = h.open_file(restarted, board, c.parts()["E"])["precedent"]
+            assert current["basis"]["source"] == board["ref"] and current["status"] == "available"
+        with ZipFile(out / "windows.zip") as z, ZipFile(out / "handover.zip") as other:
+            assert z.namelist() == other.namelist()
+            assert all(z.read(n) == other.read(n) for n in z.namelist())
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "version": "0.48.0" if legacy else "0.53.0",
+                "old": old,
+                "prior": prior,
+                "board": board,
+                "history": history,
+                "checked": proof,
+                "notice": notice,
+                "manual": manual,
+                "latest": current,
+                "replayed": True,
+                "stale": 409,
+                "restarted": True,
+                "membersEqual": True,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and isolated workbench images",
+)
+def test_batch_handover(tmp_path):
+    """Add a pair without converting a previously saved single-station design."""
+    from fastapi.testclient import TestClient
+
+    from scripts import batch_cases as c
+    from scripts import station_cases as single
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "batches"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    prior = os.environ.get("CAD_BATCH_PREVIOUS_IMAGE")
+    pair = c.files()[::-1]
+    query = c.query(pair, c.TEXT[::-1])
+    with isolated(tmp_path / "two-batches", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=c.HEADERS)
+
+        with service(settings, prior, version="0.49.0") if prior else host() as old:
+            cmd = single.approval(single.design(old, pair[0], c.TEXT[1]))
+            station = single.send(old, pair[0], cmd, "create").raise_for_status().json()["record"]
+            baseline = (
+                old.post(single.URL + "/reopen", json=station["ref"], timeout=180)
+                .raise_for_status()
+                .json()["record"]
+            )
+            assert baseline["ref"] == station["ref"]
+        with host() as win:
+            assert win.get(c.URL).json()["items"] == []
+            first = c.plan(win, pair, query)
+            before = c.save(win, pair, c.command(first))
+            assert first["report"]["decision"]["outcome"] == "range"
+        with service(settings, image) as linux:
+            assert c.read(linux, before["ref"]) == before
+            assert c.original(linux, before["ref"]) == b"".join(pair)
+            assert c.plan(linux, pair, query) == first
+            trial = c.plan(
+                linux,
+                pair,
+                query | {"extension": first["report"]["decision"]["range"]["suggestion"]},
+            )
+            command = c.command(trial, before["ref"])
+            after = c.save(linux, pair, command)
+            assert trial["report"]["decision"]["outcome"] == "conditional"
+            original = c.handover(linux, before["ref"])
+            revised = c.handover(linux, after["ref"])
+            (out / "first.zip").write_bytes(original)
+            (out / "second.zip").write_bytes(revised)
+        with host() as win:
+            assert c.read(win, after["ref"]) == after
+            assert c.plan(win, pair, command["query"]) == trial
+            assert c.send(win, pair, command).json()["replayed"]
+            assert c.send(win, pair, command | {"operation": str(uuid4())}).status_code == 409
+            assert c.handover(win, before["ref"]) == original
+            windows = c.handover(win, after["ref"])
+            assert windows == revised
+            (out / "windows.zip").write_bytes(windows)
+        with service(settings, image) as new:
+            assert c.read(new, after["ref"]) == after
+            assert c.original(new, after["ref"]) == b"".join(pair)
+            reopened = (
+                new.post(single.URL + "/reopen", json=station["ref"], timeout=180)
+                .raise_for_status()
+                .json()["record"]
+            )
+            assert reopened == baseline and len(new.get(single.URL).json()["items"]) == 1
+            assert new.get("/api/practice/duties").json()["items"] == []
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "legacy": "0.49.0" if prior else "0.53.0",
+                "station": station["ref"],
+                "first": before,
+                "second": after,
+                "identical": True,
+                "replayed": True,
+                "stale": 409,
+                "restarted": True,
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and isolated workbench images",
+)
+def test_mechanism_handover(tmp_path):
+    """Retain a 0.50 decision and exchange two mechanical editions with no file re-entry."""
+    from fastapi.testclient import TestClient
+
+    from scripts import mechanism_cases as c
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "mechanisms"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    prior = os.environ.get("CAD_MECHANISM_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "detail", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=c.pair.HEADERS)
+
+        with service(settings, prior, version="0.50.0") if prior else host() as old:
+            record = c.parent(old, reverse=True)
+            original = c.pair.handover(old, record["ref"])
+        with host() as win:
+            first = c.compact(c.opening(win, record)["preview"])
+            assert first["report"]["head"]["outcome"] == "range"
+            a = c.save(win, c.command(first))
+            archive = c.get(win, a)
+            (out / "first.zip").write_bytes(archive)
+        with service(settings, image) as linux:
+            current = c.opening(linux, record)
+            assert current["record"] == a
+            assert c.compact(current["preview"]) == first
+            assert c.get(linux, a) == archive
+            preview = c.preview(linux, c.spec(record, {"common": 7}))
+            cmd = c.command(preview, a)
+            b = c.save(linux, cmd)
+            pack = c.get(linux, b)
+            (out / "second.zip").write_bytes(pack)
+        with host() as win:
+            assert c.compact(c.opening(win, record)["preview"]) == preview
+            assert c.send(win, "save", cmd).json()["replayed"]
+            assert c.send(win, "save", cmd | {"operation": str(uuid4())}).status_code == 409
+            windows = c.get(win, b)
+            assert windows == pack
+            (out / "windows.zip").write_bytes(windows)
+        with service(settings, image) as again:
+            prior_version = c.opening(again, record, a)
+            assert c.compact(prior_version["preview"]) == first
+            assert prior_version["record"]["latest"]["id"] == b["ref"]["id"]
+            assert c.pair.read(again, record["ref"]) == record
+            assert c.pair.handover(again, record["ref"]) == original
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "first": a,
+                "second": b,
+                "original": record,
+                "previous": prior_version["record"],
+                "legacy": "0.50.0" if prior else "0.53.0",
+                "restarted": True,
+                "identical": True,
+                "replayed": True,
+                "stale": 409,
+                "reviewSha256": sha256(original).hexdigest(),
+            },
+        )
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAD_LINUX_TEST") != "1",
+    reason="Requires Windows and isolated workbench images",
+)
+def test_continuous_handover(tmp_path):
+    """Take over an existing mechanical edition, then check reuse across independent runtimes."""
+    from fastapi.testclient import TestClient
+
+    from scripts import mechanism_cases as c
+    from scripts.continuous_cases import follow
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "continuous"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    prior = os.environ.get("CAD_CONTINUOUS_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "continuous", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=c.pair.HEADERS)
+
+        with service(settings, prior, version="0.51.0") if prior else host() as old:
+            origin = c.parent(old, split=True, reverse=True, extension=5.645)
+            before = c.compact(c.opening(old, origin)["preview"])
+            a = c.save(old, c.command(before))
+            raw = c.get(old, a)
+            (out / "first.zip").write_bytes(raw)
+        initial = {"review": origin["ref"], "identity": None}
+        spec = c.spec(origin, {"20": 16.75, "32": 6.675})
+        edit = {"spec": spec, "base": a["ref"]}
+        cold = {"20": False, "32": False}
+        hot = {"20": True, "32": True}
+        with host() as win:
+            x = follow(win, initial)
+            assert x["reused"] == cold and x["record"] == a and x["proof"] == before
+            step = follow(win, edit)
+            assert step["plan"] and step["reused"] == {"20": False, "32": True}
+            changed = step["proof"]
+            assert before["report"]["states"][0] == changed["report"]["states"][0]
+            assert follow(win, edit)["reused"] == hot
+            assert follow(win, initial)["reused"] == hot
+            cmd = c.command(changed, a)
+            with service(settings, image) as linux:
+                y = follow(linux, edit)
+                assert not y["plan"] and y["reused"] == cold and y["proof"] == changed
+                b = c.save(linux, cmd)
+                z = follow(linux, initial)
+                assert z["record"] == b and z["proof"] == changed and z["reused"] == hot
+                (out / "second.zip").write_bytes(c.get(linux, b))
+            follow(win, edit, fail="changed")
+            assert c.send(win, "save", cmd | {"operation": str(uuid4())}).status_code == 409
+            forced = follow(win, initial, fresh=True)
+            assert not forced["plan"] and forced["reused"] == cold and forced["proof"] == changed
+            copy = c.get(win, b)
+            assert copy == (out / "second.zip").read_bytes()
+            (out / "windows.zip").write_bytes(copy)
+        with service(settings, image) as again:
+            earlier = follow(again, initial | {"identity": a["ref"]["id"]})
+            assert earlier["reused"] == cold and earlier["proof"] == before
+            assert earlier["record"]["latest"]["id"] == b["ref"]["id"]
+            assert c.get(again, a) == raw
+        c.emit(
+            out,
+            "journal.json",
+            {
+                "legacy": "0.51.0" if prior else "0.53.0",
+                "first": a,
+                "second": b,
+                "original": origin,
+                "partial": step["reused"],
+                "stale": 409,
+                "identical": True,
+                "restart": earlier["reused"],
+                "forced": forced["reused"],
+                "independent": y["reused"],
+            },
+        )
+
+
+def test_mounting_handover(tmp_path):
+    """An untouched previous Linux assembly gets a mount, a revision and an independent readback."""
+    from fastapi.testclient import TestClient
+
+    from scripts import mounting_cases as m
+    from server.api import create_app
+
+    find_cli()
+    out = Path(os.environ.get("CAD_SCREENSHOTS", tmp_path)) / "mounts"
+    out.mkdir(parents=True, exist_ok=False)
+    image = os.environ.get("CAD_LINUX_IMAGE", "cad-design-workbench:v053")
+    prior = os.environ.get("CAD_MOUNT_PREVIOUS_IMAGE")
+    with isolated(tmp_path / "mounting", temporary=True) as settings:
+
+        def host():
+            return TestClient(create_app(settings), headers=m.c.pair.HEADERS)
+
+        with service(settings, prior, version="0.52.0") if prior else host() as old:
+            parent, original = m.upstream(old, "split")
+            before = m.c.get(old, parent)
+        with host() as win:
+            first, empty = m.open_at(win, parent)
+            assert empty is None and not first["report"]["issues"]
+            a = m.save(win, m.command(first))
+            (out / "first.zip").write_bytes(m.download(win, a))
+            changed = m.trial(win, first, a, drive="paired", handle=44, thickness=6)
+            cmd = m.command(changed, a)
+            with service(settings, image) as linux:
+                assert m.open_at(linux, parent) == (first, a)
+                assert m.trial(linux, first, a, lift=12)["report"]["issues"] == ["seat"]
+                assert m.trial(linux, first, a, drive="paired", handle=44, thickness=6) == changed
+                b = m.save(linux, cmd)
+                copy = m.download(linux, b)
+                (out / "second.zip").write_bytes(copy)
+            assert m.open_at(win, parent) == (changed, b)
+            assert m.post(win, "save", m.command(first, a)).status_code == 409
+            assert m.post(win, "save", cmd).json()["replayed"]
+            result = m.download(win, b)
+            assert result == copy
+            (out / "windows.zip").write_bytes(result)
+        with service(settings, image) as again:
+            x, previous = m.open_at(again, parent, a)
+            assert x == first and previous["latest"]["id"] == b["ref"]["id"]
+            assert m.download(again, a) == (out / "first.zip").read_bytes()
+            assert m.c.get(again, parent) == before
+        m.c.emit(
+            out,
+            "journal.json",
+            {
+                "review": original,
+                "parent": parent,
+                "first": a,
+                "second": b,
+                "legacy": "0.52.0" if prior else "0.53.0",
+                "stale": 409,
+                "replayed": True,
+                "previous": previous,
+                "restarted": True,
+                "unchanged": m.digest(before),
+            },
+        )

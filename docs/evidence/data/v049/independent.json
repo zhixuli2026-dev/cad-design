@@ -1,0 +1,611 @@
+{
+  "cpu": {
+    "comparison": {
+      "atCurrent": 0.0,
+      "basis": {
+        "achieved": 0.5,
+        "after": 7.1,
+        "amended": true,
+        "axis": "Z",
+        "before": 7.3,
+        "end": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+        "evidence": "accepted-design",
+        "index": 0,
+        "land": "L2",
+        "links": [
+          {
+            "id": "1ee00a83-3dc4-4232-a003-db2f4e9f978b",
+            "seal": "aa5cf37ccc827dd40a4c99de9c0a82f035d3774b886a8508317ec0e868e6e4f8"
+          },
+          {
+            "id": "ede4df35-083f-4258-a5ee-0898ffe373f6",
+            "seal": "06fddfd6a2e9455e0a96352a1aa0628ad25bd4159390e497dceb07e05340c6a8"
+          }
+        ],
+        "lower": "P02",
+        "minimum": 0.5,
+        "owner": "A",
+        "protected": "B",
+        "revision": 3,
+        "series": "12fccbc0-c42a-412d-b561-1d5b3bd0e5c7",
+        "side": "left",
+        "source": {
+          "id": "697430c8-1b22-4a70-8731-6f302173d9bf",
+          "seal": "7a7b06b2c0cfd87afce8376e0e2da468f29396a28a2bba8a5b99f05e7a605465"
+        },
+        "target": "f16291e52b13a9276b690462a2889bcf43626a55dd60ca3f95c26c06e68cc3cc",
+        "upper": "entry",
+        "window": [
+          4.4,
+          7.0
+        ],
+        "workpiece": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9"
+      },
+      "changedGoal": false,
+      "currentWindow": [
+        4.9,
+        7.0
+      ],
+      "result": "adjust"
+    },
+    "initial": {
+      "accepted": 1601,
+      "allowedReach": [
+        5.5,
+        7.1
+      ],
+      "allowedY": [
+        4.9,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.3,
+      "midY": 4.9,
+      "reach": 7.1,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.4,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    },
+    "packages": {
+      "L2": {
+        "jaw": "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+        "neighborGap": 0.881198,
+        "parent": "b069afc4c91cd768cc6149c0ad18414fceab3b3dbb22a3841bb152078c9549c6",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "e3dafb605f969839c6bc9b20ab47539579e7cfd50f310fbfa5e552cb7b2f6809"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "e333baac029a89c1816e9f57bb26abce4b503e7472f5ca62cea0d63af340fc26",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "b030eaae7505b71163391a69da63c00b7372cd30a337d737603d6c615e043c29"
+      }
+    },
+    "selection": {
+      "accepted": 1101,
+      "allowedReach": [
+        5.5,
+        6.6
+      ],
+      "allowedY": [
+        5.4,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.05,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.9,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    }
+  },
+  "gl": {
+    "comparison": {
+      "atCurrent": 1.0,
+      "basis": {
+        "achieved": 0.5,
+        "after": 6.6,
+        "amended": true,
+        "axis": "Z",
+        "before": 7.3,
+        "end": "6a35dbb6fff0a1da2343c9d3c2cb1458457d00545f0415d3faaaf5ee8bcfdb25",
+        "evidence": "accepted-design",
+        "index": 0,
+        "land": "L2",
+        "links": [
+          {
+            "id": "a74b93ae-3628-485f-8a47-e5a3362d07d1",
+            "seal": "7e35a30e3ecdd6779e6dd7b729cd03e23efb5dcd391fa704a5acdd72082e5c85"
+          },
+          {
+            "id": "99466b52-f094-460d-9ba1-8ebda098c44c",
+            "seal": "db9577444376bccfde68db0885571545f0885ac9bc65322cdc977af54f28e9a0"
+          }
+        ],
+        "lower": "P02",
+        "minimum": 0.5,
+        "owner": "A",
+        "protected": "B",
+        "revision": 3,
+        "series": "7a210005-ccb1-4be0-b639-8320617c867f",
+        "side": "left",
+        "source": {
+          "id": "425a55c2-7039-446e-b4cd-a527681053c9",
+          "seal": "4a5f01443d7bd89df55343868cf1bcec9d932f2b6bcb1c2d5ea035dc84b18cb0"
+        },
+        "target": "346dde3d736dd5ef389a67a60a101ab80fe5830618b0fa490ee11bd04ced1b24",
+        "upper": "entry",
+        "window": [
+          4.9,
+          7.0
+        ],
+        "workpiece": "10688105aafd9af3e915740a488a76baf086ee1bb3c1339c128ef90dc5bb673c"
+      },
+      "changedGoal": false,
+      "currentWindow": [
+        4.4,
+        7.0
+      ],
+      "result": "keep"
+    },
+    "initial": {
+      "accepted": 1101,
+      "allowedReach": [
+        5.5,
+        6.6
+      ],
+      "allowedY": [
+        5.4,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.05,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.9,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    },
+    "packages": {
+      "L2": {
+        "jaw": "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+        "neighborGap": 0.881198,
+        "parent": "2544367b5bed669817b83fb26751febfeb9bc2e43f04569d85c79b79fef89473",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "7ae818dd488d6fb0610e507aa6585cb6fac8f6bde1e0268e1c58a8637475c81f"
+      },
+      "L4": {
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "neighborGap": 0.881198,
+        "parent": "55bfd89cd6965ddd5dd57459b05b952230fa2f9830899dcf02c67f7eb92f0e99",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "1f45ed8a78e9f279928486ccd30f06058885e5a55cb83c0fad1791fde8ab8097"
+      }
+    },
+    "selection": {
+      "accepted": 1601,
+      "allowedReach": [
+        5.5,
+        7.1
+      ],
+      "allowedY": [
+        4.9,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.3,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 1,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.4,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1.5,
+        "edge": "high",
+        "edgeY": 3.55,
+        "hit": "target",
+        "index": 1,
+        "nominal": 2.15,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    }
+  },
+  "service": {
+    "comparison": {
+      "atCurrent": 0.0,
+      "basis": {
+        "achieved": 0.5,
+        "after": 7.1,
+        "amended": true,
+        "axis": "Z",
+        "before": 7.3,
+        "end": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+        "evidence": "accepted-design",
+        "index": 0,
+        "land": "L2",
+        "links": [
+          {
+            "id": "3de2ffc2-9c63-4016-b2ab-daf798047176",
+            "seal": "dce7f5c666484716bfea8d5d340d6ac310d3169f3f179771641d7ee65b399a29"
+          },
+          {
+            "id": "6d4fa4f6-7d7c-4291-b6c0-e03951334c22",
+            "seal": "ecca79aa922a4e9d573f379140a1804f3001057f1a1d054e34d8c035c1b10e1b"
+          }
+        ],
+        "lower": "P02",
+        "minimum": 0.5,
+        "owner": "A",
+        "protected": "B",
+        "revision": 3,
+        "series": "e5248c89-fc7f-470d-9f4c-97da6a364450",
+        "side": "left",
+        "source": {
+          "id": "18c1fe0e-af71-4ab4-ae98-3d62c7d69676",
+          "seal": "c1693de51978531e6764fb5cded722178d8c54dd35a0465cd6cfd4b946eae290"
+        },
+        "target": "f16291e52b13a9276b690462a2889bcf43626a55dd60ca3f95c26c06e68cc3cc",
+        "upper": "entry",
+        "window": [
+          4.4,
+          7.0
+        ],
+        "workpiece": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9"
+      },
+      "changedGoal": false,
+      "currentWindow": [
+        4.9,
+        7.0
+      ],
+      "result": "adjust"
+    },
+    "edited": {
+      "accepted": 501,
+      "allowedReach": [
+        5.8,
+        6.3
+      ],
+      "allowedY": [
+        5.7,
+        6.2
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.05,
+      "midY": 5.7,
+      "reach": 6.3,
+      "slack": 0.8,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.9,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1.3,
+        "edge": "high",
+        "edgeY": 3.35,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.95,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    },
+    "initial": {
+      "accepted": 1601,
+      "allowedReach": [
+        5.5,
+        7.1
+      ],
+      "allowedY": [
+        4.9,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.3,
+      "midY": 4.9,
+      "reach": 7.1,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.4,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    },
+    "manifest": {
+      "change-list.txt": "a6ed37874654b74b9bc673014c71826b7cf521ca321399e755aa6ee37c19aaa3",
+      "parts.json": "ac4f66d70579bd157cffc4c52696e6f617101ca5448ed15bf489c0f341241a67",
+      "sha256.txt": "8ccca77e7e48eb5d58a682cba7c71da3a3066d1989768fa7218fe2d97c831b97"
+    },
+    "packages": {
+      "after-L2": {
+        "fence": "d4a4f760fd87440f8d013570adcfbfba280f99fdbf958f992ff788200f7658b5",
+        "jaw": "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "eb61d963bd2ddd0653f049814954959ce2403fccf87376ca731c45ff7d2937f1"
+      },
+      "after-L4": {
+        "fence": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "9427949c3d1f0563a057dfc40ba49bec179117c18b2d207f9503e948382e0b59"
+      },
+      "before-L2": {
+        "fence": "35ad036a828236ef2c32e1b8ea666c99b036167c5bb51d73d332832297f9bd5e",
+        "jaw": "adf9acd822cd6e44e145414993313928cdab124239ae1a3f6420abab82145616",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "91c73d5fef80810108670cb50d177e23be6eed3e08292a819237825cfa6d9b91"
+      },
+      "before-L4": {
+        "fence": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "8963df1a8d9b67dd3c7680f2c0930db1f1a7772a14a5c1303ab627e2bd8f43e3"
+      }
+    },
+    "selection": {
+      "accepted": 1101,
+      "allowedReach": [
+        5.5,
+        6.6
+      ],
+      "allowedY": [
+        5.4,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.05,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.9,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    }
+  },
+  "transfer": {
+    "comparison": {
+      "atCurrent": 1.0,
+      "basis": {
+        "achieved": 0.5,
+        "after": 6.6,
+        "amended": true,
+        "axis": "Z",
+        "before": 7.3,
+        "end": "6a35dbb6fff0a1da2343c9d3c2cb1458457d00545f0415d3faaaf5ee8bcfdb25",
+        "evidence": "accepted-design",
+        "index": 0,
+        "land": "L2",
+        "links": [
+          {
+            "id": "bfca94f6-2e91-4102-b846-c6d6cba0c5e8",
+            "seal": "9f1bdd2d7bab5d89a29ece5507fe6d8c5386b9e8ed4db40ea5d265dc632968dc"
+          },
+          {
+            "id": "2a63ed3c-eb44-4eb5-95ce-270afd401dcb",
+            "seal": "4076c89abca21f5faacc95a5609668f208697c493a79cb823e946754df43bff7"
+          }
+        ],
+        "lower": "P02",
+        "minimum": 0.5,
+        "owner": "A",
+        "protected": "B",
+        "revision": 3,
+        "series": "b069c112-a801-4b55-95e5-cc74cca6048f",
+        "side": "left",
+        "source": {
+          "id": "2bc9f4d5-e6fc-4b62-8531-b53e72b48bfa",
+          "seal": "3b10fce625cca22af6b74947813cee959ee755e2566ea17a25524b8d5fb163db"
+        },
+        "target": "346dde3d736dd5ef389a67a60a101ab80fe5830618b0fa490ee11bd04ced1b24",
+        "upper": "entry",
+        "window": [
+          4.9,
+          7.0
+        ],
+        "workpiece": "10688105aafd9af3e915740a488a76baf086ee1bb3c1339c128ef90dc5bb673c"
+      },
+      "changedGoal": false,
+      "currentWindow": [
+        4.4,
+        7.0
+      ],
+      "result": "keep"
+    },
+    "initial": {
+      "accepted": 1101,
+      "allowedReach": [
+        5.5,
+        6.6
+      ],
+      "allowedY": [
+        5.4,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.05,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 0.5,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.9,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1,
+        "edge": "high",
+        "edgeY": 3.05,
+        "hit": "target",
+        "index": 1,
+        "nominal": 1.65,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    },
+    "manifest": {
+      "change-list.txt": "c2bbf2b269fe136c5f93e7ab7d1d07a6760f5ea7c4ba0e55b227e75597360d85",
+      "parts.json": "90e0b66f201978486d2d81d53df0be0f152c7590708fc5ac365e93843341f8c5",
+      "sha256.txt": "a8e13457a75384bbefa65618614a125e3b0f3a2cd30c590e61769d310b548ec4"
+    },
+    "packages": {
+      "after-L2": {
+        "fence": "d4a4f760fd87440f8d013570adcfbfba280f99fdbf958f992ff788200f7658b5",
+        "jaw": "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "9e7ac03b6de78336d224139a264a0a83cc891e4ff7a082ac8e8ee5b75ee9e01a"
+      },
+      "after-L4": {
+        "fence": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "8bcbec31ca5ebc24f59efb9895c93c4f8bec9f5b11cd8243d9e8b2531926ff7e"
+      },
+      "before-L2": {
+        "fence": "d4a4f760fd87440f8d013570adcfbfba280f99fdbf958f992ff788200f7658b5",
+        "jaw": "6cbc65e259720f8fbe0bffcf17cc738915132ce9716db87556a3fb9cd62a3f05",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "096cc25bef3bd03e1e11d4b66ffe828e261142138d90a4d4d18b6c3d9e23a7d0"
+      },
+      "before-L4": {
+        "fence": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+        "jaw": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+        "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+        "sha256": "2250773be2b35185c28cf2501ef188364394cea9baba9c3e48f27ea91170d2f8"
+      }
+    },
+    "selection": {
+      "accepted": 1601,
+      "allowedReach": [
+        5.5,
+        7.1
+      ],
+      "allowedY": [
+        4.9,
+        6.5
+      ],
+      "evaluated": 16001,
+      "lower": "P02",
+      "maxReserve": 1.3,
+      "midY": 5.4,
+      "reach": 6.6,
+      "slack": 1,
+      "status": "ready",
+      "upper": "entry",
+      "window": [
+        4.4,
+        7.0
+      ],
+      "worst": {
+        "direction": -1,
+        "distance": 1.5,
+        "edge": "high",
+        "edgeY": 3.55,
+        "hit": "target",
+        "index": 1,
+        "nominal": 2.15,
+        "ray": "P02",
+        "rayY": 2.05,
+        "reserve": 0.5
+      }
+    }
+  }
+}

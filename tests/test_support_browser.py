@@ -1095,8 +1095,28 @@ def test_incoming_journey(workbench):
     picker.set_input_files(source / "sleeve.step")
     page.get_by_label("平移X").fill("22")
     page.get_by_label("平移Z").fill("55")
+    started = time.perf_counter()
     btn("检查装卸").click()
+    clicked = time.perf_counter()
     expect(summary).to_contain_text("存在接触")
+    observed = time.perf_counter()
+    request_ms = page.evaluate(
+        """()=>performance.getEntriesByName(location.origin+'/api/projects/support/incoming','resource')
+            .map(r=>r.duration)"""
+    )
+    (shots / "incoming-observation.json").write_bytes(
+        (
+            json.dumps(
+                {
+                    "clickSeconds": clicked - started,
+                    "untilContactSeconds": observed - clicked,
+                    "requestMs": request_ms,
+                },
+                indent=2,
+            )
+            + "\n"
+        ).encode()
+    )
     expect(view).to_contain_text("轴件落座")
     expect(page.locator(".foot-left")).to_contain_text("CPU 显示")
     snap("incoming-cpu")

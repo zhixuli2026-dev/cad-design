@@ -1,0 +1,1118 @@
+{
+  "version": "0.47.0",
+  "case": "D",
+  "inputs": [
+    {
+      "study": "96a7ef9b04f94aa093081abfe440dd5b166993f04e1f63505b5a818a12a71397",
+      "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "evidence": {
+        "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+        "parts": {
+          "fence": {
+            "step": "13e3fd36cfebf964912deb0fe2a66d9ebb6278fa803b0a10bda3f69076d10a05",
+            "document": "16f68e2ecc9f83a6747bed638b59b3a07db68d2a322c8634c2ec843314009428",
+            "parameter": "reach",
+            "value": 7.3,
+            "volume": 10429.746917,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              22.3,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "jaw": {
+            "step": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+            "document": "ded2305b26176129914803c0ba8f97fe5bfb925aaf8ab2c42406aaca3773e074",
+            "parameter": "reach",
+            "value": 7.3,
+            "volume": 10360.380551,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              22.3,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "screw": {
+            "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+            "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+            "parameter": "stem",
+            "value": 11.0,
+            "volume": 437.686998,
+            "bounds": [
+              -4.618802,
+              -4.0,
+              -4.0,
+              4.618802,
+              4.0,
+              11.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 0,
+                "translate": [
+                  -6,
+                  -19.5,
+                  9.0
+                ]
+              },
+              {
+                "rotateZ": 0,
+                "translate": [
+                  6,
+                  -19.5,
+                  9.0
+                ]
+              }
+            ]
+          }
+        },
+        "thread": "nominal-cylinders",
+        "neighbor": [
+          0.881198,
+          0.881198
+        ]
+      }
+    },
+    {
+      "study": "36dac12ffe09892fa7f9f3e4ad1ee623c9c34102ccdbd45e9437b5132fd724d0",
+      "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+      "evidence": {
+        "parent": "f5d5596509720bc4b82730572c9cb4874c3bd70805b056f7f6f3391786b2dc6b",
+        "parts": {
+          "fence": {
+            "step": "13e3fd36cfebf964912deb0fe2a66d9ebb6278fa803b0a10bda3f69076d10a05",
+            "document": "16f68e2ecc9f83a6747bed638b59b3a07db68d2a322c8634c2ec843314009428",
+            "parameter": "reach",
+            "value": 7.3,
+            "volume": 10429.746917,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              22.3,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "jaw": {
+            "step": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+            "document": "ded2305b26176129914803c0ba8f97fe5bfb925aaf8ab2c42406aaca3773e074",
+            "parameter": "reach",
+            "value": 7.3,
+            "volume": 10360.380551,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              22.3,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "screw": {
+            "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+            "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+            "parameter": "stem",
+            "value": 11.0,
+            "volume": 437.686998,
+            "bounds": [
+              -4.618802,
+              -4.0,
+              -4.0,
+              4.618802,
+              4.0,
+              11.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 0,
+                "translate": [
+                  -6,
+                  -19.5,
+                  9.0
+                ]
+              },
+              {
+                "rotateZ": 0,
+                "translate": [
+                  6,
+                  -19.5,
+                  9.0
+                ]
+              }
+            ]
+          }
+        },
+        "thread": "nominal-cylinders",
+        "neighbor": [
+          0.881198,
+          0.881198
+        ]
+      }
+    },
+    {
+      "study": "6951a9e839043de9c3f02b55e7b7b7acf196d04617c25c2a644b1cf378393bb2",
+      "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+      "evidence": {
+        "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+        "parts": {
+          "fence": {
+            "step": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+            "document": "fd5e47cf808b5b1b055883a78b3d7ce832b011345c4d110cddc05e3030895263",
+            "parameter": "reach",
+            "value": 17.425,
+            "volume": 11644.746917,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              32.425,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "jaw": {
+            "step": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+            "document": "e499f4b0bf8265c1488fc97b2e46303e88784cb5bfff8f15dc34f33df313eb36",
+            "parameter": "reach",
+            "value": 17.425,
+            "volume": 11575.380551,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              32.425,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "screw": {
+            "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+            "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+            "parameter": "stem",
+            "value": 11.0,
+            "volume": 437.686998,
+            "bounds": [
+              -4.618802,
+              -4.0,
+              -4.0,
+              4.618802,
+              4.0,
+              11.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 0,
+                "translate": [
+                  -6,
+                  -19.5,
+                  9.0
+                ]
+              },
+              {
+                "rotateZ": 0,
+                "translate": [
+                  6,
+                  -19.5,
+                  9.0
+                ]
+              }
+            ]
+          }
+        },
+        "thread": "nominal-cylinders",
+        "neighbor": [
+          0.881198,
+          0.881198
+        ]
+      }
+    },
+    {
+      "study": "0f536a1373e5b0b73a320efa9892ed29e437d156f6c3ebf7aa189fdd03f79ff6",
+      "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+      "evidence": {
+        "parent": "55bfd89cd6965ddd5dd57459b05b952230fa2f9830899dcf02c67f7eb92f0e99",
+        "parts": {
+          "fence": {
+            "step": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+            "document": "fd5e47cf808b5b1b055883a78b3d7ce832b011345c4d110cddc05e3030895263",
+            "parameter": "reach",
+            "value": 17.425,
+            "volume": 11644.746917,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              32.425,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "jaw": {
+            "step": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+            "document": "e499f4b0bf8265c1488fc97b2e46303e88784cb5bfff8f15dc34f33df313eb36",
+            "parameter": "reach",
+            "value": 17.425,
+            "volume": 11575.380551,
+            "bounds": [
+              0.0,
+              0.0,
+              0.0,
+              24.0,
+              32.425,
+              51.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 180,
+                "translate": [
+                  12,
+                  -15,
+                  11
+                ]
+              }
+            ]
+          },
+          "screw": {
+            "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+            "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+            "parameter": "stem",
+            "value": 11.0,
+            "volume": 437.686998,
+            "bounds": [
+              -4.618802,
+              -4.0,
+              -4.0,
+              4.618802,
+              4.0,
+              11.0
+            ],
+            "poses": [
+              {
+                "rotateZ": 0,
+                "translate": [
+                  -6,
+                  -19.5,
+                  9.0
+                ]
+              },
+              {
+                "rotateZ": 0,
+                "translate": [
+                  6,
+                  -19.5,
+                  9.0
+                ]
+              }
+            ]
+          }
+        },
+        "thread": "nominal-cylinders",
+        "neighbor": [
+          0.881198,
+          0.881198
+        ]
+      }
+    }
+  ],
+  "missing": {
+    "op": "missing",
+    "seconds": 0.092326,
+    "calls": {
+      "snapshot": [
+        0.043067,
+        0.043587
+      ],
+      "read_review": [],
+      "material": [],
+      "inspect": [],
+      "calculate": [],
+      "verify": [],
+      "read_export": []
+    },
+    "states": [
+      "missing",
+      "missing",
+      "missing",
+      "missing"
+    ],
+    "receipt": "23b6dec3b50c1ad2acc871231771c6c21896d9e9af33450721a25be0961fbdd2"
+  },
+  "trials": [
+    [
+      {
+        "op": "preview",
+        "seconds": 0.065157,
+        "calls": {
+          "snapshot": [
+            0.058519
+          ],
+          "read_review": [],
+          "material": [],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": []
+        },
+        "states": [
+          "pending",
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "receipt": "0941c6a70eea260960a701b8d4a697aba6db7e2af9df4b30acbc58e2b792dfd8"
+      },
+      {
+        "op": "cold",
+        "seconds": 5.711329,
+        "calls": {
+          "snapshot": [
+            0.044334,
+            0.043641
+          ],
+          "read_review": [
+            0.004814,
+            0.003923,
+            0.021067,
+            0.016835
+          ],
+          "material": [
+            0.022602,
+            0.022817,
+            0.037858,
+            0.037784
+          ],
+          "inspect": [
+            0.894951,
+            0.890978
+          ],
+          "calculate": [
+            0.004262,
+            0.004078,
+            0.004415,
+            0.004317
+          ],
+          "verify": [
+            0.871247,
+            0.92991,
+            0.896079,
+            0.876181
+          ],
+          "read_export": [
+            0.015877,
+            0.004229,
+            0.003625,
+            0.004124
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "warm",
+        "seconds": 0.335378,
+        "calls": {
+          "snapshot": [
+            0.044521,
+            0.041166
+          ],
+          "read_review": [
+            0.004242,
+            0.02623,
+            0.016492,
+            0.003983
+          ],
+          "material": [
+            0.021559,
+            0.044798,
+            0.034613,
+            0.024064
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.004358,
+            0.019175,
+            0.004813,
+            0.004286
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "download",
+        "seconds": 0.321195,
+        "calls": {
+          "snapshot": [
+            0.044015,
+            0.04844
+          ],
+          "read_review": [
+            0.003943,
+            0.003968,
+            0.003997,
+            0.004125
+          ],
+          "material": [
+            0.023771,
+            0.022393,
+            0.022467,
+            0.022959
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.018016,
+            0.004047,
+            0.004154,
+            0.01875
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "outage",
+        "seconds": 0.295386,
+        "calls": {
+          "snapshot": [
+            0.043937,
+            0.044106
+          ],
+          "read_review": [
+            0.003907,
+            0.003893,
+            0.003844,
+            0.003937
+          ],
+          "material": [
+            0.02228,
+            0.022731,
+            0.022163,
+            0.02222
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            4e-06,
+            0.004307,
+            0.003953,
+            0.018157
+          ]
+        },
+        "states": [
+          "unavailable",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "fa313d92dc27e7daf8dd77f01c46abd7c50f96397db4835ae370d88f1b29b519"
+      },
+      {
+        "op": "restored",
+        "seconds": 2.27213,
+        "calls": {
+          "snapshot": [
+            0.04539,
+            0.043196
+          ],
+          "read_review": [
+            0.019522,
+            0.004263,
+            0.028951,
+            0.003808
+          ],
+          "material": [
+            0.038493,
+            0.024119,
+            0.047116,
+            0.02218
+          ],
+          "inspect": [
+            1.00003
+          ],
+          "calculate": [
+            0.00452
+          ],
+          "verify": [
+            0.920977
+          ],
+          "read_export": [
+            0.020713,
+            0.004386,
+            0.004149,
+            0.004097
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      }
+    ],
+    [
+      {
+        "op": "preview",
+        "seconds": 0.052565,
+        "calls": {
+          "snapshot": [
+            0.046104
+          ],
+          "read_review": [],
+          "material": [],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": []
+        },
+        "states": [
+          "pending",
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "receipt": "0941c6a70eea260960a701b8d4a697aba6db7e2af9df4b30acbc58e2b792dfd8"
+      },
+      {
+        "op": "cold",
+        "seconds": 5.781815,
+        "calls": {
+          "snapshot": [
+            0.040732,
+            0.053841
+          ],
+          "read_review": [
+            0.005123,
+            0.02631,
+            0.005462,
+            0.00448
+          ],
+          "material": [
+            0.023146,
+            0.046245,
+            0.026283,
+            0.026315
+          ],
+          "inspect": [
+            0.892406,
+            0.891441
+          ],
+          "calculate": [
+            0.004173,
+            0.0041,
+            0.005329,
+            0.004353
+          ],
+          "verify": [
+            0.860995,
+            0.94561,
+            0.968056,
+            0.869873
+          ],
+          "read_export": [
+            0.004713,
+            0.003591,
+            0.004969,
+            0.004414
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "warm",
+        "seconds": 0.333362,
+        "calls": {
+          "snapshot": [
+            0.044446,
+            0.042232
+          ],
+          "read_review": [
+            0.020919,
+            0.019692,
+            0.00399,
+            0.004231
+          ],
+          "material": [
+            0.038933,
+            0.038044,
+            0.021694,
+            0.023406
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.004511,
+            0.004297,
+            0.004314,
+            0.019908
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "download",
+        "seconds": 0.330351,
+        "calls": {
+          "snapshot": [
+            0.043116,
+            0.04313
+          ],
+          "read_review": [
+            0.014825,
+            0.003802,
+            0.004046,
+            0.016333
+          ],
+          "material": [
+            0.032867,
+            0.021658,
+            0.02231,
+            0.035317
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.017713,
+            0.004271,
+            0.015107,
+            0.003974
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "outage",
+        "seconds": 0.304194,
+        "calls": {
+          "snapshot": [
+            0.044158,
+            0.041793
+          ],
+          "read_review": [
+            0.004204,
+            0.017975,
+            0.004042,
+            0.00403
+          ],
+          "material": [
+            0.02223,
+            0.037532,
+            0.021331,
+            0.022697
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            3e-06,
+            0.015198,
+            0.003779,
+            0.004244
+          ]
+        },
+        "states": [
+          "unavailable",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "fa313d92dc27e7daf8dd77f01c46abd7c50f96397db4835ae370d88f1b29b519"
+      },
+      {
+        "op": "restored",
+        "seconds": 2.145504,
+        "calls": {
+          "snapshot": [
+            0.042393,
+            0.057499
+          ],
+          "read_review": [
+            0.003806,
+            0.004475,
+            0.005323,
+            0.00417
+          ],
+          "material": [
+            0.021973,
+            0.025138,
+            0.025255,
+            0.025967
+          ],
+          "inspect": [
+            0.910947
+          ],
+          "calculate": [
+            0.004324
+          ],
+          "verify": [
+            0.863019
+          ],
+          "read_export": [
+            0.029945,
+            0.0045,
+            0.005447,
+            0.026368
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      }
+    ],
+    [
+      {
+        "op": "preview",
+        "seconds": 0.054717,
+        "calls": {
+          "snapshot": [
+            0.047088
+          ],
+          "read_review": [],
+          "material": [],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": []
+        },
+        "states": [
+          "pending",
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "receipt": "0941c6a70eea260960a701b8d4a697aba6db7e2af9df4b30acbc58e2b792dfd8"
+      },
+      {
+        "op": "cold",
+        "seconds": 5.845546,
+        "calls": {
+          "snapshot": [
+            0.043555,
+            0.044184
+          ],
+          "read_review": [
+            0.004908,
+            0.016379,
+            0.016378,
+            0.003849
+          ],
+          "material": [
+            0.022905,
+            0.035477,
+            0.035292,
+            0.022969
+          ],
+          "inspect": [
+            1.009071,
+            0.901208
+          ],
+          "calculate": [
+            0.004287,
+            0.004309,
+            0.004496,
+            0.004399
+          ],
+          "verify": [
+            0.926408,
+            0.881357,
+            0.877341,
+            0.88829
+          ],
+          "read_export": [
+            0.030852,
+            0.004138,
+            0.004184,
+            0.003969
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "warm",
+        "seconds": 0.30994,
+        "calls": {
+          "snapshot": [
+            0.042412,
+            0.044945
+          ],
+          "read_review": [
+            0.02018,
+            0.003851,
+            0.004116,
+            0.014339
+          ],
+          "material": [
+            0.036862,
+            0.02129,
+            0.021909,
+            0.031757
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.004275,
+            0.004015,
+            0.004296,
+            0.004209
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "download",
+        "seconds": 0.377998,
+        "calls": {
+          "snapshot": [
+            0.058382,
+            0.050887
+          ],
+          "read_review": [
+            0.005723,
+            0.025115,
+            0.006387,
+            0.004757
+          ],
+          "material": [
+            0.026574,
+            0.045927,
+            0.027259,
+            0.030774
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            0.004514,
+            0.007027,
+            0.007905,
+            0.004597
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      },
+      {
+        "op": "outage",
+        "seconds": 0.359185,
+        "calls": {
+          "snapshot": [
+            0.055724,
+            0.055574
+          ],
+          "read_review": [
+            0.004844,
+            0.004483,
+            0.006016,
+            0.00486
+          ],
+          "material": [
+            0.025837,
+            0.027144,
+            0.032047,
+            0.02515
+          ],
+          "inspect": [],
+          "calculate": [],
+          "verify": [],
+          "read_export": [
+            3e-06,
+            0.010592,
+            0.00529,
+            0.004642
+          ]
+        },
+        "states": [
+          "unavailable",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "fa313d92dc27e7daf8dd77f01c46abd7c50f96397db4835ae370d88f1b29b519"
+      },
+      {
+        "op": "restored",
+        "seconds": 2.22473,
+        "calls": {
+          "snapshot": [
+            0.051077,
+            0.043928
+          ],
+          "read_review": [
+            0.004724,
+            0.004082,
+            0.014139,
+            0.003913
+          ],
+          "material": [
+            0.023325,
+            0.023745,
+            0.031562,
+            0.023411
+          ],
+          "inspect": [
+            1.011309
+          ],
+          "calculate": [
+            0.004282
+          ],
+          "verify": [
+            0.869973
+          ],
+          "read_export": [
+            0.004995,
+            0.003865,
+            0.035545,
+            0.003658
+          ]
+        },
+        "states": [
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "receipt": "a7487aa14eb9cac5a71caad797bf2b36ca1e2a40fb3f45a81f1a9cc32b2f2999"
+      }
+    ]
+  ]
+}

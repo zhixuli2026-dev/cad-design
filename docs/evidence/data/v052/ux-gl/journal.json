@@ -1,0 +1,27 @@
+{
+  "seconds": {
+    "reading": 1.2966,
+    "waiting": 58.1584,
+    "stopped": 58.7668,
+    "replaced": 84.8653,
+    "newer": 119.7285,
+    "fresh": 133.8865,
+    "truncated-320": 147.2678,
+    "retry-320": 148.4978,
+    "stale": 166.8605,
+    "recovered": 168.2217
+  },
+  "cpu": false,
+  "browser": "147.0.7727.15",
+  "step": 6,
+  "edition": "9023586e-8205-46bc-b2ae-11e2b2e965f4",
+  "interrupted": 16.801,
+  "kept": 16.925,
+  "replaced": 16.75,
+  "superseded": 16.8,
+  "next": 16.7,
+  "received": 5,
+  "retried": 16.625,
+  "stale": 16.5,
+  "latest": 16.75
+}

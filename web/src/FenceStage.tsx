@@ -23,6 +23,7 @@ import {
   type Budget,
   type Group,
 } from './fenceStudy'
+import RetainerStage from './RetainerStage'
 import './fence.css'
 
 const stages = ['公称', '−Y 极限', '+Y 极限', '落座前']
@@ -193,6 +194,7 @@ export default function FenceStage({
   parent: Output
   back: () => void
 }) {
+  const [holding, hold] = useState(() => new URLSearchParams(location.search).has('hold'))
   const [design, set] = useState<Design>()
   const [index, stage] = useState(0)
   const [picked, pick] = useState<ObjectId>()
@@ -292,6 +294,9 @@ export default function FenceStage({
     }
     if (undo.length) run(undo[undo.length - 1], true)
   }
+  if (holding && design && !error && !busy && !design.report.issues.length) {
+    return <RetainerStage {...{ brand, data, result, parent: design }} back={() => hold(false)} />
+  }
   return (
     <div className="pr-shell sr-shell co-shell sh-shell fe-shell">
       <header>
@@ -302,6 +307,14 @@ export default function FenceStage({
           M12 · {parent.study.target?.name} · Ø{parent.study.request.diameter} · 合成工况
         </span>
         <div className="pr-actions">
+          <button
+            className="rt-open"
+            disabled={!!busy || !!error || !t || !!t.issues.length || dirty || !!sentence}
+            onClick={() => hold(true)}
+          >
+            验证固定
+            <ArrowRight size={16} />
+          </button>
           <button
             disabled={!!busy || !!error || !t || !!t.issues.length || dirty || !!sentence}
             onClick={build}

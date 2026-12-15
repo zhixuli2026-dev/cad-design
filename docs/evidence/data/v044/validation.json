@@ -1,0 +1,320 @@
+{
+  "linuxDuties": 1,
+  "version": "0.44.0",
+  "base": "e66ca38",
+  "linuxPlatform": 1,
+  "linuxReach": 1,
+  "linuxExports": 1,
+  "linuxFirstStation": 1,
+  "windowsDistinct": 1626,
+  "windowsNodeSha256": "2e971be85289ca20e5be70ddd09911a93477ca4a15b11c0509e3a591f2555f04",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 131,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:27c54ee1cbf74fd08519db0dcc63cdc1a410e06622c11c82525715cc0580e2eb",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 132,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1218.327,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 269.104,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2010.904,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1630.074,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 293.31,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "duties",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 96.199,
+      "nodes": "0e92cb793ecbc2c4f02b1f9db8210be5029d1eeaaf23de56bbd1744e73ec4159"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 225.634,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 56.388,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 139.898,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1195.422,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guard",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 125.745,
+      "nodes": "a109b4a9186d9ef694848bdba6e629a5e06c1ef15bc4b3572de4aaa585ad08e8"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 405.417,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "handoff",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 149.106,
+      "nodes": "e7a59614b6ce83ba5178623e4838b80f5b7f8c8c92cc9d1de8535316bd7ee20c"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 123.985,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 99.002,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 288.611,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux",
+      "cases": 4,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1857.043,
+      "nodes": "a734204211e1795c8066336597e141cae3e02488f309405f697c39462bb93bfc"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 168.909,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 115.977,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1003.177,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1963.151,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "platform",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 145.164,
+      "nodes": "896d3ef5e0f531edaa7e6d01809a5420415c2aa6a1b12ac194a8c5b9899d6045"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 241.303,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof-all",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.069,
+      "nodes": "0233a3f06f8c403e685296d6533de0c6b32cc00d93a7de85c71a66b805b6b7a0"
+    },
+    {
+      "suite": "proof-fixed",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 5.2,
+      "nodes": "0233a3f06f8c403e685296d6533de0c6b32cc00d93a7de85c71a66b805b6b7a0"
+    },
+    {
+      "suite": "proof",
+      "cases": 15,
+      "failed": [
+        "tests/test_duty_evidence.py::test_inconsistent_duty_after_resealing[partial]"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 5.681,
+      "nodes": "0233a3f06f8c403e685296d6533de0c6b32cc00d93a7de85c71a66b805b6b7a0"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 29.08,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 142.079,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 128.95,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 148.962,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "varied",
+      "cases": 3,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 61.255,
+      "nodes": "8627afe9a0d0a8cb159baeb4b22bacf8e94d44e3978306bd215b2e7cd244eb39"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 87.939,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "proof",
+      "reason": "The new negative case removed an assigned station. The offline verifier raised TypeError. Added an explicit presence assertion before dereferencing and reran the suite unchanged.",
+      "cases": 15,
+      "failures": [
+        "tests/test_duty_evidence.py::test_inconsistent_duty_after_resealing[partial]"
+      ],
+      "resolvedIn": "proof-fixed"
+    }
+  ]
+}

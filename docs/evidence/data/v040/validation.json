@@ -1,0 +1,255 @@
+{
+  "version": "0.40.0",
+  "base": "0e7b51f",
+  "linuxPlatform": 1,
+  "windowsDistinct": 1434,
+  "windowsNodeSha256": "e112194fe0124e2a35865d8ba9b9ac84feea83680fc5d448701ddd0b659660b8",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 113,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:409f0f9f72d3ccd33533139b4e2bf81203eed5eb1e0008cec5bc4c0645e6001a",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 126,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 12,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1165.222,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 361.301,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1967.822,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1708.713,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 444.88,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "files-repeat",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 287.974,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [
+        "tests/test_local_shaft_browser.py::test_slow_old_response_cannot_replace_current_file"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 267.03,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1393.0,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 519.59,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 141.798,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 77.469,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 188.183,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1691.359,
+      "nodes": "06c6a7dc92a30255e08be3434779d230f641287aaad7ae983aa9fa7d21528b70"
+    },
+    {
+      "suite": "local",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 184.553,
+      "nodes": "c548075707a1ada9d187a4d5bfd1463fd52f2ffc11dae50a56ab60084824b1be"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 77.109,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1388.173,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "orient",
+      "cases": 3,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 57.883,
+      "nodes": "70424571e8a9123b185997f7f6fad27b82079ca34ac7f258d03f87699c2b55c1"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1833.156,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "platform",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 164.133,
+      "nodes": "2509a525466c1a9a32e34805d26144c609dd612b40d7e9641de04a92e1ae2f4a"
+    },
+    {
+      "suite": "proof",
+      "cases": 131,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 71.623,
+      "nodes": "03d79f6820e7f886c3fa5f4a11c738cec84ab0fe2386febecee30cac63385a79"
+    },
+    {
+      "suite": "record",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 170.353,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 167.222,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "web-again",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 163.822,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [
+        "tests/test_workpiece_browser.py::test_workpiece_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 161.914,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "files",
+      "reason": "The browser harness tried to read bytes of a Blob using request.post_data_buffer, which was None. Validate sent Blob bytes and server response in the browser instead.",
+      "cases": 2,
+      "failures": [
+        "tests/test_local_shaft_browser.py::test_slow_old_response_cannot_replace_current_file"
+      ],
+      "resolvedIn": "files-repeat"
+    },
+    {
+      "first": "web",
+      "reason": "Older workpiece UI test used a directory occupied by the new profile. Exclusive journal creation refused the overwrite. Repeated unchanged in a fresh directory.",
+      "cases": 1,
+      "failures": [
+        "tests/test_workpiece_browser.py::test_workpiece_journey"
+      ],
+      "resolvedIn": "web-again"
+    }
+  ]
+}

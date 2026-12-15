@@ -1,0 +1,60 @@
+{
+  "overlapSeconds": {
+    "generationStarted": 2.60884,
+    "listRequested": 2.60904,
+    "listReturned": 2.65606,
+    "amendRequested": 2.65606,
+    "amendReturned": 16.65933,
+    "oldReturned": 36.38204
+  },
+  "old": {
+    "revision": 4,
+    "reach": 17.2,
+    "design": "ac095b560ff806b3cb8c0dc3afeadb107ecb60fb241864cf370c8003971d0b1e",
+    "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+    "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+    "parent": "4ec8ba146a9a3cd8ef18a414a788706ced12ff0b1232bd06bcbdba25806947b1",
+    "neighborGap": 0.5
+  },
+  "changed": [
+    {
+      "revision": 5,
+      "reach": 6.3,
+      "design": "83da37ce7b366b56afbbd743f74b63a8252ef1296ec27fb417038224fd043676",
+      "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+      "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+      "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+      "neighborGap": 0.5,
+      "seconds": {
+        "retainer_records.verify": 2.64319,
+        "fence_model.build": 6.50884,
+        "fence_check.prove": 0.57822,
+        "retainer_model.jaw": 4.51958,
+        "retainer_model.screw": 1e-05,
+        "retainer_check.prove": 0.95981,
+        "other": 0.04691,
+        "total": 15.25656
+      }
+    },
+    {
+      "revision": 5,
+      "reach": 6.3,
+      "design": "83da37ce7b366b56afbbd743f74b63a8252ef1296ec27fb417038224fd043676",
+      "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+      "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+      "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+      "neighborGap": 0.5,
+      "seconds": {
+        "retainer_records.verify": 1.84658,
+        "fence_model.build": 0.0,
+        "fence_check.prove": 0.68068,
+        "retainer_model.jaw": 0.0,
+        "retainer_model.screw": 0.0,
+        "retainer_check.prove": 0.93471,
+        "other": 0.03424,
+        "total": 3.49621
+      }
+    }
+  ],
+  "mixedParent": 409
+}

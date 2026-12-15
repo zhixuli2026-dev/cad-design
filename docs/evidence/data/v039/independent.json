@@ -1,0 +1,220 @@
+{
+  "files": {
+    "L2": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.5,
+      "parent": "69f8617df5c5b0364a9e15981b8a478a1a1a9fce861ee919dbeba2229f66d1fa",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "afe3b107615ecd3f7b7e82b0c241102465001390a236beaa15cb474d99b73417"
+    },
+    "cpu": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.5,
+      "parent": "e3b703dc40cb8799b9e61dd4afff69c55296b50225fdd86976881be0141b6dc4",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "26e2fc57409c12421b3c9483b12e9451f59574735e49011775d0f88d08f2de65"
+    },
+    "original": {
+      "jaw": "95026d53895c724fbd856ee8d6cdee67a31ae65e1004eb377999bfc601cee02e",
+      "neighborGap": 0.5,
+      "parent": "3ba534d2e84eb0cda2af5bab8dc557210e96e4be725b2ab314551d5d20dbdad5",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "4def32809c83951c6def35a40fbaa256b7cd3cb28f6a0894a62b47e24c26f0a5"
+    },
+    "web": {
+      "jaw": "1a453a937b71133aba6dc517f311afe8819476bd57456de6d34eaf405b8271ab",
+      "neighborGap": 0.5,
+      "parent": "e3b703dc40cb8799b9e61dd4afff69c55296b50225fdd86976881be0141b6dc4",
+      "screw": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+      "sha256": "055ef268e41bd3d3bf7aa70a12f89bb0587e25695fac1b2dfd52bb3511c015bf"
+    }
+  },
+  "studies": {
+    "groove": {
+      "atOriginal": {
+        "area": 392.042513,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "same"
+    },
+    "narrow": {
+      "atOriginal": {
+        "area": 364.583982,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "choose"
+    },
+    "narrow-L2": {
+      "atOriginal": {
+        "area": 364.583982,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "blocked"
+    },
+    "revision": {
+      "atOriginal": {
+        "area": 364.583982,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "choose"
+    },
+    "revision-L2": {
+      "atOriginal": {
+        "area": 364.583982,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "keep",
+      "proposed": {
+        "area": 364.583982,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "window": [
+        3.65,
+        7.0
+      ]
+    },
+    "revision-L4": {
+      "atOriginal": {
+        "area": 364.583982,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "rebuild",
+      "proposed": {
+        "area": 364.583982,
+        "faces": [
+          7,
+          7
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": -4.925
+      },
+      "window": [
+        -7.6,
+        -2.25
+      ]
+    },
+    "shoulder": {
+      "atOriginal": {
+        "area": 418.921761,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 55.095316,
+        "y": 4.575
+      },
+      "outcome": "choose"
+    },
+    "shoulder-L2": {
+      "atOriginal": {
+        "area": 418.921761,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 55.095316,
+        "y": 4.575
+      },
+      "outcome": "rebuild",
+      "proposed": {
+        "area": 418.921761,
+        "faces": [
+          3,
+          3
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": -3.775
+      },
+      "window": [
+        -6.85,
+        -0.7
+      ]
+    },
+    "translated": {
+      "atOriginal": {
+        "area": 392.042513,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "choose"
+    },
+    "translated-L1": {
+      "atOriginal": {
+        "area": 392.042513,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "outcome": "keep",
+      "proposed": {
+        "area": 392.042513,
+        "faces": [
+          1,
+          1
+        ],
+        "head": 6.0,
+        "overlap": 0.0,
+        "y": 4.575
+      },
+      "window": [
+        2.15,
+        7.0
+      ]
+    }
+  }
+}

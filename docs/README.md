@@ -1,10 +1,44 @@
 # CAD Design 文档中心
 
-2026-12-14 文档基线 v0.36 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
+2026-12-15 文档基线 v0.53 · [返回项目入口](../README.md) · [查看当前状态](STATUS.md)
 
 **先找要回答的问题，再找文件。** 下面登记记录的职责和相互关系。各项的最新修订与决定以正文开头为准。验收进度见[追溯矩阵](TRACE.md)。
 
 ## 当前任务与复核
+
+[V0.53 支承安装与中途碰撞](MOUNTING.md) · [CHG-0077 验收](changes/CHG-0077.md) · [ADR-0049 定位与路径](decisions/ADR-0049.md) · [EV-0090 实测](evidence/EV-0090.md) · [实体、操作与复算](evidence/data/v053/)
+
+[V0.52 装配连续试改](CONTINUOUS.md) · [CHG-0076 验收](changes/CHG-0076.md) · [ADR-0048 增量重建](decisions/ADR-0048.md) · [EV-0089 对照](evidence/EV-0089.md) · [等待、跨版交接和独立复算](evidence/data/v052/)
+
+[V0.51 双规格机械详设](MECHANISM.md) · [CHG-0075 验收](changes/CHG-0075.md) · [ADR-0047 机械与量程边界](decisions/ADR-0047.md) · [EV-0088 实测](evidence/EV-0088.md) · [两套装配与接手记录](evidence/data/v051/)
+
+[V0.50 双规格共用工位](BATCH.md) · [CHG-0074 验收](changes/CHG-0074.md) · [ADR-0046 两批共用判断](decisions/ADR-0046.md) · [EV-0087 实测](evidence/EV-0087.md) · [原始输入与交接](evidence/data/v050/)
+
+[V0.49 连续换件的设计依据](PRECEDENT.md) · [CHG-0073 验收](changes/CHG-0073.md) · [ADR-0045 来源与适用性](decisions/ADR-0045.md) · [EV-0086 验算](evidence/EV-0086.md) · [独立结果](evidence/data/v049/independent.json)
+
+[V0.48 按定位余量反求止挡](POSITION_GOAL.md) · [CHG-0072 验收](changes/CHG-0072.md) · [ADR-0044 目标与授权](decisions/ADR-0044.md) · [EV-0085 验算](evidence/EV-0085.md) · [独立结果](evidence/data/v048/independent.json)
+
+[V0.47 装配与核对进度](PART_PROGRESS.md) · [CHG-0071 验收](changes/CHG-0071.md) · [ADR-0043 几何计算复用](decisions/ADR-0043.md) · [EV-0084 同机对照](evidence/EV-0084.md) · [原始结果](evidence/data/v047/independent.json)
+
+[V0.46 工装逐件改动清单](PART_LIST.md) · [CHG-0070 验收](changes/CHG-0070.md) · [ADR-0042 设计与文件](decisions/ADR-0042.md) · [EV-0083 跨版核对](evidence/EV-0083.md) · [原始结果](evidence/data/v046/independent.json)
+
+[V0.45 两项换件与止挡复用](DUTY_CHANGE.md) · [CHG-0069 验收](changes/CHG-0069.md) · [ADR-0041 硬点与版本](decisions/ADR-0041.md) · [EV-0082 原位测线、实物和交付](evidence/EV-0082.md)
+
+[V0.44 两项测量与工位分工](DUTIES.md) · [CHG-0068 验收](changes/CHG-0068.md) · [ADR-0040 几何与版本归属](decisions/ADR-0040.md) · [EV-0081 分工、交付和换件反例](evidence/EV-0081.md)
+
+[V0.43 后台出件与按版取回](BACKGROUND_EXPORT.md) · [CHG-0067 验收](changes/CHG-0067.md) · [ADR-0039 任务、并发与存储](decisions/ADR-0039.md) · [EV-0080 两版交叠、恢复和取回](evidence/EV-0080.md)
+
+[V0.42 换件前明确止挡硬点](REACH_CONTROL.md) · [CHG-0066 验收](changes/CHG-0066.md) · [ADR-0038 继承、变更与范围](decisions/ADR-0038.md) · [EV-0079 换原点、错段与跨平台实测](evidence/EV-0079.md)
+
+[V0.41 从工件与委托新建工位](STATION_START.md) · [CHG-0065 验收](changes/CHG-0065.md) · [ADR-0037 职责、硬点与采纳](decisions/ADR-0037.md) · [EV-0078 三维选面与跨平台接手](evidence/EV-0078.md)
+
+[V0.40 用本机 STEP 更新已有工位](LOCAL_STEP.md) · [CHG-0064 验收](changes/CHG-0064.md) · [ADR-0036 识别与采纳](decisions/ADR-0036.md) · [EV-0077 来件和跨平台实测](evidence/EV-0077.md)
+
+[V0.39 工件换版影响评估](WORKPIECE_CHANGE.md) · [CHG-0063 验收](changes/CHG-0063.md) · [ADR-0035 原位与职责](decisions/ADR-0035.md) · [EV-0076 实测](evidence/EV-0076.md)
+
+[V0.38 工位方案保存与接手](RECORDS.md) · [CHG-0062 验收](changes/CHG-0062.md) · [ADR-0034 版本与复算](decisions/ADR-0034.md) · [EV-0075 实测](evidence/EV-0075.md) · [两版与 CPU 独立复核](evidence/data/v038/independent.json)
+
+[V0.37 止挡固定与装卸](RETAINER.md) · [CHG-0061 验收](changes/CHG-0061.md) · [ADR-0033 保持和工具](decisions/ADR-0033.md) · [EV-0074 实测](evidence/EV-0074.md) · [网页出件包](evidence/data/v037/browser-retainer.zip)
 
 [V0.36 端面止挡与轴向尺寸链](FENCE.md) · [CHG-0060 验收](changes/CHG-0060.md) · [ADR-0032 有向误差](decisions/ADR-0032.md) · [EV-0073 实测](evidence/EV-0073.md) · [网页下载包](evidence/data/v036/browser-fence.zip)
 

@@ -1,10 +1,40 @@
-# CAD Design V0.36 本地工作台使用手册
+# CAD Design V0.53 本地工作台使用手册
 
-修订 r36 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-14
+修订 r53 · 内部试用 · 维护角色为产品与工程服务负责人 · 2026-12-15
 
-[项目入口](../README.md) · [本轮变更](changes/CHG-0060.md) · [止挡与公差](evidence/EV-0073.md) · [轴段试定位](evidence/EV-0072.md) · [换型实测](evidence/EV-0071.md) · [双规格评审实测](evidence/EV-0070.md) · [方向比选实测](evidence/EV-0069.md) · [导向销试配实测](evidence/EV-0068.md) · [定位与换件实测](evidence/EV-0067.md) · [托架试装实测](evidence/EV-0065.md) · [交接与变更实测](evidence/EV-0064.md) · [可拆定位实测](evidence/EV-0063.md) · [定位方案实测](evidence/EV-0062.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
+[项目入口](../README.md) · [本轮变更](changes/CHG-0077.md) · [支承安装](MOUNTING.md) · [本轮实测](evidence/EV-0090.md) · [装配连续试改](CONTINUOUS.md) · [连续试改实测](evidence/EV-0089.md) · [双规格机械详设](MECHANISM.md) · [机械详设实测](evidence/EV-0088.md) · [双规格共用工位](BATCH.md) · [双规格评审实测](evidence/EV-0087.md) · [连续换件](PRECEDENT.md) · [连续换件实测](evidence/EV-0086.md) · [按定位余量反求](POSITION_GOAL.md) · [余量实测](evidence/EV-0085.md) · [核对进度](PART_PROGRESS.md) · [核对实测](evidence/EV-0084.md) · [工装改动清单](PART_LIST.md) · [清单实测](evidence/EV-0083.md) · [复核两项换件](DUTY_CHANGE.md) · [换件实测](evidence/EV-0082.md) · [测量分工](DUTIES.md) · [分工实测](evidence/EV-0081.md) · [后台出件](BACKGROUND_EXPORT.md) · [取回实测](evidence/EV-0080.md) · [工位硬点](REACH_CONTROL.md) · [新建工位](STATION_START.md) · [首版实测](evidence/EV-0078.md) · [本机来件](evidence/EV-0077.md) · [换件与接手](evidence/EV-0076.md) · [保存与接手](evidence/EV-0075.md) · [固定与装卸](evidence/EV-0074.md) · [止挡与公差](evidence/EV-0073.md) · [轴段试定位](evidence/EV-0072.md) · [换型实测](evidence/EV-0071.md) · [双规格评审实测](evidence/EV-0070.md) · [方向比选实测](evidence/EV-0069.md) · [导向销试配实测](evidence/EV-0068.md) · [定位与换件实测](evidence/EV-0067.md) · [托架试装实测](evidence/EV-0065.md) · [交接与变更实测](evidence/EV-0064.md) · [可拆定位实测](evidence/EV-0063.md) · [定位方案实测](evidence/EV-0062.md) · [测量姿态实测](evidence/EV-0061.md) · [设计练习实测](evidence/EV-0060.md) · [连接证据](evidence/EV-0059.md) · [尺寸链证据](evidence/EV-0058.md) · [安装件证据](evidence/EV-0057.md) · [分工证据](evidence/EV-0056.md) · [测量证据](evidence/EV-0055.md) · [直移证据](evidence/EV-0054.md) · [偏差证据](evidence/EV-0053.md) · [固定邻件证据](evidence/EV-0052.md) · [避让证据](evidence/EV-0051.md) · [比对证据](evidence/EV-0050.md) · [接手评估证据](evidence/EV-0049.md) · [外来件证据](evidence/EV-0048.md) · [对话证据](evidence/EV-0047.md) · [接手证据](evidence/EV-0046.md) · [改版证据](evidence/EV-0045.md) · [联合证据](evidence/EV-0044.md) · [止挡证据](evidence/EV-0043.md) · [轴向证据](evidence/EV-0042.md) · [路径证据](evidence/EV-0041.md) · [边界件证据](evidence/EV-0040.md) · [支承座证据](evidence/EV-0039.md) · [支架证据](evidence/EV-0038.md) · [开发与运行](DEVELOPMENT.md)
 
 ## 初次试用
+
+从已存机械版进入「支承安装」，先点「试低位 12 mm」，对比起点、首次接触和水平终点。再试用建议抬高，查看定位销和工具。完整操作与需要确认的假设见[支承安装演练](MOUNTING.md)。
+
+打开机械详设后，原评审在首次计算期间仍可核对。改止挡外伸后按 Enter，进度旁可以停止等待。更改输入会放弃正在接收的试算。想知道哪些结果仍有效或同事先保存后怎样继续，见[连续试改](CONTINUOUS.md)。
+
+有了双规格评审记录，在对应版本点「机械详设」。从[共用止挡试改](MECHANISM.md)开始，看 Ø20 和 Ø32 的定位余量如何一起变化。可查看压紧接口、装拆步骤与工具空间，按版本保存接手说明并取回两套工作总装。
+
+判断两种轴能否共用一台工位，进入[双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=)。点「试用两份样件」，分别选 Ø20 的 L1 和 Ø32 的 L2。看共用止挡、需换的支承和首先超出量程的测线。点「试扩 5.645 mm」与「保留原量程」比较两次决定，详见[评审演练](BATCH.md)。
+
+换件已经保存，或手头有正在接续的工位时，点[工装改动清单](PART_LIST.md)。选择零件查看装配位置，切到原版或本版补出件，再核对控制尺寸和实际文件。核对时可继续切换工位、装配视角和选件。[底部按版显示进度](PART_PROGRESS.md)，可以停止核对。想重新识别原件并逐版重算，点「从头核对」。没有双侧证据时可以导出待补清单。没有记录可先看[三维核对例](evidence/data/v046/cpu/checked.png)。
+
+如果两项分别由 A、B 承担，点「复核两项换件」，可以在选段之前或之后点「按定位余量反求止挡」。按[演练说明](POSITION_GOAL.md)输入希望保住的工位和定位余量下限。比较原挡、最少改动和保留更多余量时的止挡位置。要求无法满足时可改目标或退回手动。确认硬点后再采用。
+
+继续在同一分工上换件时，查看[上次的设计依据](PRECEDENT.md)。对照上一版要求、原工位硬点和新件上重算的原位余量。可以点「按上次目标试算」「改目标再算」或「忽略先例」。换了职责、关联工位或遇到同径异段不明确时，先核实变化，再独立判断。
+
+如果两个工位已经投用，上游又发来一版 STEP，打开已存分工，点「复核两项换件」。先按原位检查最坏测线，再选保留、调整、独立设计或暂缓。[演练 C 换 D 和 E](DUTY_CHANGE.md)可以看到同样是两段外圆，仅一处定位面需要协调的情况。
+
+如果图样上有两个同径测量段，从「工位方案」进入[测量分工](DUTIES.md)。选[合成轴 C](evidence/data/v041/C.step)，试着先说“测 Ø32，左端定位”，再分别点选 L2 和 L4。比较一次摆放会漏测哪里、同站换位和分站各需核对什么。确认后可在分工记录里查看两项设计、调整分工和分别出件。
+
+要一边生成固定件一边继续试改，在「已存版本」确认工位和外伸，点「后台出件」。之后可从「出件记录」[按版取回](BACKGROUND_EXPORT.md)。若有未保存的试改，先保存新版本，或用原有的同步导出。
+
+已确定相邻系统接口时，在「工位方案」选中已有版本，点「设定外伸约束」。先看止挡定位面在总装中的 Y 坐标，再决定本版试值、优先保留或项目硬点。遇到换件冲突，可在三维里看原位错段和两种调整的余量。按[完整演练](REACH_CONTROL.md)学习如何拒绝、解除或明确变更。
+
+手里只有工件时，在「工位方案」点「从 STEP 新建」。按[从工件新建](STATION_START.md)输入测量任务、在三维模型选段并比较定位端。需要时指定外伸或套筒外径。可撤销或放弃。明确采纳后得到独立的第 1 版，之后可以复核、继续设计和导出。
+
+手里已有工位方案时，点「评估工件换版」。若已拿到新版阶梯轴文件，按[本机 STEP 演练](LOCAL_STEP.md)选择文件、确认方向和图样测量面。使用登记样件时，按[换版演练](WORKPIECE_CHANGE.md)对照总装中的原件与新件，试选两个不同的 Ø32 外圆，再决定是否需要改止挡。复现原样例时点「样例新方案」，再按下文保存一版。
+
+点「版本历史」中的「工位方案」，按[保存与接手演练](RECORDS.md)从一个工具冲突的例子开始，换浏览器复核、试用、比较、撤销和另存。记录放在同一服务的数据库和对象存储中。保存的冲突仍需解决后才能出件。
+
+有可重建止挡时点「验证固定」，按[装卸演练](RETAINER.md)试改工具次序和杆长，检查贴底与退出条件，下载派生止挡和可编辑螺钉。
 
 已有目标外圆后点「设计止挡」，或[直接试用](FENCE.md)。选安装端，试改外伸量，切换四个姿态看测量边距和台肩。通过后导出单件，不修改保存工程。
 

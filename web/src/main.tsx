@@ -514,6 +514,14 @@ function Workbench({ initial, openProject }: { initial: State; openProject: (id:
             {menu === 'history' && (
               <div className="menu history pop end-menu">
                 <label>版本历史 · 恢复会生成新版本</label>
+                <a
+                  className="rs-entry"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={'?practice=1&records=' + querySuffix}
+                >
+                  工位方案 · 打开另存的设计
+                </a>
                 {state.history.map((entry, i) => (
                   <button
                     disabled={i === 0 || !!trial || !!busy || !!retry}

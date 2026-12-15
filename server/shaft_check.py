@@ -122,7 +122,13 @@ def inspect(job):
     original, count = read_part(path, raw)
     require(count <= 25, "轴件面数超过 25")
     body, transform = place(original)
-    section = profile(body, key["diameter"])
+    d = key["diameter"]
+    if d is None:
+        # Each family allows up to 1 mm extra radius. They cannot both fit:
+        # the required Ø32 land alone disqualifies the smaller seat.
+        width = extent(body)
+        d = 20 if width[3] - width[0] <= 22 + EPS else 32
+    section = profile(body, d)
     return {
         "basis": digest(encoded(job)),
         "part": {**section, **transform, "unit": "mm"},

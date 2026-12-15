@@ -1,0 +1,110 @@
+{
+  "cpu": {
+    "archives": {
+      "D": {
+        "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+        "neighborGap": 0.5,
+        "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "bf2afeb4c5860c322d8c36bba8189315cb9ace255982f60c2c0e27abc0e14e4a"
+      },
+      "shifted": {
+        "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+        "neighborGap": 0.5,
+        "parent": "4ec8ba146a9a3cd8ef18a414a788706ced12ff0b1232bd06bcbdba25806947b1",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "fffa1369d5d0ee86995747778f5982d69735fd15bb7f2aa5bbc3a4d72c3aa32b"
+      }
+    },
+    "jobs": [
+      "b19926b4-48bd-41c0-beda-7cf363543fcf",
+      "a3f3e5ea-6e87-4dad-a0bb-7eb7e7426ab8"
+    ],
+    "seconds": [
+      48.1106,
+      86.2597
+    ],
+    "series": "3f8a0e20-9f4f-443a-b45a-a74b85dd29e2"
+  },
+  "gl": {
+    "archives": {
+      "D": {
+        "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+        "neighborGap": 0.5,
+        "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "6b9acd821afeeba7e07249bc3c438cf27eb5b7fd447f55ac4bb961f3a0538209"
+      },
+      "shifted": {
+        "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+        "neighborGap": 0.5,
+        "parent": "4ec8ba146a9a3cd8ef18a414a788706ced12ff0b1232bd06bcbdba25806947b1",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "2c8a3563dc6f4185fdb6fb711b118f54825607a4c1da58e49736243d1ac4da26"
+      }
+    },
+    "jobs": [
+      "fa130c84-938d-4276-a493-96a007e55226",
+      "543f353a-bf87-4289-8d2e-9c8e026f1e82"
+    ],
+    "seconds": [
+      46.3513,
+      82.7793
+    ],
+    "series": "8e9b8278-3ff3-489e-a70f-b9094889d482"
+  },
+  "service": {
+    "archives": {
+      "D": {
+        "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+        "neighborGap": 0.5,
+        "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "88c9e5a46dea9b00c129a8e23382768c05a5fc8c1131fe24a3ccca6798b53aac"
+      },
+      "shifted": {
+        "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+        "neighborGap": 0.5,
+        "parent": "4ec8ba146a9a3cd8ef18a414a788706ced12ff0b1232bd06bcbdba25806947b1",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "ce66e78113f9fa89e207d6ec8e95379ee02fadc91c03d9dc44890964ba10c57a"
+      }
+    },
+    "jobs": [
+      "ab620a93-87c0-4e5b-8998-38c6d3afa3a6",
+      "3847ae89-6e37-41a7-bb5b-ad72443bb915"
+    ],
+    "seconds": [
+      27.0141,
+      41.4116
+    ],
+    "series": "a45926c9-d750-48a7-ba67-f696fb673cd5"
+  },
+  "transfer": {
+    "archives": {
+      "D": {
+        "jaw": "523ee2e62a88965e1bb73ac1bfea491f71503cdf2c41ac1f63b3d7401af86790",
+        "neighborGap": 0.5,
+        "parent": "fcc0c279fdf74a9c7ed54b0065d6adbfe58c17cf03948cce1ddb4e7ce431cdc2",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "e1e5625d64a3c7b7bfc35301f140254d233c682f098d7c3f2db5165c6b564a58"
+      },
+      "shifted": {
+        "jaw": "a37502834552aedc5f2a2337c5b2b01a49dc858dc661a7facbe33fca943ac83c",
+        "neighborGap": 0.5,
+        "parent": "4ec8ba146a9a3cd8ef18a414a788706ced12ff0b1232bd06bcbdba25806947b1",
+        "screw": "e39d91a2fddfa7aac0fe6d0660403a0874c2f66ef9a6f438661315758516c754",
+        "sha256": "171e68e74a3c940454ecd8ec06508a8256b0a7434cfb2fe6d33dd1f866a505ad"
+      }
+    },
+    "jobs": [
+      "b571cd1c-fc9c-4d31-abbb-0d729c0f8d41",
+      "cb9fffef-d5f9-4c00-b1b7-d19176d83d72"
+    ],
+    "seconds": [
+      42.9505,
+      49.2723
+    ],
+    "series": "a4b09528-c5a6-4490-bbb7-1adc8375e05a"
+  }
+}

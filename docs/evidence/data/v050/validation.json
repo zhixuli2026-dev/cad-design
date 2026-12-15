@@ -1,0 +1,474 @@
+{
+  "linuxPrecedent": 1,
+  "linuxObjective": 1,
+  "linuxProgress": 1,
+  "linuxParts": 1,
+  "linuxDutyChange": 1,
+  "linuxDuties": 1,
+  "version": "0.50.0",
+  "base": "7a174f0",
+  "linuxPlatform": 1,
+  "linuxReach": 1,
+  "linuxExports": 1,
+  "linuxFirstStation": 1,
+  "windowsDistinct": 1957,
+  "windowsNodeSha256": "90c671ac724b4b0044897d12945a643b978f89671b13cb1dc993d569204c6a47",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 188,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:3ac767baa6f6c1cc1dea3dd3707ff9d3a7a0e11cd03c5ed1555d10202f5c3894",
+  "productionUiFiles": 11,
+  "linuxVerifiedInputs": 142,
+  "linuxUiImage": "sha256:966986bb96371fd10549bfeecae0cd08810de89aeb45f5d4226acc5e84b7a0fa",
+  "linuxFinalImage": "sha256:238132a895e46ec5c18b2df76ce9faf1c0c81672d6e098cab6034383d41fea63",
+  "linuxBatch": 1,
+  "suites": [
+    {
+      "suite": "0",
+      "cases": 11,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1170.752,
+      "nodes": "ac57d90447724ef84658879bc5b606537c7c318bf769109132ebe7afc6a69ab3"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 319.747,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1793.695,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1761.177,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "batches-repeat",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 164.013,
+      "nodes": "8a763e184b07111c9651ba818a723ea6cb2be92339281d8f4e13226761233598"
+    },
+    {
+      "suite": "batches-zip",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 240.429,
+      "nodes": "8a763e184b07111c9651ba818a723ea6cb2be92339281d8f4e13226761233598"
+    },
+    {
+      "suite": "batches",
+      "cases": 41,
+      "failed": [
+        "tests/test_batch.py::test_envelope_including_numerical_review[7-conditional-inside]",
+        "tests/test_batch.py::test_original_pair_is_not_two_single_workflows"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 161.728,
+      "nodes": "8a763e184b07111c9651ba818a723ea6cb2be92339281d8f4e13226761233598"
+    },
+    {
+      "suite": "bproof-repeat",
+      "cases": 30,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1.635,
+      "nodes": "ae3d3e57d44e071bfdc6391cea7167d7f77ade508cc0904bd8f2fb48794c0245"
+    },
+    {
+      "suite": "bproof",
+      "cases": 30,
+      "failed": [
+        "tests/test_batch_evidence.py::test_changed_calculation_with_matching_digest[decision.faults-value20]"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2.12,
+      "nodes": "ae3d3e57d44e071bfdc6391cea7167d7f77ade508cc0904bd8f2fb48794c0245"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 376.219,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "duties",
+      "cases": 112,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 924.349,
+      "nodes": "a5b7b2be0edf3a80aaa81c1a298e3b8d6d5d20be75378f4f53a39b9ee427ca62"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 247.808,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 60.053,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 199.445,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1473.13,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "gproof",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.633,
+      "nodes": "65b49c48f40ed4f4e6ac728863ee092ba67736b64e98c80c82a02157c4ce3f62"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 442.591,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 145.433,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "incoming",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 64.184,
+      "nodes": "0b18358a2c5c674721e7d1a863fb63670676fc7d836faa5eeab19057deb1f015"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 97.0,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 260.216,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux-current",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 47.603,
+      "nodes": "0b8294d611710b0c6052aee46d8587ad55733f697ceb1fca6641d4a888e95e11"
+    },
+    {
+      "suite": "linux-ui",
+      "cases": 1,
+      "failed": [
+        "tests/test_linux.py::test_batch_handover"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 91.136,
+      "nodes": "0b8294d611710b0c6052aee46d8587ad55733f697ceb1fca6641d4a888e95e11"
+    },
+    {
+      "suite": "linux-zip",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 100.786,
+      "nodes": "0b8294d611710b0c6052aee46d8587ad55733f697ceb1fca6641d4a888e95e11"
+    },
+    {
+      "suite": "linux",
+      "cases": 12,
+      "failed": [
+        "tests/test_linux.py::test_batch_handover"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 3037.858,
+      "nodes": "36402badb5e0838b7aee952eb09127ecd8142181300f971b8b98bbfba3c73644"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 249.239,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 103.684,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1204.415,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "parts",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 273.384,
+      "nodes": "7112c611404dc89ff48c019a5dbaacfb0bdd00248c598ba585481bd9b2c6402e"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1660.057,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "pick",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 43.333,
+      "nodes": "c1ab87165d4c32a0112fea3dea8fde8292d5a294b852b387f48a3d7845fe8896"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 353.421,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof",
+      "cases": 26,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 24.014,
+      "nodes": "3dc698e9fc52a60f0ffd53b013994cd63f0ca379928f5cb97b91a353fc9af5a0"
+    },
+    {
+      "suite": "recall",
+      "cases": 32,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 367.017,
+      "nodes": "1e4dae7d24a5a50c58c713a0493dad40c8aea90956346c500503017d51ceeed2"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 34.241,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 226.044,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "reserve",
+      "cases": 57,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 271.846,
+      "nodes": "b53f8beaf3bf1b340b61d4c13f7ebe8b92af31af1bb8ac18aea6cf8f699e77ca"
+    },
+    {
+      "suite": "speed",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 407.957,
+      "nodes": "16cdd8e68b03e535c4b14986d093a558e32975801410c2f5d7bf7c1eb63e1fbd"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 228.162,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 234.16,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "timing",
+      "cases": 23,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.088,
+      "nodes": "89a2131aa24583e8f67f72e8f5ad957aee42ba2dce09f21d0561a2519592ee11"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 110.707,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    },
+    {
+      "suite": "xproof",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 7.108,
+      "nodes": "e231627ac5a923fce8c3707ef50ace6db49e11e6beb80852d7e567530943183b"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "batches",
+      "reason": "Test expectations corrected against the head definition. P01 spans 3 to 7. At +7 the closest bound changes to the P02 near face on diameter 32.",
+      "cases": 41,
+      "failures": [
+        "tests/test_batch.py::test_envelope_including_numerical_review[7-conditional-inside]",
+        "tests/test_batch.py::test_original_pair_is_not_two_single_workflows"
+      ],
+      "resolvedIn": "batches-repeat"
+    },
+    {
+      "first": "bproof",
+      "reason": "The independent reader indexed the first issue before rejecting an emptied list. Check the full expected set of issues first, then its leading entry.",
+      "cases": 30,
+      "failures": [
+        "tests/test_batch_evidence.py::test_changed_calculation_with_matching_digest[decision.faults-value20]"
+      ],
+      "resolvedIn": "bproof-repeat"
+    },
+    {
+      "first": "linux-ui",
+      "reason": "Unpinned ZIP creation system in the central directory differed on Windows (0) and Linux (3). Pinned to 0, repeated the full cross-platform batch case with final image and compared both versions byte for byte.",
+      "cases": 1,
+      "failures": [
+        "tests/test_linux.py::test_batch_handover"
+      ],
+      "resolvedIn": "linux-zip"
+    },
+    {
+      "first": "linux",
+      "reason": "Unpinned ZIP creation system in the central directory differed on Windows (0) and Linux (3). Pinned to 0, repeated the full cross-platform batch case with final image and compared both versions byte for byte.",
+      "cases": 12,
+      "failures": [
+        "tests/test_linux.py::test_batch_handover"
+      ],
+      "resolvedIn": "linux-current"
+    }
+  ],
+  "regeneratedPackagesSha256": {
+    "cpu/first.zip": "6f03291732837b51f7d8307a597a6c304a57f97f6dec6203688798553f4ccd9b",
+    "cpu/second.zip": "3484505b30cf733db8a3d5efbac2a1be0c90027db5dd05a18e5e68d131dd34a6",
+    "gl/first.zip": "fc9c8e69d6ec951d3cde72394364afd9b49914ee2a6d164d93cebe66b1814dbe",
+    "gl/second.zip": "62c830fe3acf2e9dc65ccf4651ac83f5e919e474404aa76c3637a08edc4e3ebb",
+    "service/first.zip": "56bc9870c91ea916053859cb4b86a22276fed4bec43b87962a54f3039833ad2c",
+    "service/second.zip": "55078b28b24af622747049c200d8324a00f7766343551392facb6a46bbb32945",
+    "service/third.zip": "2e4709f2cecaf302f1ff55d69e6f764d7d6adcf6eb313f36d59f1219fca500e9",
+    "transfer/first.zip": "5c0e16eaf317a735615d5e1b2eceaaa5b376a9bdce88be06578068861daa8cc3",
+    "transfer/second.zip": "4fd07385bcd672a3d097eab24193468949a0d22585bcb2a8fdda491dad1196b8",
+    "transfer/windows.zip": "4fd07385bcd672a3d097eab24193468949a0d22585bcb2a8fdda491dad1196b8"
+  }
+}

@@ -50,6 +50,7 @@ export type Reading = {
   range: { state: 'inside' | 'edge' | 'outside'; margin: number } | null
 }
 export type Study = {
+  geometry: string
   request: LocationRequest
   format: string
   provisional: true

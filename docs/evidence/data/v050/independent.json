@@ -1,0 +1,291 @@
+{
+  "cpu": {
+    "first": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "conditional",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    },
+    "second": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [
+        [
+          "screen",
+          20,
+          "P02"
+        ],
+        [
+          "screen",
+          32,
+          "P02"
+        ]
+      ],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "blocked",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": null
+    }
+  },
+  "gl": {
+    "first": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "conditional",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    },
+    "second": {
+      "currentMargin": -5.644013937163814,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "range",
+      "reach": [
+        6.675,
+        16.925
+      ],
+      "sharedCandidates": 0,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    }
+  },
+  "service": {
+    "first": {
+      "currentMargin": -5.644013937163814,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "range",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    },
+    "second": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "conditional",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    },
+    "studies": {
+      "declined": {
+        "currentMargin": -5.644013937163814,
+        "issues": [
+          [
+            "range",
+            20,
+            "P01"
+          ],
+          [
+            "range",
+            20,
+            "P02"
+          ]
+        ],
+        "limitingExtension": 5.644013937163814,
+        "outcome": "range",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11449420456565029,
+        "suggestion": 5.645
+      },
+      "edge": {
+        "currentMargin": 6.28361860322002e-08,
+        "issues": [
+          [
+            "range",
+            20,
+            "P01"
+          ]
+        ],
+        "limitingExtension": 5.644013937163814,
+        "outcome": "range",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11449420456565029,
+        "suggestion": 5.645
+      },
+      "height": {
+        "currentMargin": 0.0003309502906336803,
+        "issues": [
+          [
+            "height",
+            32,
+            null
+          ]
+        ],
+        "limitingExtension": 5.644669049709366,
+        "outcome": "blocked",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11412668479692023,
+        "suggestion": null
+      },
+      "screen": {
+        "currentMargin": 0.0009860628361852974,
+        "issues": [
+          [
+            "screen",
+            20,
+            "P02"
+          ],
+          [
+            "screen",
+            32,
+            "P02"
+          ]
+        ],
+        "limitingExtension": 5.644013937163814,
+        "outcome": "blocked",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11449420456565029,
+        "suggestion": null
+      },
+      "short": {
+        "currentMargin": -3.937163814526912e-06,
+        "issues": [
+          [
+            "range",
+            20,
+            "P01"
+          ]
+        ],
+        "limitingExtension": 5.644013937163814,
+        "outcome": "range",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11449420456565029,
+        "suggestion": 5.645
+      },
+      "trial": {
+        "currentMargin": 0.0009860628361852974,
+        "issues": [],
+        "limitingExtension": 5.644013937163814,
+        "outcome": "conditional",
+        "reach": [
+          6.675,
+          6.675
+        ],
+        "sharedCandidates": 3351,
+        "shiftUpper": 0.11449420456565029,
+        "suggestion": 5.645
+      }
+    },
+    "third": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "conditional",
+      "reach": [
+        16.925,
+        6.675
+      ],
+      "sharedCandidates": 0,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    }
+  },
+  "transfer": {
+    "first": {
+      "currentMargin": -5.644013937163814,
+      "issues": [
+        [
+          "range",
+          20,
+          "P01"
+        ],
+        [
+          "range",
+          20,
+          "P02"
+        ]
+      ],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "range",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    },
+    "second": {
+      "currentMargin": 0.0009860628361852974,
+      "issues": [],
+      "limitingExtension": 5.644013937163814,
+      "outcome": "conditional",
+      "reach": [
+        6.675,
+        6.675
+      ],
+      "sharedCandidates": 3351,
+      "shiftUpper": 0.11449420456565029,
+      "suggestion": 5.645
+    }
+  }
+}

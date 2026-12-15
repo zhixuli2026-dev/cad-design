@@ -1,0 +1,5668 @@
+{
+  "groove": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "groove",
+        "selection": null
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "changes": [],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "face": 1,
+            "low": -36,
+            "high": 1,
+            "diameter": 32,
+            "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+            "name": "L1"
+          },
+          "overlap": 37,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "face": 5,
+            "low": 2.5,
+            "high": 36,
+            "diameter": 32,
+            "key": "a9a322fe78ba6c82f2b58d23a7adb5871d7200bffa01769b43903fcef4e57928",
+            "name": "L3"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "same",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": null,
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "limits": null,
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "da54f63cc45d1aa1fd7b573de8e6c9bc462d138619cb985fc3bbec2125dffe02"
+  },
+  "translated": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "translated",
+        "selection": null
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "571e724e806fd9a59972ef4fb2e55cd8334b55bc98126c59e6eb96f7767f3ca8",
+        "basis": "d8c14abf80883d6098ccc98e9e907e788923b1e8026ccd951f10904dad95dbf1",
+        "center": [
+          -71,
+          52,
+          113
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "changes": [],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "face": 1,
+            "low": -36,
+            "high": 1,
+            "diameter": 32,
+            "key": "5640932df88bbeb299fa0d95859cac3a948019acc6149a42d14ba55c9e77c6c3",
+            "name": "L1"
+          },
+          "overlap": 37,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "face": 5,
+            "low": 2.5,
+            "high": 36,
+            "diameter": 32,
+            "key": "f4136d805aed68c8ea2adceba9aff167afa5aacd41bb32b0253f7a22fd08c716",
+            "name": "L3"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "choose",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": null,
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "58fc12e3a8f027ae59ad31d3847502dc940ca566f6f78c37d9623d9289cab70b",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "limits": null,
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "a8b6b00a6234c62482a889901ada619333e030b2c61bf10bf8f4e10052bd058f"
+  },
+  "translated-L1": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "translated",
+        "selection": {
+          "basis": "d8c14abf80883d6098ccc98e9e907e788923b1e8026ccd951f10904dad95dbf1",
+          "target": "5640932df88bbeb299fa0d95859cac3a948019acc6149a42d14ba55c9e77c6c3",
+          "end": "58fc12e3a8f027ae59ad31d3847502dc940ca566f6f78c37d9623d9289cab70b"
+        }
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "571e724e806fd9a59972ef4fb2e55cd8334b55bc98126c59e6eb96f7767f3ca8",
+        "basis": "d8c14abf80883d6098ccc98e9e907e788923b1e8026ccd951f10904dad95dbf1",
+        "center": [
+          -71,
+          52,
+          113
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "changes": [],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "diameter": 32,
+            "face": 1,
+            "high": 1,
+            "key": "5640932df88bbeb299fa0d95859cac3a948019acc6149a42d14ba55c9e77c6c3",
+            "low": -36,
+            "name": "L1"
+          },
+          "overlap": 37,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "diameter": 32,
+            "face": 5,
+            "high": 36,
+            "key": "f4136d805aed68c8ea2adceba9aff167afa5aacd41bb32b0253f7a22fd08c716",
+            "low": 2.5,
+            "name": "L3"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "keep",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "5640932df88bbeb299fa0d95859cac3a948019acc6149a42d14ba55c9e77c6c3",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "58fc12e3a8f027ae59ad31d3847502dc940ca566f6f78c37d9623d9289cab70b",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "limits": {
+        "window": [
+          2.15,
+          7
+        ],
+        "lower": {
+          "name": "P02",
+          "low": 2.15,
+          "high": 37.15
+        },
+        "upper": {
+          "name": "entry",
+          "low": -8.1,
+          "high": 7
+        },
+        "reason": "possible",
+        "slack": 2.425,
+        "issues": [],
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              5.575,
+              3.575
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.925000000000001,
+              2.9250000000000003
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              6.325,
+              4.325
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              6.825,
+              4.825
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ]
+      },
+      "proposal": {
+        "reach": 7.425,
+        "y": 4.575,
+        "slack": 2.425,
+        "geometry": {
+          "contacts": {
+            "seat": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            },
+            "base": {
+              "status": "separate",
+              "gap": 14.002393,
+              "volume": 0
+            },
+            "carrier": {
+              "status": "separate",
+              "gap": 18,
+              "volume": 0
+            },
+            "head": {
+              "status": "separate",
+              "gap": 6,
+              "volume": 0
+            },
+            "neighbor": {
+              "status": "separate",
+              "gap": 36.152334,
+              "volume": 0
+            },
+            "stop": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            }
+          },
+          "area": 392.042513,
+          "ok": true
+        },
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              5.575,
+              3.575
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.925000000000001,
+              2.9250000000000003
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              6.325,
+              4.325
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              6.825,
+              4.825
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ],
+        "at": {
+          "target": {
+            "diameter": 32,
+            "face": 1,
+            "high": 1,
+            "key": "5640932df88bbeb299fa0d95859cac3a948019acc6149a42d14ba55c9e77c6c3",
+            "low": -36,
+            "name": "L1"
+          },
+          "end": {
+            "at": -36,
+            "face": 0,
+            "key": "58fc12e3a8f027ae59ad31d3847502dc940ca566f6f78c37d9623d9289cab70b",
+            "name": "F1",
+            "side": "left"
+          },
+          "center": [
+            0,
+            4.575,
+            60.002393420183296
+          ],
+          "support": {
+            "state": "seated",
+            "contacts": [
+              {
+                "name": "L1",
+                "span": [
+                  -14,
+                  5.575
+                ]
+              },
+              {
+                "name": "L3",
+                "span": [
+                  7.075,
+                  14
+                ]
+              }
+            ],
+            "intersections": [],
+            "touches": []
+          },
+          "rays": [
+            {
+              "code": "P01",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "window": [
+                3,
+                7
+              ],
+              "trial": [
+                3,
+                7
+              ],
+              "band": [
+                -2,
+                2
+              ],
+              "edgeMargin": 5.575,
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 1,
+              "name": "L1",
+              "range": {
+                "margin": 0.7166903256582486,
+                "state": "inside",
+                "side": "far"
+              },
+              "hit": "target",
+              "diameter": 32
+            },
+            {
+              "code": "P02",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "window": [
+                6,
+                10
+              ],
+              "trial": [
+                6,
+                10
+              ],
+              "band": [
+                1,
+                3
+              ],
+              "edgeMargin": 3.575,
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 1,
+              "name": "L1",
+              "range": {
+                "margin": 0.28330967434175136,
+                "state": "inside",
+                "side": "near"
+              },
+              "hit": "target",
+              "diameter": 32
+            }
+          ]
+        },
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "fixedIssues": [],
+        "fixed": "011c2271ae14ec6c220d0ea9c15d671e18b61ae1767ea995985764cbd2bae7c3",
+        "parent": "93ccd01508b6928012a9774f3385bbba9940a8c8a280502c74e5dfe4448d1437",
+        "rebuild": []
+      },
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "74e53be3f3f0ea1eccb54cdcce8943a5fed68ca1ae3d12cfe8def54472051d66"
+  },
+  "revision": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "revision",
+        "selection": null
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+        "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 55714.574915
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            -10.425
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            4.075,
+            5.575
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            5.575,
+            7.075
+          ],
+          "old": 30,
+          "new": 32
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "face": 3,
+            "low": -15,
+            "high": -0.5,
+            "diameter": 32,
+            "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+            "name": "L2"
+          },
+          "overlap": 14.5,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "face": 7,
+            "low": 1,
+            "high": 36,
+            "diameter": 32,
+            "key": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+            "name": "L4"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "choose",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": null,
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                -10.425,
+                4.075
+              ]
+            },
+            {
+              "name": "L4",
+              "span": [
+                5.575,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 364.583982,
+        "ok": true
+      },
+      "limits": null,
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "17dfb89b08c8b339135c4e9e9102332d291a2e67b44adc98cbee9433b472775b"
+  },
+  "revision-L2": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "revision",
+        "selection": {
+          "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+          "target": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+          "end": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c"
+        }
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+        "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 55714.574915
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            -10.425
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            4.075,
+            5.575
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            5.575,
+            7.075
+          ],
+          "old": 30,
+          "new": 32
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "diameter": 32,
+            "face": 3,
+            "high": -0.5,
+            "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+            "low": -15,
+            "name": "L2"
+          },
+          "overlap": 14.5,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "diameter": 32,
+            "face": 7,
+            "high": 36,
+            "key": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+            "low": 1,
+            "name": "L4"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "keep",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": {
+          "diameter": 32,
+          "face": 3,
+          "high": -0.5,
+          "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+          "low": -15,
+          "name": "L2"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                -10.425,
+                4.075
+              ]
+            },
+            {
+              "name": "L4",
+              "span": [
+                5.575,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 4.075,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 2.075,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 364.583982,
+        "ok": true
+      },
+      "limits": {
+        "window": [
+          3.65,
+          7
+        ],
+        "lower": {
+          "name": "P02",
+          "low": 3.65,
+          "high": 15.75
+        },
+        "upper": {
+          "name": "entry",
+          "low": -8.1,
+          "high": 7
+        },
+        "reason": "possible",
+        "slack": 0.925,
+        "issues": [],
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.075,
+              2.075
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              3.4250000000000003,
+              1.4250000000000003
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.825,
+              2.825
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              5.325,
+              3.325
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ]
+      },
+      "proposal": {
+        "reach": 7.425,
+        "y": 4.575,
+        "slack": 0.925,
+        "geometry": {
+          "contacts": {
+            "seat": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            },
+            "base": {
+              "status": "separate",
+              "gap": 14.002393,
+              "volume": 0
+            },
+            "carrier": {
+              "status": "separate",
+              "gap": 18,
+              "volume": 0
+            },
+            "head": {
+              "status": "separate",
+              "gap": 6,
+              "volume": 0
+            },
+            "neighbor": {
+              "status": "separate",
+              "gap": 36.152334,
+              "volume": 0
+            },
+            "stop": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            }
+          },
+          "area": 364.583982,
+          "ok": true
+        },
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.075,
+              2.075
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              3.4250000000000003,
+              1.4250000000000003
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.825,
+              2.825
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              5.325,
+              3.325
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ],
+        "at": {
+          "target": {
+            "diameter": 32,
+            "face": 3,
+            "high": -0.5,
+            "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+            "low": -15,
+            "name": "L2"
+          },
+          "end": {
+            "at": -36,
+            "face": 0,
+            "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+            "name": "F1",
+            "side": "left"
+          },
+          "center": [
+            0,
+            4.575,
+            60.002393420183296
+          ],
+          "support": {
+            "state": "seated",
+            "contacts": [
+              {
+                "name": "L2",
+                "span": [
+                  -10.425,
+                  4.075
+                ]
+              },
+              {
+                "name": "L4",
+                "span": [
+                  5.575,
+                  14
+                ]
+              }
+            ],
+            "intersections": [],
+            "touches": []
+          },
+          "rays": [
+            {
+              "code": "P01",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "window": [
+                3,
+                7
+              ],
+              "trial": [
+                3,
+                7
+              ],
+              "band": [
+                -2,
+                2
+              ],
+              "edgeMargin": 4.075,
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 3,
+              "name": "L2",
+              "range": {
+                "margin": 0.7166903256582486,
+                "state": "inside",
+                "side": "far"
+              },
+              "hit": "target",
+              "diameter": 32
+            },
+            {
+              "code": "P02",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "window": [
+                6,
+                10
+              ],
+              "trial": [
+                6,
+                10
+              ],
+              "band": [
+                1,
+                3
+              ],
+              "edgeMargin": 2.075,
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 3,
+              "name": "L2",
+              "range": {
+                "margin": 0.28330967434175136,
+                "state": "inside",
+                "side": "near"
+              },
+              "hit": "target",
+              "diameter": 32
+            }
+          ]
+        },
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "fixedIssues": [],
+        "fixed": "1da701a2983f0546ca305fd68e0bb4b52e1d5a69c125d54bd5c2b7f2740bf5ae",
+        "parent": "69f8617df5c5b0364a9e15981b8a478a1a1a9fce861ee919dbeba2229f66d1fa",
+        "rebuild": []
+      },
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "ce623566f51b71cff659655db9d2c02f682a842f689e64ab54765a823348c4f5"
+  },
+  "revision-L4": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "revision",
+        "selection": {
+          "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+          "target": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+          "end": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c"
+        }
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "2eb55a35aacdfa1cb8ff7396d436aad1ecc2b8d41fe6935b39b4e865cb05325c",
+        "basis": "7664c07b05267bc331a9a3f394f05f0324951f7f4ce48f6b91151e1740a156c6",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 55714.574915
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            -10.425
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            4.075,
+            5.575
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            5.575,
+            7.075
+          ],
+          "old": 30,
+          "new": 32
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "diameter": 32,
+            "face": 3,
+            "high": -0.5,
+            "key": "2b9625bde15b6d890f4dc321d8af836ae139ab95f22cf497cb5ea332b61f2d6f",
+            "low": -15,
+            "name": "L2"
+          },
+          "overlap": 14.5,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        },
+        {
+          "land": {
+            "diameter": 32,
+            "face": 7,
+            "high": 36,
+            "key": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+            "low": 1,
+            "name": "L4"
+          },
+          "overlap": 0,
+          "hits": []
+        }
+      ],
+      "outcome": "rebuild",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": {
+          "diameter": 32,
+          "face": 7,
+          "high": 36,
+          "key": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+          "low": 1,
+          "name": "L4"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                -10.425,
+                4.075
+              ]
+            },
+            {
+              "name": "L4",
+              "span": [
+                5.575,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": -5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "other",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": -3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "other",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 364.583982,
+        "ok": true
+      },
+      "limits": {
+        "window": [
+          -7.6,
+          -2.25
+        ],
+        "lower": {
+          "name": "stroke",
+          "low": -7.6,
+          "high": 7.5
+        },
+        "upper": {
+          "name": "P01",
+          "low": -34.85,
+          "high": -2.25
+        },
+        "reason": "possible",
+        "slack": -6.825,
+        "issues": [
+          "outside"
+        ],
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              -5.575,
+              -3.575
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              -4.925000000000001,
+              -2.9250000000000003
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              -6.325,
+              -4.325
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              -6.825,
+              -4.825
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          }
+        ]
+      },
+      "proposal": {
+        "reach": 16.925,
+        "y": -4.925,
+        "slack": 2.675,
+        "geometry": {
+          "contacts": {
+            "seat": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            },
+            "base": {
+              "status": "separate",
+              "gap": 14.002393,
+              "volume": 0
+            },
+            "carrier": {
+              "status": "separate",
+              "gap": 18,
+              "volume": 0
+            },
+            "head": {
+              "status": "separate",
+              "gap": 6,
+              "volume": 0
+            },
+            "neighbor": {
+              "status": "separate",
+              "gap": 36.152334,
+              "volume": 0
+            },
+            "stop": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            }
+          },
+          "area": 364.583982,
+          "ok": true
+        },
+        "extremes": [
+          {
+            "y": -4.925,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              3.925,
+              5.925
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -5.325,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              4.574999999999999,
+              6.574999999999999
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -4.425,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              3.175,
+              5.175
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -3.925,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              2.675,
+              4.675
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ],
+        "at": {
+          "target": {
+            "diameter": 32,
+            "face": 7,
+            "high": 36,
+            "key": "82ebca6e62ffdd54824e7ea94ed2277ca765e1819b33b387c8fc4792755d0868",
+            "low": 1,
+            "name": "L4"
+          },
+          "end": {
+            "at": -36,
+            "face": 0,
+            "key": "0b9bc1696e8ab924e1ef461ca6c3af83ef18ec1062c6e5369342cd3deadfff2c",
+            "name": "F1",
+            "side": "left"
+          },
+          "center": [
+            0,
+            -4.925,
+            60.002393420183296
+          ],
+          "support": {
+            "state": "seated",
+            "contacts": [
+              {
+                "name": "L2",
+                "span": [
+                  -14,
+                  -5.425
+                ]
+              },
+              {
+                "name": "L4",
+                "span": [
+                  -3.925,
+                  14
+                ]
+              }
+            ],
+            "intersections": [],
+            "touches": []
+          },
+          "rays": [
+            {
+              "code": "P01",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "window": [
+                3,
+                7
+              ],
+              "trial": [
+                3,
+                7
+              ],
+              "band": [
+                -2,
+                2
+              ],
+              "edgeMargin": 3.925,
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 7,
+              "name": "L4",
+              "range": {
+                "margin": 0.7166903256582486,
+                "state": "inside",
+                "side": "far"
+              },
+              "hit": "target",
+              "diameter": 32
+            },
+            {
+              "code": "P02",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "window": [
+                6,
+                10
+              ],
+              "trial": [
+                6,
+                10
+              ],
+              "band": [
+                1,
+                3
+              ],
+              "edgeMargin": 5.925,
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 7,
+              "name": "L4",
+              "range": {
+                "margin": 0.28330967434175136,
+                "state": "inside",
+                "side": "near"
+              },
+              "hit": "target",
+              "diameter": 32
+            }
+          ]
+        },
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "fixedIssues": [],
+        "fixed": "486885da70025e7add3489d35f414996062f72b00356432360b2099b68449f42",
+        "parent": "e3b703dc40cb8799b9e61dd4afff69c55296b50225fdd86976881be0141b6dc4",
+        "rebuild": [
+          "jaw.sc",
+          "jaw.step"
+        ]
+      },
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "0de0ee750efcea03fcf0fdaf8f007e6ac994464eb07b05277c66d5844b32dc9d"
+  },
+  "narrow": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "narrow",
+        "selection": null
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "dc8d7f257a04271f8b45964e0978e491aed73566e8753fe932a2cbaa65fe5d2d",
+        "basis": "ce4644015410f9ceaab5e516c970f4d3961a897265f96e53e1d7fc0991c3d790",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 51137.274419
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            3.325
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            5.575,
+            5.825
+          ],
+          "old": 30,
+          "new": 32
+        },
+        {
+          "y": [
+            7.075,
+            40.575
+          ],
+          "old": 32,
+          "new": 30
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "face": 3,
+            "low": -1.25,
+            "high": 1.25,
+            "diameter": 32,
+            "key": "65414806d9eb1d669c949c228a793483b9b498ce104fca0eac252f8b02597d53",
+            "name": "L2"
+          },
+          "overlap": 2.25,
+          "hits": []
+        }
+      ],
+      "outcome": "choose",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": null,
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "460a2c4af557a1e37aac7cef07c38604b1d78b2b2145bbe150ed30aeaddfb1a1",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "unsupported",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                3.325,
+                5.825
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": null,
+            "point": [
+              14.697426808548482,
+              0,
+              63
+            ],
+            "length": 7.302573191451518,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": -0.3025731914515184,
+              "state": "outside",
+              "side": "far"
+            },
+            "hit": "unassigned",
+            "diameter": 30
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": null,
+            "point": [
+              14.697426808548482,
+              2,
+              63
+            ],
+            "length": 7.302573191451518,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 1.3025731914515184,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "unassigned",
+            "diameter": 30
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.153795,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 364.583982,
+        "ok": true
+      },
+      "limits": null,
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "84179220cfab9694ca01c00e563df478d52876e8ec9d0999bee0b30a9dea49b0"
+  },
+  "narrow-L2": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "narrow",
+        "selection": {
+          "basis": "ce4644015410f9ceaab5e516c970f4d3961a897265f96e53e1d7fc0991c3d790",
+          "target": "65414806d9eb1d669c949c228a793483b9b498ce104fca0eac252f8b02597d53",
+          "end": "460a2c4af557a1e37aac7cef07c38604b1d78b2b2145bbe150ed30aeaddfb1a1"
+        }
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "dc8d7f257a04271f8b45964e0978e491aed73566e8753fe932a2cbaa65fe5d2d",
+        "basis": "ce4644015410f9ceaab5e516c970f4d3961a897265f96e53e1d7fc0991c3d790",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 51137.274419
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            3.325
+          ],
+          "old": 32,
+          "new": 30
+        },
+        {
+          "y": [
+            5.575,
+            5.825
+          ],
+          "old": 30,
+          "new": 32
+        },
+        {
+          "y": [
+            7.075,
+            40.575
+          ],
+          "old": 32,
+          "new": 30
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "diameter": 32,
+            "face": 3,
+            "high": 1.25,
+            "key": "65414806d9eb1d669c949c228a793483b9b498ce104fca0eac252f8b02597d53",
+            "low": -1.25,
+            "name": "L2"
+          },
+          "overlap": 2.25,
+          "hits": []
+        }
+      ],
+      "outcome": "blocked",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": {
+          "diameter": 32,
+          "face": 3,
+          "high": 1.25,
+          "key": "65414806d9eb1d669c949c228a793483b9b498ce104fca0eac252f8b02597d53",
+          "low": -1.25,
+          "name": "L2"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "460a2c4af557a1e37aac7cef07c38604b1d78b2b2145bbe150ed30aeaddfb1a1",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "unsupported",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                3.325,
+                5.825
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": -3.325,
+            "point": [
+              14.697426808548482,
+              0,
+              63
+            ],
+            "length": 7.302573191451518,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": -0.3025731914515184,
+              "state": "outside",
+              "side": "far"
+            },
+            "hit": "other",
+            "diameter": 30
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": -1.3250000000000002,
+            "point": [
+              14.697426808548482,
+              2,
+              63
+            ],
+            "length": 7.302573191451518,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 1.3025731914515184,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "other",
+            "diameter": 30
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.153795,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 364.583982,
+        "ok": true
+      },
+      "limits": {
+        "window": null,
+        "lower": {
+          "name": "P02",
+          "low": 1.9,
+          "high": 2
+        },
+        "upper": {
+          "name": "P01",
+          "low": -0.1,
+          "high": 0
+        },
+        "reason": "short",
+        "slack": -4.575,
+        "issues": [
+          "short"
+        ],
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "unsupported",
+            "edges": [
+              -3.325,
+              -1.3250000000000002
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "unsupported",
+            "edges": [
+              -2.6750000000000003,
+              -0.6750000000000003
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "unsupported",
+            "edges": [
+              -4.075,
+              -2.075
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "unsupported",
+            "edges": [
+              -4.575,
+              -2.575
+            ],
+            "hits": [
+              "other",
+              "other"
+            ]
+          }
+        ]
+      },
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "e91f7ec96fa4c73a96206a92583c2f4045f5b3a246d9ba5d2070c62d54414def"
+  },
+  "shoulder": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "shoulder",
+        "selection": null
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "f42acf5a25b03ae6d639b7394e55036099a3c5fc675420362a2bdffea81ae91c",
+        "basis": "d864ac03709bfaa102f5d53b1243d61f51eeeb35d741e98d1ed5addc460569fc",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57550.835821
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            -10.425
+          ],
+          "old": 32,
+          "new": 34
+        },
+        {
+          "y": [
+            5.575,
+            7.075
+          ],
+          "old": 30,
+          "new": 32
+        },
+        {
+          "y": [
+            14.575,
+            40.575
+          ],
+          "old": 32,
+          "new": 30
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "face": 3,
+            "low": -15,
+            "high": 10,
+            "diameter": 32,
+            "key": "5cc9cd870007a2be57cc42fb6f4b13073d10a65ee87cce30c5f3142602a1e066",
+            "name": "L2"
+          },
+          "overlap": 16,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        }
+      ],
+      "outcome": "choose",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": null,
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "2ee68f0fb91abfc6000669a6d561c184cba817de087331cec1db902e8e773dcd",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "interference",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                -10.425,
+                14
+              ]
+            }
+          ],
+          "intersections": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                -10.425
+              ]
+            }
+          ],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": null,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "unassigned",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "interference",
+            "gap": 0,
+            "volume": 55.095316
+          },
+          "base": {
+            "status": "separate",
+            "gap": 13.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 17,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 35.927945,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 418.921761,
+        "ok": false
+      },
+      "limits": null,
+      "proposal": null,
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "e4b07ddc9b72c0d7c33cfefa7fb62c3077af0b86ea799bba0112a9498916618f"
+  },
+  "shoulder-L2": {
+    "report": {
+      "format": "cad-design/M12-replacement-1",
+      "provisional": true,
+      "query": {
+        "base": {
+          "id": "031e6f38-9df6-42b4-8d15-ee529e20afe1",
+          "seal": "bcfafc623897879a20a0ac42ff8082f4db44bcedbe5968e3094e356d6faceea9"
+        },
+        "sample": "shoulder",
+        "selection": {
+          "basis": "d864ac03709bfaa102f5d53b1243d61f51eeeb35d741e98d1ed5addc460569fc",
+          "target": "5cc9cd870007a2be57cc42fb6f4b13073d10a65ee87cce30c5f3142602a1e066",
+          "end": "2ee68f0fb91abfc6000669a6d561c184cba817de087331cec1db902e8e773dcd"
+        }
+      },
+      "old": {
+        "sha256": "375190ec14c7256b9c7a173825ffa5698fe5e41b26b60cff153168351cd5a6b0",
+        "basis": "1f1caa34021f090fc72dc0cfab81088127535f820bc8576f1dbf6412a1c5ee38",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57759.751733
+      },
+      "new": {
+        "sha256": "f42acf5a25b03ae6d639b7394e55036099a3c5fc675420362a2bdffea81ae91c",
+        "basis": "d864ac03709bfaa102f5d53b1243d61f51eeeb35d741e98d1ed5addc460569fc",
+        "center": [
+          7,
+          -4,
+          46
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "volume": 57550.835821
+      },
+      "changes": [
+        {
+          "y": [
+            -31.425,
+            -10.425
+          ],
+          "old": 32,
+          "new": 34
+        },
+        {
+          "y": [
+            5.575,
+            7.075
+          ],
+          "old": 30,
+          "new": 32
+        },
+        {
+          "y": [
+            14.575,
+            40.575
+          ],
+          "old": 32,
+          "new": 30
+        }
+      ],
+      "source": "ca8ca446795ef6b07497237053a519a37682d0acefd30de61e25a919285c95a1",
+      "choices": [
+        {
+          "land": {
+            "diameter": 32,
+            "face": 3,
+            "high": 10,
+            "key": "5cc9cd870007a2be57cc42fb6f4b13073d10a65ee87cce30c5f3142602a1e066",
+            "low": -15,
+            "name": "L2"
+          },
+          "overlap": 16,
+          "hits": [
+            "P01",
+            "P02"
+          ]
+        }
+      ],
+      "outcome": "rebuild",
+      "reach": 7.425,
+      "original": {
+        "target": {
+          "diameter": 32,
+          "face": 1,
+          "high": 1,
+          "key": "372fa990632b42f2a6d1158f8b035fc45329bccc59918aab35687b805e191ec0",
+          "low": -36,
+          "name": "L1"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "ef1bff2da7c0586dfd75c0ce27fb6ec129247b1c3c04a534bc3f5c1b385c30bb",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "seated",
+          "contacts": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                5.575
+              ]
+            },
+            {
+              "name": "L3",
+              "span": [
+                7.075,
+                14
+              ]
+            }
+          ],
+          "intersections": [],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 5.575,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 3.575,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 1,
+            "name": "L1",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "current": {
+        "target": {
+          "diameter": 32,
+          "face": 3,
+          "high": 10,
+          "key": "5cc9cd870007a2be57cc42fb6f4b13073d10a65ee87cce30c5f3142602a1e066",
+          "low": -15,
+          "name": "L2"
+        },
+        "end": {
+          "at": -36,
+          "face": 0,
+          "key": "2ee68f0fb91abfc6000669a6d561c184cba817de087331cec1db902e8e773dcd",
+          "name": "F1",
+          "side": "left"
+        },
+        "center": [
+          0,
+          4.575,
+          60.002393420183296
+        ],
+        "support": {
+          "state": "interference",
+          "contacts": [
+            {
+              "name": "L2",
+              "span": [
+                -10.425,
+                14
+              ]
+            }
+          ],
+          "intersections": [
+            {
+              "name": "L1",
+              "span": [
+                -14,
+                -10.425
+              ]
+            }
+          ],
+          "touches": []
+        },
+        "rays": [
+          {
+            "code": "P01",
+            "origin": [
+              22,
+              0,
+              63
+            ],
+            "window": [
+              3,
+              7
+            ],
+            "trial": [
+              3,
+              7
+            ],
+            "band": [
+              -2,
+              2
+            ],
+            "edgeMargin": 10.425,
+            "point": [
+              15.716690325658249,
+              0,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.7166903256582486,
+              "state": "inside",
+              "side": "far"
+            },
+            "hit": "target",
+            "diameter": 32
+          },
+          {
+            "code": "P02",
+            "origin": [
+              22,
+              2,
+              63
+            ],
+            "window": [
+              6,
+              10
+            ],
+            "trial": [
+              6,
+              10
+            ],
+            "band": [
+              1,
+              3
+            ],
+            "edgeMargin": 12.425,
+            "point": [
+              15.716690325658249,
+              2,
+              63
+            ],
+            "length": 6.283309674341751,
+            "face": 3,
+            "name": "L2",
+            "range": {
+              "margin": 0.28330967434175136,
+              "state": "inside",
+              "side": "near"
+            },
+            "hit": "target",
+            "diameter": 32
+          }
+        ]
+      },
+      "before": {
+        "contacts": {
+          "seat": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          },
+          "base": {
+            "status": "separate",
+            "gap": 14.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 18,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 36.152334,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 392.042513,
+        "ok": true
+      },
+      "after": {
+        "contacts": {
+          "seat": {
+            "status": "interference",
+            "gap": 0,
+            "volume": 55.095316
+          },
+          "base": {
+            "status": "separate",
+            "gap": 13.002393,
+            "volume": 0
+          },
+          "carrier": {
+            "status": "separate",
+            "gap": 17,
+            "volume": 0
+          },
+          "head": {
+            "status": "separate",
+            "gap": 6,
+            "volume": 0
+          },
+          "neighbor": {
+            "status": "separate",
+            "gap": 35.927945,
+            "volume": 0
+          },
+          "stop": {
+            "status": "contact",
+            "gap": 0,
+            "volume": 0
+          }
+        },
+        "area": 418.921761,
+        "ok": false
+      },
+      "limits": {
+        "window": [
+          -6.85,
+          -0.7
+        ],
+        "lower": {
+          "name": "P02",
+          "low": -6.85,
+          "high": 15.75
+        },
+        "upper": {
+          "name": "shoulder-L1",
+          "low": -8,
+          "high": -0.7
+        },
+        "reason": "possible",
+        "slack": -5.275,
+        "issues": [
+          "outside"
+        ],
+        "extremes": [
+          {
+            "y": 4.575,
+            "entry": false,
+            "support": "interference",
+            "edges": [
+              10.425,
+              12.425
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 4.175,
+            "entry": false,
+            "support": "interference",
+            "edges": [
+              11.075,
+              11.925
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.075,
+            "entry": false,
+            "support": "interference",
+            "edges": [
+              9.675,
+              11.675
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": 5.575,
+            "entry": true,
+            "support": "interference",
+            "edges": [
+              9.175,
+              11.175
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ]
+      },
+      "proposal": {
+        "reach": 15.775,
+        "y": -3.775,
+        "slack": 3.075,
+        "geometry": {
+          "contacts": {
+            "seat": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            },
+            "base": {
+              "status": "separate",
+              "gap": 13.002393,
+              "volume": 0
+            },
+            "carrier": {
+              "status": "separate",
+              "gap": 17.657877,
+              "volume": 0
+            },
+            "head": {
+              "status": "separate",
+              "gap": 6,
+              "volume": 0
+            },
+            "neighbor": {
+              "status": "separate",
+              "gap": 36.152334,
+              "volume": 0
+            },
+            "stop": {
+              "status": "contact",
+              "gap": 0,
+              "volume": 0
+            }
+          },
+          "area": 418.921761,
+          "ok": true
+        },
+        "extremes": [
+          {
+            "y": -3.775,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              6.225,
+              4.225
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -4.175,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              5.575000000000001,
+              3.575000000000001
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -3.275,
+            "entry": false,
+            "support": "seated",
+            "edges": [
+              6.975,
+              4.975
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          },
+          {
+            "y": -2.775,
+            "entry": true,
+            "support": "seated",
+            "edges": [
+              7.475,
+              5.475
+            ],
+            "hits": [
+              "target",
+              "target"
+            ]
+          }
+        ],
+        "at": {
+          "target": {
+            "diameter": 32,
+            "face": 3,
+            "high": 10,
+            "key": "5cc9cd870007a2be57cc42fb6f4b13073d10a65ee87cce30c5f3142602a1e066",
+            "low": -15,
+            "name": "L2"
+          },
+          "end": {
+            "at": -36,
+            "face": 0,
+            "key": "2ee68f0fb91abfc6000669a6d561c184cba817de087331cec1db902e8e773dcd",
+            "name": "F1",
+            "side": "left"
+          },
+          "center": [
+            0,
+            -3.775,
+            60.002393420183296
+          ],
+          "support": {
+            "state": "seated",
+            "contacts": [
+              {
+                "name": "L2",
+                "span": [
+                  -14,
+                  6.225
+                ]
+              }
+            ],
+            "intersections": [],
+            "touches": []
+          },
+          "rays": [
+            {
+              "code": "P01",
+              "origin": [
+                22,
+                0,
+                63
+              ],
+              "window": [
+                3,
+                7
+              ],
+              "trial": [
+                3,
+                7
+              ],
+              "band": [
+                -2,
+                2
+              ],
+              "edgeMargin": 6.225,
+              "point": [
+                15.716690325658249,
+                0,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 3,
+              "name": "L2",
+              "range": {
+                "margin": 0.7166903256582486,
+                "state": "inside",
+                "side": "far"
+              },
+              "hit": "target",
+              "diameter": 32
+            },
+            {
+              "code": "P02",
+              "origin": [
+                22,
+                2,
+                63
+              ],
+              "window": [
+                6,
+                10
+              ],
+              "trial": [
+                6,
+                10
+              ],
+              "band": [
+                1,
+                3
+              ],
+              "edgeMargin": 4.225,
+              "point": [
+                15.716690325658249,
+                2,
+                63
+              ],
+              "length": 6.283309674341751,
+              "face": 3,
+              "name": "L2",
+              "range": {
+                "margin": 0.28330967434175136,
+                "state": "inside",
+                "side": "near"
+              },
+              "hit": "target",
+              "diameter": 32
+            }
+          ]
+        },
+        "axes": [
+          [
+            -6,
+            -19.5
+          ],
+          [
+            6,
+            -19.5
+          ]
+        ],
+        "fixedIssues": [],
+        "fixed": "157505f63d04d4efcf237d7aaba994ca86a246ee87d5517f712da8244517f51d",
+        "parent": "bade78bead68f74426993386faca068036164b884b65c44b1b393f6ac1bd484d",
+        "rebuild": [
+          "jaw.sc",
+          "jaw.step"
+        ]
+      },
+      "axes": [
+        [
+          -6,
+          -19.5
+        ],
+        [
+          6,
+          -19.5
+        ]
+      ],
+      "setup": {
+        "length": 11,
+        "diameter": 11.5,
+        "setback": 12,
+        "drop": 33,
+        "drive": "together",
+        "advance": 3,
+        "spread": 200,
+        "relief": 0.6,
+        "thread": true
+      }
+    },
+    "fingerprint": "c594561a6ba4e65b0d0008998e3c918560a917fc55cc4a9101e077c663d706c0"
+  }
+}

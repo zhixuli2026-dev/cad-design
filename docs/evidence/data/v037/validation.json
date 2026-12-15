@@ -1,0 +1,199 @@
+{
+  "version": "0.37.0",
+  "windowsDistinct": 1296,
+  "windowsNodeSha256": "dfb25803c513d68f9d803f7935be8945ca6091910949d4d273cd20535398df5e",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 78,
+  "linuxReopen": 1,
+  "linuxImage": "sha256:e38fa0693c1e6240052da419e5bd831c0264804490d29de632ff567a60745462",
+  "suites": [
+    {
+      "suite": "engineering",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 380.219,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "core",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2690.897,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "workbench",
+      "cases": 12,
+      "failed": [
+        "tests/test_support_browser.py::test_review_journey",
+        "tests/test_support_browser.py::test_support_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1382.121,
+      "nodes": "437d1219fa54598e1a9b621a80d8a7832816c299090fab166a3c0c873e25cea4"
+    },
+    {
+      "suite": "inspection",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2061.419,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "upstream",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2677.49,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "journey",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1774.07,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "passage",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1238.803,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "workbench-repeat",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 238.019,
+      "nodes": "cf0c7bd37a6f71f5212f4ecea5387b0b94579af254d9355e621889f1a3e4d268"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 556.272,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "domain",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 324.312,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 144.476,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [
+        "tests/test_assessment_browser.py::test_station_review"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 539.191,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "review-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 78.77,
+      "nodes": "dccdcec4c7986a7c3b64d75b5b00a8c29173f90587ff796e3a3ebf90a388df25"
+    },
+    {
+      "suite": "retainer",
+      "cases": 57,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 130.648,
+      "nodes": "b60ce4747aa832e3503105dceb1af696290e1a6a104c034388a48ada7d890fa0"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 122.971,
+      "nodes": "12130f6be6ba99a16764e701d30d279db7ac3373dad4acb1e6b330468b72573b"
+    },
+    {
+      "suite": "recheck",
+      "cases": 21,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 6.974,
+      "nodes": "9f91c438cd60f2813dccf7e3fac49af122d31d08ba699080c66d5c3846b23724"
+    },
+    {
+      "suite": "grid",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 0.522,
+      "nodes": "3de86b99b023dd932ecf26af5ab53edfa0fd0cfa2d1abbf84d3893f8775095c0"
+    },
+    {
+      "suite": "linux",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 542.291,
+      "nodes": "06c6a7dc92a30255e08be3434779d230f641287aaad7ae983aa9fa7d21528b70"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "0/report",
+      "reason": "two five-second waits in parallel runs, repeated unchanged",
+      "cases": 12,
+      "failures": [
+        "tests/test_support_browser.py::test_review_journey",
+        "tests/test_support_browser.py::test_support_journey"
+      ],
+      "resolvedIn": "workbench-repeat"
+    },
+    {
+      "first": "browser",
+      "reason": "reload timed out in a parallel regression batch, repeated after build",
+      "cases": 5,
+      "failures": [
+        "tests/test_assessment_browser.py::test_station_review"
+      ],
+      "resolvedIn": "review-repeat"
+    }
+  ]
+}

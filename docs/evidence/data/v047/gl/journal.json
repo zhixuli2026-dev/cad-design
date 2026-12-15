@@ -1,0 +1,1333 @@
+{
+  "cpu": false,
+  "browser": "147.0.7727.15",
+  "seconds": {
+    "model": 4.0341,
+    "pending": 12.2156,
+    "submitted": 13.504,
+    "ready": 170.9027,
+    "stopped": 182.1618,
+    "cold": 200.8253,
+    "warm": 208.3694,
+    "force": 221.6105,
+    "checked": 221.7216,
+    "saved": 231.0987,
+    "single": 244.7414
+  },
+  "missing": {
+    "fingerprint": "243c04ae35acbfeb12b7a8de938fade9716e2a810d03acde6d952114b3b5d0ae",
+    "report": {
+      "checked": true,
+      "complete": false,
+      "format": "cad-design/M12-parts-1",
+      "latest": {
+        "id": "34449c73-0e1a-4edd-897d-40d3304d9dfd",
+        "revision": 3,
+        "seal": "8e021b22f773dcd82a2a746ad6fc3398ca03fa284f013f2a9289e8de68fc1e11"
+      },
+      "previous": {
+        "id": "afccb3e4-1944-4c42-881e-d55f1484a022",
+        "revision": 2,
+        "seal": "903c0499e6c24a439e4ffb0730039430313f6e17b01e3ea55395fc99d67190d2"
+      },
+      "query": {
+        "base": {
+          "id": "34449c73-0e1a-4edd-897d-40d3304d9dfd",
+          "seal": "8e021b22f773dcd82a2a746ad6fc3398ca03fa284f013f2a9289e8de68fc1e11"
+        },
+        "kind": "duties"
+      },
+      "reason": "Q22 按新件逐项复核止挡与测量职责",
+      "revision": 3,
+      "series": "cfdf1ac5-ba99-403d-a01d-9b4f352b8743",
+      "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+      "stations": [
+        {
+          "after": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "seal": "9b6cd7ba226e7b7ea509c8424d48f1ab73e53a318ce25f269b839e20ce14200d"
+            },
+            "control": {
+              "base": {
+                "id": "63873139-abfa-4223-b320-8152a082d751",
+                "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+              },
+              "datumY": -31.3,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "prior": null,
+              "reach": 7.3,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "885a1261-82a8-4962-a7c8-7549c60b041b"
+            },
+            "datum": "F1",
+            "datumY": -31.3,
+            "diameter": 32,
+            "evidence": null,
+            "fingerprint": "36dac12ffe09892fa7f9f3e4ad1ee623c9c34102ccdbd45e9437b5132fd724d0",
+            "issues": [],
+            "job": null,
+            "land": "L2",
+            "latest": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "revision": 3,
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "location": {
+              "endKey": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+              "midY": 4.7,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 0.3,
+              "targetKey": "f16291e52b13a9276b690462a2889bcf43626a55dd60ca3f95c26c06e68cc3cc",
+              "window": [
+                4.4,
+                7
+              ]
+            },
+            "reach": 7.3,
+            "reason": "Q22 按新件逐项复核止挡与测量职责",
+            "ref": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "revision": 3,
+            "series": "63873139-abfa-4223-b320-8152a082d751",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+            "state": "missing",
+            "title": "主轴 · 两段外圆 · L2"
+          },
+          "amendment": null,
+          "before": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "63873139-abfa-4223-b320-8152a082d751",
+              "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+            },
+            "control": {
+              "base": {
+                "id": "63873139-abfa-4223-b320-8152a082d751",
+                "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+              },
+              "datumY": -31.3,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "prior": null,
+              "reach": 7.3,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "885a1261-82a8-4962-a7c8-7549c60b041b"
+            },
+            "datum": "F1",
+            "datumY": -31.3,
+            "diameter": 32,
+            "evidence": null,
+            "fingerprint": "96a7ef9b04f94aa093081abfe440dd5b166993f04e1f63505b5a818a12a71397",
+            "issues": [],
+            "job": null,
+            "land": "L2",
+            "latest": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "revision": 3,
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "location": {
+              "endKey": "e4b9c6fb8629a0c96484698554e273db20f3606cbc2332613ca12c6700538dcb",
+              "midY": 4.7,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 2.3,
+              "targetKey": "05e7fe162116f4342f9e292f889415a07aa2e7b69c13bd33281b39f9981551e5",
+              "window": [
+                2.4,
+                7
+              ]
+            },
+            "reach": 7.3,
+            "reason": "Q21 装配定位端已由现场核准",
+            "ref": {
+              "id": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "seal": "9b6cd7ba226e7b7ea509c8424d48f1ab73e53a318ce25f269b839e20ce14200d"
+            },
+            "revision": 2,
+            "series": "63873139-abfa-4223-b320-8152a082d751",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+            "state": "missing",
+            "title": "主轴 · 两段外圆 · L2"
+          },
+          "decision": "keep",
+          "lines": [
+            {
+              "part": "jaw",
+              "plan": "keep",
+              "quantity": 1,
+              "result": "unknown",
+              "same": null
+            },
+            {
+              "part": "screw",
+              "plan": "keep",
+              "quantity": 2,
+              "result": "unknown",
+              "same": null
+            },
+            {
+              "part": "fence",
+              "plan": "keep",
+              "quantity": 0,
+              "result": "unknown",
+              "same": null
+            }
+          ],
+          "owner": "A",
+          "target": "L2"
+        },
+        {
+          "after": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "seal": "70eb2e47970efc67027e1b3f1fd4cbe0473ec4ff37c6aa458971024be7298d51"
+            },
+            "control": {
+              "base": {
+                "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+                "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+              },
+              "datumY": -41.425,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "prior": null,
+              "reach": 17.425,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "addcb4ab-012b-4bb0-9460-53eea2a50649"
+            },
+            "datum": "F1",
+            "datumY": -41.425,
+            "diameter": 32,
+            "evidence": null,
+            "fingerprint": "0f536a1373e5b0b73a320efa9892ed29e437d156f6c3ebf7aa189fdd03f79ff6",
+            "issues": [],
+            "job": null,
+            "land": "L4",
+            "latest": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "revision": 3,
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "location": {
+              "endKey": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+              "midY": -5.425,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 1.425,
+              "targetKey": "be73055d035d303f4827acbf82434c4c4289b509cca378b1abed9af02cf819ce",
+              "window": [
+                -7.6,
+                -4
+              ]
+            },
+            "reach": 17.425,
+            "reason": "Q22 按新件逐项复核止挡与测量职责",
+            "ref": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "revision": 3,
+            "series": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+            "state": "missing",
+            "title": "主轴 · 两段外圆 · L4"
+          },
+          "amendment": null,
+          "before": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+              "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+            },
+            "control": {
+              "base": {
+                "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+                "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+              },
+              "datumY": -41.425,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "prior": null,
+              "reach": 17.425,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "addcb4ab-012b-4bb0-9460-53eea2a50649"
+            },
+            "datum": "F1",
+            "datumY": -41.425,
+            "diameter": 32,
+            "evidence": null,
+            "fingerprint": "6951a9e839043de9c3f02b55e7b7b7acf196d04617c25c2a644b1cf378393bb2",
+            "issues": [],
+            "job": null,
+            "land": "L4",
+            "latest": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "revision": 3,
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "location": {
+              "endKey": "e4b9c6fb8629a0c96484698554e273db20f3606cbc2332613ca12c6700538dcb",
+              "midY": -5.425,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 2.175,
+              "targetKey": "207d121dde961d5d29aff5978d2e448196bc70b7efa6794427989641aecf482f",
+              "window": [
+                -7.6,
+                -3.25
+              ]
+            },
+            "reach": 17.425,
+            "reason": "Q21 装配定位端已由现场核准",
+            "ref": {
+              "id": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "seal": "70eb2e47970efc67027e1b3f1fd4cbe0473ec4ff37c6aa458971024be7298d51"
+            },
+            "revision": 2,
+            "series": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+            "state": "missing",
+            "title": "主轴 · 两段外圆 · L4"
+          },
+          "decision": "keep",
+          "lines": [
+            {
+              "part": "jaw",
+              "plan": "keep",
+              "quantity": 1,
+              "result": "unknown",
+              "same": null
+            },
+            {
+              "part": "screw",
+              "plan": "keep",
+              "quantity": 2,
+              "result": "unknown",
+              "same": null
+            },
+            {
+              "part": "fence",
+              "plan": "keep",
+              "quantity": 0,
+              "result": "unknown",
+              "same": null
+            }
+          ],
+          "owner": "B",
+          "target": "L4"
+        }
+      ],
+      "title": "主轴 · 两段外圆",
+      "unit": "mm"
+    }
+  },
+  "checked": {
+    "fingerprint": "e943d6c76fa2d03058b0e0980351728b2dfbc32754caf15b687a897b55496f59",
+    "report": {
+      "checked": true,
+      "complete": true,
+      "format": "cad-design/M12-parts-1",
+      "latest": {
+        "id": "34449c73-0e1a-4edd-897d-40d3304d9dfd",
+        "revision": 3,
+        "seal": "8e021b22f773dcd82a2a746ad6fc3398ca03fa284f013f2a9289e8de68fc1e11"
+      },
+      "previous": {
+        "id": "afccb3e4-1944-4c42-881e-d55f1484a022",
+        "revision": 2,
+        "seal": "903c0499e6c24a439e4ffb0730039430313f6e17b01e3ea55395fc99d67190d2"
+      },
+      "query": {
+        "base": {
+          "id": "34449c73-0e1a-4edd-897d-40d3304d9dfd",
+          "seal": "8e021b22f773dcd82a2a746ad6fc3398ca03fa284f013f2a9289e8de68fc1e11"
+        },
+        "kind": "duties"
+      },
+      "reason": "Q22 按新件逐项复核止挡与测量职责",
+      "revision": 3,
+      "series": "cfdf1ac5-ba99-403d-a01d-9b4f352b8743",
+      "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+      "stations": [
+        {
+          "after": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "seal": "9b6cd7ba226e7b7ea509c8424d48f1ab73e53a318ce25f269b839e20ce14200d"
+            },
+            "control": {
+              "base": {
+                "id": "63873139-abfa-4223-b320-8152a082d751",
+                "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+              },
+              "datumY": -31.3,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "prior": null,
+              "reach": 7.3,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "885a1261-82a8-4962-a7c8-7549c60b041b"
+            },
+            "datum": "F1",
+            "datumY": -31.3,
+            "diameter": 32,
+            "evidence": {
+              "neighbor": [
+                0.881198,
+                0.881198
+              ],
+              "parent": "f5d5596509720bc4b82730572c9cb4874c3bd70805b056f7f6f3391786b2dc6b",
+              "parts": {
+                "fence": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    22.3,
+                    51.0
+                  ],
+                  "document": "16f68e2ecc9f83a6747bed638b59b3a07db68d2a322c8634c2ec843314009428",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "13e3fd36cfebf964912deb0fe2a66d9ebb6278fa803b0a10bda3f69076d10a05",
+                  "value": 7.3,
+                  "volume": 10429.746917
+                },
+                "jaw": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    22.3,
+                    51.0
+                  ],
+                  "document": "ded2305b26176129914803c0ba8f97fe5bfb925aaf8ab2c42406aaca3773e074",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+                  "value": 7.3,
+                  "volume": 10360.380551
+                },
+                "screw": {
+                  "bounds": [
+                    -4.618802,
+                    -4.0,
+                    -4.0,
+                    4.618802,
+                    4.0,
+                    11.0
+                  ],
+                  "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+                  "parameter": "stem",
+                  "poses": [
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        -6,
+                        -19.5,
+                        9.0
+                      ]
+                    },
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        6,
+                        -19.5,
+                        9.0
+                      ]
+                    }
+                  ],
+                  "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+                  "value": 11.0,
+                  "volume": 437.686998
+                }
+              },
+              "thread": "nominal-cylinders"
+            },
+            "fingerprint": "36dac12ffe09892fa7f9f3e4ad1ee623c9c34102ccdbd45e9437b5132fd724d0",
+            "issues": [],
+            "job": {
+              "attempt": 1,
+              "created": "2026-12-14T23:13:44.929168+00:00",
+              "failure": null,
+              "file": {
+                "sha256": "a8b3c22892daf87fd9edcb8382610ed65e926af5aa290c4c3fe26b2de252e8a1",
+                "size": 87150
+              },
+              "id": "69de45e5-0b93-4d4f-99da-5cb4a24b8f43",
+              "phase": "ready",
+              "previous": null,
+              "runs": 1,
+              "updated": "2026-12-14T23:15:01.348795+00:00"
+            },
+            "land": "L2",
+            "latest": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "revision": 3,
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "location": {
+              "endKey": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+              "midY": 4.7,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 0.3,
+              "targetKey": "f16291e52b13a9276b690462a2889bcf43626a55dd60ca3f95c26c06e68cc3cc",
+              "window": [
+                4.4,
+                7
+              ]
+            },
+            "packageSeal": "e162d6114c86bd7b7ac8145dfe3b1d978caeded4252b3c27ad0ae6a8735e915a",
+            "reach": 7.3,
+            "reason": "Q22 按新件逐项复核止挡与测量职责",
+            "ref": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "revision": 3,
+            "series": "63873139-abfa-4223-b320-8152a082d751",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+            "state": "verified",
+            "title": "主轴 · 两段外圆 · L2"
+          },
+          "amendment": null,
+          "before": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "63873139-abfa-4223-b320-8152a082d751",
+              "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+            },
+            "control": {
+              "base": {
+                "id": "63873139-abfa-4223-b320-8152a082d751",
+                "seal": "d99238a64712eb146fcc64220ebaf784913f97fd471bdf89f509db70388ad8fe"
+              },
+              "datumY": -31.3,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "prior": null,
+              "reach": 7.3,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "885a1261-82a8-4962-a7c8-7549c60b041b"
+            },
+            "datum": "F1",
+            "datumY": -31.3,
+            "diameter": 32,
+            "evidence": {
+              "neighbor": [
+                0.881198,
+                0.881198
+              ],
+              "parent": "7ccdfed92fe0e9b7e6119536d52d24c85e9d9bfef5dc74eb3e4a59aa3ce470b8",
+              "parts": {
+                "fence": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    22.3,
+                    51.0
+                  ],
+                  "document": "16f68e2ecc9f83a6747bed638b59b3a07db68d2a322c8634c2ec843314009428",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "13e3fd36cfebf964912deb0fe2a66d9ebb6278fa803b0a10bda3f69076d10a05",
+                  "value": 7.3,
+                  "volume": 10429.746917
+                },
+                "jaw": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    22.3,
+                    51.0
+                  ],
+                  "document": "ded2305b26176129914803c0ba8f97fe5bfb925aaf8ab2c42406aaca3773e074",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "79c7e518c9ecd9e11cc50a6bebc63154423c650cd223594844a22fe9ab7a3531",
+                  "value": 7.3,
+                  "volume": 10360.380551
+                },
+                "screw": {
+                  "bounds": [
+                    -4.618802,
+                    -4.0,
+                    -4.0,
+                    4.618802,
+                    4.0,
+                    11.0
+                  ],
+                  "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+                  "parameter": "stem",
+                  "poses": [
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        -6,
+                        -19.5,
+                        9.0
+                      ]
+                    },
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        6,
+                        -19.5,
+                        9.0
+                      ]
+                    }
+                  ],
+                  "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+                  "value": 11.0,
+                  "volume": 437.686998
+                }
+              },
+              "thread": "nominal-cylinders"
+            },
+            "fingerprint": "96a7ef9b04f94aa093081abfe440dd5b166993f04e1f63505b5a818a12a71397",
+            "issues": [],
+            "job": {
+              "attempt": 1,
+              "created": "2026-12-14T23:13:44.501931+00:00",
+              "failure": null,
+              "file": {
+                "sha256": "806df970b9fc24e62d3aae9ba666c5a049e341be21af69a51a9cd75198843c17",
+                "size": 87167
+              },
+              "id": "bfbc42c9-14fb-4fe7-b8c2-b142bd01c561",
+              "phase": "ready",
+              "previous": null,
+              "runs": 1,
+              "updated": "2026-12-14T23:14:21.081972+00:00"
+            },
+            "land": "L2",
+            "latest": {
+              "id": "99d75b59-d885-4579-824a-9ce02e81cfc3",
+              "revision": 3,
+              "seal": "f381f404a9aff2e9c7664f3280c9658251380cc3397c8bfd4fc51450e8022fc1"
+            },
+            "location": {
+              "endKey": "e4b9c6fb8629a0c96484698554e273db20f3606cbc2332613ca12c6700538dcb",
+              "midY": 4.7,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 2.3,
+              "targetKey": "05e7fe162116f4342f9e292f889415a07aa2e7b69c13bd33281b39f9981551e5",
+              "window": [
+                2.4,
+                7
+              ]
+            },
+            "packageSeal": "69a2dcbeec58676270da6b130382cf309610b3524f8b258fd703f3552d4b34ce",
+            "reach": 7.3,
+            "reason": "Q21 装配定位端已由现场核准",
+            "ref": {
+              "id": "885a1261-82a8-4962-a7c8-7549c60b041b",
+              "seal": "9b6cd7ba226e7b7ea509c8424d48f1ab73e53a318ce25f269b839e20ce14200d"
+            },
+            "revision": 2,
+            "series": "63873139-abfa-4223-b320-8152a082d751",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+            "state": "verified",
+            "title": "主轴 · 两段外圆 · L2"
+          },
+          "decision": "keep",
+          "lines": [
+            {
+              "part": "jaw",
+              "plan": "keep",
+              "quantity": 1,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            },
+            {
+              "part": "screw",
+              "plan": "keep",
+              "quantity": 2,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            },
+            {
+              "part": "fence",
+              "plan": "keep",
+              "quantity": 0,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            }
+          ],
+          "owner": "A",
+          "target": "L2"
+        },
+        {
+          "after": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "seal": "70eb2e47970efc67027e1b3f1fd4cbe0473ec4ff37c6aa458971024be7298d51"
+            },
+            "control": {
+              "base": {
+                "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+                "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+              },
+              "datumY": -41.425,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "prior": null,
+              "reach": 17.425,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "addcb4ab-012b-4bb0-9460-53eea2a50649"
+            },
+            "datum": "F1",
+            "datumY": -41.425,
+            "diameter": 32,
+            "evidence": {
+              "neighbor": [
+                0.881198,
+                0.881198
+              ],
+              "parent": "55bfd89cd6965ddd5dd57459b05b952230fa2f9830899dcf02c67f7eb92f0e99",
+              "parts": {
+                "fence": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    32.425,
+                    51.0
+                  ],
+                  "document": "fd5e47cf808b5b1b055883a78b3d7ce832b011345c4d110cddc05e3030895263",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+                  "value": 17.425,
+                  "volume": 11644.746917
+                },
+                "jaw": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    32.425,
+                    51.0
+                  ],
+                  "document": "e499f4b0bf8265c1488fc97b2e46303e88784cb5bfff8f15dc34f33df313eb36",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+                  "value": 17.425,
+                  "volume": 11575.380551
+                },
+                "screw": {
+                  "bounds": [
+                    -4.618802,
+                    -4.0,
+                    -4.0,
+                    4.618802,
+                    4.0,
+                    11.0
+                  ],
+                  "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+                  "parameter": "stem",
+                  "poses": [
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        -6,
+                        -19.5,
+                        9.0
+                      ]
+                    },
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        6,
+                        -19.5,
+                        9.0
+                      ]
+                    }
+                  ],
+                  "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+                  "value": 11.0,
+                  "volume": 437.686998
+                }
+              },
+              "thread": "nominal-cylinders"
+            },
+            "fingerprint": "0f536a1373e5b0b73a320efa9892ed29e437d156f6c3ebf7aa189fdd03f79ff6",
+            "issues": [],
+            "job": {
+              "attempt": 1,
+              "created": "2026-12-14T23:13:45.535591+00:00",
+              "failure": null,
+              "file": {
+                "sha256": "d1bcceb2b591a2183a7debe96d65a0ee590f26a09b7696fca73702d375e2cdbe",
+                "size": 86812
+              },
+              "id": "fac90115-f0e5-48fe-ba3d-b67d5f00b5f9",
+              "phase": "ready",
+              "previous": null,
+              "runs": 1,
+              "updated": "2026-12-14T23:16:20.043044+00:00"
+            },
+            "land": "L4",
+            "latest": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "revision": 3,
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "location": {
+              "endKey": "0627bdb32ee859b9f82eee1e34904ececb9bca3d10d5691a5a7bec3b8bf9e890",
+              "midY": -5.425,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 1.425,
+              "targetKey": "be73055d035d303f4827acbf82434c4c4289b509cca378b1abed9af02cf819ce",
+              "window": [
+                -7.6,
+                -4
+              ]
+            },
+            "packageSeal": "4a7f35cad9a7373ced0f75c8af14fe834abc3ed4b9fbf240f900a13bd0ac5acf",
+            "reach": 17.425,
+            "reason": "Q22 按新件逐项复核止挡与测量职责",
+            "ref": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "revision": 3,
+            "series": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "9b78d07920be05988dacea95bbe42f644b41cd29187dfd47bacc0577ab1392d9",
+            "state": "verified",
+            "title": "主轴 · 两段外圆 · L4"
+          },
+          "amendment": null,
+          "before": {
+            "access": "both",
+            "axes": [
+              [
+                -6,
+                -19.5
+              ],
+              [
+                6,
+                -19.5
+              ]
+            ],
+            "base": {
+              "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+              "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+            },
+            "control": {
+              "base": {
+                "id": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+                "seal": "4bd416d34d9665e945fd315854a2483e1cf34cb0d7fabe39d27ec31fed3c646c"
+              },
+              "datumY": -41.425,
+              "event": "declare",
+              "format": "cad-design/M12-reach-1",
+              "origin": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "prior": null,
+              "reach": 17.425,
+              "reason": "Q21 装配定位端已由现场核准",
+              "scope": "hard",
+              "side": "left",
+              "source": "Q21 装配定位端已由现场核准",
+              "unit": "mm",
+              "updated": "addcb4ab-012b-4bb0-9460-53eea2a50649"
+            },
+            "datum": "F1",
+            "datumY": -41.425,
+            "diameter": 32,
+            "evidence": {
+              "neighbor": [
+                0.881198,
+                0.881198
+              ],
+              "parent": "36f303fe632f2779c868980501695dbcaf6133ae43cfcb20920eb99af7675883",
+              "parts": {
+                "fence": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    32.425,
+                    51.0
+                  ],
+                  "document": "fd5e47cf808b5b1b055883a78b3d7ce832b011345c4d110cddc05e3030895263",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "ea7a688c2ed01e65ef5978e28f0d860e3f794b0e87929772077322ddbd72462c",
+                  "value": 17.425,
+                  "volume": 11644.746917
+                },
+                "jaw": {
+                  "bounds": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.0,
+                    32.425,
+                    51.0
+                  ],
+                  "document": "e499f4b0bf8265c1488fc97b2e46303e88784cb5bfff8f15dc34f33df313eb36",
+                  "parameter": "reach",
+                  "poses": [
+                    {
+                      "rotateZ": 180,
+                      "translate": [
+                        12,
+                        -15,
+                        11
+                      ]
+                    }
+                  ],
+                  "step": "a76856d905bfc2aea2752159ad94013a7500a6dfb16474647a2d08bea1f31fe0",
+                  "value": 17.425,
+                  "volume": 11575.380551
+                },
+                "screw": {
+                  "bounds": [
+                    -4.618802,
+                    -4.0,
+                    -4.0,
+                    4.618802,
+                    4.0,
+                    11.0
+                  ],
+                  "document": "66f25319a047ddedd8bc81f4ff125ec6371ee2e27d8a6e6b2b8baed033a00bf2",
+                  "parameter": "stem",
+                  "poses": [
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        -6,
+                        -19.5,
+                        9.0
+                      ]
+                    },
+                    {
+                      "rotateZ": 0,
+                      "translate": [
+                        6,
+                        -19.5,
+                        9.0
+                      ]
+                    }
+                  ],
+                  "step": "c6170b3787db64400fe9741a44aac76e4fc10f819d089406b9a5c3da458dac44",
+                  "value": 11.0,
+                  "volume": 437.686998
+                }
+              },
+              "thread": "nominal-cylinders"
+            },
+            "fingerprint": "6951a9e839043de9c3f02b55e7b7b7acf196d04617c25c2a644b1cf378393bb2",
+            "issues": [],
+            "job": {
+              "attempt": 1,
+              "created": "2026-12-14T23:13:45.360971+00:00",
+              "failure": null,
+              "file": {
+                "sha256": "8c98055945a01a5e1df1cc5b9264edef22b3b36f99f8f9476cb5ed75f6071656",
+                "size": 86789
+              },
+              "id": "381b66de-a1f8-412d-93d4-d04a429aac1d",
+              "phase": "ready",
+              "previous": null,
+              "runs": 1,
+              "updated": "2026-12-14T23:15:40.868453+00:00"
+            },
+            "land": "L4",
+            "latest": {
+              "id": "d6e0a681-8467-47b5-8071-7ec5d4256d82",
+              "revision": 3,
+              "seal": "3fd956f9a9fe913ad4bef88f7b51dfc555f1abd10371e08fe4c133a14db8147b"
+            },
+            "location": {
+              "endKey": "e4b9c6fb8629a0c96484698554e273db20f3606cbc2332613ca12c6700538dcb",
+              "midY": -5.425,
+              "rays": [
+                "P01",
+                "P02"
+              ],
+              "slack": 2.175,
+              "targetKey": "207d121dde961d5d29aff5978d2e448196bc70b7efa6794427989641aecf482f",
+              "window": [
+                -7.6,
+                -3.25
+              ]
+            },
+            "packageSeal": "633bb9f173137d5ade4539ef9444461aaffb9b2bc4833df8953a3221c84287de",
+            "reach": 17.425,
+            "reason": "Q21 装配定位端已由现场核准",
+            "ref": {
+              "id": "addcb4ab-012b-4bb0-9460-53eea2a50649",
+              "seal": "70eb2e47970efc67027e1b3f1fd4cbe0473ec4ff37c6aa458971024be7298d51"
+            },
+            "revision": 2,
+            "series": "1770ee8e-96c9-41de-b1d5-aa16f9f266ac",
+            "setup": {
+              "advance": 3,
+              "diameter": 13,
+              "drive": "separate",
+              "drop": 33,
+              "length": 11,
+              "relief": 0.6,
+              "setback": 12,
+              "spread": 200,
+              "thread": true
+            },
+            "sign": -1,
+            "source": "d57d2a904c4c549aeebf17c72b721d52cbd6be61bef31784deb1d601982bfacf",
+            "state": "verified",
+            "title": "主轴 · 两段外圆 · L4"
+          },
+          "decision": "keep",
+          "lines": [
+            {
+              "part": "jaw",
+              "plan": "keep",
+              "quantity": 1,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            },
+            {
+              "part": "screw",
+              "plan": "keep",
+              "quantity": 2,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            },
+            {
+              "part": "fence",
+              "plan": "keep",
+              "quantity": 0,
+              "result": "same",
+              "same": {
+                "document": true,
+                "poses": true,
+                "step": true,
+                "value": true
+              }
+            }
+          ],
+          "owner": "B",
+          "target": "L4"
+        }
+      ],
+      "title": "主轴 · 两段外圆",
+      "unit": "mm"
+    }
+  }
+}

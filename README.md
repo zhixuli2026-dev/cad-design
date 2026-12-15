@@ -4,6 +4,74 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.53　两端都能停，为什么中间撞了？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/MOUNTING.md) · [首次接触](docs/evidence/data/v053/cpu/contact.png) · [两种压架的装配](docs/evidence/data/v053/gl/second.zip) · [实测](docs/evidence/EV-0090.md)
+
+进入已保存的机械版，点「支承安装」「试低位 12 mm」。拖动压架走过 74 mm，核对哪两个零件在什么位置接触。可以试抬高、换销、改板厚或改用小手柄，重建两套装配并退回。第一次使用从「试用两份样件」开始，[按步骤建立评审和机械版](docs/MOUNTING.md)。限 M12 合成工位，支承固定与工件防离挡分开判断。
+
+**V0.52　只改小轴止挡，另一批还要重算吗？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/CONTINUOUS.md) · [试改时的装配](docs/evidence/data/v052/ux-gl/replaced.png) · [第 2 版装配](docs/evidence/data/v052/upgrade/second.zip) · [前后实测](docs/evidence/EV-0089.md)
+
+已有两批评审时，点「机械详设」。首次计算时先在原评审上核对工件和两条测线。外伸改好后按 Enter，看哪一批重新计算。可停止等待，换一个数继续。版本变化或核对中断时，旧图保留供回看。保存和下载仍完整核对两套。没有记录时可从下面的两份样件开始，当前为 M12 工位研究。
+
+**V0.51　止挡改长一点，会影响哪一批？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [工程师演练](docs/MECHANISM.md) · [查看干涉](docs/evidence/data/v051/cpu/blocked.png) · [下载样例装配](docs/evidence/data/v051/service/first.zip) · [实测](docs/evidence/EV-0088.md)
+
+试用两份样件，选 Ø20 的 L1、Ø32 的 L2 和左端定位，保留原量程并保存评审。进入「机械详设」，把共用止挡从 6.675 改到 7 mm，核对哪一批最紧。再试两把 Ø13 套筒同时旋进，定位干涉，改为依次操作。可重建、改回、按版保存，交接两套工作 STEP 与可编辑的关键件。量测与生产条件仍待确认。限 M12 合成研究工位。
+
+**V0.50　两种轴能否共用一台检测工位？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 模式](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作演练](docs/BATCH.md) · [原量程](docs/evidence/data/v050/cpu/range.png) · [换止挡](docs/evidence/data/v050/gl/separate.png) · [实测](docs/evidence/EV-0087.md)
+
+从两份 STEP 出发，切换同一总装的两个工作状态。测 Ø20 的 L1 和 Ø32 的 L2 时，工件要换支承，可以共用止挡。小轴 P01 距原量程远端还差约 5.644 mm。可保留原条件、改值试算或换件重评。结论、输入与未决项一并交接。限指定 M12 研究条件，未验证实际量具和车间能力。
+
+**V0.49　第三次拿到工件，上次的办法还适用吗？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无独显](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [演练](docs/PRECEDENT.md) · [需要调整](docs/evidence/data/v049/cpu/comparison.png) · [可以保持](docs/evidence/data/v049/gl/comparison.png) · [实测](docs/evidence/EV-0086.md)
+
+在同一分工里继续换件，工作台会找回上次的定位目标、外伸改变和限制条件。核实新件的两段外圆后，可以按上次目标试算，改写再算，或忽略先例。原版核准不会自动带入。相同的 0.5 mm 要求，C → D → E 需再动 0.5 mm，C → E → D 保留原位。限 M12 研究工位内已采用的设计记录，实际工艺需另核。
+
+**V0.48　B 别动，A 尽量少改，定位余量至少留 0.5 mm。**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [空工作区演练](docs/POSITION_GOAL.md) · [三维结果](docs/evidence/data/v048/cpu/selected.png) · [独立验算](docs/evidence/EV-0085.md)
+
+在已确认的两个工位上换入新版 STEP。可以先说目标，再点两段外圆，也可以先看原挡能否沿用，再补要求。工作台说明限制来自哪里、要动多少、哪项仍待核准。合成 E 上，A 的外伸从 7.3 调到 6.6，B 保留 17.425。若要留 1.1 mm，当前最多只有 1.05，会停下来说明原因。限本机受控中文与 M12 研究件，真实制造条件需另行核实。
+
+**V0.47 核对文件时，可以继续看装配吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作步骤](docs/PART_PROGRESS.md) · [核对中](docs/evidence/data/v047/cpu/reading.png) · [核对后](docs/evidence/data/v047/cpu/repeated.png) · [同机对照](docs/evidence/EV-0084.md)
+
+现在可以边查 A 的文件，边转到 B 看装入方向。底部按工位和版本显示进度，可以停止、再核对或要求从头计算。每次核对就绪版都重新读取原件与交付包，只有输入一致才短时复用几何计算。合成件 C 换 D，四版重复核对的服务中位用时从 7.45 秒降到 0.33 秒。首次核对为 5.78 秒。数据来自本机各三次试验，未计后台出件和视口重建。
+
+**V0.46 换了工件，止挡和螺钉要一起改吗？**　[打开分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [核对步骤](docs/PART_LIST.md) · [查看总装](docs/evidence/data/v046/cpu/checked.png) · [试读清单](docs/evidence/data/v046/service/handover.zip) · [实测](docs/evidence/EV-0083.md)
+
+在已保存的换件或单工位记录中点「工装改动清单」。点选止挡和两枚螺钉，切换原版与本版。可在同一处补出旧版文件、查安装位、核对交付模型，再导出工程师可接手的清单。试件 C 换 E 后，A 的外伸由 7.3 改到 6.05 mm 时螺钉保持不变。B 的止挡和螺钉都不变。原挡块单列加工状态，不重复计件。实物余量和工艺仍需现场评审。
+
+**V0.45 来件换版，哪些止挡要改？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [操作](docs/DUTY_CHANGE.md) · [在模型上看 P02](docs/evidence/data/v045/cpu/conflict.png) · [实测](docs/evidence/EV-0082.md)
+
+先按下节用 [C](docs/evidence/data/v041/C.step) 建立 A、B 两个测量工位。打开分工，点「复核两项换件」。换 [D](docs/evidence/data/v041/D.step) 时两个原挡都能保留。换 [E](docs/evidence/data/v044/reuse/E.step) 时，A 的 P02 距段边最坏只剩 0.3 mm，要求至少 0.5 mm。在三维里对照移动 0.2 和 1.25 mm 的影响，单独核准硬点。B 保持原位。沿用实物也要按新来件[重新出件](docs/evidence/data/v045/cpu/delivered.png)。当前限本地单用户、合成阶梯轴验证。
+
+**V0.44 一张图上两个 Ø32，各由哪个工位测？**　[打开测量分工](http://127.0.0.1:7310/?practice=1&records=&duties=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu&duties=) · [试件 C](docs/evidence/data/v041/C.step) · [操作步骤](docs/DUTIES.md) · [两项试算](docs/evidence/data/v044/gl/proposal.png) · [实测](docs/evidence/EV-0081.md)
+
+输入“先测 Ø32 的 L2，再测 L4，左端定位”，选择 C。两条固定测线在一次摆放下只会测到其中一段。工作台会列出两段各自的可行位置，供工程师选择同站换位或分站检测。可先落实一项，再补齐另一项，按工位版次核对[两份交付](docs/evidence/data/v044/cpu/delivered.png)。当前为 M12 阶梯轴研究，使用本地短句和选面，换位机构与量产能力另需验证。
+
+**V0.43 已保存工位可以在后台出件**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [按版取回](docs/BACKGROUND_EXPORT.md) · [继续设计](docs/evidence/data/v043/gl/design.png) · [跨系统实测](docs/evidence/EV-0080.md)
+
+在「已存版本」选一个可试装工位，点「后台出件」。可继续设计或关掉网页，稍后在「出件记录」核对版次、测量段、定位端和外伸，再下载该版的固定件包。用下节两版练习时，第 4 版 L4 外伸 17.2 mm、第 5 版 L2 外伸 6.3 mm 分开排队、核验和取回。即时试改仍可同步导出。
+
+**V0.42 换件时保留项目硬点**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/REACH_CONTROL.md) · [换件对比图](docs/evidence/data/v042/web/conflict.png) · [工程实测](docs/evidence/EV-0079.md)
+
+用下节工件 C 建立外伸 17.2 mm 的工位。打开版本，点「设定外伸约束」，按工程依据标为试值、优先保留或项目硬点。试试先改螺钉，再换[仅移动原点的 C](docs/evidence/data/v041/shifted.step)。左端定位面仍在总装 Y = −41.2 mm。换 D 测 L2 时，原位两条测线落到 L4。可在同一装配中比较最小改动和优先余量，拒绝调整或明确变更后保存。硬点跟随该工位后继版本，跨部门协调仍由工程师负责。
+
+**V0.41 从一份 STEP 新建检测工位**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/STATION_START.md) · [试件 C](docs/evidence/data/v041/C.step) · [新版 D](docs/evidence/data/v041/D.step) · [工程实测](docs/evidence/EV-0078.md)
+
+点「从 STEP 新建」，输入“测 Ø32，左端定位，两把套筒同时操作”，选 C.step。在[三维工件](docs/evidence/data/v041/gl/first-choose.png)点 L4，试算两端止挡，按实际接口修改外伸。确认并保存后可换浏览器继续设计、导出原生零件和 STEP，或换 D 复核。当前适用于 72 mm 实心同轴阶梯轴与既定 M12 工位。委托按有限中文短句在本地解析。
+
+**V0.40 用本机 STEP 复核已有工位**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [操作手册](docs/LOCAL_STEP.md) · [工件 A](docs/evidence/data/v040/A.step) · [工件 B](docs/evidence/data/v040/B.step) · [换版实测](docs/evidence/EV-0077.md)
+
+打开已存 M12 方案，点「评估工件换版」→「本机 STEP」。先核对方向及两条测线，再确认图样要测的外圆。示例 A 的两个外圆同为 Ø32，测 L2 可以保留原止挡，测 L4 则需增加 10.5 mm 外伸。[调整后预览](docs/evidence/data/v040/web/local-preview.png)可在采纳前撤销。采纳后从另一浏览器可直接接手。当前限等长、毫米制的单实体实心同轴阶梯轴。复现本节旧流程时，列表为空先点「样例新方案」，按[演练](docs/RECORDS.md)保存一版。
+
+**V0.39 工件换版后，原夹具还能用吗**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空工作区开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [演练](docs/WORKPIECE_CHANGE.md) · [三维选面](docs/evidence/data/v039/web/change-picked.png) · [实测](docs/evidence/EV-0076.md)
+
+打开已存方案，点「评估工件换版」。在同一镜头下查原位错段、支承和干涉，指定新版测量面，再决定是否采纳。例中测 L2 可以沿用止挡，测 L4 要增加 9.5 mm 外伸，窄段无解。该版限登记的合成阶梯轴，采纳会追加可接手的新版本。
+
+**V0.38 工位方案保存与接手**　[打开工位方案](http://127.0.0.1:7310/?practice=1&records=) · [无 GPU](http://127.0.0.1:7310/?practice=1&records=&cpu) · [从空库开始](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [操作演练](docs/RECORDS.md) · [实测](docs/evidence/EV-0075.md)
+
+把两把工具相互干涉的状态连同理由和待办保存下来。换一个浏览器，复核原件后回到总装里选中的那把套筒。可以试小一号的工具，也可保留原工具改为依次操作。对照[第 2 版](docs/evidence/data/v038/web/small.zip)和[第 3 版](docs/evidence/data/v038/web/long.zip)查看哪些零件改变。当前支持同一服务下的合成 M12 检测工位。
+
+**V0.37 止挡装好后，工具还能出来吗**　[进入固定验证](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold) · [无 GPU](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&hold&cpu) · [演练](docs/RETAINER.md) · [原生件与 STEP](docs/evidence/data/v037/browser-retainer.zip) · [实测](docs/evidence/EV-0074.md)
+
+在「同时操作」里看两把套筒相互干涉，再试用 11.5 mm 外径。切到「拆卸」，沿反向步骤检查两颗螺钉和操作空间。可调整杆长、工具和安装假设，导出止挡副本与两个螺钉实例。只验证合成工况的几何关系，未批准攻丝、压紧或工件夹持。
+
 **V0.36 怎样让工件每次都停在可测位置**　[设计端面止挡](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence) · [CPU 模式](http://127.0.0.1:7310/?practice=1&review=1&changeover&stepped&fence&cpu) · [操作与图解](docs/FENCE.md) · [可编辑单件与 STEP](docs/evidence/data/v036/browser-fence.zip) · [实测](docs/evidence/EV-0073.md)
 
 先输入 `外伸改为 10.5 mm`，切到「−Y 极限」看 P02 从目标外圆落入槽底。比较左右两端，试用允许区间的中点，核对靠挡和装入，再重建并导出独立止挡。保留原工位。公差和可用空间是合成假设，压紧机构与制造尚待验证。

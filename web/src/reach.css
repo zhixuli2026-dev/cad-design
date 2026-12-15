@@ -1,0 +1,133 @@
+.reach-line {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.reach-bar,
+.reach-bar b,
+.reach-check,
+.reach-origin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reach-bar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.reach-bar b {
+  font-weight: 600;
+}
+.reach-bar small {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.reach-bar button:not(.primary),
+.reach-line .reach-origin {
+  color: var(--blue);
+  padding-block: 5px;
+}
+.reach-bar button:hover:not(.primary),
+.reach-line .reach-origin:hover {
+  text-decoration: underline;
+}
+.reach-line form {
+  margin-block: 16px;
+  padding-left: 16px;
+  border-left: 2px solid var(--blue);
+}
+.reach-line fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.reach-line legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.reach-line input[type='text'] {
+  width: 100%;
+  display: block;
+  margin: 6px 0 12px;
+  border: 1px solid #bccbdc;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: var(--ink);
+  background: white;
+}
+.reach-line .reach-check {
+  margin-bottom: 12px;
+}
+.reach-line .reach-check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.reach-tabs {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-block: 10px;
+  background: #eff3f8;
+  padding: 3px;
+  border-radius: 7px;
+}
+.reach-tabs button {
+  flex: 1 1 auto;
+  min-height: 35px;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: #43546e;
+}
+.reach-tabs button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 3px #1c355324;
+  opacity: 1;
+  color: var(--blue);
+  font-weight: 600;
+}
+.reach-tabs button:hover:enabled {
+  color: var(--blue);
+}
+.reach-diff {
+  border-block: 1px solid var(--rule);
+  padding-block: 12px 6px;
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.wc-panel .reach-diff p {
+  margin-block: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wc-panel .reach-diff b {
+  font-size: 15px;
+}
+.wc-panel .reach-ack {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wc-panel .reach-ack input {
+  flex: 0 0 16px;
+  height: 16px;
+}
+@media (max-width: 455px) {
+  .reach-line form {
+    padding-left: 10px;
+  }
+  .reach-bar small {
+    flex-basis: 100%;
+  }
+  .reach-tabs button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}

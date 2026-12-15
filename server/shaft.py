@@ -1,6 +1,8 @@
 """Finite turned lands in the M12 frame. The STEP reader owns the geometry."""
 
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from math import sqrt
 from pathlib import Path
 from typing import Literal
@@ -13,6 +15,8 @@ from .projects import Conflict
 
 ROOT = Path(__file__).with_name("studies")
 PINS = {
+    "shaft-20-translated.step": "d624816633b6b518c2425ed01c29b218e1fb4eb01889476cbb101acc3db986ad",
+    "shaft-32-translated.step": "571e724e806fd9a59972ef4fb2e55cd8334b55bc98126c59e6eb96f7767f3ca8",
     "shaft-20-groove.step": "812047b05927b17e7f28dd426adb85aac791ab6aa723babd08477f933d5cdb14",
     "shaft-20-narrow.step": "fbb4b92657589c03b8f831aacf69eaaed1f4617339e143e47c69e51d1acf6171",
     "shaft-20-revision.step": "6d5623c5df8092f1623451d6045070f4d329e067707d0c19b6efcb9b020e04c1",
@@ -28,6 +32,29 @@ FORMAT = "cad-design/M12-lands-1"
 RESERVE = 0.5  # axial edge allowance for the exercise, mm
 STROKE = 8.0  # assumed either side of the centred position
 EPS = 1e-6
+
+
+# A local replacement is never a new globally available shaft. Solvers working on
+# one request share extracted dimensions only until its outermost operation exits.
+_private = ContextVar("workpiece_catalog", default=None)
+
+
+@contextmanager
+def record_session(entries=None):
+    # A streamed inspection resumes the same private catalog across worker calls.
+    if entries is None and _private.get() is not None:
+        yield
+        return
+    token = _private.set(OrderedDict() if entries is None else entries)
+    try:
+        yield
+    finally:
+        _private.reset(token)
+
+
+def catalog(req):
+    current = _private.get()
+    return current if current is not None and req.sha256 not in PINS.values() else CATALOG
 
 
 class Read(chain_plan.Input):
@@ -66,6 +93,24 @@ def inspect(req, raw):
     if not 0 < len(raw) <= incoming.MAX_BYTES or req.sha256 != digest(raw):
         raise Conflict("原件摘要已变，请重读阶梯轴")
     data = incoming.inspect_boundary(raw, shaft={"sha256": req.sha256, "diameter": req.diameter})
+    return identify(req, data)
+
+
+def discover(raw):
+    """Match a new workpiece to a supported seat in one bounded reader run."""
+    practice.load(practice.SOURCE)
+    if not 0 < len(raw) <= incoming.MAX_BYTES:
+        raise ValueError("需要一份非空阶梯轴 STEP，最大 2 MiB")
+    identity = digest(raw)
+    data = incoming.inspect_boundary(raw, shaft={"sha256": identity, "diameter": None})
+    diameters = {l["diameter"] for l in data["part"]["lands"]}
+    d = 32 if 32 in diameters else 20
+    if d not in diameters or max(diameters) > d + 2:
+        raise ValueError("没有与本工位精确匹配的 Ø20 或 Ø32 测量段")
+    return identify(Read(source=practice.SOURCE, sha256=identity, diameter=d), data)
+
+
+def identify(req, data):
     part = data["part"]
     basis = digest(encoded([FORMAT, req.model_dump(), part]))
     for kind in ["lands", "planes"]:
@@ -73,7 +118,7 @@ def inspect(req, raw):
             item["key"] = digest(encoded([basis, kind, i, item]))
             item["name"] = ("L" if kind == "lands" else "F") + str(i)
     summary = {**req.model_dump(), "basis": basis, "part": part}
-    datum.remember(CATALOG, basis, summary)
+    datum.remember(catalog(req), basis, summary)
     return {**summary, "mesh": data["mesh"]}
 
 
@@ -191,7 +236,7 @@ def trace(row, lands, goal, offset, z):
 
 
 def evaluate(req):
-    info = datum.get(CATALOG, req.basis, req.source)
+    info = datum.get(catalog(req), req.basis, req.source)
     if info["sha256"] != req.sha256 or info["diameter"] != req.diameter:
         raise Conflict("当前规格或来件已经改变，请重读")
     part = info["part"]
