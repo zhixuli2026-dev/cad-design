@@ -1,0 +1,356 @@
+{
+  "archiveSha256": {
+    "cpu/first.zip": "4b22f9c9c26dd77d364f403644d8ca0ca28b6edb0c72e27948e7922c2556e157",
+    "cpu/second.zip": "4fe751a5b217d6a895658b833a02355b67dfcbd59189145ec7b8be18c310bb9e",
+    "gl/first.zip": "6862f8a68944b032bcaceaab58450a3d93bf735350d7b3459ab20123eb4a97c2",
+    "gl/second.zip": "af398b703b2356b28417751fdc45936fda3afc6536cc22120668096acfd0dc7d",
+    "service/first.zip": "46ad335ea10ee59ff8409a760279283e43d986b0fba2322c21d2d46be737781b",
+    "service/second.zip": "a9dcc813b264a7cc86b5e510c444a1cfc296adbd7c3b7b1a1095880963d2f2cc",
+    "service/third.zip": "905cdf17321ecb5c4599a1153fd75c8363e353fdb755348fa60343286256e232",
+    "transfer/first.zip": "9fbd4a3a888c9f44c6e3137cd7a184a1404dd4f07937fd113ee6690bc80c2555",
+    "transfer/second.zip": "9c87cf4613ac7294e8d2be217146b7ffe5aa9d21ef0e0f926eceb3e09a2b2810",
+    "transfer/windows.zip": "9c87cf4613ac7294e8d2be217146b7ffe5aa9d21ef0e0f926eceb3e09a2b2810"
+  },
+  "reports": {
+    "cpu": {
+      "first": {
+        "drivers": {
+          "active": false,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": -2,
+          "pitch": 46,
+          "volume": 220.311666
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "1f02c8d74ce09427a69ab21dcf94bc7a43210f953df747f2bc88613aa494f2db",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 8.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 3.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      },
+      "second": {
+        "drivers": {
+          "active": true,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": 2,
+          "pitch": 46,
+          "volume": 0
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "5eea014fe05cefb9d652e2eaedaa6863320f055eac53286c3f05b39cda2f2ef8",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 7.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "151983eb6cb70ce4935a362a21133e7d54ebf44b053f6015a39572608f5eb98b",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 2.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      }
+    },
+    "gl": {
+      "first": {
+        "drivers": {
+          "active": false,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": -2,
+          "pitch": 46,
+          "volume": 220.311666
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "78df3afd979b1de5486c31ec971c4af3dcf03e55baaa3855a29ea20c47dfcfef",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 8.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 3.002393,
+            "solids": 18,
+            "yoke": "reverse"
+          }
+        ],
+        "witnesses": {}
+      },
+      "second": {
+        "drivers": {
+          "active": true,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": 2,
+          "pitch": 46,
+          "volume": 0
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "2fd0f583ba3d00e7faf8eb08e341e7991cccfcf69423a9055536d7f8be211c96",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 7.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "151983eb6cb70ce4935a362a21133e7d54ebf44b053f6015a39572608f5eb98b",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 2.002393,
+            "solids": 18,
+            "yoke": "reverse"
+          }
+        ],
+        "witnesses": {}
+      }
+    },
+    "service": {
+      "first": {
+        "drivers": {
+          "active": false,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": -2,
+          "pitch": 46,
+          "volume": 220.311666
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "1f02c8d74ce09427a69ab21dcf94bc7a43210f953df747f2bc88613aa494f2db",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 8.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 3.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {
+          "high": [
+            [
+              "head",
+              32,
+              0,
+              6
+            ],
+            [
+              "head",
+              32,
+              0,
+              6
+            ]
+          ],
+          "limit": [
+            [
+              null,
+              null,
+              0,
+              0
+            ],
+            [
+              null,
+              null,
+              0,
+              0
+            ]
+          ],
+          "low": [
+            [
+              "seat",
+              24,
+              40,
+              0
+            ],
+            [
+              "seat",
+              24,
+              40,
+              0
+            ]
+          ],
+          "tangent": [
+            [
+              "seat",
+              24,
+              0,
+              0
+            ],
+            [
+              "seat",
+              24,
+              0,
+              0
+            ]
+          ],
+          "thin": [
+            [
+              "seat",
+              null,
+              0,
+              0
+            ],
+            [
+              "seat",
+              null,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "second": {
+        "drivers": {
+          "active": true,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": 2,
+          "pitch": 46,
+          "volume": 0
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "5eea014fe05cefb9d652e2eaedaa6863320f055eac53286c3f05b39cda2f2ef8",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 7.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "151983eb6cb70ce4935a362a21133e7d54ebf44b053f6015a39572608f5eb98b",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 2.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      },
+      "third": {
+        "drivers": {
+          "active": false,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": -2,
+          "pitch": 46,
+          "volume": 220.311666
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "1f02c8d74ce09427a69ab21dcf94bc7a43210f953df747f2bc88613aa494f2db",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 8.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 3.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      }
+    },
+    "transfer": {
+      "first": {
+        "drivers": {
+          "active": false,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": -2,
+          "pitch": 46,
+          "volume": 220.311666
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "41817c6b46ae144c3b3ab5050fdf05f5429c3f4b6e8e2990c63ae13c16d22ffb",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 3.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "38bd59b52bad2af8d0310b30584875fa294a50e916c74a79188733427df8d71e",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 8.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      },
+      "second": {
+        "drivers": {
+          "active": true,
+          "blocked": false,
+          "clearance": 0.5,
+          "gap": 2,
+          "pitch": 46,
+          "volume": 0
+        },
+        "mounted": [
+          {
+            "bodyAndPosition": "151983eb6cb70ce4935a362a21133e7d54ebf44b053f6015a39572608f5eb98b",
+            "contacts": 18,
+            "diameter": 32,
+            "shaftGap": 2.002393,
+            "solids": 18,
+            "yoke": "yoke"
+          },
+          {
+            "bodyAndPosition": "17e1eec271ee216bc630812ea598d278cfe74bc124a238b31ea494eee78921d5",
+            "contacts": 18,
+            "diameter": 20,
+            "shaftGap": 7.997746,
+            "solids": 18,
+            "yoke": "yoke"
+          }
+        ],
+        "witnesses": {}
+      }
+    }
+  }
+}

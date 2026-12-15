@@ -38,7 +38,7 @@ def solid_info(s):
     return [round(v, 5) for v in [*extent(s), volume(s)]]
 
 
-def assembly(path, nodes):
+def assembly(path, nodes, *, count=9):
     # These are simultaneous instances. Neither the other batch nor the pilot blank is installed.
     compound = TopoDS_Compound()
     builder = BRep_Builder()
@@ -52,7 +52,7 @@ def assembly(path, nodes):
     again = read_shape(path)
     expected = sorted(solid_info(n) for n in nodes.values())
     actual = sorted(solid_info(n) for n in parts(again, TopAbs_SOLID))
-    require(len(expected) == len(actual) == 9)
+    require(len(expected) == len(actual) == count)
     for a, b in zip(expected, actual, strict=True):
         require(all(abs(x - y) < 0.0001 for x, y in zip(a, b, strict=True)))
     return path.read_bytes()

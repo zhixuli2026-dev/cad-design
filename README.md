@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.53　两端都能停，为什么中间撞了？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/MOUNTING.md) · [首次接触](docs/evidence/data/v053/cpu/contact.png) · [两种压架的装配](docs/evidence/data/v053/gl/second.zip) · [实测](docs/evidence/EV-0090.md)
+
+进入已保存的机械版，点「支承安装」「试低位 12 mm」。拖动压架走过 74 mm，核对哪两个零件在什么位置接触。可以试抬高、换销、改板厚或改用小手柄，重建两套装配并退回。第一次使用从「试用两份样件」开始，[按步骤建立评审和机械版](docs/MOUNTING.md)。限 M12 合成工位，支承固定与工件防离挡分开判断。
+
 **V0.52　只改小轴止挡，另一批还要重算吗？**　[打开工位](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作](docs/CONTINUOUS.md) · [试改时的装配](docs/evidence/data/v052/ux-gl/replaced.png) · [第 2 版装配](docs/evidence/data/v052/upgrade/second.zip) · [前后实测](docs/evidence/EV-0089.md)
 
 已有两批评审时，点「机械详设」。首次计算时先在原评审上核对工件和两条测线。外伸改好后按 Enter，看哪一批重新计算。可停止等待，换一个数继续。版本变化或核对中断时，旧图保留供回看。保存和下载仍完整核对两套。没有记录时可从下面的两份样件开始，当前为 M12 工位研究。

@@ -211,7 +211,11 @@ export default function Batch({ brand }: { brand: ReactNode }) {
       history.replaceState(
         null,
         '',
-        address(id) + (detail !== null ? '&mechanism=' + encodeURIComponent(detail) : '')
+        address(id) +
+          (detail !== null ? '&mechanism=' + encodeURIComponent(detail) : '') +
+          (detail && new URLSearchParams(location.search).has('mount')
+            ? '&mount=' + encodeURIComponent(new URLSearchParams(location.search).get('mount') ?? '')
+            : '')
       )
     })
   }

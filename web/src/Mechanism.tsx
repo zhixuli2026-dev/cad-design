@@ -20,6 +20,7 @@ import {
   type RecordItem,
 } from './batchStudy'
 import { titles, type Report as Joint } from './retainerStudy'
+import Mounting from './Mounting'
 import './retainer.css'
 import './mechanism.css'
 
@@ -50,6 +51,9 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
     [busy, wait] = useState(''),
     [error, warn] = useState(''),
     [info, tell] = useState('')
+  const [mount, setMount] = useState<string | null>(() =>
+    identity ? new URLSearchParams(location.search).get('mount') : null
+  )
   const [ray, choose] = useState(0)
   const [checking, track] = useState<Checking>(null)
   const [reuse, explain] = useState('')
@@ -153,7 +157,11 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
         explain(receipt(a.positions))
         keep(v)
         if (v) write(v.form.note)
-        history.replaceState(null, '', url(v?.ref.id ?? ''))
+        history.replaceState(
+          null,
+          '',
+          url(v?.ref.id ?? '') + (v && mount !== null ? '&mount=' + encodeURIComponent(mount) : '')
+        )
       },
       'read'
     )
@@ -355,6 +363,20 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
       </div>
     )
   }
+  if (mount !== null && record && record.form.expected === x.fingerprint)
+    return (
+      <Mounting
+        source={record}
+        detail={x}
+        identity={mount}
+        brand={brand}
+        link={url(record.ref.id)}
+        back={() => {
+          setMount(null)
+          history.replaceState(null, '', url(record.ref.id))
+        }}
+      />
+    )
   const report = x.report,
     q = report.spec,
     states = report.states,
@@ -871,6 +893,16 @@ export default function Mechanism({ source, review, identity, brand, back }: Bas
                 {record && (!saved || dirty) && (
                   <button disabled={disabled} onClick={() => load(record.ref.id, record.ref.seal)}>
                     撤销试改
+                  </button>
+                )}
+                {record && saved && !dirty && (
+                  <button
+                    className="ba-link"
+                    disabled={disabled || uncertain}
+                    onClick={() => setMount('')}
+                  >
+                    支承安装
+                    <ArrowUpRight size={15} />
                   </button>
                 )}
                 {record && saved && !dirty ? (

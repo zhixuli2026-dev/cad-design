@@ -1,0 +1,435 @@
+{
+  "version": "0.53.0",
+  "base": "1d16905",
+  "windowsDistinct": 2152,
+  "windowsNodeSha256": "87b4a4089744729adeeecc8fbec16d24dd34fcd3f1ee2293847a256b3a740829",
+  "windowsOutstanding": 0,
+  "browserUnitTests": 259,
+  "linuxPilotImage": "sha256:55d6017392c26931d5c6b08a765a813a90d1c3320ddb6baae92b849f2a5178c3",
+  "linuxFinalImage": "sha256:ee8551e89d168f5e31cb177db9a9ac645390ec0571dd8671fc4c441f3e727c33",
+  "linuxVerifiedInputs": 152,
+  "productionUiFiles": 11,
+  "linuxDistinct": 15,
+  "linuxFinalMechanism": 2,
+  "archivesChecked": 10,
+  "suites": [
+    {
+      "suite": "0-repeat",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 65.524,
+      "nodes": "4c57426f66e72fd54f9c89280fac988cde24acb0cb217950168ea79f0c3075a5"
+    },
+    {
+      "suite": "0",
+      "cases": 11,
+      "failed": [
+        "tests/test_support_browser.py::test_dialogue_journey"
+      ],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1152.152,
+      "nodes": "ac57d90447724ef84658879bc5b606537c7c318bf769109132ebe7afc6a69ab3"
+    },
+    {
+      "suite": "1",
+      "cases": 71,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 326.655,
+      "nodes": "8e3ed21d187bd2b923eca7b7b4688a6347242dc47e4801a5a63ebb047c350d0a"
+    },
+    {
+      "suite": "2",
+      "cases": 600,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2187.064,
+      "nodes": "105c9d6b37d14c25d9f2f0aec48f405f0262dd216cfff98a5a0b423cd7a3e26b"
+    },
+    {
+      "suite": "3",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1707.117,
+      "nodes": "ca814b5e6eb799456a26cc55739acabd4a69e0e4332b47684c4afc1dc23776a4"
+    },
+    {
+      "suite": "batches",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 286.447,
+      "nodes": "8a763e184b07111c9651ba818a723ea6cb2be92339281d8f4e13226761233598"
+    },
+    {
+      "suite": "bproof",
+      "cases": 30,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1.199,
+      "nodes": "ae3d3e57d44e071bfdc6391cea7167d7f77ade508cc0904bd8f2fb48794c0245"
+    },
+    {
+      "suite": "browser",
+      "cases": 5,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 424.925,
+      "nodes": "834e5529f1c67f146384b2a027b3eeaabeed4a1e2c354c8461693010fa55be9c"
+    },
+    {
+      "suite": "duties",
+      "cases": 112,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 910.473,
+      "nodes": "a5b7b2be0edf3a80aaa81c1a298e3b8d6d5d20be75378f4f53a39b9ee427ca62"
+    },
+    {
+      "suite": "exports",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 203.604,
+      "nodes": "dca2c8c0fa15882e2f38828b04c29d45cfe492515c858678e5bf06cd6444ce22"
+    },
+    {
+      "suite": "faces",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 82.411,
+      "nodes": "687ca33c2e24d2b7eb0d5c1ab7245da1268d630f9ada164e2f0cad2a7f6923af"
+    },
+    {
+      "suite": "files",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 237.231,
+      "nodes": "42ffcef3299c137c2eac9c98ac84dd3cf78eb120bb38e96aca3448476fca3bba"
+    },
+    {
+      "suite": "final",
+      "cases": 10,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1535.451,
+      "nodes": "bec7d873d50466aee5915bb231186dffa0de44258be8239db7c247dc77c4d403"
+    },
+    {
+      "suite": "flow",
+      "cases": 23,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 277.135,
+      "nodes": "b30f9c07e739f91026d63e0361c7700fdc03650fedfb33cb8164b15c64e84d72"
+    },
+    {
+      "suite": "flowproof",
+      "cases": 28,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 8.268,
+      "nodes": "7317a0c4a871a24cefbe108c60a42a2b1fb0b86f518bf5f14ad54300fdd4db49"
+    },
+    {
+      "suite": "gproof",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 9.307,
+      "nodes": "65b49c48f40ed4f4e6ac728863ee092ba67736b64e98c80c82a02157c4ce3f62"
+    },
+    {
+      "suite": "guide",
+      "cases": 34,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 469.137,
+      "nodes": "a93a0a7e368e20cc0f522997baf7c5e69c6bcd18b8746405df60bb83bbefc364"
+    },
+    {
+      "suite": "history",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 133.962,
+      "nodes": "df0db2cca45429222fd22f3d43f493ee4045f242085c4c3e035b4f6fe693314c"
+    },
+    {
+      "suite": "incoming",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 80.464,
+      "nodes": "0b18358a2c5c674721e7d1a863fb63670676fc7d836faa5eeab19057deb1f015"
+    },
+    {
+      "suite": "independent",
+      "cases": 43,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 81.894,
+      "nodes": "77f5fe6d918c09f345e7965b9d3ed24ba91f533e600d716c8882d492efc96513"
+    },
+    {
+      "suite": "land-review",
+      "cases": 166,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 247.435,
+      "nodes": "a16b2977f24108d9d1532bca31902e1bdc4af0d55509bd9d6e11bf9f7d8fd0a9"
+    },
+    {
+      "suite": "linux-web",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 255.131,
+      "nodes": "e53b735dbb22815c5bd58346714da53b8175de703fe8adb7aaca447f11dbb695"
+    },
+    {
+      "suite": "linux",
+      "cases": 15,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 3579.759,
+      "nodes": "fa1e7b46ac05c2acab93c1c58f55ff1e912750c5a356ad0577e60e6e69cfe33d"
+    },
+    {
+      "suite": "local",
+      "cases": 51,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 226.3,
+      "nodes": "f98783555bc046c90a5b30cdbdb902223bdcfa8ef3ce50dc1d6da6c3c5996275"
+    },
+    {
+      "suite": "mechanisms",
+      "cases": 40,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 355.191,
+      "nodes": "67fb6d26c4524213eb86a030588046dbed825275c1ba0e6b99ec4e484a79b74f"
+    },
+    {
+      "suite": "micron",
+      "cases": 59,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 90.32,
+      "nodes": "d4605f7ca165530d2ed70fc2fe83b870adb54492aa6e3def0ffa42dc03e6fff9"
+    },
+    {
+      "suite": "mount",
+      "cases": 48,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 647.585,
+      "nodes": "4411c450648f88b27643c0dee08fbdc2ab00c61a2b4ec4d08937254c6d37c553"
+    },
+    {
+      "suite": "mountproof",
+      "cases": 20,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 50.461,
+      "nodes": "e8e6783fb67b2af6e05508f62ef056b455667515d30c2d22136b5b5055bf0efe"
+    },
+    {
+      "suite": "mproof",
+      "cases": 36,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 8.987,
+      "nodes": "eeed06e06e71fad1cf0c55916c0e8780b197f1cabf1b80254ede0666ea0576b2"
+    },
+    {
+      "suite": "older",
+      "cases": 82,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 1223.739,
+      "nodes": "05c592bdcaf6c4d15ab657329f50d9319dc428cbf3d4ada3064c2a1db6c00781"
+    },
+    {
+      "suite": "parts",
+      "cases": 19,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 261.441,
+      "nodes": "7112c611404dc89ff48c019a5dbaacfb0bdd00248c598ba585481bd9b2c6402e"
+    },
+    {
+      "suite": "past",
+      "cases": 204,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 2115.351,
+      "nodes": "50132f3f8934ede9f8acb764f3face0a2699ce7e8abc55e33dad01f44395cdfa"
+    },
+    {
+      "suite": "pick",
+      "cases": 2,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 48.813,
+      "nodes": "c1ab87165d4c32a0112fea3dea8fde8292d5a294b852b387f48a3d7845fe8896"
+    },
+    {
+      "suite": "policy",
+      "cases": 35,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 362.389,
+      "nodes": "04605c93e6cb38687b7c320a72fdf9f5d42b413b41e857cc9083490074659abf"
+    },
+    {
+      "suite": "proof",
+      "cases": 26,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 28.647,
+      "nodes": "3dc698e9fc52a60f0ffd53b013994cd63f0ca379928f5cb97b91a353fc9af5a0"
+    },
+    {
+      "suite": "recall",
+      "cases": 32,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 412.222,
+      "nodes": "1e4dae7d24a5a50c58c713a0493dad40c8aea90956346c500503017d51ceeed2"
+    },
+    {
+      "suite": "release",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 47.01,
+      "nodes": "9a347e5c90264f6dbc26e91dd543dc6defd72e8dbca37b699a497d1fea4686fd"
+    },
+    {
+      "suite": "replacement",
+      "cases": 42,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 214.538,
+      "nodes": "435aac921b89d57468b0b2707b3de7e23f8a16975090d9a83779bbfea0965738"
+    },
+    {
+      "suite": "reserve",
+      "cases": 57,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 229.008,
+      "nodes": "b53f8beaf3bf1b340b61d4c13f7ebe8b92af31af1bb8ac18aea6cf8f699e77ca"
+    },
+    {
+      "suite": "speed",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 340.91,
+      "nodes": "16cdd8e68b03e535c4b14986d093a558e32975801410c2f5d7bf7c1eb63e1fbd"
+    },
+    {
+      "suite": "station",
+      "cases": 58,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 217.649,
+      "nodes": "cdbc97740eac94bc4514115be0e3f64e67e99f5c14724e7f87a49fe2b08c874f"
+    },
+    {
+      "suite": "storage",
+      "cases": 41,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 234.447,
+      "nodes": "85ee2f30beac9f73a84d9ac2c2cc3a7742f3cca4f34b14177ecf55f4eaa7aa6e"
+    },
+    {
+      "suite": "timing",
+      "cases": 23,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 7.219,
+      "nodes": "89a2131aa24583e8f67f72e8f5ad957aee42ba2dce09f21d0561a2519592ee11"
+    },
+    {
+      "suite": "web",
+      "cases": 1,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 132.004,
+      "nodes": "93c5e97e60f33ce67a9908ea509f6b5d724e1c32c637bcaa95c50bad8bfd985c"
+    },
+    {
+      "suite": "xproof",
+      "cases": 17,
+      "failed": [],
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 10.936,
+      "nodes": "e231627ac5a923fce8c3707ef50ace6db49e11e6beb80852d7e567530943183b"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "first": "0",
+      "reason": "test_dialogue_journey \u8bfb\u53d6\u4e34\u65f6\u672c\u673a /api/projects/support \u65f6\u8fde\u63a5\u91cd\u7f6e ECONNRESET\uff0c\u539f\u7528\u4f8b\u72ec\u7acb\u91cd\u8dd1\u3002",
+      "cases": 11,
+      "failures": [
+        "tests/test_support_browser.py::test_dialogue_journey"
+      ],
+      "resolvedIn": "0-repeat"
+    }
+  ]
+}

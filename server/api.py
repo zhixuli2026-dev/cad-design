@@ -47,6 +47,8 @@ from . import (
     mechanism_memo,
     mechanism_records,
     mechanism_run,
+    mounting,
+    mounting_records,
     part_list,
     part_memo,
     part_sheet,
@@ -237,7 +239,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.52.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.53.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     projects.assembly_memo = mechanism_memo.Memo(app.version)
@@ -519,6 +521,26 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/mounts/open")
+    def open_seat_mount(request: mounting.Open):
+        return mounting_records.preview(projects, request)
+
+    @app.post("/api/practice/mounts/preview")
+    def check_seat_mount(request: mounting.Trial):
+        return mounting_records.preview(projects, request)
+
+    @app.post("/api/practice/mounts/save")
+    def save_seat_mount(request: mounting.Save):
+        return mounting_records.save(projects, request)
+
+    @app.post("/api/practice/mounts/handover")
+    def export_seat_mount(ref: retainer_records.Ref):
+        return Response(
+            mounting_records.delivery(projects, ref),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="seat-mount.zip"'},
+        )
 
     @app.post("/api/practice/mechanisms/open")
     def read_mechanism(request: mechanism.Open):

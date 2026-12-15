@@ -171,3 +171,16 @@ CREATE TABLE IF NOT EXISTS cad_batch_mechanisms (
     UNIQUE (parent),
     CHECK ((revision=1) = (parent IS NULL))
 );
+
+-- A removable seat mounting is subordinate to one immutable mechanical edition.
+CREATE TABLE IF NOT EXISTS cad_seat_mounts (
+    id uuid PRIMARY KEY,
+    mechanism uuid NOT NULL REFERENCES cad_batch_mechanisms(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid UNIQUE REFERENCES cad_seat_mounts(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (mechanism,revision),
+    CHECK ((revision=1) = (parent IS NULL))
+);
