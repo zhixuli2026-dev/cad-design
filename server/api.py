@@ -43,6 +43,8 @@ from . import (
     joint_plan,
     locator,
     locator_plan,
+    mechanism,
+    mechanism_records,
     part_list,
     part_memo,
     part_sheet,
@@ -233,7 +235,7 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
             await run_in_threadpool(runner.stop)
 
     app = FastAPI(
-        title="CAD Design", version="0.50.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="CAD Design", version="0.51.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     projects.verified_models = part_memo.VerifiedModels(app.version)
     app.state.projects = projects
@@ -514,6 +516,26 @@ def create_app(settings: Settings | None = None, *, directory: Path = UI):
                 return await incoming_body(request, form_type=model)
         except TimeoutError as exc:
             raise HTTPException(408, "文件传输超时，请重新选择工件") from exc
+
+    @app.post("/api/practice/mechanisms/open")
+    def read_mechanism(request: mechanism.Open):
+        return mechanism_records.open_version(projects, request)
+
+    @app.post("/api/practice/mechanisms/preview")
+    def preview_mechanism(request: mechanism.Spec):
+        return mechanism_records.trial(projects, request)
+
+    @app.post("/api/practice/mechanisms/save")
+    def save_mechanism(request: mechanism.Save):
+        return mechanism_records.save(projects, request)
+
+    @app.post("/api/practice/mechanisms/handover")
+    def deliver_mechanism(base: retainer_records.Ref):
+        return Response(
+            mechanism_records.delivery(projects, base),
+            media_type="application/zip",
+            headers={"Content-Disposition": 'attachment; filename="mechanical-assembly.zip"'},
+        )
 
     @app.post("/api/practice/batches/plan")
     async def plan_batches(request: Request):

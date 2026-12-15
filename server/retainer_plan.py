@@ -168,6 +168,11 @@ def solve(req):
         raise Conflict("止挡来源已变，需重新试算")
     if study["issues"] or len(study["poses"]) != 4:
         raise ValueError("先解决端面、测线与安装条件，再验证固定")
+    return interface(study, req), study, lands
+
+
+def interface(study, req):
+    """The lower joint alone. Each caller must first validate its own placement rules."""
     opt = study["options"][study["selected"]]
     sign = opt["sign"]
     s = req.setup
@@ -198,4 +203,4 @@ def solve(req):
             ],
         }
     )
-    return report, study, lands
+    return report

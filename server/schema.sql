@@ -157,3 +157,17 @@ CREATE TABLE IF NOT EXISTS cad_batch_reviews (
     CHECK ((revision=1) = (series=id))
 );
 CREATE INDEX IF NOT EXISTS cad_batch_date ON cad_batch_reviews(created_at DESC,id DESC);
+
+-- A review can own one independent sequence of two-state mechanical assemblies.
+CREATE TABLE IF NOT EXISTS cad_batch_mechanisms (
+    id uuid PRIMARY KEY,
+    review uuid NOT NULL REFERENCES cad_batch_reviews(id),
+    revision integer NOT NULL CHECK (revision>0),
+    parent uuid REFERENCES cad_batch_mechanisms(id),
+    snapshot bytea NOT NULL,
+    seal text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (review,revision),
+    UNIQUE (parent),
+    CHECK ((revision=1) = (parent IS NULL))
+);

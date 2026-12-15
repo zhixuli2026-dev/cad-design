@@ -37,11 +37,13 @@ export default function RetainerScene({
   jump,
   picked,
   pick,
+  identity,
 }: {
+  identity?: string
   data: Exercise
   result: Result
-  parent: Parent
-  design: Design
+  parent: { report: Parent['report']; meshes: { shaft: MeshData }[] }
+  design: Pick<Design, 'report' | 'meshes'>
   mode: number
   change: (mode: number) => void
   index: number
@@ -83,7 +85,7 @@ export default function RetainerScene({
       add(world.seat, 0x7897bc)
       if (p.stage === 'work') add(parent.meshes[0].shaft, 0xb5c8dc, 'shaft')
     }
-    add(m.jaw, 0x198678, 'jaw', [0, p.slide, 0])
+    add(m.jaw, identity ? 0xbf7129 : 0x198678, 'jaw', [0, p.slide, 0])
     for (let i = 0; i < 2; i++) {
       const [x, y] = t.axes[i],
         z = 17 + t.park + p.advance[i] - s.length
@@ -99,6 +101,9 @@ export default function RetainerScene({
         ])
       layers.probe?.push([x, y + p.slide, z - 2])
     }
+    if (identity && mode === 1 && p.stage === 'work' && picked === 'shaft') {
+      layers.probe = parent.report.poses[0].rays.flatMap((b) => [b.origin, b.point ?? b.origin])
+    }
     const center = d * (19.5 + Math.abs(p.slide))
     const b =
       mode === 1
@@ -107,7 +112,7 @@ export default function RetainerScene({
           ? [-20, center - 17, -12, 20, center + 17, 24]
           : [-23, center - 16, -15, 23, center + 16, 28]
     return { layers, mesh: world.base, blocked: false, bounds: b }
-  }, [data, result, parent, m, t, p, picked, d, mode, s])
+  }, [data, result, parent, m, t, p, picked, d, mode, s, identity])
   useLayoutEffect(() => {
     onPick.current = pick
   }, [pick])
@@ -181,6 +186,35 @@ export default function RetainerScene({
             ))}
           </svg>
         )}
+        {mode === 1 &&
+          identity &&
+          p.stage === 'work' &&
+          picked === 'shaft' &&
+          pose?.probe?.length === 4 && (
+            <svg className="pr-probe" role="img" aria-label="名义测线与两处首点">
+              {[0, 1].map((k) => {
+                const [x, y] = pose.probe![2 * k],
+                  [u, w] = pose.probe![2 * k + 1]
+                const left = u + (k ? 1 : -1) * 47,
+                  top = w - 42
+                return (
+                  <g key={k}>
+                    <path d={'M' + x + ' ' + y + ' L' + u + ' ' + w} stroke="white" strokeWidth={5} />
+                    <path
+                      d={'M' + x + ' ' + y + ' L' + u + ' ' + w + ' L' + left + ' ' + top}
+                      stroke="#104a9a"
+                      strokeWidth={1.6}
+                    />
+                    <circle cx={u} cy={w} r={4} fill="#104a9a" stroke="white" strokeWidth={1.5} />
+                    <rect x={left - 21} y={top - 12} width={42} height={24} rx={5} fill="#104a9a" />
+                    <text x={left} y={top + 4} fontSize={12} textAnchor="middle" fill="white">
+                      P0{k + 1}
+                    </text>
+                  </g>
+                )
+              })}
+            </svg>
+          )}
         <div className="pr-tabs">
           {['下方接口', '总装', '仰视'].map((name, i) => (
             <button key={name} aria-pressed={mode === i} onClick={() => change(i)}>
@@ -206,7 +240,7 @@ export default function RetainerScene({
             {picked
               ? '已选' + objects[picked]
               : mode === 1
-                ? '合成工位 · 含边界'
+                ? (identity ?? '合成工位 · 含边界')
                 : mode === 2
                   ? '仰视 · 隐藏下界'
                   : '固定接口 · 局部'}

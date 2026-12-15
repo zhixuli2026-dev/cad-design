@@ -16,6 +16,7 @@ import {
   type Row,
   type Save,
 } from './batchStudy'
+import Mechanism from './Mechanism'
 import { Analysis } from './BatchReview'
 import ShaftScene from './ShaftScene'
 import './batch.css'
@@ -117,6 +118,9 @@ function FileControl({
 }
 
 export default function Batch({ brand }: { brand: ReactNode }) {
+  const [detail, setDetail] = useState<string | null>(
+    new URLSearchParams(location.search).get('mechanism')
+  )
   const [raw, setRaw] = useState<(LocalPart | null)[]>([null, null]),
     [text, write] = useState(['', ''])
   const [x, set] = useState<Preview>(),
@@ -204,7 +208,11 @@ export default function Batch({ brand }: { brand: ReactNode }) {
       saved(a)
       rename(a.title)
       edit(false)
-      history.replaceState(null, '', address(id))
+      history.replaceState(
+        null,
+        '',
+        address(id) + (detail !== null ? '&mechanism=' + encodeURIComponent(detail) : '')
+      )
     })
   }
   function list(append = false) {
@@ -441,6 +449,19 @@ export default function Batch({ brand }: { brand: ReactNode }) {
         </main>
       </div>
     )
+  if (detail !== null && frozen && item && !busy)
+    return (
+      <Mechanism
+        source={item}
+        review={x}
+        identity={detail}
+        brand={brand}
+        back={() => {
+          setDetail(null)
+          history.replaceState(null, '', address(item.ref.id))
+        }}
+      />
+    )
   const { states, query } = x.report,
     v = x.views[i],
     s = states[i]
@@ -488,6 +509,21 @@ export default function Batch({ brand }: { brand: ReactNode }) {
             {frozen && item && (
               <div className="ba-edition">
                 <b>第 {item.revision} 版</b>
+                {item.outcome !== 'blocked' ? (
+                  <button
+                    className="ba-link"
+                    disabled={disabled}
+                    onClick={() => {
+                      setDetail('')
+                      history.replaceState(null, '', address(item.ref.id) + '&mechanism=')
+                    }}
+                  >
+                    机械详设
+                    <ArrowUpRight size={15} />
+                  </button>
+                ) : (
+                  <span className="ba-muted">解决冲突后可做机械详设</span>
+                )}
                 {item.form.base && (
                   <button
                     className="ba-link"

@@ -1,3 +1,5 @@
+import type { Report as Axial } from './fenceStudy'
+import type { Report as Joint, Design as JointView } from './retainerStudy'
 import type { MeshData } from './model'
 import type { Exercise } from './practiceData'
 import type { Ref } from './recordStudy'
@@ -291,4 +293,233 @@ export function checkRecord(a: RecordItem, id: string, cmd?: Save) {
   )
     throw Error('评审记录与确认内容不一致，请刷新列表。')
   checkProof(a.proof, a.form.query)
+}
+
+// A detail proves the source review again and keeps both measurement windows unchanged.
+export type Driver = {
+  start: number
+  value: number
+  uses: number[]
+  limits: [number, number]
+  frozen: boolean
+}
+export type DetailSpec = {
+  review: Ref
+  drives: Record<string, number>
+  mode: 'separate' | 'together'
+  tool: number
+}
+export type DetailSave = {
+  operation: string
+  spec: DetailSpec
+  base: Ref | null
+  expected: string
+  note: string
+}
+export type DetailRecord = {
+  revision: number
+  ref: Ref
+  form: DetailSave
+  latest: Ref & { revision: number }
+  sha256: string
+}
+export type MechanismProof = {
+  fingerprint: string
+  report: {
+    format: string
+    origin: string
+    spec: DetailSpec
+    head: Decision
+    provisional: true
+    production: false
+    mechanical: 'checked' | 'blocked'
+    groups: Record<string, Driver>
+    states: {
+      diameter: number
+      group: string
+      startY: number
+      startSlack: number
+      axial: Axial & { reach: number; position: number; slack: number }
+      joint: Joint
+      checks: {
+        pilot: { volume: number; endArea: number; topArea: number; edgeArea: number }
+        installed: null | {
+          jaw: { volume: number }
+          screws: { name: string; xyz: number[]; area: number }[]
+        }
+        tools: { status: string; gap: number; volume: number }
+        endContact: { status: string }
+      }
+    }[]
+    pending: string[]
+    inventory: { screwCount: number; common: string[]; exchange: string[] }
+  }
+}
+export type Detail = MechanismProof & { views: { shaft: MeshData; meshes: JointView['meshes'] }[] }
+
+export function axialImpact(r: MechanismProof['report'], values: Record<string, number>) {
+  const moved = r.states.map((s, index) => {
+    const a = s.axial,
+      j = s.joint
+    const option = a.options[a.selected]
+    const y = j.sign * (24 + values[s.group]) - option.end.at
+    const low = y - option.lower.low,
+      high = option.upper.high - y
+    return {
+      index,
+      diameter: s.diameter,
+      cause: low <= high ? option.lower.name : option.upper.name,
+      reach: values[s.group],
+      position: +y.toFixed(6),
+      slack: +Math.min(low, high).toFixed(6),
+      initial: s.startSlack,
+    }
+  })
+  const changed = moved.filter((v) => v.reach !== r.groups[r.states[v.index].group].start)
+  const tight = [...(changed.length ? changed : moved)].sort(
+    (a, b) => a.slack - b.slack || a.diameter - b.diameter
+  )[0]
+  return { ...tight, before: Math.min(...(changed.length ? changed : moved).map((v) => v.initial)) }
+}
+
+export function checkDetail(x: MechanismProof, q: DetailSpec, base: RecordItem) {
+  const r = x.report,
+    original = base.proof.report,
+    d = original.decision
+  const shared = d.stop === 'shared',
+    ids = shared ? ['common'] : ['20', '32']
+  const conflict = q.mode === 'together' && q.tool === 13
+  const fail = () => {
+    throw Error('机械装配和原评审或当前条件不符，请重新载入。')
+  }
+  if (
+    !sha(x.fingerprint) ||
+    !equal(q.review, base.ref) ||
+    r.format !== 'cad-design/M12-assembly-1' ||
+    !r.provisional ||
+    r.production !== false ||
+    !r.pending.includes('metrology-release') ||
+    !equal(q, r.spec) ||
+    r.origin !== base.proof.fingerprint ||
+    !equal(d, r.head) ||
+    d.outcome === 'blocked' ||
+    r.states.length !== 2 ||
+    !equal(Object.keys(r.groups).sort(), ids) ||
+    r.inventory.screwCount !== ids.length * 2 ||
+    r.mechanical !== (conflict ? 'blocked' : 'checked') ||
+    (Object.keys(q.drives).length > 0 && !equal(Object.keys(q.drives).sort(), ids))
+  )
+    fail()
+  r.states.forEach((s, i) => {
+    const a = s.axial,
+      j = s.joint,
+      v = original.states[i],
+      id = shared ? 'common' : String(v.diameter),
+      g = r.groups[id],
+      t = a.request.trial,
+      sign = v.end.side === 'left' ? -1 : 1
+    const ref = shared ? d.intersection : v.limits
+    const locked = original.states.some(
+      (b) => (shared || b.diameter === v.diameter) && b.terms.reach !== undefined
+    )
+    if (
+      !g ||
+      g.start !== v.reach ||
+      !equal(g.uses, shared ? [20, 32] : [v.diameter]) ||
+      !ref ||
+      !equal(g.limits, ref) ||
+      g.frozen !== (locked || ref[0] === ref[1]) ||
+      g.value !== (q.drives[id] ?? g.start) ||
+      g.value < ref[0] ||
+      g.value > ref[1] ||
+      (g.frozen && g.value !== g.start) ||
+      s.group !== id ||
+      v.diameter !== s.diameter ||
+      s.startY !== v.midY ||
+      s.startSlack !== v.slack ||
+      t.sha256 !== v.source ||
+      t.basis !== v.basis ||
+      t.target !== v.land?.key ||
+      t.datumKey !== v.end.key ||
+      a.request.end !== v.end.key ||
+      t.pitch !== original.query.pitch ||
+      t.screen !== original.query.screen ||
+      t.microns !== original.query.microns ||
+      t.delta !== original.query.extension ||
+      t.mode !== 'extend' ||
+      !equal(a.target, v.land) ||
+      j.reach !== g.value ||
+      a.reach !== g.value ||
+      a.request.reach !== g.value ||
+      !equal(j.request.parent.request, a.request) ||
+      Math.abs(a.position - (sign * (24 + g.value) - v.end.at)) > 1e-7 ||
+      a.slack < 0 ||
+      !Number.isFinite(a.slack) ||
+      !equal(a.options[a.selected].end, v.end) ||
+      Math.abs(
+        Math.min(
+          a.position - a.options[a.selected].lower.low,
+          a.options[a.selected].upper.high - a.position
+        ) - a.slack
+      ) > 1e-7 ||
+      a.poses[0].rays.some(
+        (b, k) =>
+          !equal(b.origin, [22, 2 * k, 63]) ||
+          !b.point ||
+          b.point[2] !== 63 ||
+          b.point[1] !== 2 * k ||
+          b.length === null ||
+          Math.abs(b.point[0] + b.length - 22) > 1e-7
+      ) ||
+      j.sign !== sign ||
+      j.land !== v.land?.name ||
+      j.datum !== v.end.name ||
+      a.issues.some((k) => k !== 'range') ||
+      a.poses.length !== 4 ||
+      a.poses
+        .slice(0, 3)
+        .some(
+          (p) =>
+            p.support.state !== 'seated' ||
+            p.rays.length !== 2 ||
+            p.rays.some((b) => b.hit !== 'target' || b.name !== j.land)
+        ) ||
+      j.request.setup.drive !== q.mode ||
+      j.request.setup.diameter !== q.tool ||
+      j.path.length !== (q.mode === 'together' ? 12 : 20) ||
+      j.path.at(-1)?.stage !== 'work' ||
+      j.checks.length !== 10 ||
+      !equal(j.issues, conflict ? ['adjacent'] : []) ||
+      !equal(j.axes, [
+        [-6, sign * 19.5],
+        [6, sign * 19.5],
+      ]) ||
+      s.checks.endContact.status !== 'contact' ||
+      s.checks.tools.status !== (conflict ? 'interference' : 'separate') ||
+      (conflict
+        ? s.checks.installed !== null || s.checks.tools.volume <= 0
+        : !s.checks.installed || s.checks.installed.screws.length !== 2 || s.checks.tools.gap < 0.5)
+    )
+      fail()
+  })
+}
+
+export function checkDetailRecord(record: DetailRecord, expected: string, cmd?: DetailSave) {
+  const { form, ref, latest } = record
+  if (
+    !uid(ref.id) ||
+    form.operation !== ref.id ||
+    !sha(ref.seal) ||
+    !sha(record.sha256) ||
+    !uid(latest.id) ||
+    !sha(latest.seal) ||
+    record.revision < 1 ||
+    latest.revision < record.revision ||
+    (latest.revision === record.revision) !== (ref.id === latest.id) ||
+    (ref.id === latest.id && latest.seal !== ref.seal) ||
+    (record.revision === 1) !== (form.base === null) ||
+    form.expected !== expected ||
+    (cmd && !equal(form, cmd))
+  )
+    throw Error('机械版本与已核对的装配不一致，请重开。')
 }

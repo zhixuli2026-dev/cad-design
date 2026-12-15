@@ -4,6 +4,10 @@
 
 面向机械设计工程师的浏览器 CAD Agent。工程师用三维选择说明对象，用尺寸和约束固定边界，用自然语言委托设计。Agent 自主提出、验证和修改候选。工程师能接手一个局部，换人后仍能继续设计。
 
+**V0.51　止挡改长一点，会影响哪一批？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 视口](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [工程师演练](docs/MECHANISM.md) · [查看干涉](docs/evidence/data/v051/cpu/blocked.png) · [下载样例装配](docs/evidence/data/v051/service/first.zip) · [实测](docs/evidence/EV-0088.md)
+
+试用两份样件，选 Ø20 的 L1、Ø32 的 L2 和左端定位，保留原量程并保存评审。进入「机械详设」，把共用止挡从 6.675 改到 7 mm，核对哪一批最紧。再试两把 Ø13 套筒同时旋进，定位干涉，改为依次操作。可重建、改回、按版保存，交接两套工作 STEP 与可编辑的关键件。量测与生产条件仍待确认。限 M12 合成研究工位。
+
 **V0.50　两种轴能否共用一台检测工位？**　[打开双规格评审](http://127.0.0.1:7310/?practice=1&records=&batches=) · [CPU 模式](http://127.0.0.1:7310/?practice=1&records=&cpu&batches=) · [操作演练](docs/BATCH.md) · [原量程](docs/evidence/data/v050/cpu/range.png) · [换止挡](docs/evidence/data/v050/gl/separate.png) · [实测](docs/evidence/EV-0087.md)
 
 从两份 STEP 出发，切换同一总装的两个工作状态。测 Ø20 的 L1 和 Ø32 的 L2 时，工件要换支承，可以共用止挡。小轴 P01 距原量程远端还差约 5.644 mm。可保留原条件、改值试算或换件重评。结论、输入与未决项一并交接。限指定 M12 研究条件，未验证实际量具和车间能力。
